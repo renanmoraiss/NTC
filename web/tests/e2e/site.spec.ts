@@ -320,7 +320,9 @@ test('WhatsApp permanece circular e fixo no celular, com aviso acessível enquan
   await expect(button).toHaveAttribute('aria-expanded', 'true');
   const notice = page.getByRole('status').filter({ hasText: 'O canal de WhatsApp do NTC' });
   await expect(notice).toBeVisible();
-  await expect(notice).toHaveText('O canal de WhatsApp do NTC ainda não tem atendimento confirmado.');
+  await expect(notice).toHaveText(
+    'O canal de WhatsApp do NTC ainda não tem atendimento confirmado.',
+  );
   expect((await notice.boundingBox())!.x).toBeGreaterThanOrEqual(0);
   expect(
     (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())
