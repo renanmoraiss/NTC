@@ -1,9 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { load } from 'cheerio';
 import { navigationDestinations, navigationGroups } from '../../src/lib/navigation';
-import { localContentPages } from '../../src/data/local-content';
+import type { LocalContentPage } from '../../src/data/local-content';
+
+// Os testes executam no Node.js: ler o snapshot evita importar JSON como módulo ESM.
+const { pages: localContentPages } = JSON.parse(
+  readFileSync(new URL('../../src/data/local-content.json', import.meta.url), 'utf8'),
+) as { pages: LocalContentPage[] };
 
 const representativePaths = [
   '/',
