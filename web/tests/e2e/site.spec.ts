@@ -1,9 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { load } from 'cheerio';
 import { navigationDestinations, navigationGroups } from '../../src/lib/navigation';
-import { localContentPages } from '../../src/data/local-content';
+import type { LocalContentPage } from '../../src/data/local-content';
+
+// Os testes executam no Node.js: ler o snapshot evita importar JSON como módulo ESM.
+const { pages: localContentPages } = JSON.parse(
+  readFileSync(new URL('../../src/data/local-content.json', import.meta.url), 'utf8'),
+) as { pages: LocalContentPage[] };
 
 const representativePaths = [
   '/',
@@ -312,8 +318,11 @@ test('WhatsApp permanece circular e fixo no celular, com aviso acessível enquan
   expect(after?.y).toBe(before?.y);
   await button.click();
   await expect(button).toHaveAttribute('aria-expanded', 'true');
-  const notice = page.getByRole('status').filter({ hasText: 'O WhatsApp do NTC' });
+  const notice = page.getByRole('status').filter({ hasText: 'O canal de WhatsApp do NTC' });
   await expect(notice).toBeVisible();
+  await expect(notice).toHaveText(
+    'O canal de WhatsApp do NTC ainda não tem atendimento confirmado.',
+  );
   expect((await notice.boundingBox())!.x).toBeGreaterThanOrEqual(0);
   expect(
     (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())
