@@ -104,13 +104,15 @@ export default function HomePage() {
             const visual = technicalVisuals[slug];
             return (
               <Link className={styles.labGalleryCard} href={`/${lab.path}`} key={lab.path}>
-                <Image
-                  src={visual.src}
-                  alt={visual.alt}
-                  width={720}
-                  height={500}
-                  sizes="(max-width:800px) 95vw, 45vw"
-                />
+                {visual && (
+                  <Image
+                    src={visual.src}
+                    alt={visual.alt}
+                    width={720}
+                    height={500}
+                    sizes="(max-width:800px) 95vw, 45vw"
+                  />
+                )}
                 <strong>
                   {lab.title}
                   <span aria-hidden="true">→</span>
