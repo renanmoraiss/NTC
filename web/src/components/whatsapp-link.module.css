@@ -1,0 +1,24 @@
+.floating {
+  position: fixed;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  right: max(24px, env(safe-area-inset-right));
+  z-index: 20;
+}
+.floating .link {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #147a43;
+  color: white;
+  box-shadow: 0 4px 16px #0b1c2c26;
+}
+.floating .link:hover {
+  background: #0e6436;
+  color: white;
+}
+@media (max-width: 600px) {
+  .floating {
+    bottom: max(16px, env(safe-area-inset-bottom));
+    right: max(16px, env(safe-area-inset-right));
+  }
+}

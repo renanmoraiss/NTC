@@ -1,0 +1,86 @@
+.footer {
+  background: var(--navy);
+  color: #d9e3e9;
+  padding-top: 64px;
+}
+.footer :focus-visible {
+  outline-color: var(--cyan);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 0.8fr;
+  gap: 64px;
+  padding-bottom: 56px;
+}
+.grid h2 {
+  color: white;
+  font-size: 0.9rem;
+  margin: 8px 0 20px;
+}
+.grid p,
+.grid address,
+.grid a {
+  font-size: 0.84rem;
+}
+.contactLink {
+  gap: 10px;
+}
+.contactLink svg {
+  flex-shrink: 0;
+}
+.socials {
+  margin-top: 24px;
+}
+.grid .socials a {
+  width: 44px;
+}
+.grid address {
+  font-style: normal;
+  margin-bottom: 12px;
+}
+.grid a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  width: fit-content;
+}
+.name {
+  color: white;
+  font-weight: 700;
+  margin-top: 16px;
+}
+.purpose {
+  margin-top: 20px;
+  max-width: 48ch;
+  color: #aabcc9;
+}
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  justify-content: space-between;
+  border-top: 1px solid #3c5263;
+  padding-block: 24px;
+  padding-right: 72px;
+  font-size: 0.73rem;
+}
+@media (max-width: 800px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+  .grid > div:first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 480px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .grid > div:first-child {
+    grid-column: auto;
+  }
+  .bottom {
+    flex-direction: column;
+  }
+}

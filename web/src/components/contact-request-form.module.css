@@ -1,0 +1,76 @@
+.panel {
+  margin-block: 56px 24px;
+  padding: clamp(24px, 4vw, 48px);
+  background: var(--paper);
+  border-top: 4px solid var(--teal);
+}
+.heading {
+  max-width: 720px;
+  margin-bottom: 32px;
+}
+.heading h2 {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  color: var(--navy);
+  margin: 0 0 12px;
+}
+.heading p {
+  color: var(--muted);
+}
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--navy);
+  font-weight: 700;
+}
+.form label span {
+  color: var(--teal);
+}
+.form input,
+.form textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #9baebc;
+  background: #fff;
+  color: var(--navy);
+  font-weight: 400;
+}
+.form input:focus,
+.form textarea:focus {
+  outline: 3px solid var(--teal);
+  outline-offset: 1px;
+}
+.full,
+.bottom {
+  grid-column: 1/-1;
+}
+.form textarea {
+  resize: vertical;
+}
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+.bottom p {
+  max-width: 590px;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.bottom p a {
+  color: var(--teal);
+}
+@media (max-width: 650px) {
+  .form {
+    grid-template-columns: 1fr;
+  }
+}

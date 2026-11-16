@@ -1,0 +1,92 @@
+# NTC / UNIFEI — modernização institucional
+
+Reconstrução iniciada em 12/11/2026 para o Núcleo de Tecnologia em Compósitos da Universidade Federal de Itajubá. Fonte institucional: https://www.ntc.eng.br/.
+
+## Estado da migração local — novembro de 2026
+
+A aplicação em **Next.js 16, React e TypeScript** apresenta a Home, Contato, 14 páginas institucionais e 24 notícias capturadas, além de diretórios de equipe, parceiros e galerias. As informações herdadas são exibidas no corpo das páginas sem depender de botões para visitar a versão anterior. Imagens técnicas originais estão armazenadas em `web/public/images` e são utilizadas em seções, laboratórios e arquivos de notícias.
+
+O projeto contém 83 rotas previstas a partir do sitemap anterior. **Cobertura de URL não significa migração integral do conteúdo:** sete biografias e quatro identificadores antigos de organizações exigem documentação complementar, e o envio de formulário depende do programa de e-mail do visitante, sem backend. Não houve alteração no site publicado.
+
+Leia [Migração Local de 2026](docs/MIGRACAO-LOCAL-2026.md) para as limitações e detalhes de recuperação. Os textos e políticas mais recentes permanecem sujeitos à revisão institucional.
+
+## Documentação
+
+- [Requisitos e escopo](docs/requisitos.md)
+- [Pendências](docs/pendencias.md)
+- [Histórico de decisões](docs/decisions/contexto-inicial.md)
+- [Auditoria pública e limites](docs/inventory/auditoria-publica.md)
+- [Matriz de preservação](docs/inventory/matriz-preservacao.csv)
+- [Inventário dos formulários](docs/inventory/formularios.md)
+- [ADR de integração WordPress](docs/architecture/0001-wordpress-integration.md)
+- [Design System](docs/design/design-system.md)
+- [Segurança](docs/security/modelo-ameacas.md)
+- [Plano de testes](docs/testing/plano.md)
+- [Homologação, implantação e rollback futuros](docs/architecture/implantacao.md)
+
+## Ambiente verificado
+
+Windows / PowerShell; Node.js 24.21.0; npm 11.19.0 via `npm.cmd`; Git 2.55.0.windows.5. GitHub CLI não encontrada no PATH. O conector GitHub está autenticado, mas isso não comprova autenticação para `git push`.
+
+Use `npm.cmd` e `npx.cmd` no PowerShell: a política local bloqueia os wrappers `.ps1`. Não é necessário mudar a política do Windows. As versões exatas estão no lockfile; `npm ci` reproduz a instalação.
+
+`web/next-env.d.ts` é gerado pelo Next.js e fica fora do versionamento. `npm.cmd run typecheck`, `dev` e `build` o regeneram; não edite seus imports manualmente. Isso evita diferenças automáticas entre os tipos de desenvolvimento e produção.
+
+## Executar e visualizar no Windows / VS Code
+
+No terminal PowerShell:
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\Renan Morais\Downloads\NTC-Website'
+code .
+npm.cmd ci
+npm.cmd run dev
+```
+
+Abra http://127.0.0.1:3000. O terminal integrado do VS Code aceita os mesmos comandos. Para encerrar, use Ctrl+C. Em um clone novo, execute os comandos na raiz do clone. Não há variáveis secretas, banco de dados ou login necessários para a base local.
+
+## Validar
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\Renan Morais\Downloads\NTC-Website'
+npm.cmd run check
+npm.cmd run build
+npx.cmd playwright install chromium
+npm.cmd run test:e2e
+npm.cmd audit --audit-level=high
+```
+
+O E2E inicia e encerra seu próprio servidor em http://127.0.0.1:3100 a partir do build. Essa porta deve estar livre. Relatório em `web/playwright-report/index.html`; capturas em `artifacts/`. Não são baselines visuais aprovadas. Para visualizar o build manualmente, use `npm.cmd run start` e abra http://127.0.0.1:3000.
+
+`npm.cmd run format` aplica a formatação. `npm.cmd run audit:public` refaz apenas consultas GET públicas do NTC e atualiza evidências e imagens; revise os diffs. Não é necessário acesso à internet para navegar na aplicação local já instalada; links oficiais precisam de conexão.
+
+## Estrutura
+
+```text
+.github/       CI e atualização de dependências; sem deploy
+docs/          requisitos, inventário, decisões, design, segurança e testes
+scripts/       auditoria pública e verificação de segredos
+web/public/    imagens originais com procedência no inventário
+web/src/app/   App Router, Home, Contato, páginas institucionais, erros e robots
+web/src/data/  conteúdo público capturado e tipos da árvore de elementos
+web/src/components/  navegação, rodapé, conteúdo e canais de contato
+web/src/lib/   dados institucionais e contratos de navegação
+web/src/styles/      tokens e estilos globais
+web/tests/     unitários, integração de preservação e E2E
+```
+
+O frontend não consulta o WordPress em runtime. Dados locais são uma captura controlada, não um substituto editorial do CMS. `npm.cmd run capture:content` atualiza conteúdo e imagens por GET público; revise os diffs e as evidências antes de aceitar uma nova captura. O renderer usa elementos React permitidos, sem executar HTML, scripts ou estilos do WordPress. A CSP usa nonce por resposta e renderização dinâmica; a aplicação está temporariamente configurada como não indexável. Existe formulário de contato local que prepara um e-mail no dispositivo do visitante, mas **não** envia dados para um servidor; não há analytics ou cookies de rastreamento.
+
+LinkedIn foi confirmado pelo responsável pelo projeto. Em 13/11/2026, o responsável informou que Instagram e WhatsApp ainda não existem e pediu manter os controles visíveis: eles abrem um aviso de indisponibilidade, sem link fictício. O telefone fixo não é presumido como WhatsApp. A configuração está em `web/src/lib/contact-links.ts` e `web/src/lib/institutional-content.ts`.
+
+## Versionamento
+
+Remoto confirmado pelo usuário: [renanmoraiss/NTC-Website](https://github.com/renanmoraiss/NTC-Website), verificado como privado e inicialmente vazio. `main` contém a fundação inicial; o desenvolvimento ocorre em `feat/frontend-foundation`. Os primeiros commits foram enviados antes da conclusão da aplicação. O Git usa a conta `renanmoraiss` já cadastrada no Git Credential Manager; a conexão de aplicativo GitHub disponível nesta sessão pertence a outra conta. Nenhum token é incluído nos arquivos ou no remoto.
+
+GitHub CLI não instalada; o transporte Git e a API autenticada permitem sincronização e PR. Não fazer merge sem aprovação. Não habilitar deploy de produção nesta fase. O sandbox exigiu uma exceção `safe.directory` limitada ao comando e ao caminho deste checkout; nenhuma configuração global foi alterada.
+
+## Atualizações de 2026 e próximas etapas
+
+O inventário técnico e a migração vigente estão descritos em [`docs/MIGRACAO-LOCAL-2026.md`](docs/MIGRACAO-LOCAL-2026.md); as notas editoriais da rodada anterior permanecem em [`docs/ATUALIZACAO-NTC-2026.md`](docs/ATUALIZACAO-NTC-2026.md), como histórico de desenvolvimento. A próxima etapa é confirmar com a coordenação dados atuais de equipe, serviços, projetos, acreditação e publicações.
+
+Após extrair o ZIP no Windows, execute `npm.cmd ci`, `npm.cmd run format`, `npm.cmd run check` e `npm.cmd run build`. Para revisão de navegador, instale o Chromium do Playwright e rode `npm.cmd run test:e2e`.

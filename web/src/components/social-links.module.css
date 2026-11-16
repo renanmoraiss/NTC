@@ -1,0 +1,59 @@
+.socials {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.channel {
+  position: relative;
+}
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  text-decoration: none;
+}
+
+.control:hover {
+  color: var(--cyan);
+}
+
+.control svg {
+  flex-shrink: 0;
+}
+
+.notice {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 236px;
+  max-width: calc(100vw - 40px);
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgb(11 28 44 / 16%);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: normal;
+}
+
+.notice[data-placement='above'] {
+  top: auto;
+  bottom: calc(100% + 12px);
+}
+
+.notice[data-align='left'] {
+  right: auto;
+  left: 0;
+}

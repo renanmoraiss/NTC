@@ -1,0 +1,909 @@
+{
+  "capturedAt": "2026-11-13T11:59:30.829Z",
+  "assets": [
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/02/Pocket_AE.jpg",
+      "filename": "web/public/images/content/57dec6f6950891b9b144.jpg",
+      "localPath": "/images/content/57dec6f6950891b9b144.jpg",
+      "sha256": "5950120b1cabab085e62b8062b979d046439fdb3ade5173aeb58b6e77980283d",
+      "bytes": 109323,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/10857287_1580881932153417_4602127811974820044_o.jpg",
+      "filename": "web/public/images/content/c7f4fdb09105be3c92c0.jpg",
+      "localPath": "/images/content/c7f4fdb09105be3c92c0.jpg",
+      "sha256": "d1fb45d6c99f7871656557a86322b9de716d4778b049b97199ac58420fc91edc",
+      "bytes": 206099,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/02/FLIR-E30_500.jpg",
+      "filename": "web/public/images/content/0aff0fdba8d63a08245f.jpg",
+      "localPath": "/images/content/0aff0fdba8d63a08245f.jpg",
+      "sha256": "0bb7fa95b6659365b16bea0fab27cfea820c1d952903464523ef4a4f98998f7b",
+      "bytes": 31525,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/02/Durometro-Barcoll-600x600.jpg",
+      "filename": "web/public/images/content/3a46441ed9c8af030f16.jpg",
+      "localPath": "/images/content/3a46441ed9c8af030f16.jpg",
+      "sha256": "88a31ba4e6e36cd830ff62bd2e34099de8de640a3e55ff2602f8396f6ab0f45a",
+      "bytes": 80703,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/02/13066_1580881675486776_7732291560666175399_n.jpg",
+      "filename": "web/public/images/content/da7ebc4ea8ff6b569843.jpg",
+      "localPath": "/images/content/da7ebc4ea8ff6b569843.jpg",
+      "sha256": "a3f7eb400129a252460ba143264301cb72b988e40d6b0b14c9691f0cf5324714",
+      "bytes": 78578,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/10492604_1580881498820127_7347879338282721346_n.jpg",
+      "filename": "web/public/images/content/598c980b8d251d160543.jpg",
+      "localPath": "/images/content/598c980b8d251d160543.jpg",
+      "sha256": "d8ee0d707dda92e8549530cb3b7b7132966940fcff05a2a647b0321793b5fff2",
+      "bytes": 49149,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/02/10957427_1580881185486825_2415085055708892917_o.jpg",
+      "filename": "web/public/images/content/0e64300f04430e84857d.jpg",
+      "localPath": "/images/content/0e64300f04430e84857d.jpg",
+      "sha256": "e89e3ae16e0607cc9ce761b9fbbe44d278ff7b3614b4c74d2336ccc5a9592072",
+      "bytes": 180848,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/10985556_1580881812153429_995355009058858315_o.jpg",
+      "filename": "web/public/images/content/4a5547cce5f1ebb184c3.jpg",
+      "localPath": "/images/content/4a5547cce5f1ebb184c3.jpg",
+      "sha256": "6e7331ea60595778c66f45a53d4c785ac0d081e7e2c56aea7724d790c50baefd",
+      "bytes": 286443,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/10854842_1580882145486729_7965343653880567337_o.jpg",
+      "filename": "web/public/images/content/f3f095f20276167910ba.jpg",
+      "localPath": "/images/content/f3f095f20276167910ba.jpg",
+      "sha256": "d63ed2e7351c11805645d14eed6995d9861ccfd7aa549a1f53905cc1a4d2cf8f",
+      "bytes": 220838,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/02/mufla.jpg",
+      "filename": "web/public/images/content/f9a4fddb4af166f508b6.jpg",
+      "localPath": "/images/content/f9a4fddb4af166f508b6.jpg",
+      "sha256": "f531a793ddf1d4c4803cf8032d00ddef11b569a8a5116779e781d3321d97ae9d",
+      "bytes": 7471,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/02/vartm-e1492604955813.jpg",
+      "filename": "web/public/images/content/01bbf8bacabdaceacd6a.jpg",
+      "localPath": "/images/content/01bbf8bacabdaceacd6a.jpg",
+      "sha256": "e091164632d9b4e273e0ca906648aa69fef72c4ec69826eb24cf8cc18050c90b",
+      "bytes": 11847,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/02/estufa-1.jpg",
+      "filename": "web/public/images/content/be0c4c067ebe487f6b83.jpg",
+      "localPath": "/images/content/be0c4c067ebe487f6b83.jpg",
+      "sha256": "876fc8e78d7fe5e230a7d31bfa3f12fcd3d1bf5cdbf8d70627c3ca00d6e2dd61",
+      "bytes": 1458998,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/02/estufa-2.jpg",
+      "filename": "web/public/images/content/9fa2eb631d5619d30b1e.jpg",
+      "localPath": "/images/content/9fa2eb631d5619d30b1e.jpg",
+      "sha256": "d298a57b308f97962a56281599a35ffec7b91432479a0d65aa6d4e7fb115db1d",
+      "bytes": 4329,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/02/impressora-3d.jpg",
+      "filename": "web/public/images/content/821f2aaea5f6066908a4.jpg",
+      "localPath": "/images/content/821f2aaea5f6066908a4.jpg",
+      "sha256": "52d6ef82346d25e533e7e85d40cee718ef50243d34101802a4f05fd94c75eb15",
+      "bytes": 45444,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/02/Lixadeira.jpg",
+      "filename": "web/public/images/content/c3ffcee228ca9465674e.jpg",
+      "localPath": "/images/content/c3ffcee228ca9465674e.jpg",
+      "sha256": "57d78046614eb31320c41099928b7f08c4ec7f34ae1c36f78e6753a29c111ade",
+      "bytes": 12796,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/02/ferramentas.jpg",
+      "filename": "web/public/images/content/d407f19568f5e2667d5c.jpg",
+      "localPath": "/images/content/d407f19568f5e2667d5c.jpg",
+      "sha256": "ebf0b1200a89678f2fddcdfa7d3c16e1eb4240a9be4529a69193f25507ec8e67",
+      "bytes": 6484,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/02/dma.png",
+      "filename": "web/public/images/content/6ed90838537592892c63.png",
+      "localPath": "/images/content/6ed90838537592892c63.png",
+      "sha256": "40e8b295ef51b6d25189e9d032bfa0a002974d1abc5522b035af103b68b605ca",
+      "bytes": 204693,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/02/tma.jpg",
+      "filename": "web/public/images/content/375fc64b24cc8937104f.jpg",
+      "localPath": "/images/content/375fc64b24cc8937104f.jpg",
+      "sha256": "e9bca50d89e051d0d269e972c99390418fa90bce8614fb8ecda58d07bca8613f",
+      "bytes": 9595,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/02/DSC.png",
+      "filename": "web/public/images/content/921442890eb6b0ca5a66.png",
+      "localPath": "/images/content/921442890eb6b0ca5a66.png",
+      "sha256": "c8424237f6669d45926ad2277f33cb43d01ee8101440488290d725f73d3ba95f",
+      "bytes": 57916,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/02/REOMETRO.jpg",
+      "filename": "web/public/images/content/715e1a928ce8317fec76.jpg",
+      "localPath": "/images/content/715e1a928ce8317fec76.jpg",
+      "sha256": "14dfc89eb81925e73865176886c98d945f0fe48adfeb29d9904bf9d6f61111cb",
+      "bytes": 38218,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/02/IMG_3020-e1487523154408.jpg",
+      "filename": "web/public/images/content/e703e918df711b783b1d.jpg",
+      "localPath": "/images/content/e703e918df711b783b1d.jpg",
+      "sha256": "d4e6f0e100827a4ce5ce529e21cad875558a30e5ede2f180c3b8be0e5c94a621",
+      "bytes": 830916,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/02/cis.jpg",
+      "filename": "web/public/images/content/6e64d83b548e3a246a22.jpg",
+      "localPath": "/images/content/6e64d83b548e3a246a22.jpg",
+      "sha256": "ac051cc383a46babab920b7e1d89ea00c8f8d4c25bc7909a3f7ed7f40714ed6e",
+      "bytes": 161867,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/03/20161213_135757.jpg",
+      "filename": "web/public/images/content/e475773b77d3f8200ce4.jpg",
+      "localPath": "/images/content/e475773b77d3f8200ce4.jpg",
+      "sha256": "f74a98f1b5283699774b1a95062087b830972d3119e197b52f1a7bb51c494b7f",
+      "bytes": 454890,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/Logo-FMC.png",
+      "filename": "web/public/images/content/87b969af28575fdef127.png",
+      "localPath": "/images/content/87b969af28575fdef127.png",
+      "sha256": "de0823e32a79883127863783d023887467fdd7e1366b4134fbcfb515b141627a",
+      "bytes": 4799,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/embraer.png",
+      "filename": "web/public/images/content/fabd3b91ba5a281e6370.png",
+      "localPath": "/images/content/fabd3b91ba5a281e6370.png",
+      "sha256": "2d986c1e9382cf5d55fa63e5d62c5f4166d48a39892158c96c6f9b6f5161e4fc",
+      "bytes": 7615,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/logo-alltec.png",
+      "filename": "web/public/images/content/6204c82a75eed08c30bd.png",
+      "localPath": "/images/content/6204c82a75eed08c30bd.png",
+      "sha256": "f06e3dc369e0967ef17f2ee39430b2e5d49d843b79a55395e9a4edc5169e8413",
+      "bytes": 115999,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/helibras.png",
+      "filename": "web/public/images/content/1d8cb97c0bb83c6c4b2d.png",
+      "localPath": "/images/content/1d8cb97c0bb83c6c4b2d.png",
+      "sha256": "806b2de2552b4bfdaaf976c6c35e902c02e7edfee21263f34b54171d7e561ef5",
+      "bytes": 19572,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/alstom-logo.png",
+      "filename": "web/public/images/content/868d51a0954bdd7ed10e.png",
+      "localPath": "/images/content/868d51a0954bdd7ed10e.png",
+      "sha256": "619b4decb493b79b90696e31d1724a161daa450cb82418c9fe332475d83244de",
+      "bytes": 20931,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/03/technipfmc_3_spot-e1494249352452.png",
+      "filename": "web/public/images/content/4c474cc3cbc197fbd3b4.png",
+      "localPath": "/images/content/4c474cc3cbc197fbd3b4.png",
+      "sha256": "37a9cdd2abe275dd6a129fff1b2fbaa2577af3824f4dee1615494147f27ed766",
+      "bytes": 15414,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/logo-arkema-hd.jpg_712831853.jpg",
+      "filename": "web/public/images/content/5c31a1b7073087c22748.jpg",
+      "localPath": "/images/content/5c31a1b7073087c22748.jpg",
+      "sha256": "1064ebf33863671171d9833956c4a88b8b02235c516295938f82680744b439cd",
+      "bytes": 25874,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2020/11/NTC-e-MATERIAL-1.jpg",
+      "filename": "web/public/images/content/46d43b658270a4bcb809.jpg",
+      "localPath": "/images/content/46d43b658270a4bcb809.jpg",
+      "sha256": "9e4161c426186a6260deeb31bf40ead9817bc8d1caa4310249f6d7063eadf395",
+      "bytes": 64021,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2018/02/Altair.png",
+      "filename": "web/public/images/content/ec80dc11fea8f064f339.png",
+      "localPath": "/images/content/ec80dc11fea8f064f339.png",
+      "sha256": "5619e861ccd62d3eb034677c0f9bc4deacd6b00220d0f1f149cca8c3b8e6b6c4",
+      "bytes": 3801,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/05/udel.png",
+      "filename": "web/public/images/content/a017ee84637f75d5bfef.png",
+      "localPath": "/images/content/a017ee84637f75d5bfef.png",
+      "sha256": "d2b5620dfa27748dc07af9a7ddc88aa865e2211638130e89ab5638e175e9ca79",
+      "bytes": 31151,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/Technische_Universit%C3%A4t_Compi%C3%A8gne_Logo.svg_.png",
+      "filename": "web/public/images/content/0c3acfc5c59e0d789d60.png",
+      "localPath": "/images/content/0c3acfc5c59e0d789d60.png",
+      "sha256": "9ebfe3fef9175577a64f89feb768cf010327568e73cce7633865496b58bb829a",
+      "bytes": 42394,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/logoe.png",
+      "filename": "web/public/images/content/83b68888ab506fdc7ce6.png",
+      "localPath": "/images/content/83b68888ab506fdc7ce6.png",
+      "sha256": "3a2e37a293104911031ab1dded93fa660d035382135245a1fbd854372630441a",
+      "bytes": 16647,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/unesp-logo.png",
+      "filename": "web/public/images/content/8161f8853025ada9bd51.png",
+      "localPath": "/images/content/8161f8853025ada9bd51.png",
+      "sha256": "4fa6fe73b79690fdbc14ecbb68827f4759a5d83c52b15e7131587563f9225cf9",
+      "bytes": 7972,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/logo-ita.png",
+      "filename": "web/public/images/content/bbd9ef29cf38613c0af7.png",
+      "localPath": "/images/content/bbd9ef29cf38613c0af7.png",
+      "sha256": "84881f3e4fe9bceb0495b5ffaca33eebe81232a3e44e1f7655d9282c53fc656c",
+      "bytes": 25758,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/ccm.png",
+      "filename": "web/public/images/content/1f6814692b1100ffa191.png",
+      "localPath": "/images/content/1f6814692b1100ffa191.png",
+      "sha256": "85168c3bf8f87a7aa07e6ed2b843304da569f0864ceea1b8ae81627cb5687168",
+      "bytes": 64941,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/02/lna.png",
+      "filename": "web/public/images/content/61d4a99d44e9d86962cf.png",
+      "localPath": "/images/content/61d4a99d44e9d86962cf.png",
+      "sha256": "0af149b1871379ae34df2a21075494405aa4037af45fd780671bdd13f7f4e8fe",
+      "bytes": 11429,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/sapepe.png",
+      "filename": "web/public/images/content/567aecc84e91e145abb0.png",
+      "localPath": "/images/content/567aecc84e91e145abb0.png",
+      "sha256": "e419fc9ba19ed065153e9f78ef7828948c5a0bc6ae6b680667166120fae524be",
+      "bytes": 19912,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/03/DSCN5811.jpg",
+      "filename": "web/public/images/content/48f5f85473ea691e3df9.jpg",
+      "localPath": "/images/content/48f5f85473ea691e3df9.jpg",
+      "sha256": "049c72f60a74e189677188c61c20297d806082f55f7b6c15d88719b791dae06c",
+      "bytes": 4846152,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/03/DSCN5829.jpg",
+      "filename": "web/public/images/content/34f2f05c960cd4df4326.jpg",
+      "localPath": "/images/content/34f2f05c960cd4df4326.jpg",
+      "sha256": "cb320d83cbcdba84ca78d04162ca00439796af9d97172d90b180d1896e725f87",
+      "bytes": 5584372,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/03/DSCN5809.jpg",
+      "filename": "web/public/images/content/6d1a0588d111334e3bf4.jpg",
+      "localPath": "/images/content/6d1a0588d111334e3bf4.jpg",
+      "sha256": "10b170ecd17337b9fd5313bc6ac9162a2bc0191eff007c14827648cde33939d6",
+      "bytes": 4826776,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/03/DSCN5836.jpg",
+      "filename": "web/public/images/content/997a03f4d11aaf747c3f.jpg",
+      "localPath": "/images/content/997a03f4d11aaf747c3f.jpg",
+      "sha256": "b7efe66d250e77ca228a0abe5e89b6cafefe19a665c3f9d06c3816d57331c605",
+      "bytes": 2861750,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/03/IMG_9566.jpg",
+      "filename": "web/public/images/content/3d3dd598e01bcefedfb8.jpg",
+      "localPath": "/images/content/3d3dd598e01bcefedfb8.jpg",
+      "sha256": "ec88edeed237f98452ab5ee83171361d4943e520edb4a564c8a1b108a13f4c51",
+      "bytes": 931991,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/Imagem4.png",
+      "filename": "web/public/images/content/37b7243e1507ec85b263.png",
+      "localPath": "/images/content/37b7243e1507ec85b263.png",
+      "sha256": "00c4e5ab4f098bcc46c7644d166d1c204c8adf86a2b33188e0ae38a2a67ef6aa",
+      "bytes": 530217,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/Imagem6.png",
+      "filename": "web/public/images/content/7e52c331c63e72e69266.png",
+      "localPath": "/images/content/7e52c331c63e72e69266.png",
+      "sha256": "a14b1d81989acf25560c8ae75b0e362381da68f090b3dea36c90ee4112ea3527",
+      "bytes": 552214,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/Imagem5.png",
+      "filename": "web/public/images/content/e0f357b6b1fe694a49f7.png",
+      "localPath": "/images/content/e0f357b6b1fe694a49f7.png",
+      "sha256": "b5a47ddfb2dc2656f52e5fb4fcde52188714bc0148fc5dbd03ccc532f687a2f0",
+      "bytes": 561787,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/Picture1-1.png",
+      "filename": "web/public/images/content/cb046f3d5ad53e16021e.png",
+      "localPath": "/images/content/cb046f3d5ad53e16021e.png",
+      "sha256": "b4831b7c6a57a044d850b6b4433c1ff9d08052ae1bb59728d1329f1fc67a31f3",
+      "bytes": 399755,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/slide-02.jpg",
+      "filename": "web/public/images/content/ef74d7b74a2ffefd3de6.jpg",
+      "localPath": "/images/content/ef74d7b74a2ffefd3de6.jpg",
+      "sha256": "3848339552b9b59ac574cb643b221a0a5d7669567fdce476088821670fc35fa3",
+      "bytes": 17416,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/10446309_1577856029122674_9119579404383071322_o.jpg",
+      "filename": "web/public/images/content/23fd7f4154ce967715cb.jpg",
+      "localPath": "/images/content/23fd7f4154ce967715cb.jpg",
+      "sha256": "bd3bf77ffea4be57b3b18dce41bc1ce56c36027c23fac67d7fc6f5e39d3135ca",
+      "bytes": 201548,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2019/10/Ricardo-Mello-Di-Benedetto.jpg",
+      "filename": "web/public/images/content/a2f7ba5da69d97e2c9ab.jpg",
+      "localPath": "/images/content/a2f7ba5da69d97e2c9ab.jpg",
+      "sha256": "7971e74fda222f3e0729ac22b89877b98da003c2762fa78080329b0cd27cb2b0",
+      "bytes": 116290,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/15078921_1813229582251983_4682013022800985542_n.jpg",
+      "filename": "web/public/images/content/556af1a5f8d196b3db27.jpg",
+      "localPath": "/images/content/556af1a5f8d196b3db27.jpg",
+      "sha256": "266587292a1024e6a279068ac0471a08505ec2d008c54c8927899c84755d5bc3",
+      "bytes": 53776,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/15027925_1813228435585431_8096137087814217613_n.jpg",
+      "filename": "web/public/images/content/5adb16bb99360b5bf615.jpg",
+      "localPath": "/images/content/5adb16bb99360b5bf615.jpg",
+      "sha256": "c7d66e67e3f33421065670ec23cf8b6beb749ee3f5a32f8b525b93ca339ef80b",
+      "bytes": 84596,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/f52237c9-0a8f-4d62-a4bf-57d98e45783d.jpg",
+      "filename": "web/public/images/content/dac97620f03262c90ba9.jpg",
+      "localPath": "/images/content/dac97620f03262c90ba9.jpg",
+      "sha256": "75b9a9ad5740153703f1f923a7068e7a4fbaac8b97e2ad4e104aea945a945bb6",
+      "bytes": 202962,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/thales0820113-110x110.png",
+      "filename": "web/public/images/content/90ad15c185c044cb9f77.png",
+      "localPath": "/images/content/90ad15c185c044cb9f77.png",
+      "sha256": "eb46d05cfc9b43905fdb23789fb686f7a1203478b405330656f696a02d77e837",
+      "bytes": 22337,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/10960333_1588273048080972_7255852965290133245_o-1-e1482188050945-110x110.jpg",
+      "filename": "web/public/images/content/d1fc0c61a4e34dd06cc3.jpg",
+      "localPath": "/images/content/d1fc0c61a4e34dd06cc3.jpg",
+      "sha256": "24cc19e01adb7bfddb161e363427f6919e983c6d32ffa7101b06b53603194ec4",
+      "bytes": 4811,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/telescopio-110x110.jpg",
+      "filename": "web/public/images/content/88627405862b89e965b9.jpg",
+      "localPath": "/images/content/88627405862b89e965b9.jpg",
+      "sha256": "132eac3b4b5342a8a0cc21c159a398eef070482865dde697af5c5b25e1126be8",
+      "bytes": 4040,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/processoSeletivo-2-110x110.png",
+      "filename": "web/public/images/content/c362d6ed273cbb3bb8c5.png",
+      "localPath": "/images/content/c362d6ed273cbb3bb8c5.png",
+      "sha256": "35a3bc5520fbb5cadc2034b6ec5d66dfdc968af234f7d770222b07760d70843c",
+      "bytes": 25093,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/1-linhas-de-transmissao-energia-110x110.jpg",
+      "filename": "web/public/images/content/280611b6a297a4b61ded.jpg",
+      "localPath": "/images/content/280611b6a297a4b61ded.jpg",
+      "sha256": "d32a6c85e1b3b02c557195d86991cc4ca192e1280f55165a26b86a8973da3bca",
+      "bytes": 6732,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/Viagens-de-aviao-crescem-12-5-em-janeiro-110x110.jpg",
+      "filename": "web/public/images/content/34cd94a0e0dace9f2826.jpg",
+      "localPath": "/images/content/34cd94a0e0dace9f2826.jpg",
+      "sha256": "b1ed1184a5a5788d3be9c1b984a3336676a4897cffa70f134d2fcb091fe4ac90",
+      "bytes": 2491,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/logo.png",
+      "filename": "web/public/images/content/e04152065c1cb6907d1c.png",
+      "localPath": "/images/content/e04152065c1cb6907d1c.png",
+      "sha256": "0462bd6f15f5639fd330f468ee32de5aea24d5ac16600fb3bdebe7373de87806",
+      "bytes": 9132,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/instron-logo-134x60.png",
+      "filename": "web/public/images/content/71cc9433a02dd21f3f23.png",
+      "localPath": "/images/content/71cc9433a02dd21f3f23.png",
+      "sha256": "5fef04e40762f3c6f5cf8b8281f0544a68258f2bfe9ece43dee79697482ccae4",
+      "bytes": 9578,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/solab.png",
+      "filename": "web/public/images/content/bfd810763749640a3504.png",
+      "localPath": "/images/content/bfd810763749640a3504.png",
+      "sha256": "ac9c8a5fd231804fe25338e0cded3e4b7ad47204827399b9fc35452fd2e1d320",
+      "bytes": 10908,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/download.png",
+      "filename": "web/public/images/content/30b111973e6eeb35ea0f.png",
+      "localPath": "/images/content/30b111973e6eeb35ea0f.png",
+      "sha256": "8ae4a5701159d419ef17638b154d0c0d8ea9ca90c5c4961b24f886bbc130ae18",
+      "bytes": 3476,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/new_logo1.gif",
+      "filename": "web/public/images/content/a03435631008c71265a1.gif",
+      "localPath": "/images/content/a03435631008c71265a1.gif",
+      "sha256": "6510e8746af17e0646b12f29f64c41cbc858b10402efd6ae253afc8749b1e64d",
+      "bytes": 1327,
+      "contentType": "image/gif"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/21qie_03.jpg",
+      "filename": "web/public/images/content/e304d41aaf1d6dc5a0af.jpg",
+      "localPath": "/images/content/e304d41aaf1d6dc5a0af.jpg",
+      "sha256": "fc7754e1cc6173704523e1c3b42c2f715767a13aee9977ba340a17857ce21180",
+      "bytes": 18689,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/logotipo.jpg",
+      "filename": "web/public/images/content/146870f73dc5a7ac8cca.jpg",
+      "localPath": "/images/content/146870f73dc5a7ac8cca.jpg",
+      "sha256": "e894472a8328040c7fd45212d3677c324ef142c2df6d83ee2478150476214134",
+      "bytes": 35289,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/image.png",
+      "filename": "web/public/images/content/caa8e364800752e4d1c0.png",
+      "localPath": "/images/content/caa8e364800752e4d1c0.png",
+      "sha256": "db42062b853781edaa4d1132f742772cf3587c258d099f7fca17f232171249c0",
+      "bytes": 256612,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/Picture1-800x550.png",
+      "filename": "web/public/images/content/7b653083d6b90f5f764d.png",
+      "localPath": "/images/content/7b653083d6b90f5f764d.png",
+      "sha256": "b76da7bb65ca408140166bacfe5f82fc2e0c2de5e0dc98584bedb7d46601dbc4",
+      "bytes": 439721,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/10924341_1579576375617306_6525797079859966935_o-800x543.png",
+      "filename": "web/public/images/content/a4e20421e59be613b816.png",
+      "localPath": "/images/content/a4e20421e59be613b816.png",
+      "sha256": "16839a5cdb8bdccff5a117dc388f5f6625580752e2f0c5ea30f5ff6f095c44ca",
+      "bytes": 41229,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/quem-somos.jpg",
+      "filename": "web/public/images/content/69ca5d66dbbda3fb97e1.jpg",
+      "localPath": "/images/content/69ca5d66dbbda3fb97e1.jpg",
+      "sha256": "e5b20369016344a020c5bb76d5d8df527d04c2aa4ebb9cd317e04249b9294225",
+      "bytes": 54483,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/ancelotti-2-280x280.jpg",
+      "filename": "web/public/images/content/07cfc1954448325f99d7.jpg",
+      "localPath": "/images/content/07cfc1954448325f99d7.jpg",
+      "sha256": "a09f31b3f5844d5c01d64584f17aa429550ab5a84338899c6ea6e4b9bb559507",
+      "bytes": 27745,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2018/02/801a3d4d-4f9e-4d19-b0b3-bd5ecb776de3.jpg",
+      "filename": "web/public/images/content/8ed38aa5850ddcb47fff.jpg",
+      "localPath": "/images/content/8ed38aa5850ddcb47fff.jpg",
+      "sha256": "5e714e6f0c1d56b2d2f3fb04277275445c550f1de0b09f515ce3118b61e0b172",
+      "bytes": 70584,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2018/02/artigo.png",
+      "filename": "web/public/images/content/c5c5b98d2dbf903bb732.png",
+      "localPath": "/images/content/c5c5b98d2dbf903bb732.png",
+      "sha256": "279fa0dfee170f3d5cce1cb97cab7ec0742b692de01eefaf856eda0d6527d4c4",
+      "bytes": 72773,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/10/Untitled.png",
+      "filename": "web/public/images/content/ebfe2a44676b003b1d5b.png",
+      "localPath": "/images/content/ebfe2a44676b003b1d5b.png",
+      "sha256": "6e5b8d6e645915815b037d3ef12f3cabd56462979c7d9bebd10d037886a782e9",
+      "bytes": 82474,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/09/ancelotti.png",
+      "filename": "web/public/images/content/4fbc3779a94f6120d238.png",
+      "localPath": "/images/content/4fbc3779a94f6120d238.png",
+      "sha256": "bbe143cc3389b6f2c251129ac3d6a1db3ba447a6cdd12a886bcf4e5bc38e2b40",
+      "bytes": 626767,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/08/IMAGE-1.png",
+      "filename": "web/public/images/content/943009afd2e6188ccaf3.png",
+      "localPath": "/images/content/943009afd2e6188ccaf3.png",
+      "sha256": "3774bf56c4e834a3b1fc30515542cee6665145e1df3fd2f1935584005df7643b",
+      "bytes": 66762,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/08/ad0a5675-3cfb-4b88-82c8-ff27bb7201f5.jpg",
+      "filename": "web/public/images/content/23febf2fa24fe92d1811.jpg",
+      "localPath": "/images/content/23febf2fa24fe92d1811.jpg",
+      "sha256": "387f9c6542c369e0de2105405088c6cee778d521291aacd77ea82682587c8e08",
+      "bytes": 133979,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/08/artigo-.jpg",
+      "filename": "web/public/images/content/23ba214548e1e032d44b.jpg",
+      "localPath": "/images/content/23ba214548e1e032d44b.jpg",
+      "sha256": "d95ab6eb05618701fdd838011b9a07fe573cc1aff5a3432cfdf3873f171c165c",
+      "bytes": 164397,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/05/IMG_20170522_143245288_HDR.jpg",
+      "filename": "web/public/images/content/c08a6dd8ad1b8f3e692c.jpg",
+      "localPath": "/images/content/c08a6dd8ad1b8f3e692c.jpg",
+      "sha256": "757425b2de4a19675e5c2b0b3b7f57f342c6a0df9d2a846a452b3012ad126773",
+      "bytes": 4107672,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/04/ntc.jpg",
+      "filename": "web/public/images/content/3b70a84007d82f623676.jpg",
+      "localPath": "/images/content/3b70a84007d82f623676.jpg",
+      "sha256": "aae56d72d1d2c58c03137605f4197e91f2ce285183089f0fb99ebbebd762e77c",
+      "bytes": 86162,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/KWKM8wSGI7GL.jpg",
+      "filename": "web/public/images/content/7b3956b45d027332b991.jpg",
+      "localPath": "/images/content/7b3956b45d027332b991.jpg",
+      "sha256": "ada812c6a53c08363ab065baa76b876ee56faf05fb65ead0936b1ce84efbcc35",
+      "bytes": 40726,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2019/10/Ricardo-Mello-Di-Benedetto-1196x598.jpg",
+      "filename": "web/public/images/content/a2bd7ddf6979de5956e0.jpg",
+      "localPath": "/images/content/a2bd7ddf6979de5956e0.jpg",
+      "sha256": "83027efb709df822b2c58d04a73986660e5a1a98c6ca9594250ade15ea3d2d31",
+      "bytes": 98046,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2018/02/801a3d4d-4f9e-4d19-b0b3-bd5ecb776de3-110x80.jpg",
+      "filename": "web/public/images/content/e6c2b2b58b0bf6d2078c.jpg",
+      "localPath": "/images/content/e6c2b2b58b0bf6d2078c.jpg",
+      "sha256": "865201a6e404eaaae14465b5758e8a28389a6693bf75dcc4b096453bfe3d5fa3",
+      "bytes": 2123,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2018/02/artigo-110x80.png",
+      "filename": "web/public/images/content/5205c8157e09084f9c0e.png",
+      "localPath": "/images/content/5205c8157e09084f9c0e.png",
+      "sha256": "e998adc465cdfec2c6f75899ec194d14aa5df22ad176d3ec60845990a1fdb0d2",
+      "bytes": 13773,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/10/Untitled-110x80.png",
+      "filename": "web/public/images/content/d74096ee2f0a05ffa492.png",
+      "localPath": "/images/content/d74096ee2f0a05ffa492.png",
+      "sha256": "65a3c0074e26bde5612948905518bb2f49dca9468a613a67957dbe60a4290584",
+      "bytes": 12454,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/09/ancelotti-110x80.png",
+      "filename": "web/public/images/content/b9aa8e54aa85dbef6d9d.png",
+      "localPath": "/images/content/b9aa8e54aa85dbef6d9d.png",
+      "sha256": "bd6fb0cae05be4ed36c23d547c6fcbce9be6c8041a1fa2128e830fa19e4cf66b",
+      "bytes": 14862,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/08/IMAGE-1-110x80.png",
+      "filename": "web/public/images/content/dc5369993849e695a092.png",
+      "localPath": "/images/content/dc5369993849e695a092.png",
+      "sha256": "f44eeef8bc4eceb5cbcaf61501473faf3e3502658856c8e2bafe410f94d030f6",
+      "bytes": 12004,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/08/ad0a5675-3cfb-4b88-82c8-ff27bb7201f5-110x80.jpg",
+      "filename": "web/public/images/content/1ee94a8acd11e48515a2.jpg",
+      "localPath": "/images/content/1ee94a8acd11e48515a2.jpg",
+      "sha256": "909ee650cedb9ccdc7f642ca22143db89e563e7265fe0334ca0e7d5cb5773aad",
+      "bytes": 2856,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2018/02/801a3d4d-4f9e-4d19-b0b3-bd5ecb776de3-1002x501.jpg",
+      "filename": "web/public/images/content/4b4f1951ad90ee386c33.jpg",
+      "localPath": "/images/content/4b4f1951ad90ee386c33.jpg",
+      "sha256": "d25b646263a9c048655bffb40b3df34e782d6f3c80b857dba5cca624e9810140",
+      "bytes": 52672,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2019/10/Ricardo-Mello-Di-Benedetto-110x80.jpg",
+      "filename": "web/public/images/content/f099dcb75d8718eff181.jpg",
+      "localPath": "/images/content/f099dcb75d8718eff181.jpg",
+      "sha256": "c8b5beb831668cb1892961f02be1412842f8abbe88c5910c3ea863e9da56115a",
+      "bytes": 3550,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2018/02/artigo-600x300.png",
+      "filename": "web/public/images/content/3c334ebe0514bdf211c1.png",
+      "localPath": "/images/content/3c334ebe0514bdf211c1.png",
+      "sha256": "22b3551c4ddd2acb6ff4faff1f78bd4503aa60c7e79ffd1ba1aa0dedec0b77b5",
+      "bytes": 164427,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/10/Untitled-864x432.png",
+      "filename": "web/public/images/content/1aa8c52c31da3e2f14a0.png",
+      "localPath": "/images/content/1aa8c52c31da3e2f14a0.png",
+      "sha256": "da1b03cc9c2a484301b66f2b7d64d3e84f42eb17e8e6ba1768d0befe1434a0ca",
+      "bytes": 296236,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/09/ancelotti-682x341.png",
+      "filename": "web/public/images/content/72e3a85fa0ca278e3f82.png",
+      "localPath": "/images/content/72e3a85fa0ca278e3f82.png",
+      "sha256": "afe8c131a74cebd32d29d6dceeae8671b3a392293d758c1a60a7e742b368809d",
+      "bytes": 200861,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/08/IMAGE-1-682x341.png",
+      "filename": "web/public/images/content/5a19a9e163feeeb00bd0.png",
+      "localPath": "/images/content/5a19a9e163feeeb00bd0.png",
+      "sha256": "28ccfadfe5b8a4f90e0776f4c5f9e3bf46b8f59fb619c5e0727c437eaa881f77",
+      "bytes": 65356,
+      "contentType": "image/png"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/08/ad0a5675-3cfb-4b88-82c8-ff27bb7201f5-1280x640.jpg",
+      "filename": "web/public/images/content/b808f539a3595cf4fb96.jpg",
+      "localPath": "/images/content/b808f539a3595cf4fb96.jpg",
+      "sha256": "a953aae7bed410f0047de64df334824e6d25b259f5e1284e6f7dad1cbae75b48",
+      "bytes": 128987,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/08/artigo--734x367.jpg",
+      "filename": "web/public/images/content/43d023852ace5dbafbeb.jpg",
+      "localPath": "/images/content/43d023852ace5dbafbeb.jpg",
+      "sha256": "b4ddd28ddc13ab4fc77cf8fb45d2b2c47d962ea4eb3cd663694fa8ec3711beb9",
+      "bytes": 68905,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/05/IMG_20170522_143245288_HDR-4608x2304.jpg",
+      "filename": "web/public/images/content/9874e9156d8448cbcb1e.jpg",
+      "localPath": "/images/content/9874e9156d8448cbcb1e.jpg",
+      "sha256": "fd5c70600e52861d81927f5ecac2eda1bf4f7a41ba04e5929c13e75a92a31d67",
+      "bytes": 909302,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/04/ntc-816x408.jpg",
+      "filename": "web/public/images/content/3ab0f33ebd63315dce01.jpg",
+      "localPath": "/images/content/3ab0f33ebd63315dce01.jpg",
+      "sha256": "91b62af8a2c87e8a135d8136afd05478398ae4d6bbe87d925c0e09b5e1b9d4dd",
+      "bytes": 43819,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/10446309_1577856029122674_9119579404383071322_o-1312x656.jpg",
+      "filename": "web/public/images/content/97a1ef6a5f72933b8fec.jpg",
+      "localPath": "/images/content/97a1ef6a5f72933b8fec.jpg",
+      "sha256": "e1a705993d3a99420140af37063d0213d6ad7c66283e41c7e08ad45398388119",
+      "bytes": 133393,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/10446309_1577856029122674_9119579404383071322_o-110x80.jpg",
+      "filename": "web/public/images/content/480c7f10dabf83dd9897.jpg",
+      "localPath": "/images/content/480c7f10dabf83dd9897.jpg",
+      "sha256": "73581a33f1f2935eb7233196f6358bc9cc1840ab057ffbebe417ea229b974fc9",
+      "bytes": 6708,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/formatura-1024x512.jpg",
+      "filename": "web/public/images/content/b58def3f9de98355cefa.jpg",
+      "localPath": "/images/content/b58def3f9de98355cefa.jpg",
+      "sha256": "1c01f22477815a04b555d273367238fb790fa19bf3893a76eea26d43f040b5dc",
+      "bytes": 59949,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/15078921_1813229582251983_4682013022800985542_n-960x480.jpg",
+      "filename": "web/public/images/content/e761fe753318883f1b3e.jpg",
+      "localPath": "/images/content/e761fe753318883f1b3e.jpg",
+      "sha256": "28af5a21abfcab60e002212515a18f3b28f3487b338891c37d17b193fccd1565",
+      "bytes": 63379,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/15027925_1813228435585431_8096137087814217613_n-110x80.jpg",
+      "filename": "web/public/images/content/f5784ce36eb52996fead.jpg",
+      "localPath": "/images/content/f5784ce36eb52996fead.jpg",
+      "sha256": "9056f22a695575d237b4d7c39a8afaefbaad8a2e7a8a0f822067fc9efa50df74",
+      "bytes": 3724,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/f52237c9-0a8f-4d62-a4bf-57d98e45783d-110x80.jpg",
+      "filename": "web/public/images/content/c60b5962e99274a44d01.jpg",
+      "localPath": "/images/content/c60b5962e99274a44d01.jpg",
+      "sha256": "ddc77f08c87f161a09807f45bd27f74f9886ddc489c7c2aaccc27056a13f7bcc",
+      "bytes": 3984,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/15027925_1813228435585431_8096137087814217613_n-960x480.jpg",
+      "filename": "web/public/images/content/2f68145a6e58b5f7b0e8.jpg",
+      "localPath": "/images/content/2f68145a6e58b5f7b0e8.jpg",
+      "sha256": "d3fd433494b4a058cb112822bd60c25373dce6488b82e547d38b53287e994689",
+      "bytes": 77702,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/15078921_1813229582251983_4682013022800985542_n-110x80.jpg",
+      "filename": "web/public/images/content/ebeada12f087499eb2c5.jpg",
+      "localPath": "/images/content/ebeada12f087499eb2c5.jpg",
+      "sha256": "09e87d0ae4f77c762de61fdfe93133c2e926b2e5110ec6554fec399122ba157a",
+      "bytes": 3802,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/f52237c9-0a8f-4d62-a4bf-57d98e45783d-1280x640.jpg",
+      "filename": "web/public/images/content/97cdbd16da6550718a83.jpg",
+      "localPath": "/images/content/97cdbd16da6550718a83.jpg",
+      "sha256": "ef5dce03595f42afe32f09a26bc2ebfa839104dc258ec012e78987acccb066f4",
+      "bytes": 187523,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/10/DSC01446-4000x2000.jpg",
+      "filename": "web/public/images/content/8e1f9f8eb1b20719d80e.jpg",
+      "localPath": "/images/content/8e1f9f8eb1b20719d80e.jpg",
+      "sha256": "d5706d070d4838e6df5b220c12b61cf88c583abaf42eea798d3c17d3b2a2af71",
+      "bytes": 860457,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/07/DSC01495-4000x2000.jpg",
+      "filename": "web/public/images/content/dad39fd9e7d83ce1e354.jpg",
+      "localPath": "/images/content/dad39fd9e7d83ce1e354.jpg",
+      "sha256": "dc1bea53e9d68ce72de9169d8f3c957dee19d67027e7413ae6e42c0b91763b57",
+      "bytes": 700110,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/DSC01508-4000x2000.jpg",
+      "filename": "web/public/images/content/c37bc074779c5c308b5c.jpg",
+      "localPath": "/images/content/c37bc074779c5c308b5c.jpg",
+      "sha256": "9c88b305be81d0160e30c907f4a0bf5b02c002bf0280d92d820c792503cf88ea",
+      "bytes": 852499,
+      "contentType": "image/jpeg"
+    },
+    {
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/06/DSC01527-4000x2000.jpg",
+      "filename": "web/public/images/content/7cbcd135c3b1a15babb1.jpg",
+      "localPath": "/images/content/7cbcd135c3b1a15babb1.jpg",
+      "sha256": "1dd9dcf8ed26f31e77362d06192ed7d6e4b5b13048cb5c50ac7f1fd34c4a9287",
+      "bytes": 821978,
+      "contentType": "image/jpeg"
+    }
+  ]
+}

@@ -1,0 +1,362 @@
+import { expect, test, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { mkdir } from 'node:fs/promises';
+import { load } from 'cheerio';
+import { navigationDestinations, navigationGroups } from '../../src/lib/navigation';
+import { localContentPages } from '../../src/data/local-content';
+
+const representativePaths = [
+  '/',
+  '/contato/',
+  '/quem-somos/',
+  '/equipamentos/',
+  '/publicacoes/',
+  '/eventos/',
+  '/analise-termica/',
+  '/mencao-honrosa-8-congresso-brasileiro-de-carbono-2019/',
+];
+const externalRequests = new WeakMap<Page, string[]>();
+
+// A regressão de navegação não pode fazer o teste consultar a produção.
+test.beforeEach(async ({ page, baseURL }) => {
+  const requests: string[] = [];
+  externalRequests.set(page, requests);
+  await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin !== new URL(baseURL!).origin) {
+      requests.push(url.href);
+      await route.abort();
+      return;
+    }
+    await route.continue();
+  });
+});
+
+test.afterEach(async ({ page }) => {
+  expect(
+    externalRequests.get(page),
+    'O novo site não deve carregar recursos da aplicação anterior',
+  ).toEqual([]);
+});
+
+for (const destination of navigationDestinations.filter(
+  (item) => !['/', '/contato/'].includes(item.href),
+)) {
+  test(`aba ${destination.label} abre o conteúdo sem sair da aplicação`, async ({
+    page,
+    request,
+    baseURL,
+  }) => {
+    expect(destination.href).toMatch(/^\/(?!\/)/);
+    expect((await request.get(destination.href, { maxRedirects: 0 })).status()).toBe(200);
+    await page.goto('/');
+    const nav = page.getByRole('navigation', { name: 'Navegação principal' });
+    const group = navigationGroups.find((item) =>
+      item.sections.some((section) => section.items.some((link) => link.href === destination.href)),
+    );
+    if (group) await nav.getByRole('button', { name: group.label, exact: true }).click();
+    await nav.getByRole('link', { name: destination.label, exact: true }).click();
+    await expect(page).toHaveURL(new URL(destination.href, baseURL!).href);
+    if (['/gestao-da-qualidade/', '/como-solicitar-servicos/'].includes(destination.href)) {
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    } else {
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(destination.label);
+    }
+    await expect(nav.locator(`a[href="${destination.href}"]`)).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+}
+
+test('todas as páginas capturadas respondem localmente com título e conteúdo', async ({
+  request,
+}) => {
+  test.setTimeout(60000);
+  expect(localContentPages.length).toBe(38);
+  for (const content of localContentPages) {
+    const response = await request.get(content.localPath, { maxRedirects: 0 });
+    expect(response.status(), content.localPath).toBe(200);
+    const $ = load(await response.text());
+    expect($('main h1').text(), content.localPath).toBe(content.title);
+    expect($('main').text().length, content.localPath).toBeGreaterThan(content.title.length + 20);
+    const hasContactForm = content.forms.some((form) => form.kind === 'contact');
+    expect($('main form').length, content.localPath).toBe(hasContactForm ? 1 : 0);
+    expect($('main a[href*="www.ntc.eng.br"]').length, content.localPath).toBe(0);
+  }
+});
+
+test('links da Home, do rodapé e das notícias mantêm o visitante no novo site', async ({
+  page,
+  baseURL,
+}) => {
+  await page.goto('/');
+  const homeLinks = await page
+    .getByRole('main')
+    .locator('a[href]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
+  expect(homeLinks.length).toBeGreaterThan(10);
+  expect(homeLinks.every((href) => href.startsWith('/') || href.startsWith('#'))).toBe(true);
+  const footerLinks = await page
+    .getByRole('navigation', { name: 'Navegação do rodapé' })
+    .locator('a[href]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
+  expect(footerLinks.every((href) => /^\/(?!\/)/.test(href))).toBe(true);
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: 'Todas as notícias', exact: false })
+    .click();
+  await expect(page).toHaveURL(new URL('/ultimas-noticias/', baseURL!).href);
+  const article = localContentPages.find((content) => content.kind === 'post')!;
+  await page.getByRole('main').locator(`a[href="${article.localPath}"]`).first().click();
+  await expect(page).toHaveURL(new URL(article.localPath, baseURL!).href);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(article.title);
+});
+
+test('submenus exclusivos, clique externo, Escape e foco', async ({ page }) => {
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Navegação principal' });
+  const about = nav.getByRole('button', { name: 'Sobre o NTC' });
+  const services = nav.getByRole('button', { name: 'Serviços' });
+  await about.click();
+  await expect(about).toHaveAttribute('aria-expanded', 'true');
+  await services.click();
+  await expect(about).toHaveAttribute('aria-expanded', 'false');
+  await expect(services).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Tab');
+  await expect(
+    nav.getByRole('link', { name: 'Caracterização de Materiais', exact: false }),
+  ).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(services).toBeFocused();
+  await expect(services).toHaveAttribute('aria-expanded', 'false');
+  await about.click();
+  await page.getByRole('heading', { level: 1 }).click();
+  await expect(about).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('menu mobile, troca de submenu e retorno à Home', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const menu = page.getByRole('button', { name: 'Menu', exact: true });
+  await menu.click();
+  const nav = page.getByRole('navigation', { name: 'Navegação principal' });
+  await nav.getByRole('button', { name: 'Sobre o NTC' }).click();
+  await nav.getByRole('button', { name: 'Notícias', exact: true }).click();
+  await expect(nav.getByRole('button', { name: 'Sobre o NTC' })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
+  await page.keyboard.press('Escape');
+  await expect(nav.getByRole('button', { name: 'Notícias', exact: true })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await menu.click();
+  await nav.getByRole('link', { name: 'Contato', exact: false }).click();
+  await expect(page).toHaveURL(/\/contato\/$/);
+  await expect(page.getByRole('heading', { name: 'Contato', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Menu', exact: true })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
+  await page.getByRole('main').getByRole('link', { name: 'Home' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Compósitos');
+});
+
+for (const width of [320, 375, 390, 430, 600, 768, 1024, 1440]) {
+  test(`páginas locais sem rolagem horizontal a ${width}px`, async ({ page }) => {
+    test.setTimeout(60000);
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of representativePaths) {
+      await page.goto(path);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        path,
+      ).toBe(true);
+    }
+  });
+}
+
+for (const path of representativePaths.filter((path) => !['/', '/contato/'].includes(path))) {
+  test(`acessibilidade do conteúdo local de ${path}`, async ({ page }) => {
+    test.setTimeout(60000);
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.goto(path);
+      expect(
+        (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())
+          .violations,
+        `${path} em ${width}px`,
+      ).toEqual([]);
+    }
+  });
+}
+
+test('acessibilidade automatizada desktop, mobile e submenu aberto', async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    for (const path of ['/', '/contato/']) {
+      await page.goto(path);
+      expect(
+        (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())
+          .violations,
+      ).toEqual([]);
+    }
+    if (width < 1180) await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await page.getByRole('button', { name: 'Sobre o NTC' }).click();
+    expect(
+      (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())
+        .violations,
+    ).toEqual([]);
+  }
+});
+
+test('CSP permite hidratação, bloqueia indexação e troca nonce por resposta', async ({
+  page,
+  request,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  const response = await page.goto('/');
+  expect(response?.headers()['x-robots-tag']).toContain('noindex');
+  expect(response?.headers()['x-frame-options']).toBe('DENY');
+  const csp = response?.headers()['content-security-policy'] ?? '';
+  expect(csp).toContain("'strict-dynamic'");
+  expect(csp).not.toContain("'unsafe-eval'");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await page.getByRole('button', { name: 'Serviços' }).click();
+  await expect(page.getByRole('button', { name: 'Serviços' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  const second = await request.get('/');
+  expect(second.headers()['content-security-policy']).not.toBe(csp);
+  expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
+  expect(errors).toEqual([]);
+});
+
+test('contato prepara e-mail local sem depender do serviço anterior', async ({ page }) => {
+  await page.goto('/contato/');
+  await expect(page.getByRole('heading', { name: 'Fale com o NTC' })).toBeVisible();
+  await expect(page.getByRole('main').locator('form')).toHaveCount(1);
+  await expect(
+    page.getByRole('main').getByRole('button', { name: 'Preparar e-mail' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('main').getByText('O envio só acontece após sua confirmação', { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByRole('main').locator('a[href*="www.ntc.eng.br"]')).toHaveCount(0);
+  await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
+  const response = await page.goto('/endereco-inexistente/');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('não foi encontrada');
+});
+
+test('contatos têm ícones e somente o perfil social confirmado está habilitado', async ({
+  page,
+}) => {
+  await page.goto('/');
+  for (const region of [page.getByRole('banner'), page.getByRole('contentinfo')]) {
+    const phone = region.getByRole('link', { name: '(35) 3629-1948', exact: true });
+    await expect(phone).toHaveAttribute('href', 'tel:+553536291948');
+    await expect(phone.locator('svg[aria-hidden="true"]')).toHaveCount(1);
+    const linkedin = region.getByRole('link', { name: 'LinkedIn do NTC — abre em nova aba' });
+    await expect(linkedin).toHaveAttribute(
+      'href',
+      'https://www.linkedin.com/company/ntc-nucleo-de-tecnologia-em-compositos/',
+    );
+    await expect(linkedin).toHaveAttribute('target', '_blank');
+    await expect(linkedin).toHaveAttribute('rel', /noopener/);
+    await expect(linkedin.locator('svg[aria-hidden="true"]')).toHaveCount(1);
+    const instagram = region.getByRole('button', { name: 'Instagram — indisponível no momento' });
+    await instagram.click();
+    await expect(instagram).toHaveAttribute('aria-expanded', 'true');
+    await expect(region.getByRole('status')).toHaveText(
+      'O canal de Instagram do NTC ainda não tem atendimento confirmado.',
+    );
+    await page.keyboard.press('Escape');
+    await expect(instagram).toHaveAttribute('aria-expanded', 'false');
+    await expect(instagram).toBeFocused();
+    await instagram.click();
+    await page.getByRole('heading', { level: 1 }).click();
+    await expect(instagram).toHaveAttribute('aria-expanded', 'false');
+  }
+  const email = page.getByRole('contentinfo').getByRole('link', { name: 'ntc@ntc.eng.br' });
+  await expect(email).toHaveAttribute('href', 'mailto:ntc@ntc.eng.br');
+  await expect(email.locator('svg[aria-hidden="true"]')).toHaveCount(1);
+  await expect(page.getByRole('banner')).not.toContainText('Universidade Federal de Itajubá');
+  await expect(page.locator('a[href*="instagram.com"], a[href*="wa.me"]')).toHaveCount(0);
+});
+
+test('WhatsApp permanece circular e fixo no celular, com aviso acessível enquanto não confirmado', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+  const button = page.getByRole('button', { name: 'WhatsApp — indisponível no momento' });
+  await expect(button).toBeVisible();
+  await expect(button.locator('svg[aria-hidden="true"]')).toHaveCount(1);
+  const before = await button.boundingBox();
+  expect(before?.width).toBe(56);
+  expect(before?.height).toBe(56);
+  await expect(button).toHaveCSS('border-radius', '50%');
+  expect(before!.x + before!.width).toBeLessThanOrEqual(320 - 16);
+  expect(before!.y + before!.height).toBeLessThanOrEqual(800 - 16);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const after = await button.boundingBox();
+  expect(after?.x).toBe(before?.x);
+  expect(after?.y).toBe(before?.y);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  const notice = page.getByRole('status').filter({ hasText: 'O WhatsApp do NTC' });
+  await expect(notice).toBeVisible();
+  expect((await notice.boundingBox())!.x).toBeGreaterThanOrEqual(0);
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())
+      .violations,
+  ).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(button).toBeFocused();
+  await expect(notice).toBeHidden();
+  await button.click();
+  await page.getByRole('contentinfo').getByText('Itajubá · Minas Gerais', { exact: true }).click();
+  await expect(notice).toBeHidden();
+  await expect(page.locator('a[href*="wa.me"], a[href*="api.whatsapp.com"]')).toHaveCount(0);
+});
+
+test('capturas para revisão visual sem alegar baseline aprovada', async ({ page }) => {
+  test.setTimeout(120000);
+  await mkdir('../artifacts', { recursive: true });
+  for (const [name, width] of [
+    ['desktop', 1440],
+    ['mobile', 390],
+  ] as const) {
+    await page.setViewportSize({ width, height: 1000 });
+    for (const [slug, path] of [
+      ['home', '/'],
+      ['quem-somos', '/quem-somos/'],
+      ['equipamentos', '/equipamentos/'],
+      ['publicacoes', '/publicacoes/'],
+    ]) {
+      await page.goto(path!);
+      for (const img of await page.locator('img').all()) {
+        await img.scrollIntoViewIfNeeded();
+        await expect
+          .poll(
+            () =>
+              img.evaluate(
+                (element: HTMLImageElement) => element.complete && element.naturalWidth > 0,
+              ),
+            { timeout: 15000 },
+          )
+          .toBe(true);
+      }
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: `../artifacts/${slug}-${name}.png`, fullPage: true });
+    }
+  }
+});

@@ -1,0 +1,65 @@
+{
+  "capturedAt": "2026-11-12T21:52:52.192Z",
+  "assets": [
+    {
+      "filename": "web/public/images/ntc-logo.png",
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/logo_ntc-60.png",
+      "status": 200,
+      "bytes": 4438,
+      "sha256": "bc65331e533b3cd190fa0c456d6464125143df66caf1c46abeac71aa6c910137",
+      "width": 126,
+      "height": 60,
+      "note": "Unmodified public original. Institutional authorization for publication remains to be confirmed; use here is the requested local redesign reference."
+    },
+    {
+      "filename": "web/public/images/ntc-unifei-logo.png",
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/logo_ntc-unifei.png",
+      "status": 200,
+      "bytes": 17138,
+      "sha256": "4f82029659bbd1f7d76861df01a3d57729b994c731f69218e6da23d9a7c7e4be",
+      "width": 300,
+      "height": 80,
+      "note": "Unmodified public original. Institutional authorization for publication remains to be confirmed; use here is the requested local redesign reference."
+    },
+    {
+      "filename": "web/public/images/ntc-logo-white.png",
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2016/12/logo_ntc-120-bca.png",
+      "status": 200,
+      "bytes": 8990,
+      "sha256": "d59f28ea8d20b422940256c82f08b5f95c21e7b19b69d96aea6ab289e61fd710",
+      "width": 252,
+      "height": 120,
+      "note": "Unmodified public original. Institutional authorization for publication remains to be confirmed; use here is the requested local redesign reference."
+    },
+    {
+      "filename": "web/public/images/ntc-laboratory-3133.jpg",
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/03/IMG_3133.jpg",
+      "status": 200,
+      "bytes": 374436,
+      "sha256": "7ba98846d50d53d32cd84d43f8a3449a60717e4a3205b159276fa78f223e4343",
+      "width": 3264,
+      "height": 2448,
+      "note": "Unmodified public original. Institutional authorization for publication remains to be confirmed; use here is the requested local redesign reference."
+    },
+    {
+      "filename": "web/public/images/ntc-laboratory-4269.jpg",
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/03/IMG_4269.jpg",
+      "status": 200,
+      "bytes": 363318,
+      "sha256": "f81b82c28339179498be1ed6fbe5be64ebd30c00385dd4b62d3c04d8fecf8750",
+      "width": 3264,
+      "height": 2448,
+      "note": "Unmodified public original. Institutional authorization for publication remains to be confirmed; use here is the requested local redesign reference."
+    },
+    {
+      "filename": "web/public/images/ntc-equipment-9566.jpg",
+      "sourceUrl": "https://www.ntc.eng.br/wp-content/uploads/2017/03/IMG_9566.jpg",
+      "status": 200,
+      "bytes": 931991,
+      "sha256": "ec88edeed237f98452ab5ee83171361d4943e520edb4a564c8a1b108a13f4c51",
+      "width": 3264,
+      "height": 2448,
+      "note": "Unmodified public original. Institutional authorization for publication remains to be confirmed; use here is the requested local redesign reference."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "dt_logos": [
+    "altair",
+    "parceiros-07",
+    "embraer",
+    "helibras",
+    "alstom",
+    "fmc",
+    "unesp",
+    "ita",
+    "unifei",
+    "sapepe",
+    "alltec",
+    "arkema",
+    "1190",
+    "technipfmc",
+    "1343",
+    "ccm",
+    "1436"
+  ],
+  "dt_team": [
+    "rubens-augusto-carvalho-rafanhim",
+    "gabriel-barban",
+    "olivia-raponi",
+    "daniel-consoli-silveira",
+    "ricardo",
+    "lorena-cristina-miranda-barbosa",
+    "denise-hirayama",
+    "diego-morais-junqueira",
+    "davi-megda-marinho",
+    "paloma-de-souza-leite",
+    "barbara-righetti-de-souza",
+    "estefania-zielinski",
+    "daniel-brighenti-bortoluzzi",
+    "thiago-luiz-lara-oliveira"
+  ],
+  "dt_gallery": ["quem-somos"],
+  "dt_logos_category": ["industrias", "academico", "instituicoes"],
+  "dt_team_category": ["pesquisador", "aluno"],
+  "dt_gallery_category": ["geral"]
+}

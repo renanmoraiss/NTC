@@ -1,0 +1,15 @@
+package-lock.json
+node_modules
+.next
+coverage
+playwright-report
+test-results
+artifacts
+.local
+.codex
+docs/inventory/evidence
+docs/inventory/*.json
+docs/inventory/local-content
+web/src/data/local-content.json
+web/public
+web/next-env.d.ts

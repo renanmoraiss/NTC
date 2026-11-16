@@ -1,0 +1,193 @@
+:root {
+  --navy: #0b1c2c;
+  --blue: #12354a;
+  --cyan: #17b8c4;
+  --teal: #08717b;
+  --ink: #172e3d;
+  --muted: #506575;
+  --line: #ccd7df;
+  --paper: #e8eef2;
+  --white: #fff;
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-6: 3rem;
+  --space-8: 4rem;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  color-scheme: light;
+  scroll-padding-top: 2rem;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--white);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+textarea {
+  font: inherit;
+}
+button,
+a,
+input {
+  -webkit-tap-highlight-color: transparent;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.25em;
+}
+button {
+  cursor: pointer;
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  text-wrap: balance;
+}
+button,
+input,
+textarea {
+  border-radius: 0;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 5px;
+}
+[hidden] {
+  display: none !important;
+}
+.container {
+  width: min(1200px, calc(100% - 64px));
+  margin-inline: auto;
+}
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  transform: translateY(-150%);
+  background: white;
+  color: var(--navy);
+  padding: 12px 20px;
+  z-index: 100;
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 48px;
+  padding: 12px 22px;
+  background: var(--cyan);
+  color: var(--navy);
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid transparent;
+  font-size: 0.875rem;
+}
+.button:hover {
+  background: #62d1d9;
+}
+.button-secondary {
+  color: white;
+  border-color: #8496a4;
+  background: transparent;
+}
+.button-secondary:hover {
+  color: var(--navy);
+  background: white;
+}
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 44px;
+  color: var(--teal);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.eyebrow {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 20px;
+}
+.page-heading {
+  padding-block: 64px;
+  background: var(--paper);
+}
+.page-heading h1 {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  margin-top: 20px;
+}
+.page-heading p {
+  max-width: 65ch;
+  margin-top: 20px;
+}
+.content-section {
+  padding-block: 72px;
+}
+.content-section h2 {
+  font-size: 2rem;
+  margin-bottom: 24px;
+}
+.content-section p + p {
+  margin-top: 20px;
+}
+@media (max-width: 600px) {
+  .container {
+    width: calc(100% - 40px);
+  }
+  .content-section {
+    padding-block: 48px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

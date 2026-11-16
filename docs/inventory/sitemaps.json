@@ -1,0 +1,162 @@
+{
+  "capturedAt": "2026-11-12T21:52:52.192Z",
+  "source": "https://www.ntc.eng.br/wp-sitemap.xml",
+  "indexSha256": "14e45d0d1b9de1029a739ffbcf670d4498663d10ece6bf6ef0c22d6c4418189c",
+  "sitemaps": [
+    {
+      "url": "https://www.ntc.eng.br/wp-sitemap-posts-post-1.xml",
+      "status": 200,
+      "sha256": "3dd58460088266bf7b67e20c8a7f6abb31fb6d5e5aafa9150ae00667273a62c4",
+      "count": 24,
+      "urls": [
+        "https://www.ntc.eng.br/lorem-04/",
+        "https://www.ntc.eng.br/lorem-05/",
+        "https://www.ntc.eng.br/lorem-01-2/",
+        "https://www.ntc.eng.br/lorem-02-2/",
+        "https://www.ntc.eng.br/lorem-03-2/",
+        "https://www.ntc.eng.br/alunos-participam-do-22-cbecimat/",
+        "https://www.ntc.eng.br/sampe-brasil-2016/",
+        "https://www.ntc.eng.br/mototudent-2016/",
+        "https://www.ntc.eng.br/1267/",
+        "https://www.ntc.eng.br/em-breve/",
+        "https://www.ntc.eng.br/em-breve-2/",
+        "https://www.ntc.eng.br/em-breve-3/",
+        "https://www.ntc.eng.br/em-breve-4/",
+        "https://www.ntc.eng.br/em-breve-5/",
+        "https://www.ntc.eng.br/modernizacao/",
+        "https://www.ntc.eng.br/novas-instalacaoes-ntc/",
+        "https://www.ntc.eng.br/pesquisadora-do-ntc-publica-artigo-em-revista-internacional/",
+        "https://www.ntc.eng.br/doutorando-do-ntc-apresenta-trabalho-nos-eua/",
+        "https://www.ntc.eng.br/pesquisador-do-ntc-desenvolve-poliuretano-a-partir-de-materia-prima-inovadora-e-obtem-titulo-de-mestre-em-engenharia-mecanica/",
+        "https://www.ntc.eng.br/o-coordenador-do-ntc-apresenta-trabalho-em-congresso-nos-eua/",
+        "https://www.ntc.eng.br/mais-um-artigo-internacional-publicado-pelo-ntc/",
+        "https://www.ntc.eng.br/defesa-de-mestrado-realizada-com-sucesso/",
+        "https://www.ntc.eng.br/artigo-publicado/",
+        "https://www.ntc.eng.br/mencao-honrosa-8-congresso-brasileiro-de-carbono-2019/"
+      ]
+    },
+    {
+      "url": "https://www.ntc.eng.br/wp-sitemap-posts-page-1.xml",
+      "status": 200,
+      "sha256": "70006d884fdd0f54f9028b5514a266bedb1dce22a651d3e7d1161a79b5ad7d4c",
+      "count": 17,
+      "urls": [
+        "https://www.ntc.eng.br/caracterizacao-de-materiais/",
+        "https://www.ntc.eng.br/ultimas-noticias/",
+        "https://www.ntc.eng.br/contato/",
+        "https://www.ntc.eng.br/quem-somos/",
+        "https://www.ntc.eng.br/projetos/",
+        "https://www.ntc.eng.br/",
+        "https://www.ntc.eng.br/cursos/",
+        "https://www.ntc.eng.br/eventos/",
+        "https://www.ntc.eng.br/projeto-de-p-e-d/",
+        "https://www.ntc.eng.br/analise-termica/",
+        "https://www.ntc.eng.br/processamento-e-fabricacao/",
+        "https://www.ntc.eng.br/ensaios-mecanicos/",
+        "https://www.ntc.eng.br/ensaios-nao-destrutivos/",
+        "https://www.ntc.eng.br/parceiros/",
+        "https://www.ntc.eng.br/880-2/",
+        "https://www.ntc.eng.br/equipamentos/",
+        "https://www.ntc.eng.br/publicacoes/"
+      ]
+    },
+    {
+      "url": "https://www.ntc.eng.br/wp-sitemap-posts-dt_logos-1.xml",
+      "status": 200,
+      "sha256": "34ca79c0290ed68f543a473ac14ea9452c6597eb980f1407881648cade8bbccd",
+      "count": 17,
+      "urls": [
+        "https://www.ntc.eng.br/dt_logos/altair/",
+        "https://www.ntc.eng.br/dt_logos/parceiros-07/",
+        "https://www.ntc.eng.br/dt_logos/embraer/",
+        "https://www.ntc.eng.br/dt_logos/helibras/",
+        "https://www.ntc.eng.br/dt_logos/alstom/",
+        "https://www.ntc.eng.br/dt_logos/fmc/",
+        "https://www.ntc.eng.br/dt_logos/unesp/",
+        "https://www.ntc.eng.br/dt_logos/ita/",
+        "https://www.ntc.eng.br/dt_logos/unifei/",
+        "https://www.ntc.eng.br/dt_logos/sapepe/",
+        "https://www.ntc.eng.br/dt_logos/alltec/",
+        "https://www.ntc.eng.br/dt_logos/arkema/",
+        "https://www.ntc.eng.br/dt_logos/1190/",
+        "https://www.ntc.eng.br/dt_logos/technipfmc/",
+        "https://www.ntc.eng.br/dt_logos/1343/",
+        "https://www.ntc.eng.br/dt_logos/ccm/",
+        "https://www.ntc.eng.br/dt_logos/1436/"
+      ]
+    },
+    {
+      "url": "https://www.ntc.eng.br/wp-sitemap-posts-dt_team-1.xml",
+      "status": 200,
+      "sha256": "944326324950a53ecde3bbabe398da103a5f4d1d257e5b15d5f7299cbaa9373a",
+      "count": 14,
+      "urls": [
+        "https://www.ntc.eng.br/dt_team/rubens-augusto-carvalho-rafanhim/",
+        "https://www.ntc.eng.br/dt_team/gabriel-barban/",
+        "https://www.ntc.eng.br/dt_team/olivia-raponi/",
+        "https://www.ntc.eng.br/dt_team/daniel-consoli-silveira/",
+        "https://www.ntc.eng.br/dt_team/ricardo/",
+        "https://www.ntc.eng.br/dt_team/lorena-cristina-miranda-barbosa/",
+        "https://www.ntc.eng.br/dt_team/denise-hirayama/",
+        "https://www.ntc.eng.br/dt_team/diego-morais-junqueira/",
+        "https://www.ntc.eng.br/dt_team/davi-megda-marinho/",
+        "https://www.ntc.eng.br/dt_team/paloma-de-souza-leite/",
+        "https://www.ntc.eng.br/dt_team/barbara-righetti-de-souza/",
+        "https://www.ntc.eng.br/dt_team/estefania-zielinski/",
+        "https://www.ntc.eng.br/dt_team/daniel-brighenti-bortoluzzi/",
+        "https://www.ntc.eng.br/dt_team/thiago-luiz-lara-oliveira/"
+      ]
+    },
+    {
+      "url": "https://www.ntc.eng.br/wp-sitemap-posts-dt_gallery-1.xml",
+      "status": 200,
+      "sha256": "09c5bfd0e38048f89950a27b746047b478938e83720c4612ab000ef66d3566e3",
+      "count": 1,
+      "urls": [
+        "https://www.ntc.eng.br/dt_gallery/quem-somos/"
+      ]
+    },
+    {
+      "url": "https://www.ntc.eng.br/wp-sitemap-taxonomies-category-1.xml",
+      "status": 200,
+      "sha256": "a3507dd6d04b62e7768050d8d95d16b070dda2a650c50f2cafec6ca0f736e520",
+      "count": 4,
+      "urls": [
+        "https://www.ntc.eng.br/category/cursos/",
+        "https://www.ntc.eng.br/category/eventos/",
+        "https://www.ntc.eng.br/category/compositos/",
+        "https://www.ntc.eng.br/category/ultimas-noticias/"
+      ]
+    },
+    {
+      "url": "https://www.ntc.eng.br/wp-sitemap-taxonomies-dt_logos_category-1.xml",
+      "status": 200,
+      "sha256": "1ca118fc8ddb596758b0ef57bc53a9e55d1fc2813dbbc8da52e7e65187db75e3",
+      "count": 3,
+      "urls": [
+        "https://www.ntc.eng.br/dt_logos_category/industrias/",
+        "https://www.ntc.eng.br/dt_logos_category/academico/",
+        "https://www.ntc.eng.br/dt_logos_category/instituicoes/"
+      ]
+    },
+    {
+      "url": "https://www.ntc.eng.br/wp-sitemap-taxonomies-dt_team_category-1.xml",
+      "status": 200,
+      "sha256": "272768a12d7a06efb4e24b295388cd69522e01a566445012355a180e3722a3ce",
+      "count": 2,
+      "urls": [
+        "https://www.ntc.eng.br/dt_team_category/pesquisador/",
+        "https://www.ntc.eng.br/dt_team_category/aluno/"
+      ]
+    },
+    {
+      "url": "https://www.ntc.eng.br/wp-sitemap-taxonomies-dt_gallery_category-1.xml",
+      "status": 200,
+      "sha256": "15d3eb0683263c183a147d0a823cb805d7a7b6b694b4218d71d79a1451af36c8",
+      "count": 1,
+      "urls": [
+        "https://www.ntc.eng.br/dt_gallery_category/geral/"
+      ]
+    }
+  ]
+}

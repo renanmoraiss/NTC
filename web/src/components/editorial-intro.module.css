@@ -1,0 +1,58 @@
+.wrapper {
+  margin-bottom: 48px;
+  max-width: 100%;
+}
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--teal);
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.intro {
+  max-width: 75ch;
+  font-size: clamp(1.12rem, 2vw, 1.35rem);
+  line-height: 1.7;
+  color: var(--navy);
+  margin-bottom: 32px;
+}
+.sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 22px;
+  margin-bottom: 30px;
+}
+.section {
+  padding: 26px 26px 18px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--teal);
+  background: var(--paper);
+}
+.section h2 {
+  font-size: 1.24rem;
+  line-height: 1.35;
+  margin: 0 0 16px;
+  color: var(--navy);
+}
+.section p,
+.section li {
+  font-size: 0.97rem;
+  line-height: 1.75;
+}
+.section p {
+  margin-bottom: 15px;
+}
+.section ul {
+  padding-left: 20px;
+  margin: 0 0 15px;
+}
+.section li + li {
+  margin-top: 9px;
+}
+.source {
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin-top: 20px;
+  line-height: 1.6;
+}

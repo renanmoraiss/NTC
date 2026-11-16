@@ -1,0 +1,38 @@
+{
+  "name": "ntc-website",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "web"
+  ],
+  "engines": {
+    "node": ">=24 <25",
+    "npm": ">=11 <12"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace web",
+    "build": "npm run build --workspace web",
+    "start": "npm run start --workspace web",
+    "lint": "npm run lint --workspace web",
+    "typecheck": "npm run typecheck --workspace web",
+    "test": "npm run test --workspace web",
+    "test:e2e": "npm run test:e2e --workspace web",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run check:secrets && npm run check:coverage",
+    "audit:public": "node scripts/audit-public.mjs",
+    "capture:content": "node scripts/capture-local-content.mjs",
+    "check:coverage": "node scripts/check-coverage-2026.mjs",
+    "check:migration": "node scripts/check-migration.mjs"
+  },
+  "overrides": {
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.1"
+    }
+  },
+  "devDependencies": {
+    "cheerio": "1.2.0",
+    "prettier": "3.10.1"
+  }
+}

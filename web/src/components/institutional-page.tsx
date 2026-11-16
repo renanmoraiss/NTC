@@ -1,0 +1,244 @@
+import { createElement, type ReactNode } from 'react';
+import Link from 'next/link';
+import { type ContentNode, type LocalContentPage } from '@/data/local-content';
+import styles from './institutional-page.module.css';
+import TechnicalVisual from './technical-visual';
+import ContactRequestForm from './contact-request-form';
+import { TeamDirectory, PartnerDirectory } from './records-directory';
+import ArchiveListing from './archive-listing';
+import { mapOriginalHref } from '@/lib/archive';
+
+// This is a second boundary after capture: never execute source HTML or spread its attributes.
+const allowedTags = new Set([
+  'div',
+  'section',
+  'article',
+  'p',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'a',
+  'img',
+  'figure',
+  'figcaption',
+  'ul',
+  'ol',
+  'li',
+  'dl',
+  'dt',
+  'dd',
+  'strong',
+  'b',
+  'em',
+  'i',
+  'u',
+  's',
+  'small',
+  'span',
+  'br',
+  'hr',
+  'blockquote',
+  'table',
+  'caption',
+  'thead',
+  'tbody',
+  'tfoot',
+  'tr',
+  'th',
+  'td',
+  'sup',
+  'sub',
+  'time',
+  'pre',
+  'code',
+  'abbr',
+]);
+
+function safeHref(href: string | undefined): string | undefined {
+  if (!href || /[\u0000-\u0020\\]/.test(href)) return undefined;
+  if (/^\/(?!\/)/.test(href) || href.startsWith('#')) return href;
+  try {
+    const url = new URL(href);
+    return ['https:', 'http:', 'mailto:', 'tel:'].includes(url.protocol) ? href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function textOf(node: ContentNode): string {
+  return node.type === 'text' ? node.text : node.children.map(textOf).join(' ');
+}
+
+function obsoleteForm(node: ContentNode): boolean {
+  if (node.type !== 'element') return false;
+  const text = textOf(node).replace(/\s+/g, ' ').trim();
+  // Remover apenas a interface estática dos formulários do HTML capturado;
+  // os textos técnicos e os formulários atuais são renderizados separadamente.
+  if (
+    node.tag === 'section' &&
+    text.length < 900 &&
+    ((text.includes('Nome *') && text.includes('Mensagem *') && text.includes('Enviar')) ||
+      (text.includes('Postar Comentário') && text.includes('E-mail')))
+  )
+    return true;
+  if ((node.tag === 'h3' || node.tag === 'a') && text === 'Deixe um comentário') return true;
+  return false;
+}
+
+function renderNode(node: ContentNode, key: string): ReactNode {
+  if (node.type === 'text') return node.text;
+  if (obsoleteForm(node) || !allowedTags.has(node.tag)) return null;
+  const { tag, attrs, children } = node;
+  const props: Record<string, string | number | boolean | undefined> = { key };
+  for (const name of ['id', 'title', 'data-layout'] as const) {
+    if (attrs[name]) props[name] = attrs[name];
+  }
+  if (tag === 'a') {
+    props.href = safeHref(mapOriginalHref(attrs.href));
+    if (!props.href)
+      return createElement(
+        'span',
+        { key },
+        children.map((child, i) => renderNode(child, `${key}-${i}`)),
+      );
+    if (typeof props.href === 'string' && /^https?:/.test(props.href))
+      props.rel = 'noopener noreferrer';
+  }
+  if (tag === 'img') {
+    if (
+      !attrs.src ||
+      !/^\/images\/content\/[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp|gif|avif)$/.test(attrs.src)
+    )
+      return null;
+    props.src = attrs.src;
+    props.alt = attrs.alt && attrs.alt !== 'null' ? attrs.alt : 'Registro fotográfico do NTC';
+    props.loading = 'lazy';
+    props.decoding = 'async';
+    for (const name of ['width', 'height'] as const) {
+      const value = Number(attrs[name]);
+      if (Number.isFinite(value) && value > 0) props[name] = value;
+    }
+  }
+  if (tag === 'td' || tag === 'th') {
+    for (const name of ['colSpan', 'rowSpan'] as const) {
+      const value = Number(attrs[name]);
+      if (Number.isInteger(value) && value > 0 && value <= 100) props[name] = value;
+    }
+    if (tag === 'th' && ['row', 'col', 'rowgroup', 'colgroup'].includes(attrs.scope ?? ''))
+      props.scope = attrs.scope;
+  }
+  if (tag === 'time') props.dateTime = attrs.dateTime;
+  const content = children.map((child, i) => renderNode(child, `${key}-${i}`));
+  if (tag === 'img' || tag === 'br' || tag === 'hr') return createElement(tag, props);
+  if (tag === 'a' && typeof props.href === 'string' && /^\/(?!\/)/.test(props.href)) {
+    return (
+      <Link key={key} href={props.href} id={attrs.id} title={attrs.title}>
+        {content}
+      </Link>
+    );
+  }
+  if (tag === 'table') {
+    return (
+      <div
+        key={key}
+        className={styles.tableScroll}
+        tabIndex={0}
+        role="region"
+        aria-label="Tabela de conteúdo institucional"
+      >
+        {createElement(tag, props, content)}
+      </div>
+    );
+  }
+  return createElement(tag, props, content);
+}
+
+function publishedDate(value: string) {
+  const parsed = new Date(`${value.slice(0, 10)}T12:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' }).format(parsed);
+}
+
+export default function InstitutionalPage({ page }: { page: LocalContentPage }) {
+  const isPage = page.kind === 'page';
+  const isNews = page.slug === 'ultimas-noticias';
+  const isEvents = page.slug === 'eventos';
+  const isPartners = page.slug === 'parceiros';
+  return (
+    <>
+      <div className="page-heading">
+        <div className="container">
+          <Link href="/" className="text-link">
+            ← Início
+          </Link>
+          <h1>{page.title}</h1>
+          {page.kind === 'post' && (
+            <p>
+              <time dateTime={page.date}>{publishedDate(page.date)}</time>
+            </p>
+          )}
+        </div>
+      </div>
+      {isPage && (
+        <div className="container">
+          <TechnicalVisual slug={page.slug} />
+        </div>
+      )}
+      <div className={`container ${styles.body}`} data-kind={page.kind}>
+        {isNews ? (
+          <>
+            <section className={styles.editorialBlock}>
+              <h2>Notícias e atividades do NTC</h2>
+              <p>
+                Reunimos publicações, pesquisas e participações em eventos com suas respectivas
+                datas. O material publicado permanece disponível para consulta.
+              </p>
+              <p>
+                <strong>Registro de 2019:</strong> o NTC anunciou uma parceria com a MATERIAL para
+                utilização do software CADWIND em processos de enrolamento filamentar.
+              </p>
+            </section>
+            <ArchiveListing category="ultimas-noticias" />
+          </>
+        ) : isPartners ? (
+          <PartnerDirectory />
+        ) : (
+          <article className={styles.content} aria-label={page.title}>
+            {page.nodes.map((node, index) => renderNode(node, `content-${index}`))}
+          </article>
+        )}
+        {isEvents && <ArchiveListing category="eventos" />}
+        {page.slug === 'quem-somos' && (
+          <>
+            <div className={styles.internalShortcut}>
+              <Link className="text-link" href="/dt_gallery/quem-somos/">
+                Ver galeria de imagens do laboratório →
+              </Link>
+            </div>
+            <TeamDirectory />
+          </>
+        )}
+        {page.slug === 'projetos' && (
+          <div className={styles.internalShortcut}>
+            <Link className="text-link" href="/modernizacao-2026/">
+              Projeto de modernização e infraestrutura →
+            </Link>
+          </div>
+        )}
+        {isPage && page.forms.some((form) => form.kind === 'contact') && (
+          <ContactRequestForm subject={`Solicitação de serviços — ${page.title}`} />
+        )}
+        <nav className={styles.source} aria-label="Navegação da página">
+          <Link className="text-link" href="/">
+            ← Início
+          </Link>
+          <Link className="text-link" href="/contato/">
+            Entre em contato →
+          </Link>
+        </nav>
+      </div>
+    </>
+  );
+}
