@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { legacyItemExists, legacyLabel } from '@/lib/legacy-taxonomies';
 import { teamRecords, partnerRecords, galleryImages, partnerCategoryNames } from '@/lib/records';
+import { isCurrentTeamMember } from '@/lib/current-team';
 import { TeamDirectory, PartnerDirectory, PhotoGallery } from '@/components/records-directory';
 import styles from './records-directory.module.css';
 
@@ -31,8 +32,17 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
                   'Integrante registrado na relação de equipe e pesquisa do Núcleo de Tecnologia em Compósitos da UNIFEI.'}
               </p>
               <p>
-                Informações da atuação registrada à época; o vínculo atual deve ser confirmado pela
-                coordenação.
+                {isCurrentTeamMember(person.name) ? (
+                  <>
+                    Este registro preserva a trajetória histórica de um integrante que também consta
+                    da <Link href="/quem-somos/#equipe-atual">equipe atual</Link>.
+                  </>
+                ) : (
+                  <>
+                    Informações da atuação registrada à época; o vínculo atual deve ser confirmado
+                    pela coordenação.
+                  </>
+                )}
               </p>
             </div>
             <figure>
