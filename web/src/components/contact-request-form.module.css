@@ -84,9 +84,10 @@
   font-size: 0.8rem;
   font-weight: 400;
 }
-.validation {
-  grid-column: 1 / -1;
+.inlineError {
   color: #8d2626;
+  font-size: 0.84rem;
+  line-height: 1.5;
   font-weight: 700;
 }
 .prepared {
@@ -138,4 +139,41 @@
 }
 .copyButton:hover {
   background: var(--paper);
+}
+
+.announcement {
+  margin-top: 16px;
+  color: var(--navy);
+  font-size: 0.875rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.announcement:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.prepared {
+  overflow-wrap: anywhere;
+}
+.actions > * {
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .panel,
+  .prepared {
+    padding: 20px;
+  }
+  .actions > *,
+  .bottom > button {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
 }
