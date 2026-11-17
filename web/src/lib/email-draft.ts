@@ -21,7 +21,10 @@ export type EmailDraft = Readonly<{
 }>;
 
 function singleLine(value: string): string {
-  return value.replace(/[\r\n\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return value
+    .replace(/[\r\n\u2028\u2029]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 export function validContactPhone(value: string): boolean {
@@ -41,8 +44,7 @@ export function buildEmailDraft(input: EmailDraftInput): EmailDraft {
   if (input.context) details.push('Serviço: ' + singleLine(input.context));
   if (input.testType?.trim()) details.push('Tipo de ensaio: ' + singleLine(input.testType));
   if (input.samples?.trim()) details.push('Amostras: ' + singleLine(input.samples));
-  if (input.conditions?.trim())
-    details.push('Condições particulares: ' + input.conditions.trim());
+  if (input.conditions?.trim()) details.push('Condições particulares: ' + input.conditions.trim());
 
   const body = [...details, '', 'Mensagem:', input.message.trim() || 'Não informada'].join('\n');
   const to = institution.email;
@@ -50,7 +52,13 @@ export function buildEmailDraft(input: EmailDraftInput): EmailDraft {
     to,
     subject,
     body,
-    href: 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body),
+    href:
+      'mailto:' +
+      to +
+      '?subject=' +
+      encodeURIComponent(subject) +
+      '&body=' +
+      encodeURIComponent(body),
     copyText: 'Para: ' + to + '\nAssunto: ' + subject + '\n\n' + body,
   };
 }
