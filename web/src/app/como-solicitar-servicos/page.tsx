@@ -8,7 +8,7 @@ export default function HowToPage() {
         title: 'Como Solicitar Serviços',
         eyebrow: 'Atendimento a empresas, instituições e pesquisadores',
         introduction:
-          'O processo de prestação de serviços do NTC contempla avaliação da demanda, orçamento, formalização, execução técnica, relatório de resultados e encerramento financeiro, conforme o procedimento encaminhado pelo laboratório.',
+          'O processo de prestação de serviços do NTC contempla avaliação da demanda, orçamento, formalização, execução técnica, relatório de resultados e encerramento financeiro, de acordo com as etapas de atendimento do NTC.',
         sections: [
           {
             title: '1. Contato e proposta',
@@ -25,19 +25,19 @@ export default function HowToPage() {
           {
             title: '2. Formalização',
             paragraphs: [
-              'Após aprovação da proposta, o procedimento interno prevê a emissão de Pedido de Compra direcionado à FUPAI. A fundação recebe a documentação, notifica o NTC e as amostras são encaminhadas quando necessárias. Os detalhes da formalização devem ser confirmados antes do pedido.',
+              'Após aprovação da proposta, a formalização pode envolver a emissão de Pedido de Compra direcionado à FUPAI. A fundação recebe a documentação, notifica o NTC e as amostras são encaminhadas quando necessárias. Os detalhes da formalização devem ser confirmados antes do pedido.',
             ],
           },
           {
             title: '3. Execução e relatório técnico',
             paragraphs: [
-              'O NTC executa as atividades contratadas conforme as instruções aplicáveis, identifica amostras, registra informações relevantes e elabora um relatório técnico de resultados. Eventuais correções são tratadas mediante análise. A documentação fornecida ressalta que o NTC não emite laudos.',
+              'O NTC executa as atividades contratadas conforme as instruções aplicáveis, identifica amostras, registra informações relevantes e elabora um relatório técnico de resultados. Eventuais correções são tratadas mediante análise. O NTC apresenta os resultados em relatórios técnicos e não emite laudos.',
             ],
           },
           {
             title: '4. Faturamento e encerramento',
             paragraphs: [
-              'O procedimento descreve solicitação de nota fiscal à FUPAI, envio ao cliente e pagamento nas condições estabelecidas. Valores, prazos, logística e responsabilidades são determinados no processo de contratação.',
+              'O faturamento inclui solicitação de nota fiscal à FUPAI, envio ao cliente e pagamento nas condições estabelecidas. Valores, prazos, logística e responsabilidades são determinados no processo de contratação.',
             ],
           },
         ],
