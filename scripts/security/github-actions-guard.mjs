@@ -78,12 +78,17 @@ const runningAsScript =
   process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (runningAsScript) {
-  const workflow = resolve(dirname(fileURLToPath(import.meta.url)), '../../.github/workflows/ci.yml');
+  const workflow = resolve(
+    dirname(fileURLToPath(import.meta.url)),
+    '../../.github/workflows/ci.yml',
+  );
   const errors = validateWorkflowSecurity(readFileSync(workflow, 'utf8'));
   if (errors.length) {
     console.error(errors.join('\n'));
     process.exitCode = 1;
   } else {
-    console.log('Actions oficiais fixadas, checkout sem credenciais persistentes e token read-only.');
+    console.log(
+      'Actions oficiais fixadas, checkout sem credenciais persistentes e token read-only.',
+    );
   }
 }
