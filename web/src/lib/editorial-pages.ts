@@ -12,7 +12,6 @@ export type EditorialPage = Readonly<{
   kicker: string;
   intro: string;
   sections: readonly EditorialSection[];
-  source: string;
   action?: { label: string; href: string };
 }>;
 
@@ -52,8 +51,6 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         ],
       },
     ],
-    source:
-      'Site institucional histórico; Política da Qualidade e Política de Imparcialidade (18/10/2026); perfil docente UNIFEI atualizado em 2026.',
     action: { label: 'Conhecer a política da qualidade', href: '/gestao-da-qualidade/' },
   },
   equipamentos: {
@@ -76,8 +73,6 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         ],
       },
     ],
-    source:
-      'Relatório de Monitoramento de Metas, período 20/09/2025 a 20/09/2026, respostas 16–18; inventário histórico do site.',
     action: { label: 'Solicitar avaliação de serviço', href: '/como-solicitar-servicos/' },
   },
   'analise-termica': {
@@ -95,8 +90,6 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
       },
       { title: 'Solicitação', paragraphs: [confirmAvailability] },
     ],
-    source:
-      'Página original “Análise Térmica”; documentação de qualificação de métodos da ISO/IEC 17025 fornecida pelo NTC.',
     action: { label: 'Como solicitar ensaios', href: '/como-solicitar-servicos/' },
   },
   'processamento-e-fabricacao': {
@@ -116,8 +109,6 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         ],
       },
     ],
-    source:
-      'Página original “Processamento e Fabricação”; Relatório de Monitoramento de Metas, respostas 16–18.',
     action: { label: 'Apresentar demanda técnica', href: '/como-solicitar-servicos/' },
   },
   'ensaios-mecanicos': {
@@ -141,8 +132,6 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         ],
       },
     ],
-    source:
-      'Página original “Ensaios Mecânicos”; descrição dos processos de prestação de serviços; Relatório de Monitoramento de Metas.',
     action: { label: 'Entenda o atendimento', href: '/como-solicitar-servicos/' },
   },
   'ensaios-nao-destrutivos': {
@@ -166,8 +155,6 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         ],
       },
     ],
-    source:
-      'Página original “Ensaios Não Destrutivos”; Política da Qualidade; processo técnico de ensaios.',
     action: { label: 'Solicitar orçamento', href: '/como-solicitar-servicos/' },
   },
   'caracterizacao-de-materiais': {
@@ -193,8 +180,6 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         ],
       },
     ],
-    source:
-      'Página original “Caracterização de Materiais”; organização dos documentos e elaboração de relatórios do NTC.',
     action: { label: 'Passo a passo para contratar', href: '/como-solicitar-servicos/' },
   },
   'projeto-de-p-e-d': {
@@ -218,7 +203,6 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         ],
       },
     ],
-    source: 'Página original “P&D”; Relatório de Monitoramento de Metas, projeto APQ00853-25.',
     action: { label: 'Conheça o projeto de modernização', href: '/modernizacao-2026/' },
   },
   projetos: {
@@ -240,7 +224,6 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         ],
       },
     ],
-    source: 'Relatório de Monitoramento de Metas; página original “Projetos”.',
     action: { label: 'Atualizações do projeto', href: '/modernizacao-2026/' },
   },
   parceiros: {
@@ -259,7 +242,6 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         ],
       },
     ],
-    source: 'Página original “Parceiros”; Relatório de Monitoramento de Metas.',
     action: { label: 'Conhecer os projetos', href: '/projetos/' },
   },
   publicacoes: {
@@ -279,8 +261,6 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         ],
       },
     ],
-    source:
-      'Página original “Publicações”; perfis de produção científica da UNIFEI para conferência futura.',
     action: {
       label: 'Consultar perfil de pesquisa da coordenação (UNIFEI)',
       href: 'https://gemec.unifei.edu.br/membro/antonio-carlos-ancelotti-junior/',
@@ -302,7 +282,6 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         ],
       },
     ],
-    source: 'Página original “Cursos” e seis postagens históricas de março de 2017.',
     action: { label: 'Consultar o NTC', href: '/contato/' },
   },
   eventos: {
@@ -317,7 +296,6 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         ],
       },
     ],
-    source: 'Página original “Eventos” e postagens históricas do WordPress.',
     action: { label: 'Consultar notícias', href: '/ultimas-noticias/' },
   },
   'ultimas-noticias': {
@@ -337,8 +315,6 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         ],
       },
     ],
-    source:
-      'Relatório de Monitoramento de Metas, resposta 18 (texto proposto para divulgação); notícias históricas do site.',
     action: { label: 'Ler sobre a modernização', href: '/modernizacao-2026/' },
   },
 };

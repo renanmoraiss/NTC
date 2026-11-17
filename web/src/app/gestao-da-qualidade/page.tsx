@@ -6,14 +6,14 @@ export default function QualityPage() {
     <CuratedPage
       data={{
         title: 'Gestão da Qualidade e Imparcialidade',
-        eyebrow: 'Compromissos institucionais · documentos de 18/10/2026',
+        eyebrow: 'Compromissos institucionais e imparcialidade',
         introduction:
           'O NTC orienta suas atividades laboratoriais por princípios de competência técnica, confiabilidade dos resultados, ética, imparcialidade e proteção de informações de clientes.',
         sections: [
           {
             title: 'Política da Qualidade',
             paragraphs: [
-              'Os compromissos estabelecidos nos documentos institucionais abrangem métodos adequados, equipamentos controlados, pessoal qualificado, rastreabilidade metrológica e melhoria contínua.',
+              'Os compromissos de qualidade do NTC abrangem métodos adequados, equipamentos controlados, pessoal qualificado, rastreabilidade metrológica e melhoria contínua.',
             ],
             items: [
               'Confiabilidade e validade dos resultados.',
@@ -37,12 +37,10 @@ export default function QualityPage() {
           {
             title: 'Adequação normativa e acreditação',
             paragraphs: [
-              'O relatório de acompanhamento de 2026 registra ações de adequação do sistema de gestão aos requisitos da ABNT NBR ISO/IEC 17025:2017 e preparação para a acreditação. Essa informação não equivale à conclusão do processo nem autoriza apresentar o NTC como laboratório acreditado.',
+              'Em 2026, o NTC realizou ações de adequação do sistema de gestão aos requisitos da ABNT NBR ISO/IEC 17025:2017 e de preparação para a acreditação. Essa informação não equivale à conclusão do processo nem autoriza apresentar o NTC como laboratório acreditado.',
             ],
           },
         ],
-        attribution:
-          'NTC–POL–001 Política da Qualidade; NTC–POL–002 Política de Imparcialidade e Confidencialidade, revisão 00 de 18/10/2026; Relatório de Monitoramento de Metas 2025–2026',
         related: [
           { label: 'Como solicitar serviços', href: '/como-solicitar-servicos/' },
           { label: 'Conhecer o NTC', href: '/quem-somos/' },

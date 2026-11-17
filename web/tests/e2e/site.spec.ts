@@ -162,9 +162,18 @@ test('busca local por texto e tipo mantém resultados dentro do site', async ({ 
   await expect(
     page.getByRole('main').getByRole('link', { name: 'Análise Térmica' }),
   ).toHaveAttribute('href', '/analise-termica/');
+  // Aguarda a hidratação, como nos testes da navegação principal: HTML visível não
+  // garante que o Next.js tenha concluído a inicialização dos links interativos.
+  const nav = page.getByRole('navigation', { name: 'Navegação principal' });
+  const hydrationTrigger = nav.getByRole('button', { name: 'Sobre o NTC', exact: true });
+  await hydrationTrigger.click();
+  await expect(hydrationTrigger).toHaveAttribute('aria-expanded', 'true');
+  await hydrationTrigger.click();
+  await expect(hydrationTrigger).toHaveAttribute('aria-expanded', 'false');
+
   const item = page.getByRole('main').getByRole('link', { name: 'Análise Térmica' });
   await item.click();
-  await expect(page).toHaveURL(new URL('/analise-termica/', baseURL!).href);
+  await expect(page).toHaveURL(new URL('/analise-termica/', baseURL!).href, { timeout: 15000 });
   await page.goto('/busca/?q=zzzxxyyconteudoinexistente');
   await expect(page.getByText('Nenhum conteúdo encontrado.')).toBeVisible();
 });
@@ -194,6 +203,28 @@ test('arquivo de autor não atribui indevidamente todas as notícias a uma conta
     '/acervo-historico/',
   );
   await expect(page.getByRole('main').getByRole('article')).toHaveCount(0);
+});
+
+test('páginas institucionais não exibem referências a documentos internos', async ({ request }) => {
+  for (const path of [
+    '/como-solicitar-servicos/',
+    '/gestao-da-qualidade/',
+    '/modernizacao-2026/',
+  ]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    const $ = load(await response.text());
+    const content = $('main').text().replace(/\s+/g, ' ');
+    expect(content, path).not.toMatch(/Base informativa:|Referências:\s/);
+    expect(content, path).not.toContain('documentação fornecida');
+    expect(content, path).not.toContain('relatório de acompanhamento');
+    expect(content, path).not.toMatch(
+      /NTC–POL–00[12]|Organização da Documentação para Credenciamento/,
+    );
+    expect($('main h1').text().length, path).toBeGreaterThan(5);
+    expect($('main section h2').length, path).toBeGreaterThan(0);
+    expect($('main nav[aria-label="Conteúdo relacionado"] a').length, path).toBeGreaterThan(0);
+  }
 });
 
 test('todas as páginas capturadas respondem localmente com título e conteúdo', async ({

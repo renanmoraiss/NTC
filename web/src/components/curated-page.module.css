@@ -38,12 +38,6 @@
 .card li + li {
   margin-top: 12px;
 }
-.attribution {
-  color: var(--muted);
-  line-height: 1.7;
-  margin: 36px 0;
-  font-size: 0.9rem;
-}
 .related {
   border-top: 1px solid var(--line);
   padding-top: 28px;
