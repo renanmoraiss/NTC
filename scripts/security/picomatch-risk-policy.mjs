@@ -28,6 +28,28 @@ export const POLICY = Object.freeze({
     'eslint-import-resolver-typescript',
   ]),
   picomatchVersions: Object.freeze(['2.3.2', '4.0.7']),
+  // Versões e caminhos auditados do lockfile: qualquer mudança exige nova revisão.
+  allowedNodes: Object.freeze({
+    'node_modules/@next/eslint-plugin-next': '16.4.6',
+    'node_modules/@typescript-eslint/eslint-plugin': '8.72.2',
+    'node_modules/@typescript-eslint/parser': '8.72.2',
+    'node_modules/@typescript-eslint/type-utils': '8.72.2',
+    'node_modules/@typescript-eslint/typescript-estree': '8.72.2',
+    'node_modules/@typescript-eslint/utils': '8.72.2',
+    'node_modules/eslint-config-next': '16.4.6',
+    'node_modules/eslint-import-resolver-typescript': '3.10.1',
+    'node_modules/fast-glob': '3.3.1',
+    'node_modules/micromatch': '4.0.8',
+    'node_modules/picomatch': '2.3.2',
+    'node_modules/tinyglobby': '0.2.17',
+    'node_modules/tinyglobby/node_modules/fdir': '6.5.0',
+    'node_modules/tinyglobby/node_modules/picomatch': '4.0.7',
+    'node_modules/typescript-eslint': '8.72.2',
+    'node_modules/vite': '8.3.8',
+    'node_modules/vite/node_modules/picomatch': '4.0.7',
+    'node_modules/vitest': '5.1.0',
+    'node_modules/vitest/node_modules/picomatch': '4.0.7',
+  }),
 });
 
 function validReport(report) {
@@ -37,6 +59,7 @@ function validReport(report) {
     report.auditReportVersion === 2 &&
     report.vulnerabilities !== null &&
     typeof report.vulnerabilities === 'object' &&
+    !Array.isArray(report.vulnerabilities) &&
     report.metadata?.vulnerabilities?.total !== undefined
   );
 }
@@ -58,12 +81,28 @@ export function assessFullAudit(report, lockfile, now = new Date()) {
 
   const vulnerabilities = report.vulnerabilities;
   const names = Object.keys(vulnerabilities);
-  const total = report.metadata.vulnerabilities.total;
+  const totals = report.metadata.vulnerabilities;
+  const total = totals.total;
+  const severities = ['info', 'low', 'moderate', 'high', 'critical'];
+  if (
+    !Number.isInteger(total) ||
+    total < 0 ||
+    severities.some((severity) => !Number.isInteger(totals[severity]) || totals[severity] < 0) ||
+    severities.reduce((sum, severity) => sum + totals[severity], 0) !== total
+  ) {
+    failures.push('Contagens de severidade ausentes ou inconsistentes no npm audit.');
+  }
   if (total !== names.length) {
     failures.push('Total de vulnerabilidades difere dos registros detalhados.');
   }
+  for (const severity of severities) {
+    const count = names.filter((name) => vulnerabilities[name]?.severity === severity).length;
+    if (count !== totals[severity]) {
+      failures.push('Contagem de severidade incompatível: ' + severity);
+    }
+  }
 
-  if (names.length === 0 && total === 0) {
+  if (names.length === 0 && total === 0 && failures.length === 0) {
     return { accepted: true, clean: true, failures: [] };
   }
 
@@ -142,6 +181,10 @@ export function assessFullAudit(report, lockfile, now = new Date()) {
       if (!installed || installed.dev !== true) {
         failures.push('Dependência não exclusivamente dev ou ausente do lockfile: ' + node);
       }
+      const approvedVersion = POLICY.allowedNodes[node];
+      if (!approvedVersion || installed?.version !== approvedVersion) {
+        failures.push('Caminho ou versão não revisados para a exceção: ' + node);
+      }
       if (
         name === 'picomatch' &&
         installed &&
@@ -158,7 +201,13 @@ export function assessFullAudit(report, lockfile, now = new Date()) {
 export function assessProductionAudit(report) {
   if (!validReport(report)) return { safe: false, failures: ['Auditoria de produção inválida.'] };
   const names = Object.keys(report.vulnerabilities);
-  if (names.length || report.metadata.vulnerabilities.total !== 0) {
+  const counts = report.metadata.vulnerabilities;
+  const severities = ['info', 'low', 'moderate', 'high', 'critical'];
+  const validCounts =
+    Number.isInteger(counts.total) &&
+    counts.total >= 0 &&
+    severities.every((severity) => Number.isInteger(counts[severity]) && counts[severity] === 0);
+  if (names.length || !validCounts || counts.total !== 0) {
     return {
       safe: false,
       failures: ['Dependências de produção apresentam vulnerabilidades: ' + names.join(', ')],
