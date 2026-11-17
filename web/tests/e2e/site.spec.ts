@@ -486,7 +486,9 @@ test('rascunho técnico contém os campos preenchidos e permite copiar sem envio
   await expect(page.getByRole('status')).toContainText('Não foi possível copiar automaticamente');
 
   await form.locator('input[name="name"]').fill('Outro nome');
-  await expect(page.getByRole('heading', { name: 'Mensagem preparada — ainda não enviada' })).toHaveCount(0);
+  await expect(
+    page.getByRole('heading', { name: 'Mensagem preparada — ainda não enviada' }),
+  ).toHaveCount(0);
 });
 
 test('contato prepara e-mail local sem depender do serviço anterior', async ({ page }) => {
