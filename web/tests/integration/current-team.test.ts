@@ -5,8 +5,8 @@ import { teamRecords } from '@/lib/records';
 describe('cadastro institucional da equipe atual', () => {
   it('preserva as nove pessoas autorizadas sem duplicidade', () => {
     expect(currentTeam).toHaveLength(9);
-    expect(new Set(currentTeam.map((member) => member.name))).toHaveLength(9);
-    expect(new Set(currentTeam.map((member) => member.email))).toHaveLength(9);
+    expect(new Set(currentTeam.map((member) => member.name)).size).toBe(9);
+    expect(new Set(currentTeam.map((member) => member.email)).size).toBe(9);
     expect(currentTeam.filter((member) => member.linkedin)).toHaveLength(6);
     expect(currentTeam.every((member) => member.lattes)).toBe(true);
   });
