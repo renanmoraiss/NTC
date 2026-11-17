@@ -74,7 +74,8 @@ export default async function HistoricalArchivePage({ searchParams }: Props) {
         </form>
         <section className={styles.results} aria-labelledby="archive-results-title">
           <h2 id="archive-results-title">
-            {posts.length} {posts.length === 1 ? 'publicação encontrada' : 'publicações encontradas'}
+            {posts.length}{' '}
+            {posts.length === 1 ? 'publicação encontrada' : 'publicações encontradas'}
           </h2>
           <ArchiveListing selectedPosts={posts} showPlaceholders />
         </section>
