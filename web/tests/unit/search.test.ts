@@ -28,8 +28,6 @@ describe('busca local do conteúdo capturado', () => {
   it('retorna vazio para consultas sem conteúdo e não inclui URLs de produção', () => {
     expect(searchLocalContent('')).toEqual([]);
     expect(searchLocalContent('zzzxxyyconteudoinexistente')).toEqual([]);
-    expect(searchLocalContent('ntc').every((record) => /^\/(?!\/)/.test(record.href))).toBe(
-      true,
-    );
+    expect(searchLocalContent('ntc').every((record) => /^\/(?!\/)/.test(record.href))).toBe(true);
   });
 });
