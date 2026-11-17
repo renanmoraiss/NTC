@@ -24,9 +24,11 @@ A auditoria do CI continua obrigatória, mas usa `npm run audit:policy`:
 1. Executa `npm audit --json --omit=dev` e **bloqueia qualquer achado de produção**.
 2. Executa `npm audit --json` **sem omitir dependências de desenvolvimento**.
 3. Só permite o **aviso primário exato** `GHSA-fc5q-39xc-vjpf` e sua cadeia de metavulnerabilidades propagadas na lista fixa de **até 16 pacotes**.
-4. Confere a cadeia de referência dos avisos até `picomatch`; rejeita outro advisory, nomes novos, caminhos ausentes no lockfile, instâncias que não sejam exclusivamente `dev: true`, novas versões não revisadas, relatórios incompletos e falhas do registry npm.
+4. Confere a cadeia de referência dos avisos até `picomatch` e uma lista fixa de **19 caminhos/versões de instalação previamente auditados** no lockfile. Rejeita outros advisories, nomes novos, caminhos ou versões alterados (mesmo que continuem `dev: true`), relatórios e contagens de severidade inconsistentes, e falhas do registry npm.
 5. Em **17/12/2026** a exceção expira e bloqueia o CI automaticamente se a vulnerabilidade persistir, exigindo uma nova revisão e decisão explícita.
 6. Quando a dependência corrigida for lançada, a atualização deve remover esta exceção e **restaurar o comando padrão `npm audit --audit-level=high`**. A issue #17 só deve ser encerrada após essa evidência.
+
+**Defesa contra alterações silenciosas:** enquanto a exceção estiver vigente, uma atualização transitiva que troque caminho ou versão de um dos nós afetados deve falhar até que a alteração receba nova revisão técnica, com testes e decisão expressa. O mecanismo também rejeita inconsistências entre a contagem geral e os detalhes por severidade do `npm audit`. Não interpretar a aprovação desse gate como correção do pacote ou garantia de ausência de outras vulnerabilidades.
 
 O script imprime um aviso chamativo sempre que a exceção é aplicada e não usa `--force`, `--legacy-peer-deps`, fork de origem desconhecida, mutação de `node_modules` ou substituição silenciosa do npm audit.
 
