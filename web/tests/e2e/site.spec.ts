@@ -530,17 +530,15 @@ test('rascunho técnico contém os campos preenchidos e permite copiar sem envio
   ).toHaveCount(0);
 });
 
-test('rascunho de e-mail em 320px anuncia estado e mantém botões acessíveis', async ({
-  page,
-}) => {
+test('rascunho de e-mail em 320px anuncia estado e mantém botões acessíveis', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/ensaios-nao-destrutivos/');
   const form = page.getByRole('main').locator('form');
   await form.locator('input[name="name"]').fill('Pessoa Solicitante');
   await form.locator('input[name="email"]').fill('solicitante@example.com');
-  await form.locator('textarea[name="message"]').fill(
-    'Solicito informações sobre ensaios não destrutivos e orçamento.',
-  );
+  await form
+    .locator('textarea[name="message"]')
+    .fill('Solicito informações sobre ensaios não destrutivos e orçamento.');
   await form.getByRole('button', { name: 'Preparar e-mail' }).click();
 
   await expect(page.getByRole('status')).toHaveText(
@@ -556,9 +554,9 @@ test('rascunho de e-mail em 320px anuncia estado e mantém botões acessíveis',
   expect(openBox?.width).toBeGreaterThan(100);
   expect(copyBox?.width).toBeGreaterThan(100);
   expect(Math.abs(openBox!.width - copyBox!.width)).toBeLessThan(2);
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-  ).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
   expect(
     (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())
       .violations,
