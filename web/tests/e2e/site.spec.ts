@@ -413,9 +413,7 @@ test('os sete formulários preservam regras de obrigatoriedade e instruções t�
   }
 });
 
-test('validação de telefone impede rascunho inválido para ensaios mecânicos', async ({
-  page,
-}) => {
+test('validação de telefone impede rascunho inválido para ensaios mecânicos', async ({ page }) => {
   await page.goto('/ensaios-mecanicos/');
   const form = page.getByRole('main').locator('form');
   await form.locator('input[name="name"]').fill('Maria Exemplo');
@@ -424,7 +422,9 @@ test('validação de telefone impede rascunho inválido para ensaios mecânicos'
   await form.locator('textarea[name="message"]').fill('Solicito orçamento para ensaio de tração.');
   await form.getByRole('button', { name: 'Preparar e-mail' }).click();
   await expect(page.getByRole('alert')).toContainText('telefone válido com DDD');
-  await expect(page.getByRole('heading', { name: 'Mensagem preparada — ainda não enviada' })).toHaveCount(0);
+  await expect(
+    page.getByRole('heading', { name: 'Mensagem preparada — ainda não enviada' }),
+  ).toHaveCount(0);
 });
 
 test('rascunho técnico contém os campos preenchidos e permite copiar sem envio', async ({
@@ -443,7 +443,9 @@ test('rascunho técnico contém os campos preenchidos e permite copiar sem envio
   await expect(
     page.getByRole('heading', { name: 'Mensagem preparada — ainda não enviada' }),
   ).toBeVisible();
-  const href = await page.getByRole('link', { name: 'Abrir aplicativo de e-mail' }).getAttribute('href');
+  const href = await page
+    .getByRole('link', { name: 'Abrir aplicativo de e-mail' })
+    .getAttribute('href');
   expect(href?.startsWith('mailto:ntc@ntc.eng.br?')).toBe(true);
   const parsed = new URL(href!);
   expect(parsed.searchParams.get('subject')).toContain('Ensaios Não Destrutivos');
