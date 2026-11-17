@@ -41,8 +41,6 @@ export default function HowToPage() {
             ],
           },
         ],
-        attribution:
-          'Detalhamento Sequencial do Processo de Prestação de Serviços no NTC; Organização da Documentação para Credenciamento, páginas 5–9; Manual de Operações NTC',
         related: [
           { label: 'Entre em contato', href: '/contato/' },
           { label: 'Caracterização de materiais', href: '/caracterizacao-de-materiais/' },
