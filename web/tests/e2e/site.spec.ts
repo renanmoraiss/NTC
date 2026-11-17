@@ -453,9 +453,17 @@ test('validação de telefone impede rascunho inválido para ensaios mecânicos'
   await form.locator('textarea[name="message"]').fill('Solicito orçamento para ensaio de tração.');
   await form.getByRole('button', { name: 'Preparar e-mail' }).click();
   await expect(form.getByRole('alert')).toContainText('telefone válido com DDD');
+  const phone = form.locator('input[name="phone"]');
+  await expect(phone).toBeFocused();
+  await expect(phone).toHaveAttribute('aria-invalid', 'true');
+  await expect(phone).toHaveAttribute('aria-describedby', /contact-phone-error/);
+  await expect(form.locator('#contact-phone-error')).toContainText('telefone válido com DDD');
   await expect(
     page.getByRole('heading', { name: 'Mensagem preparada — ainda não enviada' }),
   ).toHaveCount(0);
+  await phone.fill('(35) 99999-9999');
+  await expect(phone).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(form.getByRole('alert')).toHaveCount(0);
 });
 
 test('rascunho técnico contém os campos preenchidos e permite copiar sem envio', async ({
@@ -520,6 +528,41 @@ test('rascunho técnico contém os campos preenchidos e permite copiar sem envio
   await expect(
     page.getByRole('heading', { name: 'Mensagem preparada — ainda não enviada' }),
   ).toHaveCount(0);
+});
+
+test('rascunho de e-mail em 320px anuncia estado e mantém botões acessíveis', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/ensaios-nao-destrutivos/');
+  const form = page.getByRole('main').locator('form');
+  await form.locator('input[name="name"]').fill('Pessoa Solicitante');
+  await form.locator('input[name="email"]').fill('solicitante@example.com');
+  await form.locator('textarea[name="message"]').fill(
+    'Solicito informações sobre ensaios não destrutivos e orçamento.',
+  );
+  await form.getByRole('button', { name: 'Preparar e-mail' }).click();
+
+  await expect(page.getByRole('status')).toHaveText(
+    'Rascunho preparado; nenhum e-mail foi enviado pelo site.',
+  );
+  const preview = page.getByRole('region', { name: 'Mensagem preparada — ainda não enviada' });
+  const openButton = preview.getByRole('link', { name: 'Abrir aplicativo de e-mail' });
+  const copyButton = preview.getByRole('button', { name: 'Copiar mensagem' });
+  await expect(openButton).toBeVisible();
+  await expect(copyButton).toBeVisible();
+  const openBox = await openButton.boundingBox();
+  const copyBox = await copyButton.boundingBox();
+  expect(openBox?.width).toBeGreaterThan(100);
+  expect(copyBox?.width).toBeGreaterThan(100);
+  expect(Math.abs(openBox!.width - copyBox!.width)).toBeLessThan(2);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+  ).toBe(true);
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())
+      .violations,
+  ).toEqual([]);
 });
 
 test('contato prepara e-mail local sem depender do serviço anterior', async ({ page }) => {
