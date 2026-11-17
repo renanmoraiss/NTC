@@ -421,7 +421,7 @@ test('validação de telefone impede rascunho inválido para ensaios mecânicos'
   await form.locator('input[name="phone"]').fill('12345');
   await form.locator('textarea[name="message"]').fill('Solicito orçamento para ensaio de tração.');
   await form.getByRole('button', { name: 'Preparar e-mail' }).click();
-  await expect(page.getByRole('alert')).toContainText('telefone válido com DDD');
+  await expect(form.getByRole('alert')).toContainText('telefone válido com DDD');
   await expect(
     page.getByRole('heading', { name: 'Mensagem preparada — ainda não enviada' }),
   ).toHaveCount(0);
