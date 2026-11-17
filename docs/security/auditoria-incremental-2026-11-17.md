@@ -23,7 +23,7 @@
 
 1. **Issue #17:** correção oficial do `picomatch`, atualização segura do lockfile e remoção posterior da exceção. Expiração permanece em 17/12/2026.
 2. **PR #16:** continua em Draft, sem autorização de merge. O presente PR não integra seu código de acessibilidade.
-3. **Configurações do repositório:** revisar proteção de `main` em *Settings → Rules → Rulesets* (ou *Branches*, conforme interface), exigindo PR, revisões, checks Linux/Windows e impedindo force-push e exclusão. Verificar disponibilidade das opções conforme o plano do GitHub.
+3. **Configurações do repositório:** revisar proteção de `main` em _Settings → Rules → Rulesets_ (ou _Branches_, conforme interface), exigindo PR, revisões, checks Linux/Windows e impedindo force-push e exclusão. Verificar disponibilidade das opções conforme o plano do GitHub.
 4. **Segurança de produção:** a aprovação do CI não substitui pentest proporcional ao escopo, revisão de infraestrutura, proteção de dados e aceite institucional. O projeto ainda não deve ser publicado.
 5. **Novas integrações:** qualquer backend, upload, CMS dinâmico ou envio de e-mail exige nova análise de abuso, autenticação/autorização, logs sem PII e limites de requisições antes de habilitar dados reais.
 
