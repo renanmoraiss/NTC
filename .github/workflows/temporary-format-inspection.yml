@@ -1,0 +1,19 @@
+name: Temporary PR14 Formatting Inspection
+on:
+  push:
+    branches:
+      - feat/technical-email-forms-2026
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx prettier --write web/src/components/contact-request-form.tsx web/src/lib/email-draft.ts web/tests/e2e/site.spec.ts web/tests/unit/contact-form.test.ts
+      - run: git --no-pager diff -- web/src/components/contact-request-form.tsx web/src/lib/email-draft.ts web/tests/e2e/site.spec.ts web/tests/unit/contact-form.test.ts
