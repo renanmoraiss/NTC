@@ -31,7 +31,8 @@ export default function ArchiveListing({
   selectedPosts?: LocalContentPage[];
 }) {
   const posts =
-    selectedPosts ?? archivePosts(category).filter((post) => showPlaceholders || !isPlaceholder(post));
+    selectedPosts ??
+    archivePosts(category).filter((post) => showPlaceholders || !isPlaceholder(post));
   if (!posts.length) return <p>Nenhuma publicação encontrada nesta categoria.</p>;
   return (
     <div className={styles.archive}>
