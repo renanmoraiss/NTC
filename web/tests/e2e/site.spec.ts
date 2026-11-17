@@ -454,6 +454,39 @@ test('rascunho técnico contém os campos preenchidos e permite copiar sem envio
   expect(parsed.searchParams.get('body')).toContain('Condições particulares: Temperatura ambiente');
   await expect(page.getByLabel('Mensagem para copiar')).toHaveValue(/Maria Exemplo/);
   await expect(page.getByRole('button', { name: 'Copiar mensagem' })).toBeVisible();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (value: string) => {
+          (window as Window & { copiedDraft?: string }).copiedDraft = value;
+        },
+      },
+    });
+  });
+  await page.getByRole('button', { name: 'Copiar mensagem' }).click();
+  await expect(page.getByRole('status')).toContainText('Mensagem copiada');
+  const copied = await page.evaluate(
+    () => (window as Window & { copiedDraft?: string }).copiedDraft,
+  );
+  expect(copied).toContain('Amostras: 10 amostras');
+  expect(copied).toContain('Para: ntc@ntc.eng.br');
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async () => {
+          throw new Error('Permissão negada no teste');
+        },
+      },
+    });
+  });
+  await page.getByRole('button', { name: 'Copiar mensagem' }).click();
+  await expect(page.getByRole('status')).toContainText('Não foi possível copiar automaticamente');
+
+  await form.locator('input[name="name"]').fill('Outro nome');
+  await expect(page.getByRole('heading', { name: 'Mensagem preparada — ainda não enviada' })).toHaveCount(0);
 });
 
 test('contato prepara e-mail local sem depender do serviço anterior', async ({ page }) => {
