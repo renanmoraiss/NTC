@@ -23,7 +23,9 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
-      - run: npm audit --audit-level=high
+      # Auditoria COMPLETA com exceção temporária, estrita e expirável. Nenhum
+      # outro advisory, dependência de produção ou falha do registry é tolerado.
+      - run: npm run audit:policy
       - run: npx playwright install --with-deps chromium
         working-directory: web
       - run: npm run test:e2e
