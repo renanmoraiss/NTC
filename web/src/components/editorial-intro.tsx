@@ -36,9 +36,6 @@ export default function EditorialIntro({ slug }: { slug: string }) {
             {update.action.label} <span aria-hidden="true">→</span>
           </Link>
         ))}
-      <p className={styles.source}>
-        Referências: {update.source} Textos de atualização sujeitos à homologação institucional.
-      </p>
     </section>
   );
 }
