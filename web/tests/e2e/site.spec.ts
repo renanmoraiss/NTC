@@ -127,6 +127,35 @@ test('todos os 83 endereços históricos respondem corretamente no novo site', a
   }
 });
 
+test('notícias históricas têm duas páginas distintas e arquivos inválidos retornam 404', async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  await page.goto('/ultimas-noticias/');
+  const cards = page.getByRole('main').getByRole('article');
+  await expect(cards).toHaveCount(10);
+  const firstPageLinks = await cards.locator('h3 a[href]').evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href')),
+  );
+  await page.getByRole('link', { name: 'Notícias anteriores' }).click();
+  await expect(page).toHaveURL(new URL('/ultimas-noticias/page/2/', baseURL!).href);
+  await expect(cards).toHaveCount(5);
+  const secondPageLinks = await cards.locator('h3 a[href]').evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href')),
+  );
+  expect(new Set([...firstPageLinks, ...secondPageLinks]).size).toBe(15);
+  await page.getByRole('link', { name: 'Notícias mais recentes' }).click();
+  await expect(page).toHaveURL(new URL('/ultimas-noticias/', baseURL!).href);
+  for (const path of [
+    '/ultimas-noticias/page/3/',
+    '/eventos/page/2/',
+    '/cursos/page/2/',
+  ]) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+});
+
 test('todas as páginas capturadas respondem localmente com título e conteúdo', async ({
   request,
 }) => {
