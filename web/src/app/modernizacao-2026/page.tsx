@@ -35,8 +35,6 @@ export default function ModernizationPage() {
             ],
           },
         ],
-        attribution:
-          'Relatório de Monitoramento de Metas, projeto APQ00853-25, período 20/09/2025–20/09/2026, especialmente resposta 18 (resultados previstos para divulgação)',
         related: [
           { label: 'Equipamentos', href: '/equipamentos/' },
           { label: 'Projetos', href: '/projetos/' },
