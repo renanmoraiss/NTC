@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { contactFormProfile } from '@/lib/contact-form-profile';
 import { buildEmailDraft, validContactPhone, type EmailDraft } from '@/lib/email-draft';
 import { institution } from '@/lib/institutional-content';
@@ -20,6 +20,7 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
   const [draft, setDraft] = useState<EmailDraft | null>(null);
   const [error, setError] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
+  const phoneRef = useRef<HTMLInputElement>(null);
 
   function clearPrepared() {
     setDraft(null);
@@ -33,6 +34,7 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
       setError(
         'Informe um telefone válido com DDD (10 ou 11 dígitos, com código do país quando aplicável).',
       );
+      phoneRef.current?.focus();
       return;
     }
 
@@ -128,6 +130,7 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
         <label>
           Telefone {profile.phoneRequired && <span aria-hidden="true">*</span>}
           <input
+            ref={phoneRef}
             name="phone"
             autoComplete="tel"
             type="tel"
@@ -138,7 +141,9 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
             }}
             required={profile.phoneRequired}
             aria-invalid={error ? true : undefined}
-            aria-describedby="contact-phone-help"
+            aria-describedby={
+              error ? "contact-phone-help contact-phone-error" : "contact-phone-help"
+            }
             maxLength={40}
           />
           <small className={styles.help} id="contact-phone-help">
@@ -146,6 +151,11 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
               ? 'Obrigatório para Ensaios Mecânicos; inclua o DDD.'
               : 'Opcional; se informar, inclua o DDD.'}
           </small>
+          {error && (
+            <small className={styles.inlineError} id="contact-phone-error" role="alert">
+              {error}
+            </small>
+          )}
         </label>
         {profile.showSubject && (
           <label>
@@ -217,11 +227,6 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
             maxLength={3500}
           />
         </label>
-        {error && (
-          <p className={styles.validation} role="alert">
-            {error}
-          </p>
-        )}
         <div className={styles.bottom}>
           <p>
             Ao clicar, seu aplicativo de e-mail poderá abrir com a mensagem preenchida.{' '}
@@ -264,9 +269,11 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
               Copiar mensagem
             </button>
           </div>
-          {copyStatus && <p role="status">{copyStatus}</p>}
         </section>
       )}
+      <p className={styles.announcement} role="status">
+        {copyStatus || (draft ? 'Rascunho preparado; nenhum e-mail foi enviado pelo site.' : '')}
+      </p>
     </section>
   );
 }
