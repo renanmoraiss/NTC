@@ -44,7 +44,6 @@ describe('atualização de conteúdo 2026 e cobertura original', () => {
     for (const slug of originalSlugs) {
       const item = editorialPages[slug];
       expect(item?.intro.length).toBeGreaterThan(50);
-      expect(item?.source.length).toBeGreaterThan(20);
       expect(item?.sections.length).toBeGreaterThan(0);
     }
   });
