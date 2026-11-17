@@ -1,10 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  POLICY,
-  assessFullAudit,
-  assessProductionAudit,
-} from './picomatch-risk-policy.mjs';
+import { POLICY, assessFullAudit, assessProductionAudit } from './picomatch-risk-policy.mjs';
 
 const NOW = new Date('2026-11-18T12:00:00Z');
 
