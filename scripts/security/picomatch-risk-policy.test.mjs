@@ -118,3 +118,39 @@ test('bloqueia metadados incompatíveis e cadeias que não apontam para picomatc
 test('rejeita qualquer vulnerabilidade em produção mesmo que a de desenvolvimento seja aceita', () => {
   assert.equal(assessProductionAudit(report()).safe, false);
 });
+
+test('bloqueia relatórios com contagens inconsistentes mesmo quando não há itens detalhados', () => {
+  const clean = report();
+  clean.vulnerabilities = {};
+  clean.metadata.vulnerabilities.high = 1;
+  clean.metadata.vulnerabilities.total = 0;
+  assert.equal(assessFullAudit(clean, lockfile(), NOW).accepted, false);
+  assert.equal(assessProductionAudit(clean).safe, false);
+});
+
+test('bloqueia troca das severidades sem alteração do total geral', () => {
+  const affected = report();
+  affected.metadata.vulnerabilities.high = 1;
+  affected.metadata.vulnerabilities.moderate = 1;
+  assert.equal(assessFullAudit(affected, lockfile(), NOW).accepted, false);
+});
+
+test('bloqueia mudança da versão de uma dependência transitiva autorizada', () => {
+  const lock = lockfile();
+  lock.packages['node_modules/vite'].version = '8.3.9';
+  assert.equal(assessFullAudit(report(), lock, NOW).accepted, false);
+});
+
+test('bloqueia novo caminho de instalação mesmo para pacote e versão dev conhecidos', () => {
+  const affected = report();
+  affected.vulnerabilities.vite.nodes = ['node_modules/custom/node_modules/vite'];
+  const lock = lockfile();
+  lock.packages['node_modules/custom/node_modules/vite'] = { version: '8.3.8', dev: true };
+  assert.equal(assessFullAudit(affected, lock, NOW).accepted, false);
+});
+
+test('bloqueia campos de severidade ausentes na auditoria', () => {
+  const affected = report();
+  delete affected.metadata.vulnerabilities.critical;
+  assert.equal(assessFullAudit(affected, lockfile(), NOW).accepted, false);
+});
