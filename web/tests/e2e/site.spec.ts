@@ -654,3 +654,61 @@ test('capturas para revisão visual sem alegar baseline aprovada', async ({ page
     }
   }
 });
+
+test('equipe atual e membros anteriores permanecem separados e com contatos acessíveis', async ({
+  page,
+}) => {
+  await page.goto('/quem-somos/');
+  const current = page.getByRole('region', { name: 'Equipe atual' });
+  const former = page.getByRole('region', { name: 'Membros anteriores' });
+
+  await expect(current).toBeVisible();
+  await expect(former).toBeVisible();
+  await expect(current.locator('article')).toHaveCount(9);
+  await expect(current.locator('a[href^="mailto:"]')).toHaveCount(9);
+  await expect(current.getByRole('link', { name: /^LinkedIn de / })).toHaveCount(6);
+  await expect(current.getByRole('link', { name: /^Currículo Lattes de / })).toHaveCount(9);
+  await expect(former.locator('a[href^="/dt_team/"]')).toHaveCount(13);
+
+  await expect(current).toContainText('Diego Morais Junqueira');
+  await expect(former).not.toContainText('Diego Morais Junqueira');
+  await expect(
+    current.getByRole('link', { name: 'Ver registro histórico' }),
+  ).toHaveAttribute('href', '/dt_team/diego-morais-junqueira/');
+
+  const linkedin = current.getByRole('link', {
+    name: 'LinkedIn de Gustavo Henrique Maia dos Santos — abre em nova aba',
+  });
+  await expect(linkedin).toHaveAttribute(
+    'href',
+    'https://www.linkedin.com/in/gustavomaiaemt/',
+  );
+  await expect(linkedin).toHaveAttribute('target', '_blank');
+  await expect(linkedin).toHaveAttribute('rel', /noopener noreferrer/);
+
+  const lattes = current.getByRole('link', {
+    name: 'Currículo Lattes de Diego Morais Junqueira — abre em nova aba',
+  });
+  await expect(lattes).toHaveAttribute(
+    'href',
+    'https://lattes.cnpq.br/7336322947145042',
+  );
+  await expect(lattes).toHaveAttribute('rel', /noopener noreferrer/);
+  await expect(
+    current.getByRole('link', { name: 'LinkedIn de Diego Morais Junqueira' }),
+  ).toHaveCount(0);
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  const widths = await current.locator('article').evaluateAll((cards) =>
+    cards.map((card) => card.getBoundingClientRect().width),
+  );
+  expect(widths).toHaveLength(9);
+  expect(widths.every((width) => width > 0 && width <= 320)).toBe(true);
+
+  await page.goto('/dt_team/diego-morais-junqueira/');
+  await expect(page.getByRole('heading', { name: 'Diego Morais Junqueira' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'equipe atual' })).toHaveAttribute(
+    'href',
+    '/quem-somos/#equipe-atual',
+  );
+});
