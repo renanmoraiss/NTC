@@ -207,6 +207,8 @@ test('páginas institucionais não exibem referências a documentos internos', a
     const $ = load(await response.text());
     const content = $('main').text().replace(/\s+/g, ' ');
     expect(content, path).not.toMatch(/Base informativa:|Referências:\s/);
+    expect(content, path).not.toContain('documentação fornecida');
+    expect(content, path).not.toContain('relatório de acompanhamento');
     expect(content, path).not.toMatch(
       /NTC–POL–00[12]|Organização da Documentação para Credenciamento/,
     );
