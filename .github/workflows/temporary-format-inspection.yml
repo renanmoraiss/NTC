@@ -1,0 +1,19 @@
+name: Temporary Prettier Inspection
+on:
+  push:
+    branches:
+      - fix/historical-news-pagination-2026
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx prettier --write web/tests/e2e/site.spec.ts
+      - run: git --no-pager diff -- web/tests/e2e/site.spec.ts
