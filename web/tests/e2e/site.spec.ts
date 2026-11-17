@@ -390,6 +390,129 @@ test('CSP permite hidratação, bloqueia indexação e troca nonce por resposta'
   expect(errors).toEqual([]);
 });
 
+test('os sete formulários preservam regras de obrigatoriedade e instruções técnicas', async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  for (const slug of [
+    'contato',
+    'analise-termica',
+    'processamento-e-fabricacao',
+    'ensaios-mecanicos',
+    'ensaios-nao-destrutivos',
+    'caracterizacao-de-materiais',
+    'projeto-de-p-e-d',
+  ]) {
+    await page.goto('/' + slug + '/');
+    const form = page.getByRole('main').locator('form').first();
+    await expect(form.locator('input[name="name"]')).toHaveAttribute('required', '');
+    await expect(form.locator('input[name="email"]')).toHaveAttribute('required', '');
+    const phone = form.locator('input[name="phone"]');
+    const message = form.locator('textarea[name="message"]');
+    if (slug === 'ensaios-mecanicos') {
+      await expect(phone).toHaveAttribute('required', '');
+    } else {
+      await expect(phone).not.toHaveAttribute('required');
+    }
+    if (slug === 'contato') {
+      await expect(form.locator('input[name="subject"]')).toBeVisible();
+      await expect(message).not.toHaveAttribute('required');
+    } else {
+      await expect(form.locator('input[name="subject"]')).toHaveCount(0);
+      await expect(message).toHaveAttribute('required', '');
+    }
+    if (['ensaios-mecanicos', 'ensaios-nao-destrutivos'].includes(slug)) {
+      await expect(form.locator('input[name="testType"]')).toBeVisible();
+      await expect(form.locator('input[name="samples"]')).toBeVisible();
+      await expect(form.locator('textarea[name="conditions"]')).toBeVisible();
+    } else {
+      await expect(form.locator('input[name="testType"]')).toHaveCount(0);
+    }
+    await expect(form.getByRole('button', { name: 'Preparar e-mail' })).toBeVisible();
+    await expect(
+      page.getByText('O envio só acontece após sua confirmação no e-mail.', { exact: false }),
+    ).toBeVisible();
+  }
+});
+
+test('validação de telefone impede rascunho inválido para ensaios mecânicos', async ({ page }) => {
+  await page.goto('/ensaios-mecanicos/');
+  const form = page.getByRole('main').locator('form');
+  await form.locator('input[name="name"]').fill('Maria Exemplo');
+  await form.locator('input[name="email"]').fill('maria@example.com');
+  await form.locator('input[name="phone"]').fill('12345');
+  await form.locator('textarea[name="message"]').fill('Solicito orçamento para ensaio de tração.');
+  await form.getByRole('button', { name: 'Preparar e-mail' }).click();
+  await expect(form.getByRole('alert')).toContainText('telefone válido com DDD');
+  await expect(
+    page.getByRole('heading', { name: 'Mensagem preparada — ainda não enviada' }),
+  ).toHaveCount(0);
+});
+
+test('rascunho técnico contém os campos preenchidos e permite copiar sem envio', async ({
+  page,
+}) => {
+  await page.goto('/ensaios-nao-destrutivos/');
+  const form = page.getByRole('main').locator('form');
+  await form.locator('input[name="name"]').fill('Maria Exemplo');
+  await form.locator('input[name="email"]').fill('maria@example.com');
+  await form.locator('input[name="phone"]').fill('(35) 99999-9999');
+  await form.locator('input[name="testType"]').fill('Ultrassom');
+  await form.locator('input[name="samples"]').fill('10 amostras');
+  await form.locator('textarea[name="conditions"]').fill('Temperatura ambiente');
+  await form.locator('textarea[name="message"]').fill('Gostaria de solicitar um orçamento.');
+  await form.getByRole('button', { name: 'Preparar e-mail' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Mensagem preparada — ainda não enviada' }),
+  ).toBeVisible();
+  const href = await page
+    .getByRole('link', { name: 'Abrir aplicativo de e-mail' })
+    .getAttribute('href');
+  expect(href?.startsWith('mailto:ntc@ntc.eng.br?')).toBe(true);
+  const parsed = new URL(href!);
+  expect(parsed.searchParams.get('subject')).toContain('Ensaios Não Destrutivos');
+  expect(parsed.searchParams.get('body')).toContain('Amostras: 10 amostras');
+  expect(parsed.searchParams.get('body')).toContain('Tipo de ensaio: Ultrassom');
+  expect(parsed.searchParams.get('body')).toContain('Condições particulares: Temperatura ambiente');
+  await expect(page.getByLabel('Mensagem para copiar')).toHaveValue(/Maria Exemplo/);
+  await expect(page.getByRole('button', { name: 'Copiar mensagem' })).toBeVisible();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (value: string) => {
+          (window as Window & { copiedDraft?: string }).copiedDraft = value;
+        },
+      },
+    });
+  });
+  await page.getByRole('button', { name: 'Copiar mensagem' }).click();
+  await expect(page.getByRole('status')).toContainText('Mensagem copiada');
+  const copied = await page.evaluate(
+    () => (window as Window & { copiedDraft?: string }).copiedDraft,
+  );
+  expect(copied).toContain('Amostras: 10 amostras');
+  expect(copied).toContain('Para: ntc@ntc.eng.br');
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async () => {
+          throw new Error('Permissão negada no teste');
+        },
+      },
+    });
+  });
+  await page.getByRole('button', { name: 'Copiar mensagem' }).click();
+  await expect(page.getByRole('status')).toContainText('Não foi possível copiar automaticamente');
+
+  await form.locator('input[name="name"]').fill('Outro nome');
+  await expect(
+    page.getByRole('heading', { name: 'Mensagem preparada — ainda não enviada' }),
+  ).toHaveCount(0);
+});
+
 test('contato prepara e-mail local sem depender do serviço anterior', async ({ page }) => {
   await page.goto('/contato/');
   await expect(page.getByRole('heading', { name: 'Fale com o NTC' })).toBeVisible();

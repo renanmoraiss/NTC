@@ -235,7 +235,7 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
           </div>
         )}
         {isPage && page.forms.some((form) => form.kind === 'contact') && (
-          <ContactRequestForm subject={`Solicitação de serviços — ${page.title}`} />
+          <ContactRequestForm sourceSlug={page.slug} />
         )}
         <nav className={styles.source} aria-label="Navegação da página">
           <Link className="text-link" href="/">
