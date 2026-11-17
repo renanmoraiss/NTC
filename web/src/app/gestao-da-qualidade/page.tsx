@@ -6,7 +6,7 @@ export default function QualityPage() {
     <CuratedPage
       data={{
         title: 'Gestão da Qualidade e Imparcialidade',
-        eyebrow: 'Compromissos institucionais · documentos de 18/10/2026',
+        eyebrow: 'Compromissos institucionais e imparcialidade',
         introduction:
           'O NTC orienta suas atividades laboratoriais por princípios de competência técnica, confiabilidade dos resultados, ética, imparcialidade e proteção de informações de clientes.',
         sections: [
@@ -41,8 +41,6 @@ export default function QualityPage() {
             ],
           },
         ],
-        attribution:
-          'NTC–POL–001 Política da Qualidade; NTC–POL–002 Política de Imparcialidade e Confidencialidade, revisão 00 de 18/10/2026; Relatório de Monitoramento de Metas 2025–2026',
         related: [
           { label: 'Como solicitar serviços', href: '/como-solicitar-servicos/' },
           { label: 'Conhecer o NTC', href: '/quem-somos/' },
