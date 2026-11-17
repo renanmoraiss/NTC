@@ -18,6 +18,26 @@ export function isPlaceholder(post: LocalContentPage): boolean {
   return post.title === 'Em breve!' && post.categorySlugs.includes('cursos');
 }
 
+
+/**
+ * A listagem histórica de Últimas Notícias contém 15 publicações (10 + 5).
+ * Estes três registros eram exclusivos dos arquivos de eventos e não figuram
+ * na paginação da página original de notícias.
+ */
+const eventOnlyArchiveSlugs = new Set([
+  'sampe-brasil-2016',
+  'alunos-participam-do-22-cbecimat',
+  'mototudent-2016',
+]);
+
+export const NEWS_ARCHIVE_PAGE_SIZE = 10;
+
+export function newsArchivePosts(): LocalContentPage[] {
+  return archivePosts().filter(
+    (post) => !isPlaceholder(post) && !eventOnlyArchiveSlugs.has(post.slug),
+  );
+}
+
 /** Remapeia links capturados para recursos da nova aplicação; não direciona ao WordPress. */
 export function mapOriginalHref(href: string | undefined): string | undefined {
   if (!href || href.startsWith('#')) return href;
