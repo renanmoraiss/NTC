@@ -60,9 +60,23 @@ for (const destination of navigationDestinations.filter(
     const group = navigationGroups.find((item) =>
       item.sections.some((section) => section.items.some((link) => link.href === destination.href)),
     );
-    if (group) await nav.getByRole('button', { name: group.label, exact: true }).click();
-    await nav.getByRole('link', { name: destination.label, exact: true }).click();
-    await expect(page).toHaveURL(new URL(destination.href, baseURL!).href);
+    if (group) {
+      const trigger = nav.getByRole('button', { name: group.label, exact: true });
+      await trigger.click();
+      await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    } else {
+      // Confirma a hidratação React antes de testar a navegação dos links diretos.
+      const trigger = nav.getByRole('button', { name: 'Sobre o NTC', exact: true });
+      await trigger.click();
+      await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+      await trigger.click();
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    }
+    const link = nav.getByRole('link', { name: destination.label, exact: true });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', destination.href);
+    await link.click();
+    await expect(page).toHaveURL(new URL(destination.href, baseURL!).href, { timeout: 15000 });
     if (['/gestao-da-qualidade/', '/como-solicitar-servicos/'].includes(destination.href)) {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     } else {
