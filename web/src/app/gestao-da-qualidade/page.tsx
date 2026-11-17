@@ -13,7 +13,7 @@ export default function QualityPage() {
           {
             title: 'Política da Qualidade',
             paragraphs: [
-              'Os compromissos estabelecidos nos documentos institucionais abrangem métodos adequados, equipamentos controlados, pessoal qualificado, rastreabilidade metrológica e melhoria contínua.',
+              'Os compromissos de qualidade do NTC abrangem métodos adequados, equipamentos controlados, pessoal qualificado, rastreabilidade metrológica e melhoria contínua.',
             ],
             items: [
               'Confiabilidade e validade dos resultados.',
@@ -37,7 +37,7 @@ export default function QualityPage() {
           {
             title: 'Adequação normativa e acreditação',
             paragraphs: [
-              'O relatório de acompanhamento de 2026 registra ações de adequação do sistema de gestão aos requisitos da ABNT NBR ISO/IEC 17025:2017 e preparação para a acreditação. Essa informação não equivale à conclusão do processo nem autoriza apresentar o NTC como laboratório acreditado.',
+              'Em 2026, o NTC realizou ações de adequação do sistema de gestão aos requisitos da ABNT NBR ISO/IEC 17025:2017 e de preparação para a acreditação. Essa informação não equivale à conclusão do processo nem autoriza apresentar o NTC como laboratório acreditado.',
             ],
           },
         ],
