@@ -49,7 +49,11 @@ function validReport(report) {
 export function assessFullAudit(report, lockfile, now = new Date()) {
   const failures = [];
   if (!validReport(report)) {
-    return { accepted: false, clean: false, failures: ['Relatório npm audit ausente ou inválido.'] };
+    return {
+      accepted: false,
+      clean: false,
+      failures: ['Relatório npm audit ausente ou inválido.'],
+    };
   }
 
   const vulnerabilities = report.vulnerabilities;
@@ -91,8 +95,7 @@ export function assessFullAudit(report, lockfile, now = new Date()) {
     visiting.add(name);
     const next = record.via.filter((entry) => typeof entry === 'string');
     const allLeadToRoot =
-      next.length > 0 &&
-      next.every((entry) => vulnerabilities[entry] && visit(entry, visiting));
+      next.length > 0 && next.every((entry) => vulnerabilities[entry] && visit(entry, visiting));
     visiting.delete(name);
     trace.set(name, allLeadToRoot);
     return allLeadToRoot;
