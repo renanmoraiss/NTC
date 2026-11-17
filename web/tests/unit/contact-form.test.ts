@@ -16,9 +16,9 @@ describe('contratos dos sete formulários históricos', () => {
   it('corresponde às seis páginas de formulários técnicos documentadas', () => {
     const technical = inventory.forms.filter((form) => !form.url.endsWith('/contato/'));
     expect(technical).toHaveLength(6);
-    expect(
-      technical.map((form) => new URL(form.url).pathname.split('/')[1]).sort(),
-    ).toEqual(Object.keys(technicalFormProfiles).sort());
+    expect(technical.map((form) => new URL(form.url).pathname.split('/')[1]).sort()).toEqual(
+      Object.keys(technicalFormProfiles).sort(),
+    );
 
     for (const form of technical) {
       const slug = new URL(form.url).pathname.split('/')[1]!;
