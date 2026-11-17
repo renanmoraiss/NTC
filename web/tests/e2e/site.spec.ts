@@ -382,7 +382,15 @@ test('CSP permite hidratação, bloqueia indexação e troca nonce por resposta'
   const response = await page.goto('/');
   expect(response?.headers()['x-robots-tag']).toContain('noindex');
   expect(response?.headers()['x-frame-options']).toBe('DENY');
+  expect(response?.headers()['x-content-type-options']).toBe('nosniff');
+  expect(response?.headers()['referrer-policy']).toBe('strict-origin-when-cross-origin');
+  expect(response?.headers()['permissions-policy']).toContain('camera=()');
+  expect(response?.headers()['cache-control']).toContain('no-store');
   const csp = response?.headers()['content-security-policy'] ?? '';
+  expect(csp).toContain("default-src 'self'");
+  expect(csp).toContain("object-src 'none'");
+  expect(csp).toContain("base-uri 'self'");
+  expect(csp).toContain("frame-ancestors 'none'");
   expect(csp).toContain("'strict-dynamic'");
   expect(csp).toContain("form-action 'self'");
   expect(csp).not.toContain("form-action 'none'");
