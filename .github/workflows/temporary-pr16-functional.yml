@@ -1,0 +1,26 @@
+name: Temporary PR16 Functional Regression (audit still enforced elsewhere)
+on:
+  push:
+    branches:
+      - fix/accessibility-mobile-polish-2026
+permissions:
+  contents: read
+jobs:
+  functional:
+    name: Functional E2E — not a replacement for security audit
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Production-only audit (diagnostic, not a replacement for full audit)
+        run: npm audit --omit=dev --audit-level=high
