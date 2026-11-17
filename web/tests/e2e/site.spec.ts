@@ -147,11 +147,7 @@ test('notícias históricas têm duas páginas distintas e arquivos inválidos r
   expect(new Set([...firstPageLinks, ...secondPageLinks]).size).toBe(15);
   await page.getByRole('link', { name: 'Notícias mais recentes' }).click();
   await expect(page).toHaveURL(new URL('/ultimas-noticias/', baseURL!).href);
-  for (const path of [
-    '/ultimas-noticias/page/3/',
-    '/eventos/page/2/',
-    '/cursos/page/2/',
-  ]) {
+  for (const path of ['/ultimas-noticias/page/3/', '/eventos/page/2/', '/cursos/page/2/']) {
     expect((await request.get(path)).status(), path).toBe(404);
   }
 });
