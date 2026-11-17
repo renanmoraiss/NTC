@@ -30,7 +30,9 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if ((phone.trim() || profile.phoneRequired) && !validContactPhone(phone)) {
-      setError('Informe um telefone válido com DDD (10 ou 11 dígitos, com código do país quando aplicável).');
+      setError(
+        'Informe um telefone válido com DDD (10 ou 11 dígitos, com código do país quando aplicável).',
+      );
       return;
     }
 
@@ -53,7 +55,9 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
     try {
       window.location.assign(prepared.href);
     } catch {
-      setCopyStatus('O aplicativo de e-mail não pôde ser aberto. Utilize a opção de copiar a mensagem abaixo.');
+      setCopyStatus(
+        'O aplicativo de e-mail não pôde ser aberto. Utilize a opção de copiar a mensagem abaixo.',
+      );
     }
   }
 
@@ -62,9 +66,13 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Área de transferência indisponível');
       await navigator.clipboard.writeText(draft.copyText);
-      setCopyStatus('Mensagem copiada. Cole o texto em seu aplicativo de e-mail e envie para o NTC.');
+      setCopyStatus(
+        'Mensagem copiada. Cole o texto em seu aplicativo de e-mail e envie para o NTC.',
+      );
     } catch {
-      setCopyStatus('Não foi possível copiar automaticamente. Selecione o texto abaixo para copiar manualmente.');
+      setCopyStatus(
+        'Não foi possível copiar automaticamente. Selecione o texto abaixo para copiar manualmente.',
+      );
     }
   }
 
@@ -75,13 +83,15 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
         <h2 id="contact-request-title">Fale com o NTC</h2>
         <p>
           {profile.context
-            ? 'Descreva sua solicitação para ' + profile.context + '. Os dados serão preparados para o seu e-mail.'
+            ? 'Descreva sua solicitação para ' +
+              profile.context +
+              '. Os dados serão preparados para o seu e-mail.'
             : 'Descreva sua necessidade de ensaio, fabricação ou pesquisa. Este formulário prepara uma mensagem para o e-mail institucional.'}
         </p>
         {profile.technicalDetails && (
           <p className={styles.instructions} id="technical-form-help">
-            Informe o tipo de ensaio, o tipo e número de amostras e eventuais condições particulares.
-            Os campos técnicos adicionais são opcionais e ajudam a organizar o pedido.
+            Informe o tipo de ensaio, o tipo e número de amostras e eventuais condições
+            particulares. Os campos técnicos adicionais são opcionais e ajudam a organizar o pedido.
           </p>
         )}
       </div>
@@ -132,7 +142,9 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
             maxLength={40}
           />
           <small className={styles.help} id="contact-phone-help">
-            {profile.phoneRequired ? 'Obrigatório para Ensaios Mecânicos; inclua o DDD.' : 'Opcional; se informar, inclua o DDD.'}
+            {profile.phoneRequired
+              ? 'Obrigatório para Ensaios Mecânicos; inclua o DDD.'
+              : 'Opcional; se informar, inclua o DDD.'}
           </small>
         </label>
         {profile.showSubject && (
@@ -214,8 +226,8 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
           <p>
             Ao clicar, seu aplicativo de e-mail poderá abrir com a mensagem preenchida.{' '}
             <strong>O envio só acontece após sua confirmação no e-mail.</strong> O site não recebe
-            nem armazena a solicitação. Caso nenhum aplicativo abra, copie a mensagem preparada.
-            O destinatário será <a href={'mailto:' + institution.email}>{institution.email}</a>.
+            nem armazena a solicitação. Caso nenhum aplicativo abra, copie a mensagem preparada. O
+            destinatário será <a href={'mailto:' + institution.email}>{institution.email}</a>.
           </p>
           <button className="button" type="submit">
             Preparar e-mail <span aria-hidden="true">→</span>
@@ -226,8 +238,8 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
         <section className={styles.prepared} aria-labelledby="prepared-email-title">
           <h3 id="prepared-email-title">Mensagem preparada — ainda não enviada</h3>
           <p>
-            Confirme o envio no seu aplicativo de e-mail. Se ele não abrir, use o link abaixo
-            ou copie os dados para uma mensagem manual.
+            Confirme o envio no seu aplicativo de e-mail. Se ele não abrir, use o link abaixo ou
+            copie os dados para uma mensagem manual.
           </p>
           <p>
             <strong>Para:</strong> {draft.to}
