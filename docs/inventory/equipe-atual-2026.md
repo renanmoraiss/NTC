@@ -1,0 +1,28 @@
+# Equipe atual e registros anteriores — 17/11/2026
+
+## Origem dos dados e autorização
+
+A planilha `Dados Equipe NTC.xlsx`, enviada pelo responsável pela atualização institucional, contém **nove integrantes da equipe atual**. A divulgação dos dados foi explicitamente autorizada. A fonte registra nome completo, e-mail de contato e URLs de Currículo Lattes e, quando disponíveis, LinkedIn.
+
+Os dados públicos da equipe atual estão em `web/src/lib/current-team.ts`, separados dos 14 perfis do arquivo anterior mantidos em `web/src/lib/records.ts`. A planilha original não foi adicionada ao Git, para evitar uma segunda cópia desnecessária dos dados de contato.
+
+## Tratamento aplicado
+
+- **9 integrantes atuais:** todos possuem e-mail e Currículo Lattes; **6 possuem LinkedIn**.
+- URLs sem esquema foram prefixadas com `https://`; os links `http://lattes.cnpq.br` foram normalizados para `https://lattes.cnpq.br`.
+- Parâmetros de rastreamento `utm_*` foram removidos de uma URL do LinkedIn, preservando o endereço do perfil.
+- Links de perfis abrem em nova aba com `noopener noreferrer`; e-mails utilizam `mailto:`.
+- Quando uma pessoa não possui LinkedIn na planilha, nenhum ícone/link fictício é exibido.
+- A planilha não informa cargos, categorias, biografias atuais ou fotos. Nenhuma dessas informações foi inventada.
+- O arquivo anterior permanece com **14 URLs históricas**. Diego Morais Junqueira consta também da lista atual: sua página histórica foi preservada e vinculada ao cartão atual, mas ele não é listado entre os **13 membros anteriores**.
+- Os links históricos continuam acessíveis por suas rotas originais. As páginas antigas documentam informações referentes à data de publicação, sem apresentá-las como biografias atuais.
+
+## Escopo e critérios de aceite
+
+A nova divisão aparece em `/quem-somos/`, em seções distintas **Equipe atual** e **Membros anteriores**. As páginas e categorias históricas continuam disponíveis.
+
+Validar o registro de 9 atuais e 13 anteriores; as URLs de todos os currículos; ausência de links vazios; visibilidade e operação por teclado; comportamento a 320 e 390 px; e regressões do acervo. Os testes automáticos não comprovam que perfis externos ainda respondem a requisições, nem substituem revisão institucional da versão apresentada.
+
+## Manutenção futura
+
+Quando houver alterações de equipe, atualizar a lista vigente somente com informação autorizada e datada. **A ausência de um integrante na nova planilha não autoriza a exclusão de sua página histórica**; registros de acervo permanecem sujeitos à política de preservação.
