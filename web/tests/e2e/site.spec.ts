@@ -196,6 +196,26 @@ test('arquivo de autor não atribui indevidamente todas as notícias a uma conta
   await expect(page.getByRole('main').getByRole('article')).toHaveCount(0);
 });
 
+test('páginas institucionais não exibem referências a documentos internos', async ({
+  request,
+}) => {
+  for (const path of [
+    '/como-solicitar-servicos/',
+    '/gestao-da-qualidade/',
+    '/modernizacao-2026/',
+  ]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    const $ = load(await response.text());
+    const content = $('main').text().replace(/\s+/g, ' ');
+    expect(content, path).not.toMatch(/Base informativa:|Referências:\s/);
+    expect(content, path).not.toMatch(/NTC–POL–00[12]|Organização da Documentação para Credenciamento/);
+    expect($('main h1').text().length, path).toBeGreaterThan(5);
+    expect($('main section h2').length, path).toBeGreaterThan(0);
+    expect($('main nav[aria-label="Conteúdo relacionado"] a').length, path).toBeGreaterThan(0);
+  }
+});
+
 test('todas as páginas capturadas respondem localmente com título e conteúdo', async ({
   request,
 }) => {
