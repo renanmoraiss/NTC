@@ -18,8 +18,7 @@ function publicationDate(value: string): string {
 export default async function SearchPage({ searchParams }: Props) {
   const params = await searchParams;
   const query = typeof params.q === 'string' ? params.q.trim().slice(0, 100) : '';
-  const kind: SearchKind =
-    params.tipo === 'page' || params.tipo === 'post' ? params.tipo : 'all';
+  const kind: SearchKind = params.tipo === 'page' || params.tipo === 'post' ? params.tipo : 'all';
   const results = searchLocalContent(query, kind);
 
   return (
@@ -81,15 +80,16 @@ export default async function SearchPage({ searchParams }: Props) {
               </ul>
             ) : (
               <p>
-                Nenhum conteúdo encontrado. Tente palavras diferentes ou pesquise em todos os
-                tipos de conteúdo.
+                Nenhum conteúdo encontrado. Tente palavras diferentes ou pesquise em todos os tipos
+                de conteúdo.
               </p>
             )}
           </section>
         ) : (
           <p className={styles.guidance}>
             Digite uma palavra ou expressão para consultar o conteúdo local, sem acessar o site
-            antigo. Também é possível <Link href="/acervo-historico/">explorar o acervo histórico</Link>.
+            antigo. Também é possível{' '}
+            <Link href="/acervo-historico/">explorar o acervo histórico</Link>.
           </p>
         )}
       </div>
