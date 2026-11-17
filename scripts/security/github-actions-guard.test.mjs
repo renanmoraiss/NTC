@@ -36,6 +36,9 @@ test('bloqueia checkout que persiste credenciais', () => {
 });
 
 test('bloqueia triggers privilegiados', () => {
-  const changed = workflow.replace('  pull_request:\n', '  pull_request:\n  pull_request_target:\n');
+  const changed = workflow.replace(
+    '  pull_request:\n',
+    '  pull_request:\n  pull_request_target:\n',
+  );
   assert.notDeepEqual(validateWorkflowSecurity(changed), []);
 });
