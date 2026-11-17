@@ -6,7 +6,7 @@ import TechnicalVisual from './technical-visual';
 import ContactRequestForm from './contact-request-form';
 import { TeamDirectory, PartnerDirectory } from './records-directory';
 import ArchiveListing from './archive-listing';
-import { mapOriginalHref } from '@/lib/archive';
+import { mapOriginalHref, NEWS_ARCHIVE_PAGE_SIZE, newsArchivePosts } from '@/lib/archive';
 
 // This is a second boundary after capture: never execute source HTML or spread its attributes.
 const allowedTags = new Set([
@@ -200,7 +200,14 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
                 utilização do software CADWIND em processos de enrolamento filamentar.
               </p>
             </section>
-            <ArchiveListing category="ultimas-noticias" />
+            <ArchiveListing selectedPosts={newsArchivePosts().slice(0, NEWS_ARCHIVE_PAGE_SIZE)} />
+            {newsArchivePosts().length > NEWS_ARCHIVE_PAGE_SIZE && (
+              <nav aria-label="Paginação das notícias">
+                <Link className="text-link" href="/ultimas-noticias/page/2/">
+                  Notícias anteriores →
+                </Link>
+              </nav>
+            )}
           </>
         ) : isPartners ? (
           <PartnerDirectory />

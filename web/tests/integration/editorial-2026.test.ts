@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { editorialPages } from '@/lib/editorial-pages';
-import { archivePosts, isPlaceholder, mapOriginalHref } from '@/lib/archive';
+import {
+  archivePosts,
+  isPlaceholder,
+  mapOriginalHref,
+  NEWS_ARCHIVE_PAGE_SIZE,
+  newsArchivePosts,
+} from '@/lib/archive';
 import { legacyItemExists } from '@/lib/legacy-taxonomies';
 import { navigationDestinations } from '@/lib/navigation';
 
@@ -55,6 +61,31 @@ describe('atualização de conteúdo 2026 e cobertura original', () => {
     expect(archivePosts('eventos')).toHaveLength(4);
     expect(archivePosts('cursos')).toHaveLength(6);
     expect(archivePosts('ultimas-noticias').every((post) => !isPlaceholder(post))).toBe(true);
+  });
+  it('respeita as duas páginas originais de notícias sem duplicar publicações', () => {
+    const posts = newsArchivePosts();
+    expect(NEWS_ARCHIVE_PAGE_SIZE).toBe(10);
+    expect(posts.map((post) => post.slug)).toEqual([
+      'mencao-honrosa-8-congresso-brasileiro-de-carbono-2019',
+      'defesa-de-mestrado-realizada-com-sucesso',
+      'artigo-publicado',
+      'mais-um-artigo-internacional-publicado-pelo-ntc',
+      'o-coordenador-do-ntc-apresenta-trabalho-em-congresso-nos-eua',
+      'pesquisador-do-ntc-desenvolve-poliuretano-a-partir-de-materia-prima-inovadora-e-obtem-titulo-de-mestre-em-engenharia-mecanica',
+      'doutorando-do-ntc-apresenta-trabalho-nos-eua',
+      'pesquisadora-do-ntc-publica-artigo-em-revista-internacional',
+      'novas-instalacaoes-ntc',
+      'modernizacao',
+      'lorem-05',
+      'lorem-03-2',
+      'lorem-01-2',
+      'lorem-02-2',
+      'lorem-04',
+    ]);
+    expect(posts.slice(0, NEWS_ARCHIVE_PAGE_SIZE)).toHaveLength(10);
+    expect(posts.slice(NEWS_ARCHIVE_PAGE_SIZE)).toHaveLength(5);
+    expect(new Set(posts.map((post) => post.slug)).size).toBe(15);
+    expect(archivePosts()).toHaveLength(24);
   });
   it('reconhece todos os 83 endereços declarados no sitemap e os tipos históricos', () => {
     const site = readJson('docs/inventory/sitemaps.json') as { sitemaps: { urls: string[] }[] };
