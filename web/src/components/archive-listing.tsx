@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { archivePosts, isPlaceholder } from '@/lib/archive';
-import { type ContentNode } from '@/data/local-content';
+import { type ContentNode, type LocalContentPage } from '@/data/local-content';
 import styles from './institutional-page.module.css';
 
 function formatDate(value: string): string {
@@ -24,11 +24,14 @@ function imageFromNodes(nodes: ContentNode[]): string | null {
 export default function ArchiveListing({
   category,
   showPlaceholders = false,
+  selectedPosts,
 }: {
   category?: string;
   showPlaceholders?: boolean;
+  selectedPosts?: LocalContentPage[];
 }) {
-  const posts = archivePosts(category).filter((post) => showPlaceholders || !isPlaceholder(post));
+  const posts =
+    selectedPosts ?? archivePosts(category).filter((post) => showPlaceholders || !isPlaceholder(post));
   if (!posts.length) return <p>Nenhuma publicação encontrada nesta categoria.</p>;
   return (
     <div className={styles.archive}>
