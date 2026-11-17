@@ -54,6 +54,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+      - run: npm run audit:policy
       - run: npx playwright install chromium
         working-directory: web
       - run: npm run test:e2e
