@@ -20,12 +20,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:secrets": "node scripts/check-secrets.mjs",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run check:secrets && npm run check:coverage && npm run check:migration && npm run test:audit-policy",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run check:secrets && npm run check:coverage && npm run check:migration && npm run test:audit-policy && npm run test:workflow-security",
     "audit:public": "node scripts/audit-public.mjs",
     "capture:content": "node scripts/capture-local-content.mjs",
     "check:coverage": "node scripts/check-coverage-2026.mjs",
     "check:migration": "node scripts/check-migration.mjs",
     "test:audit-policy": "node --test scripts/security/picomatch-risk-policy.test.mjs",
+    "test:workflow-security": "node --test scripts/security/github-actions-guard.test.mjs && node scripts/security/github-actions-guard.mjs",
     "audit:policy": "node scripts/audit-dependencies.mjs"
   },
   "overrides": {
