@@ -1,5 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import ContactIcon from './contact-icon';
+import {
+  currentTeam,
+  isCurrentTeamMember,
+  type CurrentTeamMember,
+} from '@/lib/current-team';
 import {
   teamRecords,
   partnerRecords,
@@ -9,35 +15,121 @@ import {
 } from '@/lib/records';
 import styles from './records-directory.module.css';
 
-export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador' }) {
-  const people = teamRecords.filter((person) => !category || category === person.category);
+function CurrentMemberCard({ member }: { member: CurrentTeamMember }) {
+  const historicProfile = teamRecords.find((record) => record.name === member.name);
+
   return (
-    <section className={styles.directory} aria-labelledby="titulo-perfis">
-      <div className={styles.sectionTitle}>
-        <span className="eyebrow">Equipe e pesquisadores</span>
-        <h2 id="titulo-perfis">Perfis do NTC</h2>
-        <p>
-          Perfis preservados com base em registros institucionais. Funções e vínculos indicados nas
-          biografias pertencem ao período de sua publicação.
-        </p>
+    <article className={styles.currentProfile}>
+      <div className={styles.memberHeading}>
+        <span className={styles.personIcon} aria-hidden="true">
+          {member.name.slice(0, 1)}
+        </span>
+        <h3>{member.name}</h3>
       </div>
-      <div className={styles.teamGrid}>
-        {people.map((person) => (
-          <Link key={person.slug} className={styles.profile} href={`/dt_team/${person.slug}/`}>
-            <span className={styles.personIcon} aria-hidden="true">
-              {person.name.slice(0, 1)}
-            </span>
-            <span>
-              <strong>{person.name}</strong>
-              <small>
-                {person.category === 'aluno' ? 'Formação e pesquisa' : 'Pesquisa e desenvolvimento'}
-              </small>
-            </span>
-            <span aria-hidden="true">→</span>
-          </Link>
-        ))}
+      <a className={styles.memberEmail} href={`mailto:${member.email}`}>
+        <ContactIcon name="mail" size={18} />
+        <span>{member.email}</span>
+      </a>
+      <div
+        className={styles.memberSocials}
+        role="group"
+        aria-label={`Perfis profissionais e acadêmicos de ${member.name}`}
+      >
+        {member.linkedin && (
+          <a
+            className={styles.memberSocial}
+            href={member.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`LinkedIn de ${member.name} — abre em nova aba`}
+          >
+            <ContactIcon name="linkedin" size={19} />
+            <span>LinkedIn</span>
+          </a>
+        )}
+        <a
+          className={styles.memberSocial}
+          href={member.lattes}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Currículo Lattes de ${member.name} — abre em nova aba`}
+        >
+          <ContactIcon name="lattes" size={19} />
+          <span>Lattes</span>
+        </a>
       </div>
-    </section>
+      {historicProfile && (
+        <Link className={styles.historicProfileLink} href={`/dt_team/${historicProfile.slug}/`}>
+          Ver registro histórico →
+        </Link>
+      )}
+    </article>
+  );
+}
+
+export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador' }) {
+  const previousMembers = teamRecords.filter(
+    (person) => !isCurrentTeamMember(person.name) && (!category || person.category === category),
+  );
+
+  return (
+    <div className={styles.directory}>
+      {!category && (
+        <section className={styles.group} aria-labelledby="titulo-equipe-atual" id="equipe-atual">
+          <div className={styles.sectionTitle}>
+            <span className="eyebrow">Pessoas que fazem parte do NTC</span>
+            <h2 id="titulo-equipe-atual">Equipe atual</h2>
+            <p>
+              Relação vigente disponibilizada pelo NTC. Os contatos e perfis estão apresentados
+              conforme os dados autorizados para divulgação institucional.
+            </p>
+          </div>
+          <div className={styles.currentTeamGrid}>
+            {currentTeam.map((member) => (
+              <CurrentMemberCard key={member.email} member={member} />
+            ))}
+          </div>
+        </section>
+      )}
+      <section
+        className={styles.group}
+        aria-labelledby="titulo-membros-anteriores"
+        id={category ? undefined : 'membros-anteriores'}
+      >
+        <div className={styles.sectionTitle}>
+          <span className="eyebrow">Acervo institucional</span>
+          <h2 id="titulo-membros-anteriores">
+            {category
+              ? category === 'aluno'
+                ? 'Registros anteriores de alunos'
+                : 'Registros anteriores de pesquisadores'
+              : 'Membros anteriores'}
+          </h2>
+          <p>
+            Perfis preservados da versão anterior do site, separados da equipe atual. As
+            informações biográficas descrevem o período em que foram registradas.
+          </p>
+        </div>
+        <div className={styles.teamGrid}>
+          {previousMembers.map((person) => (
+            <Link key={person.slug} className={styles.profile} href={`/dt_team/${person.slug}/`}>
+              <span className={styles.personIcon} aria-hidden="true">
+                {person.name.slice(0, 1)}
+              </span>
+              <span>
+                <strong>{person.name}</strong>
+                <small>
+                  {person.category === 'aluno'
+                    ? 'Registro histórico de aluno'
+                    : 'Registro histórico de pesquisador'}
+                </small>
+              </span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }
 
