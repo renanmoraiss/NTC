@@ -450,7 +450,7 @@ test('rascunho técnico contém os campos preenchidos e permite copiar sem envio
   expect(parsed.searchParams.get('body')).toContain('Amostras: 10 amostras');
   expect(parsed.searchParams.get('body')).toContain('Tipo de ensaio: Ultrassom');
   expect(parsed.searchParams.get('body')).toContain('Condições particulares: Temperatura ambiente');
-  await expect(page.getByLabel('Mensagem para copiar')).toContainText('Maria Exemplo');
+  await expect(page.getByLabel('Mensagem para copiar')).toHaveValue(/Maria Exemplo/);
   await expect(page.getByRole('button', { name: 'Copiar mensagem' })).toBeVisible();
 });
 
