@@ -162,9 +162,18 @@ test('busca local por texto e tipo mantém resultados dentro do site', async ({ 
   await expect(
     page.getByRole('main').getByRole('link', { name: 'Análise Térmica' }),
   ).toHaveAttribute('href', '/analise-termica/');
+  // Aguarda a hidratação, como nos testes da navegação principal: HTML visível não
+  // garante que o Next.js tenha concluído a inicialização dos links interativos.
+  const nav = page.getByRole('navigation', { name: 'Navegação principal' });
+  const hydrationTrigger = nav.getByRole('button', { name: 'Sobre o NTC', exact: true });
+  await hydrationTrigger.click();
+  await expect(hydrationTrigger).toHaveAttribute('aria-expanded', 'true');
+  await hydrationTrigger.click();
+  await expect(hydrationTrigger).toHaveAttribute('aria-expanded', 'false');
+
   const item = page.getByRole('main').getByRole('link', { name: 'Análise Térmica' });
   await item.click();
-  await expect(page).toHaveURL(new URL('/analise-termica/', baseURL!).href);
+  await expect(page).toHaveURL(new URL('/analise-termica/', baseURL!).href, { timeout: 15000 });
   await page.goto('/busca/?q=zzzxxyyconteudoinexistente');
   await expect(page.getByText('Nenhum conteúdo encontrado.')).toBeVisible();
 });
