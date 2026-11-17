@@ -210,6 +210,15 @@ export default function SiteHeader() {
             ))}
             <li>
               <Link
+                href="/busca/"
+                aria-current={pathname === '/busca/' || pathname === '/busca' ? 'page' : undefined}
+                onClick={closeNavigation}
+              >
+                Busca
+              </Link>
+            </li>
+            <li>
+              <Link
                 href="/contato/"
                 className={styles.contact}
                 aria-current={
