@@ -13,13 +13,13 @@ export default function ModernizationPage() {
           {
             title: 'Infraestrutura',
             paragraphs: [
-              'O relatório de acompanhamento registra a aquisição de um centro de usinagem CNC de quatro eixos, já utilizado no laboratório, além de recursos de digitalização, modelagem e suporte ao desenvolvimento de peças e dispositivos.',
+              'As iniciativas de modernização incluem a aquisição de um centro de usinagem CNC de quatro eixos, já utilizado no laboratório, além de recursos de digitalização, modelagem e suporte ao desenvolvimento de peças e dispositivos.',
             ],
           },
           {
             title: 'Qualidade e processos',
             paragraphs: [
-              'A consolidação do laboratório inclui estruturação de políticas, procedimentos operacionais, gestão da qualidade e governança, com referência aos requisitos da ABNT NBR ISO/IEC 17025:2017. O processo de acreditação permanecia em preparação no período relatado.',
+              'A consolidação do laboratório inclui estruturação de políticas, procedimentos operacionais, gestão da qualidade e governança, com referência aos requisitos da ABNT NBR ISO/IEC 17025:2017. Em 2026, o processo de acreditação permanecia em preparação.',
             ],
           },
           {
@@ -31,7 +31,7 @@ export default function ModernizationPage() {
           {
             title: 'Status e disponibilidade',
             paragraphs: [
-              'Esta apresentação resume o acompanhamento de 2025–2026. Dados de funcionamento, equipamento e oferta de serviços devem ser confirmados pela coordenação antes de publicação definitiva.',
+              'Estas informações correspondem às atividades de 2025–2026. Dados de funcionamento, equipamento e oferta de serviços devem ser confirmados pela coordenação antes de publicação definitiva.',
             ],
           },
         ],
