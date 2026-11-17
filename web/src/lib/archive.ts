@@ -18,7 +18,6 @@ export function isPlaceholder(post: LocalContentPage): boolean {
   return post.title === 'Em breve!' && post.categorySlugs.includes('cursos');
 }
 
-
 /**
  * A listagem histórica de Últimas Notícias contém 15 publicações (10 + 5).
  * Estes três registros eram exclusivos dos arquivos de eventos e não figuram
