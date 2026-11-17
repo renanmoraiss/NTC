@@ -152,6 +152,54 @@ test('notícias históricas têm duas páginas distintas e arquivos inválidos r
   }
 });
 
+test('busca local por texto e tipo mantém resultados dentro do site', async ({
+  page,
+  baseURL,
+}) => {
+  await page.goto('/busca/');
+  const form = page.getByRole('search');
+  await form.getByRole('searchbox', { name: 'O que deseja encontrar?' }).fill('analise termica');
+  await form.getByRole('combobox', { name: 'Tipo de conteúdo' }).selectOption('page');
+  await form.getByRole('button', { name: 'Pesquisar' }).click();
+  await expect(page).toHaveURL(/\/busca\/\?q=analise\+termica&tipo=page/);
+  await expect(page.getByRole('main').getByRole('link', { name: 'Análise Térmica' })).toHaveAttribute(
+    'href',
+    '/analise-termica/',
+  );
+  const item = page.getByRole('main').getByRole('link', { name: 'Análise Térmica' });
+  await item.click();
+  await expect(page).toHaveURL(new URL('/analise-termica/', baseURL!).href);
+  await page.goto('/busca/?q=zzzxxyyconteudoinexistente');
+  await expect(page.getByText('Nenhum conteúdo encontrado.')).toBeVisible();
+});
+
+test('acervo histórico filtra por ano e categoria sem apagar publicações', async ({ page }) => {
+  await page.goto('/acervo-historico/');
+  await expect(page.getByRole('heading', { name: '24 publicações encontradas' })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Ano' }).selectOption('2019');
+  await page.getByRole('button', { name: 'Filtrar' }).click();
+  await expect(page.getByRole('heading', { name: '1 publicação encontrada' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('article')).toHaveCount(1);
+  await page.getByRole('combobox', { name: 'Ano' }).selectOption('');
+  await page.getByRole('combobox', { name: 'Categoria' }).selectOption('eventos');
+  await page.getByRole('button', { name: 'Filtrar' }).click();
+  await expect(page.getByRole('heading', { name: '4 publicações encontradas' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('article')).toHaveCount(4);
+});
+
+test('arquivo de autor não atribui indevidamente todas as notícias a uma conta', async ({
+  page,
+}) => {
+  await page.goto('/author/ntc-adm/');
+  await expect(page.getByRole('heading', { name: 'Arquivo editorial histórico' })).toBeVisible();
+  await expect(page.getByText(/não permitem confirmar a autoria/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Consultar todas as publicações' })).toHaveAttribute(
+    'href',
+    '/acervo-historico/',
+  );
+  await expect(page.getByRole('main').getByRole('article')).toHaveCount(0);
+});
+
 test('todas as páginas capturadas respondem localmente com título e conteúdo', async ({
   request,
 }) => {
