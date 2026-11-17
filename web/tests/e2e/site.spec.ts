@@ -152,20 +152,16 @@ test('notícias históricas têm duas páginas distintas e arquivos inválidos r
   }
 });
 
-test('busca local por texto e tipo mantém resultados dentro do site', async ({
-  page,
-  baseURL,
-}) => {
+test('busca local por texto e tipo mantém resultados dentro do site', async ({ page, baseURL }) => {
   await page.goto('/busca/');
   const form = page.getByRole('search');
   await form.getByRole('searchbox', { name: 'O que deseja encontrar?' }).fill('analise termica');
   await form.getByRole('combobox', { name: 'Tipo de conteúdo' }).selectOption('page');
   await form.getByRole('button', { name: 'Pesquisar' }).click();
   await expect(page).toHaveURL(/\/busca\/\?q=analise\+termica&tipo=page/);
-  await expect(page.getByRole('main').getByRole('link', { name: 'Análise Térmica' })).toHaveAttribute(
-    'href',
-    '/analise-termica/',
-  );
+  await expect(
+    page.getByRole('main').getByRole('link', { name: 'Análise Térmica' }),
+  ).toHaveAttribute('href', '/analise-termica/');
   const item = page.getByRole('main').getByRole('link', { name: 'Análise Térmica' });
   await item.click();
   await expect(page).toHaveURL(new URL('/analise-termica/', baseURL!).href);
