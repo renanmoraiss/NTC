@@ -23,6 +23,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Diagnóstico temporário: imprimir a formatação exata do relatório para aplicar no Git.
+      - run: |
+          npx prettier --write docs/security/auditoria-incremental-2026-11-17.md
+          echo BEGIN_SECURITY_REPORT_FORMATTED
+          cat docs/security/auditoria-incremental-2026-11-17.md
+          echo END_SECURITY_REPORT_FORMATTED
       - run: npm run check
       - run: npm run build
       # Auditoria COMPLETA com exceção temporária, estrita e expirável. Nenhum
