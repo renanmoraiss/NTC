@@ -15,7 +15,9 @@ const lockfile = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'
 function runAudit(extraArgs) {
   const npmCli = process.env.npm_execpath;
   const command = npmCli ? process.execPath : process.platform === 'win32' ? 'npm.cmd' : 'npm';
-  const args = npmCli ? [npmCli, 'audit', '--json', ...extraArgs] : ['audit', '--json', ...extraArgs];
+  const args = npmCli
+    ? [npmCli, 'audit', '--json', ...extraArgs]
+    : ['audit', '--json', ...extraArgs];
   const result = spawnSync(command, args, {
     cwd: root,
     encoding: 'utf8',
@@ -60,7 +62,9 @@ try {
   } else {
     console.warn('ATENÇÃO: exceção TEMPORÁRIA de risco, não correção da vulnerabilidade.');
     console.warn('Aviso permitido: ' + POLICY.advisory + ' (ReDoS, somente dependências dev).');
-    console.warn('Total de metavulnerabilidades propagadas: ' + Object.keys(full.vulnerabilities).length);
+    console.warn(
+      'Total de metavulnerabilidades propagadas: ' + Object.keys(full.vulnerabilities).length,
+    );
     console.warn('Validade até: ' + POLICY.expiresAt + '. Após a data, CI BLOQUEIA.');
     console.warn('Issue de rastreamento: https://github.com/renanmoraiss/NTC-Website/issues/17');
     console.warn('Novos avisos, versões ou dependências de produção continuam BLOQUEADOS.');
