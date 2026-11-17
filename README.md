@@ -53,8 +53,11 @@ npm.cmd run check
 npm.cmd run build
 npx.cmd playwright install chromium
 npm.cmd run test:e2e
-npm.cmd audit --audit-level=high
+npm.cmd run audit:policy
+npm.cmd audit --omit=dev --audit-level=high
 ```
+
+Até existir correção oficial para `picomatch`, a auditoria completa padrão (`npm.cmd audit --audit-level=high`) pode falhar com o aviso já conhecido: **não trate esse resultado como erro resolvido**. `npm.cmd run audit:policy` executa a auditoria completa e a auditoria de produção com uma exceção **estrita, somente para dependências de desenvolvimento e com expiração em 17/12/2026**. Novos riscos continuam bloqueando o comando e o CI. Veja [a política e a aprovação registrada](docs/security/picomatch-excecao-temporaria.md) e a [issue #17](https://github.com/renanmoraiss/NTC-Website/issues/17).
 
 O E2E inicia e encerra seu próprio servidor em http://127.0.0.1:3100 a partir do build. Essa porta deve estar livre. Relatório em `web/playwright-report/index.html`; capturas em `artifacts/`. Não são baselines visuais aprovadas. Para visualizar o build manualmente, use `npm.cmd run start` e abra http://127.0.0.1:3000.
 
@@ -81,7 +84,7 @@ LinkedIn foi confirmado pelo responsável pelo projeto. Em 13/11/2026, o respons
 
 ## Versionamento
 
-Remoto confirmado pelo usuário: [renanmoraiss/NTC-Website](https://github.com/renanmoraiss/NTC-Website), verificado como privado e inicialmente vazio. `main` contém a fundação inicial; o desenvolvimento ocorre em `feat/frontend-foundation`. Os primeiros commits foram enviados antes da conclusão da aplicação. O Git usa a conta `renanmoraiss` já cadastrada no Git Credential Manager; a conexão de aplicativo GitHub disponível nesta sessão pertence a outra conta. Nenhum token é incluído nos arquivos ou no remoto.
+Remoto confirmado pelo usuário: [renanmoraiss/NTC-Website](https://github.com/renanmoraiss/NTC-Website), verificado como privado e inicialmente vazio. `main` contém a fundação e as atualizações revisadas por Pull Requests. Em 17/11/2026, o PR #18 de segurança foi integrado sob aceitação temporária de risco, enquanto o PR #16 de acessibilidade permanece em Draft, sem merge. O Git usa a conta `renanmoraiss` já cadastrada no Git Credential Manager; a conexão de aplicativo GitHub disponível nesta sessão pertence a outra conta. Nenhum token é incluído nos arquivos ou no remoto.
 
 GitHub CLI não instalada; o transporte Git e a API autenticada permitem sincronização e PR. Não fazer merge sem aprovação. Não habilitar deploy de produção nesta fase. O sandbox exigiu uma exceção `safe.directory` limitada ao comando e ao caminho deste checkout; nenhuma configuração global foi alterada.
 

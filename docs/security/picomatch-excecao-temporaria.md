@@ -1,6 +1,6 @@
 # Exceção temporária e controlada — picomatch (CVE-2026-112366)
 
-**Estado:** proposta técnica para revisão/aprovação no PR de segurança; **não é correção do pacote vulnerável**.
+**Estado:** exceção temporária **aprovada pelo mantenedor e integrada na `main` em 17/11/2026**, via [PR #18](https://github.com/renanmoraiss/NTC-Website/pull/18). **Não é correção do pacote vulnerável.**
 
 - Identificador único: [GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf), [CVE-2026-112366](https://nvd.nist.gov/vuln/detail/CVE-2026-112366).
 - Data da análise: 17/11/2026. **Expiração obrigatória: 17/12/2026, 00:00 UTC.**
@@ -15,9 +15,9 @@ A auditoria real de **produção** (`npm audit --omit=dev --audit-level=high`) i
 
 **Cenário de ameaça:** um processo Node que compile padrões glob controlados por agente externo poderia sofrer negação de serviço por backtracking na regex. O frontend do NTC é de conteúdo local, sem endpoint público que aceite padrões glob arbitrários, e essas instâncias aparecem como `dev: true` no lockfile; **exposição remota direta não foi identificada neste escopo**. Ainda assim existe risco residual durante builds, lint, testes e automações se passarem a consumir padrões não confiáveis.
 
-## Tratamento temporário proposto
+## Tratamento temporário integrado
 
-Ao aprovar e integrar este PR, o mantenedor estará aceitando **temporariamente**, e **apenas neste contexto**, o risco residual explicitado acima — não declarando a dependência segura.
+O mantenedor aprovou explicitamente, em 17/11/2026, o aceite **temporário** do risco residual descrito acima, limitado a este contexto. A integração do PR #18 não declara a dependência segura e não autoriza deploy.
 
 A auditoria do CI continua obrigatória, mas usa `npm run audit:policy`:
 
@@ -42,6 +42,8 @@ O script imprime um aviso chamativo sempre que a exceção é aplicada e não us
 
 ## Registro de aprovação
 
-**Aprovação pendente do responsável.** O ato de revisar e autorizar o merge do PR de segurança será o registro de aceite temporário do risco; não há autorização implícita para integração ou deploy.
+**Aprovação concedida em 17/11/2026 pelo mantenedor**, restrita ao PR #18 e à aceitação do risco residual até 17/12/2026, 00:00 UTC. A integração foi realizada por squash merge no commit [`be0897b3`](https://github.com/renanmoraiss/NTC-Website/commit/be0897b3590168de9ce734feafa0eea7eb30f8a7). [Validação do commit original](https://github.com/renanmoraiss/NTC-Website/actions/runs/44152780172): Linux e Windows aprovados. A execução pós-merge na `main` pode ser conferida [neste workflow](https://github.com/renanmoraiss/NTC-Website/actions/runs/44164352535).
+
+O aceite está registrado na [issue #17](https://github.com/renanmoraiss/NTC-Website/issues/17), que **permanece aberta** até haver patch oficial e a remoção da exceção. **PR #16 permanece aberto em Draft**, sem autorização de merge. Esta decisão não autoriza produção, reabertura de PRs ou extensão automática da exceção.
 
 Plano de reversão: reverter somente a alteração do workflow para `npm audit --audit-level=high`, remover o script de exceção e seus testes, mantendo a correção de acessibilidade no PR #16 para avaliação separada. O padrão anterior volta a bloquear caso o advisory persista.
