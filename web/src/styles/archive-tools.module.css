@@ -1,0 +1,82 @@
+.filterForm {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.field {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.field label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+.field input,
+.field select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--muted);
+  background: white;
+  color: var(--ink);
+}
+.filterForm button {
+  min-height: 48px;
+}
+.results {
+  margin-top: 48px;
+}
+.results h2 {
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+}
+.resultList {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.resultList li {
+  border-top: 1px solid var(--line);
+  padding-block: 28px;
+}
+.resultList h3 {
+  font-size: 1.3rem;
+  line-height: 1.3;
+  margin: 8px 0;
+}
+.resultList h3 a {
+  color: var(--teal);
+}
+.resultList li > p:last-child {
+  max-width: 80ch;
+  overflow-wrap: anywhere;
+}
+.resultMeta {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.guidance {
+  margin-top: 32px;
+  max-width: 70ch;
+}
+.guidance a {
+  color: var(--teal);
+  font-weight: 700;
+}
+@media (max-width: 600px) {
+  .filterForm {
+    padding: 20px;
+  }
+  .field,
+  .filterForm button {
+    flex-basis: 100%;
+    width: 100%;
+  }
+}
