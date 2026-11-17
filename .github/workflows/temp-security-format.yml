@@ -1,0 +1,19 @@
+name: Temporary PR18 Formatting Inspection
+on:
+  push:
+    branches:
+      - fix/security-audit-timeboxed-policy-2026
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx prettier --write scripts/audit-dependencies.mjs scripts/security/picomatch-risk-policy.mjs scripts/security/picomatch-risk-policy.test.mjs
+      - run: git --no-pager diff -- scripts/audit-dependencies.mjs scripts/security/picomatch-risk-policy.mjs scripts/security/picomatch-risk-policy.test.mjs
