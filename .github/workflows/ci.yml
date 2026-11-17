@@ -36,3 +36,34 @@ jobs:
             web/test-results/
             artifacts/
           retention-days: 14
+
+  windows-e2e:
+    name: Navigation and browser regression (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npx playwright install chromium
+        working-directory: web
+      - run: npm run test:e2e
+      - name: Repetir navegação de Parceiros no Windows
+        run: npx playwright test --grep "aba Parceiros abre" --repeat-each=5
+        working-directory: web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-evidence-windows
+          path: |
+            web/playwright-report/
+            web/test-results/
+            artifacts/
+          retention-days: 14
