@@ -5,11 +5,29 @@ import { mkdir } from 'node:fs/promises';
 import { load } from 'cheerio';
 import { navigationDestinations, navigationGroups } from '../../src/lib/navigation';
 import type { LocalContentPage } from '../../src/data/local-content';
+import { partnerRecords } from '../../src/lib/records';
 
 // Os testes executam no Node.js: ler o snapshot evita importar JSON como módulo ESM.
 const { pages: localContentPages } = JSON.parse(
   readFileSync(new URL('../../src/data/local-content.json', import.meta.url), 'utf8'),
 ) as { pages: LocalContentPage[] };
+
+// Os 83 caminhos são originados do inventário versionado, nunca do site remoto em teste.
+const sitemap = JSON.parse(
+  readFileSync(new URL('../../../docs/inventory/sitemaps.json', import.meta.url), 'utf8'),
+) as { sitemaps: { urls: string[] }[] };
+const historicalPaths = sitemap.sitemaps.flatMap(({ urls }) =>
+  urls.map((url) => new URL(url).pathname),
+);
+
+function expectedHistoricalPath(path: string): string {
+  // A página de teste WordPress é propositalmente redirecionada ao início.
+  if (path === '/880-2/') return '/';
+  // Quatro IDs de logomarcas sem atribuição documental encaminham ao diretório.
+  const logo = /^\/dt_logos\/([^/]+)\/$/.exec(path);
+  if (logo && !partnerRecords.some(({ slug }) => slug === logo[1])) return '/parceiros/';
+  return path;
+}
 
 const representativePaths = [
   '/',
@@ -88,6 +106,26 @@ for (const destination of navigationDestinations.filter(
     );
   });
 }
+
+test('todos os 83 endereços históricos respondem corretamente no novo site', async ({
+  request,
+  baseURL,
+}) => {
+  test.setTimeout(180000);
+  expect(historicalPaths).toHaveLength(83);
+  expect(new Set(historicalPaths).size).toBe(historicalPaths.length);
+
+  for (const originalPath of historicalPaths) {
+    const response = await request.get(originalPath);
+    const finalUrl = new URL(response.url());
+    expect(response.status(), originalPath).toBe(200);
+    expect(finalUrl.origin, originalPath).toBe(new URL(baseURL!).origin);
+    expect(finalUrl.pathname, originalPath).toBe(expectedHistoricalPath(originalPath));
+    const $ = load(await response.text());
+    expect($('main h1').text().trim().length, originalPath).toBeGreaterThan(0);
+    expect($('main').text().trim().length, originalPath).toBeGreaterThan(20);
+  }
+});
 
 test('todas as páginas capturadas respondem localmente com título e conteúdo', async ({
   request,
