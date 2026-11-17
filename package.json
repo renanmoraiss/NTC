@@ -20,7 +20,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:secrets": "node scripts/check-secrets.mjs",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run check:secrets && npm run check:coverage",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run check:secrets && npm run check:coverage && npm run check:migration",
     "audit:public": "node scripts/audit-public.mjs",
     "capture:content": "node scripts/capture-local-content.mjs",
     "check:coverage": "node scripts/check-coverage-2026.mjs",
