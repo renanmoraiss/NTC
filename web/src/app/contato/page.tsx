@@ -62,7 +62,7 @@ export default function ContactPage() {
         </div>
       </section>
       <div className="container">
-        <ContactRequestForm subject="Contato pelo site do NTC" />
+        <ContactRequestForm sourceSlug="contato" />
       </div>
       <section className={`container ${styles.services}`} aria-labelledby="solicitacoes">
         <h2 id="solicitacoes">Solicitações de orçamento</h2>
