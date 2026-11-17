@@ -42,6 +42,8 @@ export default function SiteFooter() {
           <Link href="/quem-somos/">Quem Somos</Link>
           <Link href="/equipamentos/">Equipamentos</Link>
           <Link href="/publicacoes/">Publicações</Link>
+          <Link href="/acervo-historico/">Acervo histórico</Link>
+          <Link href="/busca/">Busca no site</Link>
           <Link href="/parceiros/">Parceiros</Link>
           <Link href="/gestao-da-qualidade/">Gestão da Qualidade</Link>
           <Link href="/como-solicitar-servicos/">Solicitar Serviços</Link>

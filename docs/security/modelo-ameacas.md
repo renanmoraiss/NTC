@@ -43,7 +43,7 @@ Leitura pública da API WordPress não requer credenciais de administração. Au
 
 ## Controles implementados nesta base
 
-`web/src/proxy.ts` gera um nonce novo a cada resposta; o layout força renderização dinâmica. CSP permite scripts com nonce/strict-dynamic, bloqueia objetos, frames e submissões de formulário. `unsafe-eval` é limitado ao modo de desenvolvimento; estilos inline são permitidos para compatibilidade com React/Next Image e não representam uma política estrita de estilos. O E2E validou hidratação, operação do menu e alteração de nonce no build de produção.
+`web/src/proxy.ts` gera um nonce novo a cada resposta; o layout força renderização dinâmica. CSP permite scripts com nonce/strict-dynamic, bloqueia objetos e frames e restringe submissões de formulário à própria origem (`form-action 'self'`). Essa permissão é usada apenas pelos filtros e pela busca via `GET`; nenhum endpoint de envio de solicitações foi habilitado. Formulários de contato continuam preparando `mailto:` no navegador, sem confirmação fictícia de recebimento. `unsafe-eval` é limitado ao modo de desenvolvimento; estilos inline são permitidos para compatibilidade com React/Next Image e não representam uma política estrita de estilos. O E2E validou hidratação, operação do menu e alteração de nonce no build de produção.
 
 Cabeçalhos nosniff, DENY, Referrer-Policy, Permissions-Policy e X-Robots-Tag foram configurados; metadados e robots bloqueiam indexação da prévia. Nenhum HTML remoto é injetado, nenhum dado de formulário é coletado, e não há endpoint de envio local. Imagens são servidas localmente, com remotePatterns vazio. O scanner de padrões de segredos e a auditoria npm integram o CI; suas limitações estão documentadas.
 
