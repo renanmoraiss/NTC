@@ -4,10 +4,10 @@ import { resolve } from 'node:path';
 import { editorialPages } from '@/lib/editorial-pages';
 import {
   archivePosts,
-  mapOriginalHref,
   NEWS_ARCHIVE_PAGE_SIZE,
   newsArchivePosts,
 } from '@/lib/archive';
+import { mapOriginalHref } from '../helpers/legacy-link-map';
 import { legacyItemExists } from '@/lib/legacy-taxonomies';
 import { navigationDestinations } from '@/lib/navigation';
 
