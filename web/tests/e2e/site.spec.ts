@@ -679,6 +679,52 @@ test('conteúdo institucional não expõe mensagens de migração ao visitante',
   }
 });
 
+test('coordenação institucional recupera retrato, formação e contatos verificados', async ({
+  page,
+}) => {
+  await page.goto('/quem-somos/');
+  const coordination = page.getByRole('region', { name: 'Coordenação do NTC' });
+  await expect(coordination).toBeVisible();
+  await expect(
+    coordination.getByRole('heading', { name: 'Antonio Carlos Ancelotti Junior' }),
+  ).toBeVisible();
+  const portrait = coordination.getByRole('img', {
+    name: 'Retrato institucional do Prof. Dr. Antonio Carlos Ancelotti Junior',
+  });
+  await expect(portrait).toBeVisible();
+  await expect(portrait).toHaveAttribute(
+    'src',
+    /07cfc1954448325f99d7\.jpg/,
+  );
+  await expect(coordination.getByText(/Engenheiro Mecânico pela Universidade Federal de Itajubá/)).toBeVisible();
+  await expect(coordination.getByText(/Doutor em Engenharia Aeronáutica e Mecânica pelo ITA/)).toBeVisible();
+  await expect(coordination.getByText(/Embraer \(2001–2011\)/)).toBeVisible();
+  await expect(
+    coordination.getByRole('link', {
+      name: 'Currículo Lattes de Antonio Carlos Ancelotti Junior — abre em nova aba',
+    }),
+  ).toHaveAttribute('href', 'https://lattes.cnpq.br/1216552811518794');
+  await expect(coordination.locator('a[href="mailto:ancelotti@unifei.edu.br"]')).toHaveCount(1);
+});
+
+test('links internos rolam suavemente, respeitando movimento reduzido', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/quem-somos/');
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth');
+  const teamAnchor = page.getByRole('link', { name: 'Conheça a equipe' });
+  await expect(teamAnchor).toHaveAttribute('href', '#equipe-atual');
+  await teamAnchor.click();
+  await expect(page).toHaveURL(/#equipe-atual$/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
+  await page.goto('/');
+  const laboratories = page.getByRole('link', { name: 'Nossos laboratórios' });
+  await expect(laboratories).toHaveAttribute('href', '#laboratorios');
+  await laboratories.click();
+  await expect(page).toHaveURL(/#laboratorios$/);
+});
+
 test('equipe atual e membros anteriores permanecem separados e com contatos acessíveis', async ({
   page,
 }) => {
@@ -705,6 +751,17 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   await expect(current.getByRole('link', { name: /^Currículo Lattes de / })).toHaveCount(9);
   await expect(former.locator('a[href^="/dt_team/"]')).toHaveCount(13);
   await expect(former.locator('a[href^="/dt_team/"], article')).toHaveCount(26);
+  for (const [label, count] of [
+    ['Graduação', 9],
+    ['Mestrado', 3],
+    ['Doutorado', 10],
+    ['Pós-doutorado', 3],
+    ['Outros integrantes', 1],
+  ] as const) {
+    const group = former.getByRole('group', { name: label });
+    await expect(group).toBeVisible();
+    await expect(group.locator(':scope > a, :scope > article')).toHaveCount(count);
+  }
 
   await expect(current).toContainText('Diego Morais Junqueira');
   await expect(former).not.toContainText('Diego Morais Junqueira');
