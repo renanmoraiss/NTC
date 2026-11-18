@@ -10,7 +10,7 @@ import { currentTeam } from '../../src/lib/current-team';
 
 // Os testes executam no Node.js: ler o snapshot evita importar JSON como módulo ESM.
 const { pages: localContentPages } = JSON.parse(
-  readFileSync(new URL('../../src/data/local-content.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../../docs/inventory/wordpress-snapshot.json', import.meta.url), 'utf8'),
 ) as { pages: LocalContentPage[] };
 
 // Os 83 caminhos são originados do inventário versionado, nunca do site remoto em teste.
