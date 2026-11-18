@@ -300,14 +300,15 @@ test('páginas institucionais não exibem referências a documentos internos', a
   }
 });
 
-test('todas as páginas capturadas respondem localmente com título e conteúdo', async ({
+test('todas as páginas publicadas respondem localmente com título e conteúdo', async ({
   request,
 }) => {
   test.setTimeout(60000);
-  expect(localContentPages.length).toBe(38);
-  const removed = new Set<string>(removedCourseSlugs);
+  expect(localContentPages).toHaveLength(32);
+  expect(localContentPages.filter((content) => content.kind === 'page')).toHaveLength(14);
+  expect(localContentPages.filter((content) => content.kind === 'post')).toHaveLength(18);
+  expect(localContentPages.some((content) => removedCourseSlugs.includes(content.slug as typeof removedCourseSlugs[number]))).toBe(false);
   for (const content of localContentPages) {
-    if (removed.has(content.slug)) continue;
     const response = await request.get(content.localPath, { maxRedirects: 0 });
     expect(response.status(), content.localPath).toBe(200);
     const $ = load(await response.text());
