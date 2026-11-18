@@ -200,7 +200,7 @@ function publicationContent(nodes: ContentNode[]): ContentNode[] {
       (child) =>
         child.type === 'element' &&
         child.tag === 'div' &&
-        /^\\s*\\d{1,3}\\.\\s/.test(textOf(child)),
+        /^\s*\d{1,3}\.\s/.test(textOf(child)),
     );
     if (entries.length >= 10) return entries;
 
