@@ -461,7 +461,10 @@
   margin: auto;
 }
 
-.supportingSection > [data-layout='row']:not(:first-child) [data-layout='column'] :is(p, h3, h4, figcaption) {
+.supportingSection
+  > [data-layout='row']:not(:first-child)
+  [data-layout='column']
+  :is(p, h3, h4, figcaption) {
   width: 100%;
   margin: 0;
   color: var(--muted);
@@ -470,7 +473,10 @@
   text-align: center;
 }
 
-.supportingSection > [data-layout='row']:not(:first-child) [data-layout='column'] :is(h3, h4, strong) {
+.supportingSection
+  > [data-layout='row']:not(:first-child)
+  [data-layout='column']
+  :is(h3, h4, strong) {
   color: var(--navy);
   font-weight: 700;
 }

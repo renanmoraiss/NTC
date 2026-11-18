@@ -394,17 +394,15 @@ test('Projetos organiza imagens e Apoio Técnico em cards proporcionais no deskt
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const row = support.locator('[data-layout="row"]').nth(1);
-    const cols = await row.evaluate((element) =>
-      getComputedStyle(element).gridTemplateColumns.split(' ').length,
+    const cols = await row.evaluate(
+      (element) => getComputedStyle(element).gridTemplateColumns.split(' ').length,
     );
     expect(cols, `colunas do Apoio Técnico a ${width}px`).toBe(width <= 980 ? 2 : 4);
     const bounds = await page.evaluate(() => ({
       page: document.documentElement.scrollWidth,
       viewport: document.documentElement.clientWidth,
     }));
-    expect(bounds.page, `overflow horizontal a ${width}px`).toBeLessThanOrEqual(
-      bounds.viewport,
-    );
+    expect(bounds.page, `overflow horizontal a ${width}px`).toBeLessThanOrEqual(bounds.viewport);
   }
 });
 
