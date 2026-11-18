@@ -25,6 +25,23 @@ describe('busca local do conteúdo capturado', () => {
     expect(institutional.every((record) => record.kind === 'page')).toBe(true);
   });
 
+  it('indexa a página institucional atual sem recuperar a lista antiga oculta', () => {
+    expect(searchLocalContent('Thiago de Freitas Silvano', 'page').some(
+      (record) => record.href === '/quem-somos/',
+    )).toBe(true);
+    expect(searchLocalContent('Bruno Antonieto', 'page').some(
+      (record) => record.href === '/quem-somos/',
+    )).toBe(true);
+    expect(searchLocalContent('Undergraduate', 'page').some(
+      (record) => record.href === '/quem-somos/',
+    )).toBe(false);
+    const about = searchLocalContent('quem somos', 'page').find(
+      (record) => record.href === '/quem-somos/',
+    );
+    expect(about?.excerpt).toContain('Quem Somos');
+    expect(about?.excerpt).not.toContain('Faça parte do NTC!');
+  });
+
   it('retorna vazio para consultas sem conteúdo e não inclui URLs de produção', () => {
     expect(searchLocalContent('')).toEqual([]);
     expect(searchLocalContent('zzzxxyyconteudoinexistente')).toEqual([]);
