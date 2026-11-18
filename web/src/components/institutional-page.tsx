@@ -8,7 +8,7 @@ import ContactRequestForm from './contact-request-form';
 import { PartnerDirectory } from './records-directory';
 import AboutPage from './about-page';
 import ArchiveListing from './archive-listing';
-import { mapOriginalHref, NEWS_ARCHIVE_PAGE_SIZE, newsArchivePosts } from '@/lib/archive';
+import { NEWS_ARCHIVE_PAGE_SIZE, newsArchivePosts } from '@/lib/archive';
 import { extractPostArticle } from '@/lib/post-article';
 
 // This is a second boundary after capture: never execute source HTML or spread its attributes.
@@ -113,7 +113,7 @@ function renderNode(node: ContentNode, key: string): ReactNode {
     if (attrs[name]) props[name] = attrs[name];
   }
   if (tag === 'a') {
-    props.href = safeHref(mapOriginalHref(attrs.href));
+    props.href = safeHref(attrs.href);
     if (!props.href)
       return createElement(
         'span',
