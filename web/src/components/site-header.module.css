@@ -91,7 +91,6 @@
   display: none;
 }
 
-.mobileLabelOpen,
 .mobileIconOpen {
   display: none;
 }
@@ -294,12 +293,10 @@
     border-color: var(--teal, #08717b);
   }
 
-  .mobileDetails[open] .mobileLabelClosed,
   .mobileDetails[open] .mobileIconClosed {
     display: none;
   }
 
-  .mobileDetails[open] .mobileLabelOpen,
   .mobileDetails[open] .mobileIconOpen {
     display: inline;
   }
