@@ -147,8 +147,7 @@ export function PartnerDirectory({ category }: { category?: PartnerRecord['categ
           <div className={styles.sectionTitle}>
             <h2>{partnerCategoryNames[group]}</h2>
             <p>
-              Organizações presentes na documentação institucional do núcleo. Esta apresentação não
-              confirma vínculos contratuais atuais.
+              Instituições e organizações relacionadas às atividades, pesquisas e projetos do NTC.
             </p>
           </div>
           <div className={styles.partners}>
