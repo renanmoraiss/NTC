@@ -34,16 +34,16 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
               <p>
                 {isCurrentTeamMember(person.name) ? (
                   <>
-                    Este registro preserva a trajetória histórica de um integrante que também consta
-                    da <Link href="/quem-somos/#equipe-atual">equipe atual</Link>.
+                    Este integrante também faz parte da{' '}
+                    <Link href="/quem-somos/#equipe-atual">equipe atual</Link>.
                   </>
                 ) : (
-                  <>
-                    Informações da atuação registrada à época; o vínculo atual deve ser confirmado
-                    pela coordenação.
-                  </>
+                  'As informações biográficas correspondem ao período de participação no NTC.'
                 )}
               </p>
+              <Link className="text-link" href="/quem-somos/#membros-anteriores">
+                Conheça a equipe do NTC →
+              </Link>
             </div>
             <figure>
               <Image
@@ -55,7 +55,6 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
               />
             </figure>
           </div>
-          <TeamDirectory category={person.category} />
         </div>
       </>
     );
@@ -89,9 +88,8 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
             <div>
               <h2>Organizações e cooperação</h2>
               <p>
-                A logomarca faz parte do conjunto de organizações apresentado pelo NTC. O histórico
-                do vínculo, a autorização para uso da marca e a vigência de parcerias dependem de
-                confirmação institucional.
+                Organização relacionada às atividades e projetos do NTC. Para informações sobre
+                cooperação e parcerias, consulte a equipe do núcleo.
               </p>
               <Link className="text-link" href="/parceiros/">
                 Ver organizações →
