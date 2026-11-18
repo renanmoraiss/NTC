@@ -21,6 +21,15 @@ const historicalPaths = sitemap.sitemaps.flatMap(({ urls }) =>
   urls.map((url) => new URL(url).pathname),
 );
 
+const removedCourseSlugs = [
+  '1267',
+  'em-breve',
+  'em-breve-2',
+  'em-breve-3',
+  'em-breve-4',
+  'em-breve-5',
+] as const;
+
 function expectedHistoricalPath(path: string): string {
   // A página de teste WordPress é propositalmente redirecionada ao início.
   if (path === '/880-2/') return '/';
@@ -192,7 +201,7 @@ test('anúncios de cursos sem conteúdo não são publicados', async ({ page, re
   await expect(page.getByRole('main')).not.toContainText('Em breve!');
   await page.goto('/category/cursos/');
   await expect(page.getByRole('main')).not.toContainText('Em breve!');
-  for (const slug of ['1267', 'em-breve', 'em-breve-2', 'em-breve-3', 'em-breve-4', 'em-breve-5']) {
+  for (const slug of removedCourseSlugs) {
     const response = await request.get(`/${slug}/`, { maxRedirects: 0 });
     expect(response.status(), slug).toBe(308);
     expect(response.headers().location, slug).toBe('/cursos/');
@@ -253,7 +262,7 @@ test('todas as páginas capturadas respondem localmente com título e conteúdo'
 }) => {
   test.setTimeout(60000);
   expect(localContentPages.length).toBe(38);
-  const removed = new Set(['1267', 'em-breve', 'em-breve-2', 'em-breve-3', 'em-breve-4', 'em-breve-5']);
+  const removed = new Set<string>(removedCourseSlugs);
   for (const content of localContentPages) {
     if (removed.has(content.slug)) continue;
     const response = await request.get(content.localPath, { maxRedirects: 0 });
