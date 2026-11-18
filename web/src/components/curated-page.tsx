@@ -8,7 +8,6 @@ export type CuratedPageData = {
   eyebrow: string;
   introduction: string;
   sections: CuratedSection[];
-  related: { label: string; href: string }[];
 };
 
 export default function CuratedPage({ data }: { data: CuratedPageData }) {
@@ -53,13 +52,6 @@ export default function CuratedPage({ data }: { data: CuratedPageData }) {
             </section>
           ))}
         </div>
-        <nav className={styles.related} aria-label="Conteúdo relacionado">
-          {data.related.map((item) => (
-            <Link key={item.href} className="text-link" href={item.href}>
-              {item.label} →
-            </Link>
-          ))}
-        </nav>
       </div>
     </>
   );
