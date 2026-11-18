@@ -123,7 +123,11 @@ test('todos os 83 endereços históricos respondem corretamente no novo site', a
     expect(finalUrl.pathname, originalPath).toBe(expectedHistoricalPath(originalPath));
     const $ = load(await response.text());
     expect($('main h1').text().trim().length, originalPath).toBeGreaterThan(0);
-    expect($('main').text().trim().length, originalPath).toBeGreaterThan(20);
+    const content = $('main').text().replace(/\s+/g, ' ').trim();
+    expect(content.length, originalPath).toBeGreaterThan(20);
+    expect(content, originalPath).not.toMatch(
+      /site anterior|site antigo|site original|versão anterior do site|dados migrados|prévia local/i,
+    );
   }
 });
 
