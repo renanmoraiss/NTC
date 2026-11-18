@@ -41,7 +41,10 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
                   'As informações biográficas correspondem ao período de participação no NTC.'
                 )}
               </p>
-              <Link className="text-link" href="/quem-somos/#membros-anteriores">
+              <Link
+                className="text-link"
+                href={`/quem-somos/#${isCurrentTeamMember(person.name) ? 'equipe-atual' : 'membros-anteriores'}`}
+              >
                 Conheça a equipe do NTC →
               </Link>
             </div>
