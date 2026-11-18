@@ -11,13 +11,6 @@
 .heroCopy {
   padding-block: clamp(56px, 7vw, 106px);
 }
-.backLink {
-  display: inline-block;
-  margin-bottom: 50px;
-  color: #b6d9de;
-  font-size: 0.85rem;
-  font-weight: 700;
-}
 .heroCopy :global(.eyebrow) {
   color: #8ce4e8;
   margin-bottom: 18px;
@@ -249,9 +242,6 @@
   }
   .heroCopy {
     padding-block: 52px 30px;
-  }
-  .backLink {
-    margin-bottom: 28px;
   }
   .heroFigure {
     height: 330px;
