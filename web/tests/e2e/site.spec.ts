@@ -692,12 +692,13 @@ test('coordenação institucional recupera retrato, formação e contatos verifi
     name: 'Retrato institucional do Prof. Dr. Antonio Carlos Ancelotti Junior',
   });
   await expect(portrait).toBeVisible();
-  await expect(portrait).toHaveAttribute(
-    'src',
-    /07cfc1954448325f99d7\.jpg/,
-  );
-  await expect(coordination.getByText(/Engenheiro Mecânico pela Universidade Federal de Itajubá/)).toBeVisible();
-  await expect(coordination.getByText(/Doutor em Engenharia Aeronáutica e Mecânica pelo ITA/)).toBeVisible();
+  await expect(portrait).toHaveAttribute('src', /07cfc1954448325f99d7\.jpg/);
+  await expect(
+    coordination.getByText(/Engenheiro Mecânico pela Universidade Federal de Itajubá/),
+  ).toBeVisible();
+  await expect(
+    coordination.getByText(/Doutor em Engenharia Aeronáutica e Mecânica pelo ITA/),
+  ).toBeVisible();
   await expect(coordination.getByText(/Embraer \(2001–2011\)/)).toBeVisible();
   await expect(
     coordination.getByRole('link', {
@@ -758,7 +759,7 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
     ['Pós-doutorado', 3],
     ['Outros integrantes', 1],
   ] as const) {
-    const group = former.getByRole('group', { name: label });
+    const group = former.getByRole('group', { name: label, exact: true });
     await expect(group).toBeVisible();
     await expect(group.locator(':scope > a, :scope > article')).toHaveCount(count);
   }
