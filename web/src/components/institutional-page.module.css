@@ -509,7 +509,8 @@
 }
 
 @media (max-width: 980px) {
-  .projectsGrid {
+  .projectsGrid,
+  .supportingSection > [data-layout='row']:not(:first-child) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
