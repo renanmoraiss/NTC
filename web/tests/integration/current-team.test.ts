@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { currentTeam, isCurrentTeamMember } from '@/lib/current-team';
 import { teamRecords } from '@/lib/records';
+import { formerTeam } from '@/lib/team-history';
 
 describe('cadastro institucional da equipe atual', () => {
   it('preserva as nove pessoas autorizadas sem duplicidade', () => {
@@ -30,13 +31,22 @@ describe('cadastro institucional da equipe atual', () => {
     }
   });
 
-  it('não classifica integrante vigente como membro anterior', () => {
-    const former = teamRecords.filter((person) => !isCurrentTeamMember(person.name));
-    expect(former).toHaveLength(13);
-    expect(former.every((person) => !isCurrentTeamMember(person.name))).toBe(true);
-    expect(isCurrentTeamMember('Diego Morais Junqueira')).toBe(true);
+  it('unifica todos os integrantes anteriores e preserva páginas individuais', () => {
+    expect(formerTeam).toHaveLength(26);
+    expect(new Set(formerTeam.map((person) => person.name)).size).toBe(formerTeam.length);
+    expect(formerTeam.filter((person) => person.slug)).toHaveLength(13);
+    expect(formerTeam.filter((person) => !person.slug)).toHaveLength(13);
+    expect(formerTeam.every((person) => !isCurrentTeamMember(person.name))).toBe(true);
+    expect(formerTeam.some((person) => person.name === 'Bruno Antonieto')).toBe(true);
+    expect(formerTeam.some((person) => person.name === 'Loïc R. Le Bourlegat')).toBe(true);
+    expect(formerTeam.some((person) => person.name === 'Carlos Brito')).toBe(true);
+    expect(formerTeam.some((person) => person.name === 'Daniel Consoli Silveira')).toBe(true);
+    expect(formerTeam.some((person) => person.name === 'Diego Morais Junqueira')).toBe(false);
     expect(isCurrentTeamMember('DIEGO MORAIS JUNQUEIRA')).toBe(true);
-    expect(former.some((person) => person.name === 'Diego Morais Junqueira')).toBe(false);
+    expect(teamRecords).toHaveLength(14);
+    for (const person of formerTeam) {
+      if (person.slug) expect(teamRecords.some((record) => record.slug === person.slug)).toBe(true);
+    }
     expect(teamRecords.some((person) => person.slug === 'diego-morais-junqueira')).toBe(true);
   });
 });
