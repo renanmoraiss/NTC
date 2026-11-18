@@ -41,11 +41,6 @@ export default function HowToPage() {
             ],
           },
         ],
-        related: [
-          { label: 'Entre em contato', href: '/contato/' },
-          { label: 'Caracterização de materiais', href: '/caracterizacao-de-materiais/' },
-          { label: 'Gestão da qualidade', href: '/gestao-da-qualidade/' },
-        ],
       }}
     />
   );
