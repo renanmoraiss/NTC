@@ -228,7 +228,7 @@ test('Projetos e Publicações preservam os conteúdos', async ({ page }) => {
   await expect(projects.getByRole('article')).toHaveCount(6);
   await expect(projects.locator('img')).toHaveCount(6);
   await expect(projects.getByRole('heading', { name: 'Petróleo e Gás' })).toBeVisible();
-  await expect(projects.getByRole('heading', { name: 'Aeronáutica' })).toBeVisible();
+  await expect(projects.getByRole('heading', { name: 'Aeronáutica', exact: true })).toBeVisible();
 
   await page.goto('/publicacoes/');
   const bibliography = page.getByRole('region', { name: 'Acervo bibliográfico' });
