@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { localContentPages, type ContentNode } from '@/data/local-content';
-import { extractPostArticle } from '@/lib/post-article';
+import { extractPostArticle, postExcerpt } from '@/lib/post-article';
 
 function readableText(nodes: ContentNode[]): string {
   return nodes
@@ -28,6 +28,23 @@ describe('apresentação editorial das publicações históricas', () => {
         /(?:Deixe um comentário|Cancelar resposta|Related Posts|Navegação de post:)/,
       );
     }
+  });
+
+  it('gera resumos curtos a partir do acervo sem inventar autoria ou comentários', () => {
+    const posts = localContentPages.filter((page) => page.kind === 'post');
+    for (const post of posts) {
+      const excerpt = postExcerpt(post);
+      expect(excerpt.length, post.slug).toBeGreaterThan(30);
+      expect(excerpt.length, post.slug).toBeLessThanOrEqual(161);
+      expect(excerpt, post.slug).not.toMatch(
+        /(?:Categories:|Category:|Deixe um comentário|Related Posts|Navegação de post:)/,
+      );
+    }
+    const photoOnly = posts.find(
+      (page) => page.slug === 'mencao-honrosa-8-congresso-brasileiro-de-carbono-2019',
+    );
+    expect(photoOnly).toBeDefined();
+    expect(postExcerpt(photoOnly!)).toContain('Registro fotográfico preservado');
   });
 
   it('não aplica o extrator a páginas institucionais', () => {
