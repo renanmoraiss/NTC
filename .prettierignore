@@ -8,5 +8,6 @@ artifacts
 .local
 .codex
 web/tests/fixtures/*.json
+web/src/data/site-content.json
 web/public
 web/next-env.d.ts
