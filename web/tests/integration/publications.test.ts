@@ -43,12 +43,12 @@ describe('normalização das publicações institucionais', () => {
   });
 
   it('mantém os dados originais dos trabalhos e links Lattes dos autores', () => {
-    expect(publications[0].title).toBe(
+    expect(publications.at(0)?.title).toBe(
       'Heat Treatment and Lubrication Analysis of the Surface Integrity of Cold Extruded Metals',
     );
-    expect(publications[0].year).toBe(2019);
-    expect(publications[43].year).toBe(2007);
-    expect(publications[43].title).toContain('Redes neurais artificiais aplicadas');
+    expect(publications.at(0)?.year).toBe(2019);
+    expect(publications.at(-1)?.year).toBe(2007);
+    expect(publications.at(-1)?.title).toContain('Redes neurais artificiais aplicadas');
     const profiles = publications.flatMap((item) =>
       item.authors.flatMap((author) => (author.lattes ? [author.lattes] : [])),
     );
