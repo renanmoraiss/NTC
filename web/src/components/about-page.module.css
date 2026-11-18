@@ -273,3 +273,18 @@
     gap: 16px;
   }
 }
+
+.principle {
+  padding: clamp(23px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--teal);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 26px #0b1c2c09;
+}
+.coordinatorCard {
+  border-radius: 12px;
+}
+.heroFigure {
+  border-radius: 11px;
+}
