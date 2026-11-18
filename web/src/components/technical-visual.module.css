@@ -28,7 +28,7 @@
   font-weight: 600;
 }
 
-/* A capa de Parceiros usa ilustração vetorial local, centralizada e sem pixels ampliados. */
+/* A capa de Parceiros preserva enquadramento centralizado e altura reduzida. */
 .partnersFrame {
   height: clamp(230px, 28vw, 340px);
   border: 1px solid #b9d7dc;
