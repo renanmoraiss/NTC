@@ -31,7 +31,7 @@ export default function ModernizationPage() {
           {
             title: 'Status e disponibilidade',
             paragraphs: [
-              'Estas informações correspondem às atividades de 2025–2026. Dados de funcionamento, equipamento e oferta de serviços devem ser confirmados pela coordenação antes de publicação definitiva.',
+              'As informações apresentadas referem-se às atividades de 2025–2026. Para dados atualizados sobre funcionamento, equipamentos e serviços, consulte a equipe do NTC.',
             ],
           },
         ],
