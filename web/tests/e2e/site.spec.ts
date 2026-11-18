@@ -689,13 +689,16 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   await expect(current).toBeVisible();
   await expect(former).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Equipe Atual', exact: true })).toHaveCount(1);
-  await expect(page.getByRole('heading', { name: 'Membros Anteriores', exact: true })).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'Membros Anteriores', exact: true })).toHaveCount(
+    1,
+  );
   await expect(page.getByRole('heading', { name: /Nossa Equipe/i })).toHaveCount(0);
   await expect(page.getByText('Undergraduate', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Faça parte do NTC' })).toBeVisible();
-  await expect(
-    page.getByRole('link', { name: 'Entre em contato', exact: false }),
-  ).toHaveAttribute('href', '/contato/');
+  await expect(page.getByRole('link', { name: 'Entre em contato', exact: false })).toHaveAttribute(
+    'href',
+    '/contato/',
+  );
   await expect(current.locator('article')).toHaveCount(9);
   await expect(current.locator('a[href^="mailto:"]')).toHaveCount(9);
   await expect(current.getByRole('link', { name: /^LinkedIn de / })).toHaveCount(6);
