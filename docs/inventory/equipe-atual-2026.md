@@ -34,3 +34,37 @@ A página Quem Somos apresenta uma seção própria para a **Coordenação do NT
 A seção **Membros Anteriores** preserva os agrupamentos da relação nominal institucional: Graduação (9), Mestrado (3), Doutorado (10) e Pós-doutorado (3). Um perfil individual não classificado naquela relação aparece em Outros integrantes (1), sem categoria presumida. As informações biográficas individuais disponíveis são exibidas como resumos nos cartões, preservando seus links e a contagem de **26 pessoas distintas**.
 
 As âncoras internas da página e da Home utilizam navegação nativa com `scroll-behavior: smooth` no documento. A preferência `prefers-reduced-motion: reduce` mantém o deslocamento imediato sem animações.
+
+## Fotografias oficiais e perfis individuais — 18/11/2026
+
+Foram fornecidas e autorizadas nove fotografias pessoais nomeadas para divulgação no site.
+As imagens foram convertidas para WebP (máximo 460 px em cada dimensão), mantendo a
+proporção original e sem alterações de identidade, e registradas em
+`web/public/images/team/current/`. Cada integrante tem uma referência explícita
+no cadastro `current-team.ts`, com a mesma foto no card e na respectiva página
+`/equipe/<slug>/`. A substituição de `Felipe_Silva.png` (arquivo inválido para
+publicação) utilizou exclusivamente `Felipe_S.png`, reenviado pelo responsável.
+
+| Integrante | Fotografia autorizada |
+| --- | --- |
+| Antonio Carlos Ancelotti Junior | `Carlos_Ancelotti.png` |
+| Thiago de Freitas Silvano | `Thiago_DeFreitas.png` |
+| Diego Morais Junqueira | `Diego_Morais.png` |
+| Gustavo Henrique Maia dos Santos | `Gustavo_Henrique.png` |
+| Kleber Roberto da Silva Santos | `Kleber_Santos.png` |
+| Eduardo Ribeiro Ancelotti | `Eduardo_Ribeiro.png` |
+| Felipe Eduardo Ribeiro Silva | `Felipe_S.png` |
+| Renan de Souza Stockler Morais | `Renan_Morais.png` |
+| José Claudio Isaias | `Jose_Claudio.png` |
+
+A foto institucional da coordenação em `/quem-somos/` usa o mesmo retrato novo de
+Antonio Carlos Ancelotti Junior. Sua foto antiga não é mais apresentada na seção.
+A página histórica de Diego também exibe sua foto atual, preservando o conteúdo e a URL.
+Os ex-integrantes sem fotografia autorizada continuam com avatar neutro de inicial.
+
+**Ordem vigente da equipe atual:** Antonio, Thiago e, na sequência anterior,
+Diego, Gustavo, Kleber, Eduardo, Felipe, Renan e José Claudio.
+
+Não foram inventados cargos, qualificações ou biografias para os demais integrantes.
+As nove páginas institucionais permitem consultar seus contatos e perfis profissionais
+e acadêmicos autorizados; informações históricas continuam disponíveis separadamente.
