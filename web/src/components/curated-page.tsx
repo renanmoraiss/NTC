@@ -8,6 +8,7 @@ export type CuratedPageData = {
   eyebrow: string;
   introduction: string;
   sections: CuratedSection[];
+  presentation?: 'steps' | 'principles' | 'programme';
 };
 
 export default function CuratedPage({ data }: { data: CuratedPageData }) {
@@ -33,12 +34,21 @@ export default function CuratedPage({ data }: { data: CuratedPageData }) {
         />
       </div>
       <div className={`container ${styles.main}`}>
-        <span className="eyebrow">{data.eyebrow}</span>
-        <p className={styles.lede}>{data.introduction}</p>
-        <div className={styles.grid}>
-          {data.sections.map((part) => (
+        <div className={styles.introPanel}>
+          <span className="eyebrow">{data.eyebrow}</span>
+          <p className={styles.lede}>{data.introduction}</p>
+        </div>
+        <div className={styles.grid} data-presentation={data.presentation ?? 'principles'}>
+          {data.sections.map((part, index) => (
             <section className={styles.card} key={part.title}>
-              <h2>{part.title}</h2>
+              <span className={styles.cardNumber} aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <h2>
+                {data.presentation === 'steps'
+                  ? part.title.replace(/^\d+\.\s*/, '')
+                  : part.title}
+              </h2>
               {part.paragraphs?.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
