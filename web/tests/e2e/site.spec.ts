@@ -1123,7 +1123,7 @@ test('modelos representativos mantêm leitura móvel sem rolagem horizontal', as
 test('capa original do congresso exibe enquadramento completo nas notícias', async ({
   page,
 }) => {
-  const original = '/images/content/4fbc3779a94f6120d238.png';
+  const original = /4fbc3779a94f6120d238\.png/;
   await page.goto('/ultimas-noticias/');
   const card = page
     .locator('article[class*="newsCard"]')
@@ -1134,6 +1134,7 @@ test('capa original do congresso exibe enquadramento completo nas notícias', as
 
   await card.getByRole('link', {
     name: 'O Coordenador do NTC apresenta trabalho em Congresso nos EUA',
+    exact: true,
   }).click();
   await expect(page).toHaveURL(/o-coordenador-do-ntc-apresenta-trabalho-em-congresso-nos-eua/);
   const articleImage = page.locator('article[class*="postArticle"] img').first();
