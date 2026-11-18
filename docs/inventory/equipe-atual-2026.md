@@ -26,3 +26,11 @@ Validar o registro de 9 atuais e 26 anteriores; as URLs de todos os currículos;
 ## Manutenção futura
 
 Quando houver alterações de equipe, atualizar a lista vigente somente com informação autorizada e datada. **A ausência de um integrante na nova planilha não autoriza a exclusão de sua página histórica**; registros de acervo permanecem sujeitos à política de preservação.
+
+## Apresentação institucional — coordenação e grupos de integrantes
+
+A página Quem Somos apresenta uma seção própria para a **Coordenação do NTC**, além das duas únicas seções de pessoas (**Equipe Atual** e **Membros Anteriores**). Foram utilizados o retrato institucional `/images/content/07cfc1954448325f99d7.jpg` e as seis informações de formação e experiência registradas no conteúdo institucional preservado: formação na UNIFEI e no ITA, atuação na Embraer de 2001 a 2011 e atividades acadêmicas na UNIFEI. O contato eletrônico e os links de perfis do coordenador vêm da planilha da equipe vigente.
+
+A seção **Membros Anteriores** preserva os agrupamentos da relação nominal institucional: Graduação (9), Mestrado (3), Doutorado (10) e Pós-doutorado (3). Um perfil individual não classificado naquela relação aparece em Outros integrantes (1), sem categoria presumida. As informações biográficas individuais disponíveis são exibidas como resumos nos cartões, preservando seus links e a contagem de **26 pessoas distintas**.
+
+As âncoras internas da página e da Home utilizam navegação nativa com `scroll-behavior: smooth` no documento. A preferência `prefers-reduced-motion: reduce` mantém o deslocamento imediato sem animações.
