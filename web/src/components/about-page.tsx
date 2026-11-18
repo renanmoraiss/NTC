@@ -124,7 +124,7 @@ export default function AboutPage() {
         <div className={styles.coordinatorCard}>
           <div className={styles.coordinatorPortrait}>
             <Image
-              src="/images/content/07cfc1954448325f99d7.jpg"
+              src={coordinator.photo}
               alt="Retrato institucional do Prof. Dr. Antonio Carlos Ancelotti Junior"
               width={280}
               height={280}
