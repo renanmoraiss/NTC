@@ -23,18 +23,23 @@
 }
 .profile {
   display: flex;
-  gap: 18px;
-  align-items: center;
-  background: var(--paper);
-  min-height: 100px;
-  padding: 16px;
+  gap: 16px;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 118px;
+  padding: 20px;
+  background: #fff;
   color: var(--navy);
   text-decoration: none;
-  border-left: 3px solid var(--teal);
+  border: 1px solid var(--line);
+  border-top: 2px solid #8cb9bd;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
-.profile:hover,
+.profile[href]:hover,
+.profile[href]:focus-visible,
 .partner[href]:hover {
-  box-shadow: 0 4px 24px #0b1c2c22;
+  border-color: #88a9b3;
+  box-shadow: 0 5px 22px #0b1c2c19;
 }
 .profile > span:nth-child(2) {
   flex: 1;
@@ -64,6 +69,67 @@
   font-size: 1.2rem;
   font-weight: 700;
   color: var(--navy);
+}
+.formerGroups {
+  display: grid;
+  gap: clamp(32px, 5vw, 54px);
+}
+.formerGroup {
+  min-width: 0;
+}
+.formerGroupHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.formerGroupHeading h3 {
+  color: var(--navy);
+  font-size: clamp(1.22rem, 2.2vw, 1.55rem);
+  letter-spacing: -0.025em;
+}
+.formerGroupHeading p {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+.formerCount {
+  color: var(--teal);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.formerContent {
+  display: block;
+  min-width: 0;
+  flex: 1;
+  color: var(--navy);
+}
+.profile .formerBiography {
+  display: -webkit-box;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.81rem;
+  line-height: 1.6;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.profileAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 15px;
+  color: var(--teal);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.profileAction span {
+  font-size: 1rem;
 }
 .currentTeamGrid {
   display: grid;
