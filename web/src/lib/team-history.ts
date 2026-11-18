@@ -76,6 +76,32 @@ const historicalRoster: readonly FormerTeamMember[] = [
   { name: 'Ricardo Mello Di Benedetto', slug: 'ricardo', group: 'pos-doutorado' },
 ];
 
+/**
+ * Textos curtos para os cartões, baseados exclusivamente nas informações
+ * de teamRecords. A biografia de acervo permanece intacta na página individual.
+ * Nunca usar verbos que descrevam a fonte em vez da pessoa.
+ */
+export const formerTeamSummaries: Readonly<Record<string, string>> = {
+  'rubens-augusto-carvalho-rafanhim':
+    'Formação em Matemática e estudos em Engenharia Mecânica na UNIFEI. Iniciação científica no NTC a partir de 2016 e participação no Coyotes Moto Racing.',
+  'gabriel-barban':
+    'Graduação em Engenharia de Materiais e mestrado em Materiais para Engenharia na UNIFEI. Atuação em fabricação e caracterização de compósitos.',
+  'olivia-raponi':
+    'Graduação e mestrado em Engenharia de Materiais pela UNIFEI. Pesquisa em polímeros, materiais compósitos e caracterização térmica no NTC.',
+  'daniel-consoli-silveira':
+    'Formação em Engenharia Mecânica pela UNIFEI. Pesquisa em compósitos avançados, análises térmicas, ensaios e otimização de processos.',
+  ricardo:
+    'Formação em Engenharia de Materiais e pesquisa de doutorado em compósitos termoplásticos, com período no Center for Composite Materials da University of Delaware.',
+  'denise-hirayama':
+    'Participação em pesquisas sobre materiais compósitos e na orientação de trabalhos de pós-graduação no NTC.',
+  'davi-megda-marinho':
+    'Estudos em Engenharia Mecânica na UNIFEI e participação no projeto universitário de motovelocidade Coyotes Moto Racing.',
+  'barbara-righetti-de-souza':
+    'Iniciação científica em Engenharia de Materiais na UNIFEI e coautoria de estudo sobre compósitos termoplásticos de juta e polipropileno.',
+  'daniel-brighenti-bortoluzzi':
+    'Formação em Engenharia de Materiais pela UFSC e mestrado pela UNIFEI, com pesquisa de doutorado em Materiais para Engenharia.',
+};
+
 const coveredSlugs = new Set<string>(
   historicalRoster.flatMap((person) => (person.slug ? [person.slug] : [])),
 );
