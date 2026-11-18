@@ -887,9 +887,8 @@ test('fotos, ordem e perfis individuais da equipe atual estão consistentes', as
     if (member.lattes) {
       expect($(`a[href="${member.lattes}"]`).length, member.slug).toBeGreaterThan(0);
     } else {
-      expect($('article[class*="profileCard"] a[aria-label^="Currículo Lattes de"]').length).toBe(
-        0,
-      );
+      const lattesLinks = $('article[class*="profileCard"] a[aria-label^="Currículo Lattes de"]');
+      expect(lattesLinks.length).toBe(0);
     }
     if (member.linkedin) {
       expect($(`a[href="${member.linkedin}"]`).length, member.slug).toBeGreaterThan(0);
