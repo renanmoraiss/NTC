@@ -269,7 +269,14 @@ function EditorialPost({ page }: { page: LocalContentPage }) {
             </figure>
           )}
           <div className={`${styles.content} ${styles.postContent}`}>
-            {content.body.map((node, index) => renderNode(node, `post-${index}`))}
+            {content.body.length ? (
+              content.body.map((node, index) => renderNode(node, `post-${index}`))
+            ) : (
+              <p className={styles.postArchiveNote}>
+                Este registro do acervo histórico contém somente a imagem original, sem texto
+                complementar publicado na fonte.
+              </p>
+            )}
           </div>
         </article>
       </div>
