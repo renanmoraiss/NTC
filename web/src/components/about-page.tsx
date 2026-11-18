@@ -5,6 +5,7 @@ import { technicalVisuals } from '@/lib/technical-visuals';
 import styles from './about-page.module.css';
 
 const visual = technicalVisuals['quem-somos'];
+if (!visual) throw new Error('Imagem institucional de Quem Somos não cadastrada.');
 
 const principles = [
   {
