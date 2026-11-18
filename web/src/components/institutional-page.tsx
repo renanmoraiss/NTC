@@ -4,7 +4,8 @@ import { type ContentNode, type LocalContentPage } from '@/data/local-content';
 import styles from './institutional-page.module.css';
 import TechnicalVisual from './technical-visual';
 import ContactRequestForm from './contact-request-form';
-import { TeamDirectory, PartnerDirectory } from './records-directory';
+import { PartnerDirectory } from './records-directory';
+import AboutPage from './about-page';
 import ArchiveListing from './archive-listing';
 import { mapOriginalHref, NEWS_ARCHIVE_PAGE_SIZE, newsArchivePosts } from '@/lib/archive';
 
@@ -162,6 +163,8 @@ function publishedDate(value: string) {
 }
 
 export default function InstitutionalPage({ page }: { page: LocalContentPage }) {
+  if (page.slug === 'quem-somos') return <AboutPage />;
+
   const isPage = page.kind === 'page';
   const isNews = page.slug === 'ultimas-noticias';
   const isEvents = page.slug === 'eventos';
@@ -217,16 +220,6 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
           </article>
         )}
         {isEvents && <ArchiveListing category="eventos" />}
-        {page.slug === 'quem-somos' && (
-          <>
-            <div className={styles.internalShortcut}>
-              <Link className="text-link" href="/dt_gallery/quem-somos/">
-                Ver galeria de imagens do laboratório →
-              </Link>
-            </div>
-            <TeamDirectory />
-          </>
-        )}
         {page.slug === 'projetos' && (
           <div className={styles.internalShortcut}>
             <Link className="text-link" href="/modernizacao-2026/">
