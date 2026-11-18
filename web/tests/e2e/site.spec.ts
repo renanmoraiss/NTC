@@ -162,7 +162,7 @@ test('todos os 83 caminhos da aplicação respondem corretamente sem sistemas ex
   }
 });
 
-test('Parceiros exibe capa vetorial e todas as logos sem links ou páginas próprias', async ({
+test('Parceiros mantém fotografia original, Altair menor e logos sem links ou páginas próprias', async ({
   page,
   request,
 }) => {
@@ -170,13 +170,13 @@ test('Parceiros exibe capa vetorial e todas as logos sem links ou páginas próp
   await page.goto('/parceiros/');
 
   const hero = page.getByRole('img', {
-    name: 'Ilustração institucional das conexões entre pesquisa, indústria e instituições',
+    name: 'Instalações do NTC na UNIFEI',
   });
   await expect(hero).toBeVisible();
-  await expect(hero).toHaveAttribute('src', '/images/partnerships-network.svg');
+  await expect(hero).toHaveAttribute('src', /7b653083d6b90f5f764d\.png/);
   await expect
     .poll(() =>
-      hero.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth === 1600),
+      hero.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0),
     )
     .toBe(true);
   const heroFrame = page.locator('.page-visual-shell figure');
@@ -201,6 +201,10 @@ test('Parceiros exibe capa vetorial e todas as logos sem links ou páginas próp
 
   const logos = cards.locator('img');
   await expect(logos).toHaveCount(17);
+  const altairLogo = cards.getByRole('img', { name: 'Logomarca de Altair' });
+  await expect(altairLogo.locator('..')).toHaveClass(/logoFrameAltair/);
+  await expect(altairLogo).toHaveCSS('max-height', '88px');
+  await expect(cards.locator('[class*="logoFrameAltair"]')).toHaveCount(1);
   for (const logo of await logos.all()) {
     await expect(logo).toHaveCSS('object-fit', 'contain');
     await expect(logo).toHaveCSS('object-position', '50% 50%');
