@@ -1,7 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import ContactIcon from './contact-icon';
-import { currentTeam, isCurrentTeamMember, type CurrentTeamMember } from '@/lib/current-team';
+import { currentTeam, type CurrentTeamMember } from '@/lib/current-team';
+import { formerTeam } from '@/lib/team-history';
 import {
   teamRecords,
   partnerRecords,
@@ -56,7 +57,7 @@ function CurrentMemberCard({ member }: { member: CurrentTeamMember }) {
       </div>
       {historicProfile && (
         <Link className={styles.historicProfileLink} href={`/dt_team/${historicProfile.slug}/`}>
-          Ver registro histórico →
+          Ver perfil →
         </Link>
       )}
     </article>
@@ -64,21 +65,21 @@ function CurrentMemberCard({ member }: { member: CurrentTeamMember }) {
 }
 
 export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador' }) {
-  const previousMembers = teamRecords.filter(
-    (person) => !isCurrentTeamMember(person.name) && (!category || person.category === category),
-  );
+  const previousMembers = category
+    ? formerTeam.filter(
+        (person) =>
+          person.slug && teamRecords.some((item) => item.slug === person.slug && item.category === category),
+      )
+    : formerTeam;
 
   return (
     <div className={styles.directory}>
       {!category && (
         <section className={styles.group} aria-labelledby="titulo-equipe-atual" id="equipe-atual">
           <div className={styles.sectionTitle}>
-            <span className="eyebrow">Pessoas que fazem parte do NTC</span>
-            <h2 id="titulo-equipe-atual">Equipe atual</h2>
-            <p>
-              Relação vigente disponibilizada pelo NTC. Os contatos e perfis estão apresentados
-              conforme os dados autorizados para divulgação institucional.
-            </p>
+            <span className="eyebrow">Pessoas do NTC</span>
+            <h2 id="titulo-equipe-atual">Equipe Atual</h2>
+            <p>Conheça os integrantes e os canais de contato da equipe do Núcleo de Tecnologia em Compósitos.</p>
           </div>
           <div className={styles.currentTeamGrid}>
             {currentTeam.map((member) => (
@@ -93,36 +94,42 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
         id={category ? undefined : 'membros-anteriores'}
       >
         <div className={styles.sectionTitle}>
-          <span className="eyebrow">Acervo institucional</span>
+          <span className="eyebrow">Nossa trajetória</span>
           <h2 id="titulo-membros-anteriores">
             {category
               ? category === 'aluno'
-                ? 'Registros anteriores de alunos'
-                : 'Registros anteriores de pesquisadores'
-              : 'Membros anteriores'}
+                ? 'Ex-alunos'
+                : 'Pesquisadores'
+              : 'Membros Anteriores'}
           </h2>
           <p>
-            Perfis preservados da versão anterior do site, separados da equipe atual. As informações
-            biográficas descrevem o período em que foram registradas.
+            Profissionais e estudantes que contribuíram para as atividades do NTC em diferentes períodos.
           </p>
         </div>
         <div className={styles.teamGrid}>
-          {previousMembers.map((person) => (
-            <Link key={person.slug} className={styles.profile} href={`/dt_team/${person.slug}/`}>
-              <span className={styles.personIcon} aria-hidden="true">
-                {person.name.slice(0, 1)}
-              </span>
-              <span>
-                <strong>{person.name}</strong>
-                <small>
-                  {person.category === 'aluno'
-                    ? 'Registro histórico de aluno'
-                    : 'Registro histórico de pesquisador'}
-                </small>
-              </span>
-              <span aria-hidden="true">→</span>
-            </Link>
-          ))}
+          {previousMembers.map((person) => {
+            const details = (
+              <>
+                <span className={styles.personIcon} aria-hidden="true">
+                  {person.name.slice(0, 1)}
+                </span>
+                <span>
+                  <strong>{person.name}</strong>
+                  <small>{person.slug ? 'Consultar perfil' : 'Integrante do NTC'}</small>
+                </span>
+                {person.slug && <span aria-hidden="true">→</span>}
+              </>
+            );
+            return person.slug ? (
+              <Link key={person.slug} className={styles.profile} href={`/dt_team/${person.slug}/`}>
+                {details}
+              </Link>
+            ) : (
+              <article key={person.name} className={styles.profile}>
+                {details}
+              </article>
+            );
+          })}
         </div>
       </section>
     </div>
