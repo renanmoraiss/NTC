@@ -238,6 +238,19 @@ test('projetos preservam imagens e publicações mantêm referências legíveis'
   await expect(bibliography).toContainText('Heat Treatment and Lubrication');
 });
 
+test('projetos, publicações e equipamentos mantêm layout mobile sem rolagem horizontal', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ['/projetos/', '/publicacoes/', '/equipamentos/']) {
+    await page.goto(path);
+    const hasHorizontalOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(hasHorizontalOverflow, path).toBe(false);
+  }
+});
+
 test('arquivo de autor não atribui indevidamente todas as notícias a uma conta', async ({
   page,
 }) => {
