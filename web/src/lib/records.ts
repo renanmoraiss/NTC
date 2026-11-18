@@ -76,7 +76,7 @@ export const teamRecords: TeamRecord[] = [
   { slug: 'thiago-luiz-lara-oliveira', name: 'Thiago Luiz Lara Oliveira', category: 'pesquisador' },
 ];
 
-/** Imagens oficiais que efetivamente constam na página de parceiros capturada. */
+/** Identidades visuais reunidas no acervo institucional do NTC. */
 export type PartnerRecord = {
   label: string;
   category: 'industrias' | 'academico' | 'instituicoes';
