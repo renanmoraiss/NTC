@@ -426,7 +426,7 @@ for (const target of targets) {
 }
 const assetList = await Promise.all([...assets.values()]);
 for (const [path, value] of [
-  ['web/src/data/local-content.json', { schemaVersion: 1, capturedAt, pages }],
+  ['docs/inventory/wordpress-snapshot.json', { schemaVersion: 1, capturedAt, pages }],
   [
     'docs/inventory/local-content/pages.json',
     {
