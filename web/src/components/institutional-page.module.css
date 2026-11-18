@@ -639,3 +639,118 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+
+/* Serviços: textos em largura de leitura e painéis técnicos com a mesma linguagem visual. */
+.technicalContent {
+  max-width: 1140px;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.technicalContent > section {
+  display: grid;
+  gap: clamp(24px, 3vw, 40px);
+}
+.technicalContent > section > [data-layout='row']:has(> [data-layout='column']:nth-child(2):last-child) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.8fr);
+  gap: clamp(22px, 3vw, 44px);
+  align-items: start;
+  margin-bottom: 0;
+}
+.technicalContent
+  > section
+  > [data-layout='row']:has(> [data-layout='column']:nth-child(2):last-child)
+  > [data-layout='column'] {
+  min-width: 0;
+  padding: clamp(22px, 3vw, 38px);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 8px 26px #0b1c2c08;
+}
+.technicalContent
+  > section
+  > [data-layout='row']:has(> [data-layout='column']:nth-child(2):last-child)
+  > [data-layout='column']:first-child {
+  border-top: 4px solid var(--teal);
+}
+.technicalContent
+  > section
+  > [data-layout='row']:has(> [data-layout='column']:nth-child(2):last-child)
+  > [data-layout='column']:last-child {
+  background: #f1f6f7;
+  border-top: 4px solid #9eb9bf;
+}
+.technicalContent :is(h2, h3) {
+  overflow-wrap: anywhere;
+  letter-spacing: -0.025em;
+}
+.technicalContent h2:first-child,
+.technicalContent h3:first-child {
+  margin-top: 0;
+}
+.technicalContent p {
+  max-width: 74ch;
+}
+.technicalContent :is(ul, ol) {
+  padding-left: 26px;
+}
+.technicalContent li {
+  margin-block: 10px;
+}
+.body[data-template='equipment'] .content {
+  max-width: 1160px;
+  margin-inline: auto;
+}
+.equipmentContent [data-layout='row'] > [data-layout='column'] {
+  border-radius: 12px;
+  box-shadow: 0 8px 24px #0b1c2c0a;
+  transition: border-color 200ms ease, transform 200ms ease;
+}
+.equipmentContent [data-layout='row'] > [data-layout='column']:hover {
+  border-color: #9cb9bf;
+  transform: translateY(-2px);
+}
+.equipmentContent [data-layout='row'] > [data-layout='column'] img {
+  border-radius: 7px;
+}
+.editorialBlock {
+  max-width: 1000px;
+  margin-bottom: 34px;
+  padding: clamp(24px, 3vw, 38px);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--teal);
+  border-radius: 12px;
+  background: #f6f9fa;
+}
+.projectCard,
+.publicationCard {
+  border-radius: 10px;
+  box-shadow: 0 8px 24px #0b1c2c08;
+}
+.projectCard {
+  transition: transform 180ms ease, border-color 180ms ease;
+}
+.projectCard:hover {
+  border-color: #aac0c5;
+  transform: translateY(-2px);
+}
+.publicationCard {
+  max-width: 100%;
+}
+@media (max-width: 860px) {
+  .technicalContent > section > [data-layout='row']:has(> [data-layout='column']:nth-child(2):last-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .technicalContent
+    > section
+    > [data-layout='row']:has(> [data-layout='column']:nth-child(2):last-child)
+    > [data-layout='column'] {
+    padding: 22px;
+  }
+  .editorialBlock {
+    padding: 22px;
+  }
+}
