@@ -87,7 +87,11 @@
   font-weight: 600;
 }
 
-.menuToggle {
+.mobileDetails {
+  display: none;
+}
+
+.mobileIconOpen {
   display: none;
 }
 
@@ -232,8 +236,8 @@
 
 @media (max-width: 1179px) {
   .main {
-    flex-wrap: wrap;
-    gap: 0 24px;
+    position: relative;
+    gap: 12px;
     min-height: 92px;
   }
 
@@ -241,7 +245,17 @@
     min-height: 92px;
   }
 
-  .menuToggle {
+  .navigation {
+    display: none;
+  }
+
+  .mobileDetails {
+    display: block;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .mobileSummary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -249,67 +263,147 @@
     min-height: 44px;
     padding: 10px 12px;
     border: 1px solid var(--line, #d7e0e6);
-    border-radius: 0;
     background: #fff;
     color: var(--ink, #142b3c);
     font: inherit;
     font-size: 0.875rem;
     cursor: pointer;
+    list-style: none;
+    touch-action: manipulation;
   }
 
-  .navigation {
+  .mobileSummary::-webkit-details-marker,
+  .mobileGroup > summary::-webkit-details-marker {
     display: none;
-    width: 100%;
-    padding-block: 0 24px;
   }
 
-  .navigation[data-open='true'] {
-    display: block;
+  .mobileSummary::marker,
+  .mobileGroup > summary::marker {
+    content: '';
   }
 
-  .navigationList {
-    display: block;
-    border-top: 1px solid var(--line, #d7e0e6);
+  .mobileSummary:focus-visible,
+  .mobileGroup > summary:focus-visible {
+    outline: 3px solid var(--teal, #08717b);
+    outline-offset: 3px;
   }
 
-  .navigationList > li {
+  .mobileDetails[open] > .mobileSummary {
+    background: var(--paper, #e8eef2);
+    border-color: var(--teal, #08717b);
+  }
+
+  .mobileDetails[open] .mobileIconClosed {
+    display: none;
+  }
+
+  .mobileDetails[open] .mobileIconOpen {
+    display: inline;
+  }
+
+  .mobileNavigation {
+    position: absolute;
+    z-index: 50;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: calc(100vh - 110px);
+    max-height: calc(100dvh - 110px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px 16px 20px;
+    border: 1px solid var(--line, #d7e0e6);
+    border-top: 3px solid var(--teal, #08717b);
+    background: #fff;
+    box-shadow: 0 18px 36px rgb(11 28 44 / 18%);
+  }
+
+  .mobileList,
+  .mobileSubmenu ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mobileList > li {
     border-bottom: 1px solid var(--line, #d7e0e6);
   }
 
-  .navigationList > li > a,
-  .groupTrigger {
+  .mobileList > li:last-child {
+    border-bottom: 0;
+  }
+
+  .mobileList > li > a,
+  .mobileGroup > summary {
     display: flex;
+    align-items: center;
     justify-content: space-between;
     width: 100%;
     min-height: 52px;
     padding: 12px 8px;
+    color: var(--ink, #142b3c);
     font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
   }
 
-  .dropdown {
-    position: static;
-    width: 100%;
+  .mobileGroup > summary {
+    cursor: pointer;
+    list-style: none;
+    touch-action: manipulation;
+  }
+
+  .mobileGroup[open] > summary {
+    color: var(--teal, #08717b);
+  }
+
+  .mobileGroup[open] > summary svg {
+    transform: rotate(180deg);
+  }
+
+  .mobileSubmenu {
     padding: 12px 16px 18px;
-    border: 0;
     border-left: 2px solid var(--cyan, #17b8c4);
     background: #f3f6f8;
-    box-shadow: none;
   }
 
-  .navigationList > li > .searchLink {
+  .mobileSubmenu a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 9px 8px;
+    color: var(--ink, #142b3c);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  .mobileSubmenu a:hover,
+  .mobileList a:hover,
+  .mobileList a[aria-current='page'] {
+    color: var(--teal, #08717b);
+    background: var(--paper, #e8eef2);
+  }
+
+  .mobileList > li > .mobileSearch {
     justify-content: flex-start;
-    width: 100%;
-    border-radius: 0;
-    padding-inline: 8px;
+    gap: 12px;
   }
 
-  .navigationList > li > .contact {
-    margin: 16px 0 0;
+  .mobileSearch svg {
+    flex-shrink: 0;
+  }
+
+  .mobileList > li > .mobileContact {
+    margin-top: 12px;
     padding-inline: 16px;
+    color: #fff;
+    background: var(--blue, #12354a);
   }
 
-  .navigationList > li:last-child {
-    border-bottom: 0;
+  .mobileList > li > .mobileContact:hover {
+    color: #fff;
+    background: var(--navy, #0b1c2c);
   }
 }
 
@@ -339,7 +433,7 @@
     column-gap: 12px;
   }
 
-  .menuToggle {
+  .mobileSummary {
     gap: 8px;
     padding-inline: 8px;
     font-size: 0.75rem;
@@ -362,11 +456,12 @@
     height: 36px;
   }
 
-  .menuToggle > span {
+  .mobileSummary > span,
+  .mobileDetails[open] .mobileSummary > span {
     display: none;
   }
 
-  .menuToggle {
+  .mobileSummary {
     width: 44px;
   }
 }

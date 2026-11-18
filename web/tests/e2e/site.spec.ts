@@ -370,34 +370,85 @@ test('submenus exclusivos, clique externo, Escape e foco', async ({ page }) => {
   await expect(about).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('menu mobile, troca de submenu e retorno à Home', async ({ page }) => {
+test('menu mobile nativo, submenus, Escape e retorno à Home', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await waitForInteractiveNavigation(page);
-  const menu = page.getByRole('button', { name: 'Menu', exact: true });
-  await menu.click();
-  const nav = page.getByRole('navigation', { name: 'Navegação principal' });
-  await nav.getByRole('button', { name: 'Sobre o NTC' }).click();
-  await nav.getByRole('button', { name: 'Notícias', exact: true }).click();
-  await expect(nav.getByRole('button', { name: 'Sobre o NTC' })).toHaveAttribute(
-    'aria-expanded',
-    'false',
-  );
+
+  const details = page.locator('#mobile-navigation-details');
+  const toggle = details.locator(':scope > summary');
+  await expect(details).not.toHaveAttribute('open', '');
+  await toggle.click();
+  await expect(details).toHaveAttribute('open', '');
+
+  const nav = details.getByRole('navigation', { name: 'Navegação principal' });
+  const about = nav.locator('details[data-group="about"]');
+  const news = nav.locator('details[data-group="news"]');
+  await about.locator('summary').click();
+  await expect(about).toHaveAttribute('open', '');
+  await expect(nav.getByRole('link', { name: 'Quem Somos' })).toBeVisible();
+
+  await news.locator('summary').click();
+  await expect(about).not.toHaveAttribute('open', '');
+  await expect(news).toHaveAttribute('open', '');
   await page.keyboard.press('Escape');
-  await expect(nav.getByRole('button', { name: 'Notícias', exact: true })).toBeFocused();
+  await expect(news).not.toHaveAttribute('open', '');
+  await expect(news.locator('summary')).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(menu).toBeFocused();
-  await expect(menu).toHaveAttribute('aria-expanded', 'false');
-  await menu.click();
-  await nav.getByRole('link', { name: 'Contato', exact: false }).click();
+  await expect(details).not.toHaveAttribute('open', '');
+  await expect(toggle).toBeFocused();
+
+  await toggle.click();
+  await nav.getByRole('link', { name: 'Contato', exact: true }).click();
   await expect(page).toHaveURL(/\/contato\/$/);
   await expect(page.getByRole('heading', { name: 'Contato', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Menu', exact: true })).toHaveAttribute(
-    'aria-expanded',
-    'false',
-  );
+  await expect(page.locator('#mobile-navigation-details')).not.toHaveAttribute('open', '');
   await page.getByRole('link', { name: 'NTC — página inicial' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Compósitos');
+});
+
+test('menu mobile abre sem JavaScript e permite navegar pela Home', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+
+  try {
+    const page = await context.newPage();
+    await page.goto('/');
+    const details = page.locator('#mobile-navigation-details');
+    await expect(details).not.toHaveAttribute('open', '');
+
+    await details.locator(':scope > summary').click();
+    await expect(details).toHaveAttribute('open', '');
+    const nav = details.getByRole('navigation', { name: 'Navegação principal' });
+    await expect(nav.getByRole('link', { name: 'Home', exact: true })).toBeVisible();
+
+    const about = nav.locator('details[data-group="about"]');
+    await about.locator('summary').click();
+    await expect(about).toHaveAttribute('open', '');
+    const pageLink = nav.getByRole('link', { name: 'Quem Somos', exact: true });
+    await expect(pageLink).toBeVisible();
+    await pageLink.click();
+    await expect(page).toHaveURL(/\/quem-somos\/$/);
+    await expect(page.getByRole('heading', { name: 'Quem Somos', exact: true })).toBeVisible();
+
+    await page.setViewportSize({ width: 320, height: 740 });
+    const newDetails = page.locator('#mobile-navigation-details');
+    await expect(newDetails.locator(':scope > summary')).toBeVisible();
+    await newDetails.locator(':scope > summary').click();
+    await expect(newDetails).toHaveAttribute('open', '');
+    const services = newDetails.locator('details[data-group="services"]');
+    await services.locator('summary').click();
+    await expect(
+      newDetails.getByRole('link', { name: 'Caracterização de Materiais' }),
+    ).toBeVisible();
+  } finally {
+    await context.close();
+  }
 });
 
 for (const width of [320, 375, 390, 430, 600, 768, 1024, 1440]) {
@@ -440,8 +491,13 @@ test('acessibilidade automatizada desktop, mobile e submenu aberto', async ({ pa
       ).toEqual([]);
     }
     await waitForInteractiveNavigation(page);
-    if (width < 1180) await page.getByRole('button', { name: 'Menu', exact: true }).click();
-    await page.getByRole('button', { name: 'Sobre o NTC' }).click();
+    if (width < 1180) {
+      const menu = page.locator('#mobile-navigation-details');
+      await menu.locator(':scope > summary').click();
+      await menu.locator('details[data-group="about"] > summary').click();
+    } else {
+      await page.getByRole('button', { name: 'Sobre o NTC' }).click();
+    }
     expect(
       (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())
         .violations,
@@ -1196,7 +1252,7 @@ test('menu utiliza ícone de pesquisa acessível, sem o texto antigo Busca', asy
 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await page.locator('#mobile-navigation-details > summary').click();
   const mobileSearch = page
     .getByRole('navigation', { name: 'Navegação principal' })
     .getByRole('link', { name: 'Pesquisar no site' });
