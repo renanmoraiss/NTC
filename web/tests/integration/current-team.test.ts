@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
 import { currentTeam, isCurrentTeamMember } from '@/lib/current-team';
 import { teamRecords } from '@/lib/records';
 import { formerTeam, formerTeamGroups, formerTeamSummaries } from '@/lib/team-history';
@@ -10,6 +11,33 @@ describe('cadastro institucional da equipe atual', () => {
     expect(new Set(currentTeam.map((member) => member.email)).size).toBe(9);
     expect(currentTeam.filter((member) => member.linkedin)).toHaveLength(6);
     expect(currentTeam.every((member) => member.lattes)).toBe(true);
+  });
+
+  it('mantém as fotos corretas e a ordem institucional solicitada', () => {
+    expect(currentTeam.map((member) => member.name)).toEqual([
+      'Antonio Carlos Ancelotti Junior',
+      'Thiago de Freitas Silvano',
+      'Diego Morais Junqueira',
+      'Gustavo Henrique Maia dos Santos',
+      'Kleber Roberto da Silva Santos',
+      'Eduardo Ribeiro Ancelotti',
+      'Felipe Eduardo Ribeiro Silva',
+      'Renan de Souza Stockler Morais',
+      'José Claudio Isaias',
+    ]);
+    expect(new Set(currentTeam.map((member) => member.slug)).size).toBe(9);
+    expect(new Set(currentTeam.map((member) => member.photo)).size).toBe(9);
+
+    for (const member of currentTeam) {
+      expect(member.slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      expect(member.photo).toBe(`/images/team/current/${member.slug}.webp`);
+      const asset = new URL(`../../public${member.photo}`, import.meta.url);
+      expect(existsSync(asset), member.name).toBe(true);
+      const bytes = readFileSync(asset);
+      expect(bytes.length, member.name).toBeGreaterThan(1000);
+      expect(bytes.toString('ascii', 0, 4), member.name).toBe('RIFF');
+      expect(bytes.toString('ascii', 8, 12), member.name).toBe('WEBP');
+    }
   });
 
   it('limita os contatos aos endereços informados e a destinos seguros', () => {
