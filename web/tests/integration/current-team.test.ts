@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { currentTeam, isCurrentTeamMember } from '@/lib/current-team';
 import { teamRecords } from '@/lib/records';
-import { formerTeam, formerTeamGroups } from '@/lib/team-history';
+import { formerTeam, formerTeamGroups, formerTeamSummaries } from '@/lib/team-history';
 
 describe('cadastro institucional da equipe atual', () => {
   it('preserva as nove pessoas autorizadas sem duplicidade', () => {
@@ -53,6 +53,22 @@ describe('cadastro institucional da equipe atual', () => {
     expect(formerTeam.find((member) => member.name === 'Daniel Consoli Silveira')?.group).toBe(
       'outros',
     );
+  });
+
+  it('apresenta resumos objetivos, curtos e sustentados por registros biográficos', () => {
+    const entries = Object.entries(formerTeamSummaries);
+    expect(entries).toHaveLength(9);
+    for (const [slug, summary] of entries) {
+      expect(formerTeam.some((person) => person.slug === slug)).toBe(true);
+      expect(teamRecords.find((person) => person.slug === slug)?.text).toBeTruthy();
+      expect(summary.length).toBeGreaterThan(50);
+      expect(summary.length).toBeLessThan(220);
+      expect(summary).not.toMatch(
+        /(?:o perfil|a apresenta[cç][aã]o|a publica[cç][aã]o|as not[ií]cias|o curr[ií]culo|o arquivo) (?:registra|descreve|apresenta|destaca)/i,
+      );
+    }
+    expect(formerTeamSummaries['diego-morais-junqueira']).toBeUndefined();
+    expect(formerTeamSummaries['paloma-de-souza-leite']).toBeUndefined();
   });
 
   it('unifica todos os integrantes anteriores e preserva páginas individuais', () => {
