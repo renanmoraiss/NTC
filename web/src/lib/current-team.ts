@@ -7,6 +7,8 @@ export type CurrentTeamMember = Readonly<{
   name: string;
   slug: string;
   photo: string;
+  /** Foco e aproximação do rosto para recortes quadrados; a foto não é editada. */
+  portrait: Readonly<{ x: number; y: number; zoom: number }>;
   email: string;
   linkedin?: string;
   lattes: string;
@@ -17,6 +19,7 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     name: 'Antonio Carlos Ancelotti Junior',
     slug: 'antonio-carlos-ancelotti-junior',
     photo: '/images/team/current/antonio-carlos-ancelotti-junior.webp',
+    portrait: { x: 51, y: 37, zoom: 1.55 },
     email: 'ancelotti@unifei.edu.br',
     linkedin: 'https://www.linkedin.com/in/antonio-carlos-ancelotti-junior-aa9aaa45',
     lattes: 'https://lattes.cnpq.br/1216552811518794',
@@ -25,6 +28,7 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     name: 'Thiago de Freitas Silvano',
     slug: 'thiago-de-freitas-silvano',
     photo: '/images/team/current/thiago-de-freitas-silvano.webp',
+    portrait: { x: 49, y: 35, zoom: 1.55 },
     email: 'silvano@unifei.edu.br',
     lattes: 'https://lattes.cnpq.br/8049864607657389',
   },
@@ -32,6 +36,7 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     name: 'Diego Morais Junqueira',
     slug: 'diego-morais-junqueira',
     photo: '/images/team/current/diego-morais-junqueira.webp',
+    portrait: { x: 48, y: 34, zoom: 1.5 },
     email: 'thejunqueira@gmail.com',
     lattes: 'https://lattes.cnpq.br/7336322947145042',
   },
@@ -39,6 +44,7 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     name: 'Gustavo Henrique Maia dos Santos',
     slug: 'gustavo-henrique-maia-dos-santos',
     photo: '/images/team/current/gustavo-henrique-maia-dos-santos.webp',
+    portrait: { x: 53, y: 22, zoom: 2.85 },
     email: 'guxtavo.maiads@gmail.com',
     linkedin: 'https://www.linkedin.com/in/gustavomaiaemt/',
     lattes: 'https://lattes.cnpq.br/8005309961181485',
@@ -47,6 +53,7 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     name: 'Kleber Roberto da Silva Santos',
     slug: 'kleber-roberto-da-silva-santos',
     photo: '/images/team/current/kleber-roberto-da-silva-santos.webp',
+    portrait: { x: 48, y: 40, zoom: 1.32 },
     email: 'santoskr@unifei.edu.br',
     linkedin: 'https://www.linkedin.com/in/kleber-santos-551b0820',
     lattes: 'https://lattes.cnpq.br/0821537786585254',
@@ -55,6 +62,7 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     name: 'Eduardo Ribeiro Ancelotti',
     slug: 'eduardo-ribeiro-ancelotti',
     photo: '/images/team/current/eduardo-ribeiro-ancelotti.webp',
+    portrait: { x: 51, y: 23, zoom: 3.8 },
     email: 'eduardo.ancelotti@gmail.com',
     linkedin: 'https://www.linkedin.com/in/eduardoancelotti',
     lattes: 'https://lattes.cnpq.br/9570448750201167',
@@ -63,6 +71,7 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     name: 'Felipe Eduardo Ribeiro Silva',
     slug: 'felipe-eduardo-ribeiro-silva',
     photo: '/images/team/current/felipe-eduardo-ribeiro-silva.webp',
+    portrait: { x: 50, y: 42, zoom: 1.2 },
     email: 'felipeersilva@gmail.com',
     linkedin: 'https://www.linkedin.com/in/felipeersilva/',
     lattes: 'https://lattes.cnpq.br/9312699423184548',
@@ -71,6 +80,7 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     name: 'Renan de Souza Stockler Morais',
     slug: 'renan-de-souza-stockler-morais',
     photo: '/images/team/current/renan-de-souza-stockler-morais.webp',
+    portrait: { x: 47, y: 28, zoom: 2.25 },
     email: 'd2025015820@unifei.edu.br',
     linkedin: 'https://www.linkedin.com/in/renanmoraiss/',
     lattes: 'https://lattes.cnpq.br/6065654001074691',
@@ -79,6 +89,7 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     name: 'José Claudio Isaias',
     slug: 'jose-claudio-isaias',
     photo: '/images/team/current/jose-claudio-isaias.webp',
+    portrait: { x: 50, y: 40, zoom: 1.35 },
     email: 'joseclaudio.isaias@unifei.edu.br',
     lattes: 'https://lattes.cnpq.br/1383996217137752',
   },
