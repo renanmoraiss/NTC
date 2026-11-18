@@ -68,3 +68,21 @@ Diego, Gustavo, Kleber, Eduardo, Felipe, Renan e José Claudio.
 Não foram inventados cargos, qualificações ou biografias para os demais integrantes.
 As nove páginas institucionais permitem consultar seus contatos e perfis profissionais
 e acadêmicos autorizados; informações históricas continuam disponíveis separadamente.
+
+## Ajuste de enquadramento dos retratos — 18/11/2026
+
+As nove imagens originais continuam intactas. Cada integrante possui uma configuração
+de foco (`x`, `y`) e aproximação (`zoom`) no cadastro
+`web/src/lib/current-team.ts`, aplicada pelo componente `TeamPortrait` nos
+cards e perfis. O retrato maior de Antonio na coordenação utiliza o mesmo foco,
+com aproximação mais discreta.
+
+O recorte é feito apenas na apresentação (`overflow: hidden`,
+`object-fit: cover` e transformação CSS). Não há substituição de rostos,
+esticamento de fotografias nem geração de imagens artificiais.
+
+Os retratos de Gustavo e Eduardo, originalmente de corpo inteiro, recebem maior
+aproximação para que o rosto fique visível nos cards. Os arquivos de Diego e
+Renan possuem resolução menor; aproximá-los não aumenta seu detalhamento.
+Há testes que impedem espaços vazios nas bordas do retrato e verificam as
+imagens no navegador. A conferência visual humana continua recomendada.
