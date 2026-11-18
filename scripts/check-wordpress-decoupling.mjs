@@ -3,7 +3,7 @@
  * Inventários, snapshots e scripts históricos de captura não entram no bundle
  * e são auditados separadamente. Nenhuma requisição externa é feita aqui.
  */
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
@@ -80,6 +80,50 @@ for (const script of ['scripts/audit-public.mjs', 'scripts/capture-local-content
     errors.push(`Script de migração não protegido por consentimento explícito: ${script}`);
   }
 }
+
+// O site usa somente o catálogo final. O snapshot e o mapeamento antigos servem
+// exclusivamente para testes e documentação, sem importação em runtime.
+const contentLoader = readFileSync(resolve(root, 'web/src/data/local-content.ts'), 'utf8');
+if (!contentLoader.includes("from './site-content.json'")) {
+  errors.push('Frontend não está conectado ao conteúdo editorial independente.');
+}
+for (const filename of files) {
+  const code = readFileSync(filename, 'utf8');
+  const relativeName = relative(root, filename).replaceAll('\\', '/');
+  if (/from\s+['"][^'"]*(?:asset-lookup\.json|local-content\.json)['"]/.test(code)) {
+    errors.push(`Importação histórica no runtime: ${relativeName}`);
+  }
+}
+const siteData = JSON.parse(
+  readFileSync(resolve(root, 'web/src/data/site-content.json'), 'utf8'),
+);
+if (!Array.isArray(siteData.pages) || siteData.pages.length !== 32) {
+  errors.push('Catálogo editorial local está incompleto.');
+}
+const oldContentPattern =
+  /(?:ntc\.eng\.br|wp-(?:content|json|admin|includes)|wordpress|related posts|deixe um comentário|cancelar resposta|categories?:)/i;
+const serialized = JSON.stringify(siteData);
+if (oldContentPattern.test(serialized)) {
+  errors.push('Conteúdo publicado contém resíduo da plataforma legada.');
+}
+let imageReferences = 0;
+function walkNodes(nodes, slug) {
+  for (const node of nodes ?? []) {
+    if (node.type !== 'element') continue;
+    const src = node.attrs?.src;
+    if (src) {
+      imageReferences += 1;
+      if (!/^\/images\/[a-zA-Z0-9_./-]+\.(?:png|jpe?g|gif|webp|avif)$/.test(src)) {
+        errors.push(`Imagem não local: ${slug}: ${src}`);
+      } else if (!existsSync(resolve(root, `web/public${src}`))) {
+        errors.push(`Imagem ausente do site: ${slug}: ${src}`);
+      }
+    }
+    walkNodes(node.children, slug);
+  }
+}
+for (const page of siteData.pages ?? []) walkNodes(page.nodes, page.slug);
+if (imageReferences === 0) errors.push('Catálogo editorial sem imagens para conferir.');
 
 const pkg = JSON.parse(readFileSync(resolve(root, 'web/package.json'), 'utf8'));
 const dependencies = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
