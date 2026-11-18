@@ -11,7 +11,9 @@ describe('cadastro institucional da equipe atual', () => {
     expect(new Set(currentTeam.map((member) => member.email)).size).toBe(11);
     expect(currentTeam.filter((member) => member.linkedin)).toHaveLength(8);
     expect(currentTeam.filter((member) => member.lattes)).toHaveLength(10);
-    expect(currentTeam.find((member) => member.slug === 'luis-gustavo-da-palma-fernandes')?.lattes).toBeUndefined();
+    expect(
+      currentTeam.find((member) => member.slug === 'luis-gustavo-da-palma-fernandes')?.lattes,
+    ).toBeUndefined();
   });
 
   it('mantém as fotos corretas e a ordem institucional solicitada', () => {
@@ -29,13 +31,17 @@ describe('cadastro institucional da equipe atual', () => {
       'Giovanni Rodrigues Pereira',
     ]);
     expect(new Set(currentTeam.map((member) => member.slug)).size).toBe(11);
-    expect(new Set(currentTeam.flatMap((member) => (member.photo ? [member.photo] : []))).size).toBe(9);
+    expect(
+      new Set(currentTeam.flatMap((member) => (member.photo ? [member.photo] : []))).size,
+    ).toBe(9);
     expect(currentTeam.filter((member) => member.photo === null)).toHaveLength(2);
 
     for (const member of currentTeam) {
       expect(member.slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
       if (!member.photo) {
-        expect(['luis-gustavo-da-palma-fernandes', 'giovanni-rodrigues-pereira']).toContain(member.slug);
+        expect(['luis-gustavo-da-palma-fernandes', 'giovanni-rodrigues-pereira']).toContain(
+          member.slug,
+        );
         continue;
       }
       expect(member.photo).toBe(`/images/team/current/${member.slug}.webp`);
