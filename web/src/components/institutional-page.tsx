@@ -1,4 +1,5 @@
 import { createElement, type ReactNode } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { type ContentNode, type LocalContentPage } from '@/data/local-content';
 import styles from './institutional-page.module.css';
@@ -8,6 +9,7 @@ import { PartnerDirectory } from './records-directory';
 import AboutPage from './about-page';
 import ArchiveListing from './archive-listing';
 import { mapOriginalHref, NEWS_ARCHIVE_PAGE_SIZE, newsArchivePosts } from '@/lib/archive';
+import { extractPostArticle } from '@/lib/post-article';
 
 // This is a second boundary after capture: never execute source HTML or spread its attributes.
 const allowedTags = new Set([
@@ -222,7 +224,61 @@ function publishedDate(value: string) {
   return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' }).format(parsed);
 }
 
+function EditorialPost({ page }: { page: LocalContentPage }) {
+  const content = extractPostArticle(page);
+  if (!content) throw new Error(`Estrutura editorial não reconhecida: ${page.slug}`);
+
+  const category = page.categorySlugs.includes('eventos') ? 'Eventos' : 'Notícias e atividades';
+  const backPath = page.categorySlugs.includes('eventos')
+    ? '/acervo-historico/'
+    : '/ultimas-noticias/';
+  const backLabel = page.categorySlugs.includes('eventos') ? 'Acervo histórico' : 'Últimas Notícias';
+  const image = content.image;
+  const imageSrc = image?.attrs.src;
+
+  return (
+    <>
+      <header className={styles.postHeader}>
+        <div className={`container ${styles.postHeaderInner}`}>
+          <Link href={backPath} className={styles.postBack}>
+            <span aria-hidden="true">←</span> {backLabel}
+          </Link>
+          <p className={styles.postCategory}>Acervo institucional · {category}</p>
+          <h1>{page.title}</h1>
+          <time className={styles.postDate} dateTime={page.date.slice(0, 10)}>
+            {publishedDate(page.date)}
+          </time>
+        </div>
+      </header>
+      <div className={`container ${styles.postLayout}`}>
+        <article className={styles.postArticle} aria-label={page.title}>
+          {image && imageSrc && (
+            <figure className={styles.postFigure}>
+              <Image
+                src={imageSrc}
+                alt={
+                  image.attrs.alt?.trim() ||
+                  `Imagem de arquivo relacionada à publicação: ${page.title}`
+                }
+                width={image.attrs.width && image.attrs.width > 0 ? image.attrs.width : 1200}
+                height={image.attrs.height && image.attrs.height > 0 ? image.attrs.height : 600}
+                sizes="(max-width: 960px) 100vw, 960px"
+                className={styles.postImage}
+              />
+              <figcaption>Imagem do acervo institucional do NTC</figcaption>
+            </figure>
+          )}
+          <div className={`${styles.content} ${styles.postContent}`}>
+            {content.body.map((node, index) => renderNode(node, `post-${index}`))}
+          </div>
+        </article>
+      </div>
+    </>
+  );
+}
+
 export default function InstitutionalPage({ page }: { page: LocalContentPage }) {
+  if (page.kind === 'post') return <EditorialPost page={page} />;
   if (page.slug === 'quem-somos') return <AboutPage />;
 
   const isPage = page.kind === 'page';
@@ -295,9 +351,6 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
               compósitos. Consulte o núcleo para obter informações atualizadas sobre atividades e
               oportunidades de formação.
             </p>
-            <Link className="text-link" href="/contato/">
-              Entrar em contato com o NTC →
-            </Link>
           </section>
         ) : projects ? (
           <div className={styles.projectsContent}>
@@ -342,24 +395,9 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
           </article>
         )}
         {isEvents && <ArchiveListing category="eventos" />}
-        {page.slug === 'projetos' && (
-          <div className={styles.internalShortcut}>
-            <Link className="text-link" href="/modernizacao-2026/">
-              Projeto de modernização e infraestrutura →
-            </Link>
-          </div>
-        )}
         {isPage && page.forms.some((form) => form.kind === 'contact') && (
           <ContactRequestForm sourceSlug={page.slug} />
         )}
-        <nav className={styles.source} aria-label="Navegação da página">
-          <Link className="text-link" href="/">
-            ← Início
-          </Link>
-          <Link className="text-link" href="/contato/">
-            Entre em contato →
-          </Link>
-        </nav>
       </div>
     </>
   );
