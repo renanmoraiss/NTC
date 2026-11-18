@@ -239,41 +239,7 @@
   border-top: 1px solid var(--line);
   scroll-margin-top: 28px;
 }
-.contactBand {
-  margin-top: 40px;
-  color: #fff;
-  background: var(--blue);
-}
-.contactLayout {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 48px;
-  padding-block: clamp(52px, 6vw, 80px);
-}
-.contactLayout > div {
-  max-width: 690px;
-}
-.contactLayout :global(.eyebrow) {
-  color: #8ce4e8;
-  margin-bottom: 16px;
-}
-.contactLayout h2 {
-  font-size: clamp(2rem, 3vw, 2.8rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-}
-.contactLayout p {
-  max-width: 61ch;
-  margin-top: 15px;
-  color: #d0e0e6;
-  line-height: 1.75;
-}
-.contactLayout :global(.button) {
-  flex-shrink: 0;
-}
-.hero :focus-visible,
-.contactBand :focus-visible {
+.hero :focus-visible {
   outline-color: #8ce4e8;
 }
 @media (max-width: 850px) {
@@ -295,10 +261,6 @@
     grid-template-columns: 1fr;
     gap: 4px;
   }
-  .contactLayout {
-    align-items: flex-start;
-    flex-direction: column;
-  }
 }
 @media (max-width: 480px) {
   .heroFigure {
@@ -309,8 +271,5 @@
     align-items: flex-start;
     flex-direction: column;
     gap: 16px;
-  }
-  .contactLayout :global(.button) {
-    width: 100%;
   }
 }
