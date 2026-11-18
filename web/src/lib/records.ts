@@ -79,50 +79,42 @@ export const teamRecords: TeamRecord[] = [
 /** Imagens oficiais que efetivamente constam na página de parceiros capturada. */
 export type PartnerRecord = {
   label: string;
-  slug?: string;
   category: 'industrias' | 'academico' | 'instituicoes';
   image: string;
 };
 export const partnerRecords: PartnerRecord[] = [
   {
     label: 'FMC',
-    slug: 'fmc',
     category: 'industrias',
     image: '/images/content/87b969af28575fdef127.png',
   },
   {
     label: 'Embraer',
-    slug: 'embraer',
     category: 'industrias',
     image: '/images/content/fabd3b91ba5a281e6370.png',
   },
   {
     label: 'Alltec',
-    slug: 'alltec',
     category: 'industrias',
     image: '/images/content/6204c82a75eed08c30bd.png',
   },
   {
     label: 'Helibras',
-    slug: 'helibras',
     category: 'industrias',
     image: '/images/content/1d8cb97c0bb83c6c4b2d.png',
   },
   {
     label: 'Alstom',
-    slug: 'alstom',
     category: 'industrias',
     image: '/images/content/868d51a0954bdd7ed10e.png',
   },
   {
     label: 'TechnipFMC',
-    slug: 'technipfmc',
     category: 'industrias',
     image: '/images/content/4c474cc3cbc197fbd3b4.png',
   },
   {
     label: 'Arkema',
-    slug: 'arkema',
     category: 'industrias',
     image: '/images/content/5c31a1b7073087c22748.jpg',
   },
@@ -133,7 +125,6 @@ export const partnerRecords: PartnerRecord[] = [
   },
   {
     label: 'Altair',
-    slug: 'altair',
     category: 'industrias',
     image: '/images/content/ec80dc11fea8f064f339.png',
   },
@@ -149,32 +140,27 @@ export const partnerRecords: PartnerRecord[] = [
   },
   {
     label: 'UNIFEI',
-    slug: 'unifei',
     category: 'academico',
     image: '/images/content/83b68888ab506fdc7ce6.png',
   },
   {
     label: 'UNESP',
-    slug: 'unesp',
     category: 'academico',
     image: '/images/content/8161f8853025ada9bd51.png',
   },
   {
     label: 'ITA',
-    slug: 'ita',
     category: 'academico',
     image: '/images/content/bbd9ef29cf38613c0af7.png',
   },
   {
     label: 'CCM',
-    slug: 'ccm',
     category: 'instituicoes',
     image: '/images/content/1f6814692b1100ffa191.png',
   },
   { label: 'LNA', category: 'instituicoes', image: '/images/content/61d4a99d44e9d86962cf.png' },
   {
     label: 'FAPEPE',
-    slug: 'sapepe',
     category: 'instituicoes',
     image: '/images/content/567aecc84e91e145abb0.png',
   },
@@ -184,6 +170,15 @@ export const partnerCategoryNames = {
   industrias: 'Indústrias',
   academico: 'Instituições acadêmicas',
   instituicoes: 'Instituições',
+} as const;
+
+export const partnerCategoryDescriptions = {
+  industrias:
+    'Empresas do setor produtivo relacionadas à pesquisa aplicada, ao desenvolvimento de materiais e à inovação tecnológica.',
+  academico:
+    'Universidades e centros de pesquisa ligados à produção científica, à formação acadêmica e ao intercâmbio de conhecimento.',
+  instituicoes:
+    'Entidades e organizações de apoio científico e tecnológico presentes na trajetória institucional do NTC.',
 } as const;
 
 export const galleryImages = [
