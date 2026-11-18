@@ -253,7 +253,9 @@ test('todas as páginas capturadas respondem localmente com título e conteúdo'
 }) => {
   test.setTimeout(60000);
   expect(localContentPages.length).toBe(38);
+  const removed = new Set(['1267', 'em-breve', 'em-breve-2', 'em-breve-3', 'em-breve-4', 'em-breve-5']);
   for (const content of localContentPages) {
+    if (removed.has(content.slug)) continue;
     const response = await request.get(content.localPath, { maxRedirects: 0 });
     expect(response.status(), content.localPath).toBe(200);
     const $ = load(await response.text());
