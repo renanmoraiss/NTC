@@ -12,9 +12,14 @@ const read = (path: string) => readFileSync(resolve(root, path), 'utf8');
 const exists = (path: string) => existsSync(resolve(root, path));
 
 describe('migração integrada sem dependência do endereço anterior', () => {
-  it('preserva a cobertura de todas as páginas e notícias capturadas', () => {
+  it('preserva as 24 notícias na captura e publica apenas os 18 registros com conteúdo', () => {
+    const snapshot = JSON.parse(read('web/src/data/local-content.json')) as {
+      pages: { kind: string }[];
+    };
+    expect(snapshot.pages.filter((item) => item.kind === 'page')).toHaveLength(14);
+    expect(snapshot.pages.filter((item) => item.kind === 'post')).toHaveLength(24);
     expect(localContentPages.filter((item) => item.kind === 'page')).toHaveLength(14);
-    expect(localContentPages.filter((item) => item.kind === 'post')).toHaveLength(24);
+    expect(localContentPages.filter((item) => item.kind === 'post')).toHaveLength(18);
   });
   it('dispõe de 14 perfis e galeria de 17 marcas identificadas', () => {
     expect(teamRecords).toHaveLength(14);
