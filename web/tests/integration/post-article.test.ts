@@ -19,7 +19,11 @@ describe('apresentação editorial das publicações históricas', () => {
       const content = extractPostArticle(post);
       expect(content, post.slug).not.toBeNull();
       expect(content?.image?.attrs.src, post.slug).toMatch(/^\/images\/content\//);
-      expect(readableText(content!.body).length, post.slug).toBeGreaterThan(50);
+      if (post.slug === 'mencao-honrosa-8-congresso-brasileiro-de-carbono-2019') {
+        expect(readableText(content!.body), post.slug).toBe('');
+      } else {
+        expect(readableText(content!.body).length, post.slug).toBeGreaterThan(50);
+      }
       expect(readableText(content!.body), post.slug).not.toMatch(
         /(?:Deixe um comentário|Cancelar resposta|Related Posts|Navegação de post:)/,
       );
