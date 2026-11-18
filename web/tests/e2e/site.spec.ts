@@ -222,6 +222,22 @@ test('acervo histórico filtra por ano e categoria sem apagar publicações', as
   await expect(page.getByRole('main').getByRole('article')).toHaveCount(4);
 });
 
+test('projetos preservam imagens e publicações mantêm referências legíveis', async ({
+  page,
+}) => {
+  await page.goto('/projetos/');
+  const projects = page.getByRole('region', { name: 'Projetos históricos do NTC' });
+  await expect(projects.getByRole('article')).toHaveCount(6);
+  await expect(projects.locator('img')).toHaveCount(6);
+  await expect(projects.getByRole('heading', { name: 'Petróleo e Gás' })).toBeVisible();
+  await expect(projects.getByRole('heading', { name: 'Aeronáutica' })).toBeVisible();
+
+  await page.goto('/publicacoes/');
+  const bibliography = page.getByRole('region', { name: 'Acervo bibliográfico' });
+  await expect(bibliography.getByRole('article')).toHaveCount(44);
+  await expect(bibliography).toContainText('Heat Treatment and Lubrication');
+});
+
 test('arquivo de autor não atribui indevidamente todas as notícias a uma conta', async ({
   page,
 }) => {
