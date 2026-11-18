@@ -20,25 +20,6 @@
   color: var(--muted);
   margin-top: 12px;
 }
-.services {
-  padding-bottom: 72px;
-}
-.services h2 {
-  font-size: 2rem;
-  margin-bottom: 16px;
-}
-.services ul {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px 32px;
-  list-style: none;
-  padding: 0;
-  margin-top: 24px;
-}
-.services li {
-  border-top: 1px solid var(--line);
-  padding-block: 8px;
-}
 @media (max-width: 800px) {
   .grid {
     grid-template-columns: 1fr;
@@ -48,8 +29,5 @@
 @media (max-width: 480px) {
   .formNotice {
     padding: 24px;
-  }
-  .services ul {
-    grid-template-columns: 1fr;
   }
 }
