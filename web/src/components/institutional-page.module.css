@@ -121,10 +121,6 @@
 .tableScroll th {
   background: var(--paper);
 }
-.body[data-kind='post'] .content {
-  max-width: 900px;
-  margin-inline: auto;
-}
 .archive {
   margin-top: 48px;
   padding-top: 40px;
@@ -170,15 +166,6 @@
   max-width: 70ch;
   margin-bottom: 24px;
 }
-.source {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px 40px;
-  padding-top: 32px;
-  margin-top: 48px;
-  border-top: 1px solid var(--line);
-}
 @media (max-width: 600px) {
   .body {
     padding-block: 40px 80px;
@@ -206,17 +193,6 @@
 }
 .editorialBlock p {
   margin-bottom: 14px;
-}
-.internalShortcut {
-  padding-block: 32px 12px;
-  border-bottom: 0;
-}
-
-/* Projetos: não duplicar os divisores abaixo do link de modernização. */
-.internalShortcut ~ .source {
-  margin-top: 12px;
-  padding-top: 0;
-  border-top: 0;
 }
 .newsCards {
   display: grid;
@@ -452,4 +428,104 @@
   max-width: 100%;
   max-height: 240px;
   object-fit: contain;
+}
+
+/* Notícias e eventos: composição editorial independente do HTML histórico. */
+.postHeader {
+  padding-block: clamp(42px, 6vw, 80px);
+  background: linear-gradient(135deg, #f4f7f9 0%, var(--paper) 100%);
+  border-bottom: 1px solid var(--line);
+}
+.postHeaderInner {
+  max-width: 960px;
+}
+.postBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--teal);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.postBack:hover {
+  text-decoration: underline;
+}
+.postCategory {
+  margin: 20px 0 14px;
+  color: var(--teal);
+  font-size: 0.77rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+.postHeader h1 {
+  max-width: 23ch;
+  color: var(--navy);
+  font-size: clamp(2.15rem, 4.7vw, 3.8rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.postDate {
+  display: block;
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+.postLayout {
+  padding-block: clamp(36px, 5vw, 72px) clamp(64px, 8vw, 112px);
+}
+.postArticle {
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+}
+.postFigure {
+  margin: 0 auto clamp(32px, 5vw, 56px);
+  padding: 0;
+}
+.postImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.postFigure figcaption {
+  margin-top: 11px;
+  color: var(--muted);
+  font-size: 0.79rem;
+  text-align: right;
+}
+.postContent {
+  max-width: 76ch;
+  margin-inline: auto;
+  font-size: clamp(1rem, 1.2vw, 1.1rem);
+  line-height: 1.9;
+}
+.postContent :is(p, ul, ol, dl, blockquote) {
+  margin-bottom: 1.55em;
+}
+.postContent > :first-child {
+  margin-top: 0;
+}
+.postContent :is(h2, h3, h4) {
+  margin-top: 1.8em;
+}
+.postContent img {
+  border-radius: 4px;
+}
+@media (max-width: 600px) {
+  .postHeader h1 {
+    font-size: clamp(2rem, 9vw, 2.5rem);
+  }
+  .postCategory {
+    letter-spacing: 0.08em;
+  }
+  .postFigure figcaption {
+    text-align: left;
+  }
 }
