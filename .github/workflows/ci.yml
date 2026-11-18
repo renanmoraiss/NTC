@@ -1,7 +1,9 @@
 name: Quality
 on:
+  # PRs de qualquer branch rodam uma vez no evento pull_request.
+  # O push em main continua validando o codigo apos o merge.
   push:
-    branches: [main, 'feat/**', 'fix/**', 'docs/**', 'refactor/**']
+    branches: [main]
   pull_request:
 permissions:
   contents: read
