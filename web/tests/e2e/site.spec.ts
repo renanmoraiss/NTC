@@ -751,13 +751,15 @@ test('cartões de integrantes anteriores usam apresentação direta e link ao fi
     return {
       layout: getComputedStyle(content).display,
       bottom: card.getBoundingClientRect().bottom - action.getBoundingClientRect().bottom,
+      paddingTop: Number.parseFloat(getComputedStyle(action).paddingTop),
       gap: action.getBoundingClientRect().top - biography.getBoundingClientRect().bottom,
     };
   });
   expect(positions).not.toBeNull();
   expect(positions?.layout).toBe('flex');
   expect(positions?.bottom).toBeGreaterThanOrEqual(8);
-  expect(positions?.gap).toBeGreaterThanOrEqual(8);
+  expect(positions?.paddingTop).toBeGreaterThanOrEqual(12);
+  expect(positions?.gap).toBeGreaterThanOrEqual(0);
 });
 
 test('equipe atual e membros anteriores permanecem separados e com contatos acessíveis', async ({
