@@ -1075,7 +1075,9 @@ test('cards de notícias apresentam resumo, legenda e imagem inteira sem corte',
   const img = target.locator('img');
   await expect(img).toHaveCSS('object-fit', 'contain');
   await expect
-    .poll(() => img.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0))
+    .poll(() =>
+      img.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0),
+    )
     .toBe(true);
 });
 
