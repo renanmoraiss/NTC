@@ -376,9 +376,10 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
         ) : projects ? (
           <div className={styles.projectsContent}>
             <p className={styles.sectionLead}>
-              A pesquisa em materiais compósitos conecta conhecimento científico e aplicações
-              práticas em diferentes setores da engenharia. Conheça as áreas contempladas pelos
-              projetos do NTC e as contribuições técnicas associadas a essas iniciativas.
+              De aplicações em petróleo e gás a soluções para a aeronáutica, os projetos
+              apresentados mostram como a pesquisa em materiais compósitos se relaciona com desafios
+              de diferentes áreas da engenharia. O trabalho do NTC envolve desenvolvimento e
+              avaliação de materiais, processos e componentes.
             </p>
             <section aria-label="Áreas de aplicação dos projetos do NTC">
               <div className={styles.projectsGrid}>
