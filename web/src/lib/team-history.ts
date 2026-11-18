@@ -7,11 +7,7 @@ import { teamRecords } from './records';
  * O agrupamento indica a formação associada ao período registrado, não o grau atual.
  */
 export type FormerTeamCategory =
-  | 'graduacao'
-  | 'mestrado'
-  | 'doutorado'
-  | 'pos-doutorado'
-  | 'outros';
+  'graduacao' | 'mestrado' | 'doutorado' | 'pos-doutorado' | 'outros';
 
 export type FormerTeamMember = Readonly<{
   name: string;
