@@ -6,6 +6,7 @@ import { load } from 'cheerio';
 import { navigationDestinations, navigationGroups } from '../../src/lib/navigation';
 import type { LocalContentPage } from '../../src/data/local-content';
 import { partnerRecords, teamRecords } from '../../src/lib/records';
+import { currentTeam } from '../../src/lib/current-team';
 
 // Os testes executam no Node.js: ler o snapshot evita importar JSON como módulo ESM.
 const { pages: localContentPages } = JSON.parse(
@@ -692,7 +693,7 @@ test('coordenação institucional recupera retrato, formação e contatos verifi
     name: 'Retrato institucional do Prof. Dr. Antonio Carlos Ancelotti Junior',
   });
   await expect(portrait).toBeVisible();
-  await expect(portrait).toHaveAttribute('src', /07cfc1954448325f99d7\.jpg/);
+  await expect(portrait).toHaveAttribute('src', /antonio-carlos-ancelotti-junior\.webp/);
   await expect(
     coordination.getByText(/Engenheiro Mecânico pela Universidade Federal de Itajubá/),
   ).toBeVisible();
@@ -733,13 +734,21 @@ test('perfis usam avatar pequeno com inicial, sem foto genérica', async ({ requ
     const $ = load(await response.text());
     const profile = $('article[class*="profileDetail"]');
     expect(profile.length, person.slug).toBe(1);
-    expect(profile.find('img').length, person.slug).toBe(0);
-    const avatar = profile.find('[role="img"]');
-    expect(avatar.length, person.slug).toBe(1);
-    expect(avatar.text().trim(), person.slug).toBe(
-      person.name.trim().charAt(0).toLocaleUpperCase('pt-BR'),
-    );
-    expect(avatar.attr('aria-label'), person.slug).toContain(person.name);
+    if (person.slug === 'diego-morais-junqueira') {
+      const image = profile.find('img');
+      expect(image.length, person.slug).toBe(1);
+      expect(image.attr('alt')).toBe('Foto de Diego Morais Junqueira');
+      expect(image.attr('src')).toContain('diego-morais-junqueira.webp');
+      expect(profile.find('[role="img"]').length).toBe(0);
+    } else {
+      expect(profile.find('img').length, person.slug).toBe(0);
+      const avatar = profile.find('[role="img"]');
+      expect(avatar.length, person.slug).toBe(1);
+      expect(avatar.text().trim(), person.slug).toBe(
+        person.name.trim().charAt(0).toLocaleUpperCase('pt-BR'),
+      );
+      expect(avatar.attr('aria-label'), person.slug).toContain(person.name);
+    }
     expect(profile.find('h2').text(), person.slug).toContain('Apresentação');
   }
 
@@ -763,6 +772,54 @@ test('perfis usam avatar pequeno com inicial, sem foto genérica', async ({ requ
   const desktop = await avatar.boundingBox();
   expect(desktop?.width).toBeLessThanOrEqual(64);
   expect(desktop?.height).toBeLessThanOrEqual(64);
+});
+
+test('fotos, ordem e perfis individuais da equipe atual estão consistentes', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/quem-somos/');
+  const current = page.getByRole('region', { name: 'Equipe atual' });
+  const names = await current.locator('article h3').allTextContents();
+  expect(names).toEqual(currentTeam.map((member) => member.name));
+
+  for (const member of currentTeam) {
+    const card = current.locator('article').filter({ hasText: member.name });
+    const cardPhoto = card.getByRole('img', { name: `Foto de ${member.name}` });
+    await expect(cardPhoto).toBeVisible();
+    await expect(cardPhoto).toHaveAttribute('src', new RegExp(`${member.slug}\\.webp`));
+    await expect(card.getByRole('link', { name: 'Ver perfil' })).toHaveAttribute(
+      'href',
+      `/equipe/${member.slug}/`,
+    );
+
+    const imageResponse = await request.get(member.photo);
+    expect(imageResponse.status(), member.slug).toBe(200);
+    expect(imageResponse.headers()['content-type'], member.slug).toContain('image/webp');
+
+    const response = await request.get(`/equipe/${member.slug}/`);
+    expect(response.status(), member.slug).toBe(200);
+    const $ = load(await response.text());
+    expect($('main h1').text().trim(), member.slug).toBe(member.name);
+    const portrait = $('article[class*="profileCard"] img');
+    expect(portrait.length, member.slug).toBe(1);
+    expect(portrait.attr('alt'), member.slug).toBe(`Foto de ${member.name}`);
+    expect(portrait.attr('src'), member.slug).toContain(`${member.slug}.webp`);
+    expect($(`a[href="mailto:${member.email}"]`).length, member.slug).toBeGreaterThan(0);
+    expect($(`a[href="${member.lattes}"]`).length, member.slug).toBeGreaterThan(0);
+    if (member.linkedin) {
+      expect($(`a[href="${member.linkedin}"]`).length, member.slug).toBeGreaterThan(0);
+    }
+  }
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/equipe/felipe-eduardo-ribeiro-silva/');
+  const portrait = page.getByRole('img', { name: 'Foto de Felipe Eduardo Ribeiro Silva' });
+  await expect(portrait).toBeVisible();
+  await expect.poll(() =>
+    portrait.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
+  ).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
 test('cartões de integrantes anteriores usam apresentação direta e link ao final', async ({
@@ -841,10 +898,9 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
 
   await expect(current).toContainText('Diego Morais Junqueira');
   await expect(former).not.toContainText('Diego Morais Junqueira');
-  await expect(current.getByRole('link', { name: 'Ver perfil' })).toHaveAttribute(
-    'href',
-    '/dt_team/diego-morais-junqueira/',
-  );
+  await expect(current.locator('a[href^="/equipe/"]')).toHaveCount(9);
+  await expect(current.locator('img[alt^="Foto de "]')).toHaveCount(9);
+  await expect(current.locator('a[href="/equipe/diego-morais-junqueira/"]')).toHaveCount(1);
 
   const linkedin = current.getByRole('link', {
     name: 'LinkedIn de Gustavo Henrique Maia dos Santos — abre em nova aba',
