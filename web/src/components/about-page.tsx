@@ -4,9 +4,6 @@ import { TeamDirectory } from './records-directory';
 import { technicalVisuals } from '@/lib/technical-visuals';
 import styles from './about-page.module.css';
 
-const visual = technicalVisuals['quem-somos'];
-if (!visual) throw new Error('Imagem institucional de Quem Somos não cadastrada.');
-
 const principles = [
   {
     label: 'Missão',
@@ -23,6 +20,9 @@ const principles = [
 ] as const;
 
 export default function AboutPage() {
+  const visual = technicalVisuals['quem-somos'];
+  if (!visual) throw new Error('Imagem institucional de Quem Somos não cadastrada.');
+
   return (
     <>
       <header className={styles.hero}>
