@@ -58,17 +58,20 @@ export default function AboutPage() {
         </div>
       </header>
 
-      <section className={`container ${styles.identity}`} id="identidade" aria-labelledby="identidade-title">
+      <section
+        className={`container ${styles.identity}`}
+        id="identidade"
+        aria-labelledby="identidade-title"
+      >
         <div className={styles.identityHeader}>
           <span className="eyebrow">O NTC</span>
           <h2 id="identidade-title">Ciência, tecnologia e desenvolvimento</h2>
           <p>
-            O NTC foi criado em 2012 por financiamento FINEP, idealizado e coordenado pelo
-            Prof. Dr. Antonio Carlos Ancelotti Junior. O núcleo atua com pesquisa e
-            desenvolvimento de materiais compósitos de alta performance e possui recursos
-            técnicos para caracterização de materiais, ensaios mecânicos, ensaios
-            termomecânicos, análises térmicas, usinagem e fabricação de protótipos em pequena
-            escala.
+            O NTC foi criado em 2012 por financiamento FINEP, idealizado e coordenado pelo Prof. Dr.
+            Antonio Carlos Ancelotti Junior. O núcleo atua com pesquisa e desenvolvimento de
+            materiais compósitos de alta performance e possui recursos técnicos para caracterização
+            de materiais, ensaios mecânicos, ensaios termomecânicos, análises térmicas, usinagem e
+            fabricação de protótipos em pequena escala.
           </p>
           <Link href="/dt_gallery/quem-somos/" className={styles.galleryLink}>
             Conheça nossas instalações <span aria-hidden="true">→</span>
@@ -97,8 +100,8 @@ export default function AboutPage() {
             <span className="eyebrow">Pesquisa e colaboração</span>
             <h2 id="participar-title">Faça parte do NTC</h2>
             <p>
-              Interessado em conhecer oportunidades de participação em pesquisas e atividades
-              do núcleo? Entre em contato para obter informações.
+              Interessado em conhecer oportunidades de participação em pesquisas e atividades do
+              núcleo? Entre em contato para obter informações.
             </p>
           </div>
           <Link className="button" href="/contato/">
