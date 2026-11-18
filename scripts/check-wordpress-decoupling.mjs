@@ -1,0 +1,68 @@
+/**
+ * Verifica o desacoplamento do frontend em relação ao CMS de origem.
+ * Inventários, snapshots e scripts históricos de captura não entram no bundle
+ * e são auditados separadamente. Nenhuma requisição externa é feita aqui.
+ */
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, resolve, relative } from 'node:path';
+
+const root = resolve(import.meta.dirname, '..');
+const source = resolve(root, 'web/src');
+const errors = [];
+const files = [];
+
+function collect(directory) {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const filename = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      // Snapshots de migração e chaves originais são registros históricos, não integrações.
+      if (entry.name !== 'data') collect(filename);
+    } else if (/\.(?:tsx?|jsx?|css|mjs)$/.test(entry.name)) {
+      files.push(filename);
+    }
+  }
+}
+collect(source);
+files.push(resolve(root, 'web/next.config.ts'));
+
+const forbidden = [
+  { label: 'URL de API/asset do WordPress', test: /https?:\/\/(?:www\.)?ntc\.eng\.br\/(?:wp-json|wp-content|wp-admin|wp-includes|xmlrpc\.php)(?:\/|\b)/i },
+  { label: 'endpoint ou script do CMS', test: /(?:\/wp-json\/|\/wp-admin\/|\/wp-includes\/|xmlrpc\.php|wp-embed(?:\.min)?\.js)/i },
+  { label: 'recurso externo WordPress', test: /(?:src|href)\s*=\s*[{\s]*['"`]https?:\/\/[^'"`]*?(?:wp-content|wp-includes|wordpress\.org)/i },
+  { label: 'requisição HTTP ao CMS de origem', test: /(?:fetch|axios\.(?:get|post|request)|new\s+WebSocket)\s*\(\s*['"`]https?:\/\/(?:www\.)?ntc\.eng\.br\b/i },
+];
+
+for (const filename of files) {
+  const code = readFileSync(filename, 'utf8');
+  const path = relative(root, filename).replaceAll('\\', '/');
+  for (const rule of forbidden) {
+    // Este ramo converte URL histórica de anexos para imagem LOCAL. Não acessa o CMS.
+    if (
+      path === 'web/src/lib/archive.ts' &&
+      rule.label === 'endpoint ou script do CMS' &&
+      !/\/(?:wp-json|wp-admin|wp-includes)\/|xmlrpc\.php|wp-embed(?:\.min)?\.js/i.test(code)
+    ) {
+      continue;
+    }
+    if (rule.test.test(code)) errors.push(`${path}: ${rule.label}`);
+  }
+}
+
+const config = readFileSync(resolve(root, 'web/next.config.ts'), 'utf8');
+const proxy = readFileSync(resolve(root, 'web/src/proxy.ts'), 'utf8');
+if (!/remotePatterns:\s*\[\s*\]/.test(config)) {
+  errors.push('Next Image permite origem remota sem aprovação explícita.');
+}
+for (const directive of ["img-src 'self'", "connect-src 'self'"]) {
+  if (!proxy.includes(directive)) errors.push(`CSP sem restrição: ${directive}`);
+}
+
+const pkg = JSON.parse(readFileSync(resolve(root, 'web/package.json'), 'utf8'));
+const dependencies = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
+if (dependencies.some((name) => /(?:^|\/)(?:wordpress|wp-)/i.test(name))) {
+  errors.push('Pacote do WordPress encontrado no frontend.');
+}
+
+console.log(`Desacoplamento CMS: ${files.length} arquivos de aplicação inspecionados, ${errors.length} ocorrências proibidas.`);
+for (const error of errors) console.error(error);
+if (errors.length) process.exitCode = 1;
