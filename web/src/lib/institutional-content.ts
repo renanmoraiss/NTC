@@ -72,17 +72,11 @@ export const homeContent = {
   ],
 } as const;
 
-/** Não inferir WhatsApp a partir do telefone fixo. Exige fonte oficial específica. */
-export type VerifiedWhatsApp = { number: string; sourceUrl: string };
+/** Configuração exclusiva do NTC: somente um número aprovado pode ser habilitado. */
+export type VerifiedWhatsApp = { number: string; approved: true };
 export const verifiedWhatsApp: VerifiedWhatsApp | null = null;
 
 export function whatsappHref(contact: VerifiedWhatsApp | null): string | null {
-  if (!contact || !/^[1-9]\d{9,14}$/.test(contact.number)) return null;
-  try {
-    const source = new URL(contact.sourceUrl);
-    if (source.protocol !== 'https:' || source.hostname !== 'www.ntc.eng.br') return null;
-    return `https://wa.me/${contact.number}`;
-  } catch {
-    return null;
-  }
+  if (!contact?.approved || !/^[1-9]\d{9,14}$/.test(contact.number)) return null;
+  return `https://wa.me/${contact.number}`;
 }

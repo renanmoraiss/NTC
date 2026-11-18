@@ -75,28 +75,22 @@ for (const obsoleteCommand of ['audit:public', 'capture:content']) {
     errors.push(`Atalho de recaptura do CMS ainda disponível: ${obsoleteCommand}`);
   }
 }
-for (const script of ['scripts/audit-public.mjs', 'scripts/capture-local-content.mjs']) {
-  if (!readFileSync(resolve(root, script), 'utf8').includes('NTC_ALLOW_LEGACY_CAPTURE')) {
-    errors.push(`Script de migração não protegido por consentimento explícito: ${script}`);
-  }
+// Ferramentas que consultavam o CMS remoto não devem existir no projeto autônomo.
+for (const obsolete of [
+  'scripts/audit-public.mjs',
+  'scripts/audit-public-matrix.mjs',
+  'scripts/capture-local-content.mjs',
+]) {
+  if (existsSync(resolve(root, obsolete))) errors.push(`Captura remota proibida: ${obsolete}`);
 }
 
-// O site usa somente o catálogo final. O snapshot e o mapeamento antigos servem
-// exclusivamente para testes e documentação, sem importação em runtime.
+// O site deve usar exclusivamente o catálogo final, nunca os arquivos brutos da migração.
 for (const oldPath of [
   'web/src/data/local-content.json',
   'web/src/data/asset-lookup.json',
 ]) {
   if (existsSync(resolve(root, oldPath))) {
     errors.push(`Arquivo de migração ainda dentro do código de produção: ${oldPath}`);
-  }
-}
-for (const evidencePath of [
-  'docs/inventory/wordpress-snapshot.json',
-  'docs/inventory/wordpress-asset-lookup.json',
-]) {
-  if (!existsSync(resolve(root, evidencePath))) {
-    errors.push(`Evidência histórica ausente do inventário: ${evidencePath}`);
   }
 }
 
