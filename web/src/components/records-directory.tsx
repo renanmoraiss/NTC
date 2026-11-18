@@ -13,14 +13,17 @@ import {
 import styles from './records-directory.module.css';
 
 function CurrentMemberCard({ member }: { member: CurrentTeamMember }) {
-  const historicProfile = teamRecords.find((record) => record.name === member.name);
-
   return (
     <article className={styles.currentProfile}>
       <div className={styles.memberHeading}>
-        <span className={styles.personIcon} aria-hidden="true">
-          {member.name.slice(0, 1)}
-        </span>
+        <Image
+          className={styles.memberPortrait}
+          src={member.photo}
+          width={88}
+          height={88}
+          sizes="88px"
+          alt={`Foto de ${member.name}`}
+        />
         <h3>{member.name}</h3>
       </div>
       <a className={styles.memberEmail} href={`mailto:${member.email}`}>
@@ -55,11 +58,9 @@ function CurrentMemberCard({ member }: { member: CurrentTeamMember }) {
           <span>Lattes</span>
         </a>
       </div>
-      {historicProfile && (
-        <Link className={styles.historicProfileLink} href={`/dt_team/${historicProfile.slug}/`}>
-          Ver perfil →
-        </Link>
-      )}
+      <Link className={styles.memberProfileLink} href={`/equipe/${member.slug}/`}>
+        Ver perfil <span aria-hidden="true">→</span>
+      </Link>
     </article>
   );
 }
