@@ -45,23 +45,8 @@ export function extractPostArticle(page: LocalContentPage): PostArticleContent |
   }
   const isMetadataOnly = /^\s*Categor(?:y|ies):/i.test(extractText(body).trim());
 
-  // A fonte legada usava uma miniatura 682x341 que já vinha recortada.
-  // O arquivo original está preservado localmente e mantém todo o enquadramento.
-  const fullImage =
-    page.slug === 'o-coordenador-do-ntc-apresenta-trabalho-em-congresso-nos-eua' &&
-    image?.type === 'element' &&
-    image.attrs.src === '/images/content/72e3a85fa0ca278e3f82.png'
-      ? {
-          ...image,
-          attrs: {
-            ...image.attrs,
-            src: '/images/content/4fbc3779a94f6120d238.png',
-          },
-        }
-      : image;
-
   return {
-    image: fullImage?.type === 'element' ? fullImage : null,
+    image: image?.type === 'element' ? image : null,
     body: isMetadataOnly ? [] : body.children,
   };
 }
