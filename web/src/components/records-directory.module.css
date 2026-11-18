@@ -211,16 +211,6 @@
   align-items: center;
   gap: 14px;
 }
-.memberPortrait {
-  width: 88px;
-  height: 88px;
-  flex: 0 0 88px;
-  border-radius: 50%;
-  border: 2px solid #d9e7eb;
-  background: var(--paper);
-  object-fit: cover;
-  object-position: center;
-}
 .memberHeading h3 {
   min-width: 0;
   font-size: 1.05rem;
@@ -286,11 +276,6 @@
   text-decoration: underline;
 }
 @media (max-width: 480px) {
-  .memberPortrait {
-    width: 74px;
-    height: 74px;
-    flex-basis: 74px;
-  }
   .currentProfile {
     padding: 20px;
   }
