@@ -11,9 +11,7 @@ function readableText(nodes: ContentNode[]): string {
 }
 
 describe('apresentação editorial das publicações históricas', () => {
-  it(
-    'identifica imagem e conteúdo real em todas as 18 publicações sem expor metadados legados',
-    () => {
+  it('isola conteúdo editorial de todas as 18 notícias históricas', () => {
     const posts = localContentPages.filter((page) => page.kind === 'post');
     expect(posts).toHaveLength(18);
 
@@ -30,8 +28,7 @@ describe('apresentação editorial das publicações históricas', () => {
         /(?:Deixe um comentário|Cancelar resposta|Related Posts|Navegação de post:)/,
       );
     }
-    },
-  );
+  });
 
   it('não aplica o extrator a páginas institucionais', () => {
     const page = localContentPages.find((item) => item.kind === 'page');
