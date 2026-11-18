@@ -4,7 +4,7 @@ Reconstrução iniciada em 12/11/2026 para o Núcleo de Tecnologia em Compósito
 
 ## Estado da migração local — novembro de 2026
 
-A aplicação em **Next.js 16, React e TypeScript** apresenta a Home, Contato, 14 páginas institucionais e 24 notícias capturadas, além de diretórios de equipe, parceiros e galerias. As informações herdadas são exibidas no corpo das páginas sem depender de botões para visitar a versão anterior. Imagens técnicas originais estão armazenadas em `web/public/images` e são utilizadas em seções, laboratórios e arquivos de notícias.
+A aplicação em **Next.js 16, React e TypeScript** apresenta Home, Contato, 14 páginas institucionais e 18 notícias históricas publicáveis, além de equipe, parceiros e galerias. O catálogo independente está em `web/src/data/site-content.json`, com URLs internas já convertidas, sem dados de autoria ou comentários herdados da plataforma anterior. As 24 notícias originalmente inventariadas, incluindo 6 anúncios sem conteúdo, estão preservadas exclusivamente como evidência em `docs/inventory/wordpress-snapshot.json`. As imagens utilizadas são locais em `web/public/images`.
 
 O projeto contém 83 rotas previstas a partir do sitemap anterior. **Cobertura de URL não significa migração integral do conteúdo:** sete biografias e quatro identificadores antigos de organizações exigem documentação complementar, e o envio de formulário depende do programa de e-mail do visitante, sem backend. Não houve alteração no site publicado.
 
@@ -67,18 +67,18 @@ O E2E inicia e encerra seu próprio servidor em http://127.0.0.1:3100 a partir d
 
 ```text
 .github/       CI e atualização de dependências; sem deploy
-docs/          requisitos, inventário, decisões, design, segurança e testes
+docs/          requisitos, inventário histórico isolado, decisões, design e testes
 scripts/       auditoria pública e verificação de segredos
 web/public/    imagens originais com procedência no inventário
 web/src/app/   App Router, Home, Contato, páginas institucionais, erros e robots
-web/src/data/  conteúdo público capturado e tipos da árvore de elementos
+web/src/data/  catálogo editorial próprio e tipos dos elementos publicados
 web/src/components/  navegação, rodapé, conteúdo e canais de contato
 web/src/lib/   dados institucionais e contratos de navegação
 web/src/styles/      tokens e estilos globais
 web/tests/     unitários, integração de preservação e E2E
 ```
 
-O frontend não consulta o WordPress em runtime. O conteúdo e as imagens estão versionados localmente. Os arquivos de inventário, URLs antigas e scripts de captura são **evidências históricas da migração**, não integrações do site. As ações `audit:public` e `capture:content` foram retiradas dos atalhos npm para prevenir recapturas acidentais; os scripts legados exigem opt-in explícito (`NTC_ALLOW_LEGACY_CAPTURE=yes`) e autorização antes de qualquer uso. O renderer usa elementos React permitidos, sem executar HTML, scripts ou estilos do WordPress. A CSP usa nonce por resposta e renderização dinâmica; a aplicação está temporariamente configurada como não indexável. Existe formulário de contato local que prepara um e-mail no dispositivo do visitante, mas **não** envia dados para um servidor; não há analytics ou cookies de rastreamento. A auditoria de desacoplamento está em [`docs/security/desacoplamento-wordpress-2026-11-18.md`](docs/security/desacoplamento-wordpress-2026-11-18.md).
+O frontend não consulta o WordPress em runtime. O catálogo final em `web/src/data/site-content.json` contém **32 entradas publicadas, 107 referências a imagens locais e nenhum endereço do domínio antigo**. O snapshot e a tabela de equivalência de mídias foram movidos para `docs/inventory/`, fora de `web/src/data`; apenas testes de preservação e documentação os utilizam. Os arquivos de inventário, URLs antigas e scripts de captura são **evidências históricas da migração**, não integrações do site. As ações `audit:public` e `capture:content` foram retiradas dos atalhos npm para prevenir recapturas acidentais; os scripts legados exigem opt-in explícito (`NTC_ALLOW_LEGACY_CAPTURE=yes`) e autorização antes de qualquer uso. O renderer usa elementos React permitidos, sem executar HTML, scripts ou estilos do WordPress. A CSP usa nonce por resposta e renderização dinâmica; a aplicação está temporariamente configurada como não indexável. Existe formulário de contato local que prepara um e-mail no dispositivo do visitante, mas **não** envia dados para um servidor; não há analytics ou cookies de rastreamento. A auditoria de desacoplamento está em [`docs/security/desacoplamento-wordpress-2026-11-18.md`](docs/security/desacoplamento-wordpress-2026-11-18.md).
 
 LinkedIn foi confirmado pelo responsável pelo projeto. Em 13/11/2026, o responsável informou que Instagram e WhatsApp ainda não existem e pediu manter os controles visíveis: eles abrem um aviso de indisponibilidade, sem link fictício. O telefone fixo não é presumido como WhatsApp. A configuração está em `web/src/lib/contact-links.ts` e `web/src/lib/institutional-content.ts`.
 
@@ -93,3 +93,7 @@ GitHub CLI não instalada; o transporte Git e a API autenticada permitem sincron
 O inventário técnico e a migração vigente estão descritos em [`docs/MIGRACAO-LOCAL-2026.md`](docs/MIGRACAO-LOCAL-2026.md); as notas editoriais da rodada anterior permanecem em [`docs/ATUALIZACAO-NTC-2026.md`](docs/ATUALIZACAO-NTC-2026.md), como histórico de desenvolvimento. A próxima etapa é confirmar com a coordenação dados atuais de equipe, serviços, projetos, acreditação e publicações.
 
 Após extrair o ZIP no Windows, execute `npm.cmd ci`, `npm.cmd run format`, `npm.cmd run check` e `npm.cmd run build`. Para revisão de navegador, instale o Chromium do Playwright e rode `npm.cmd run test:e2e`.
+
+## Independência operacional e titularidade do conteúdo
+
+Toda a interface e o catálogo da nova aplicação são servidos pelo próprio projeto, sem requisições ao CMS anterior. A existência de fotografias e textos dentro do repositório, entretanto, **não transfere automaticamente direitos autorais**: a autorização institucional de uso de fotos, logos e textos deve ser confirmada pela coordenação do NTC antes da publicação definitiva. O inventário conserva a proveniência para essa verificação.
