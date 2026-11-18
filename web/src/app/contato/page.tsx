@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { institution, homeContent } from '@/lib/institutional-content';
+import { institution } from '@/lib/institutional-content';
 import styles from './page.module.css';
 import ContactRequestForm from '@/components/contact-request-form';
 import TechnicalVisual from '@/components/technical-visual';
@@ -64,38 +64,6 @@ export default function ContactPage() {
       <div className="container">
         <ContactRequestForm sourceSlug="contato" />
       </div>
-      <section className={`container ${styles.services}`} aria-labelledby="solicitacoes">
-        <h2 id="solicitacoes">Solicitações de orçamento</h2>
-        <p>
-          Antes de formalizar a contratação, consulte o fluxo de atendimento e as condições do
-          serviço.
-        </p>
-        <ul>
-          {homeContent.laboratories.map((lab) => (
-            <li key={lab.path}>
-              <Link className="text-link" href={`/${lab.path}`}>
-                {lab.title}
-                <span aria-hidden="true">→</span>
-              </Link>
-            </li>
-          ))}
-          <li>
-            <Link className="text-link" href="/como-solicitar-servicos/">
-              Como Solicitar Serviços →
-            </Link>
-          </li>
-          <li>
-            <Link className="text-link" href="/caracterizacao-de-materiais/">
-              Caracterização de Materiais →
-            </Link>
-          </li>
-          <li>
-            <Link className="text-link" href="/projeto-de-p-e-d/">
-              P&D →
-            </Link>
-          </li>
-        </ul>
-      </section>
     </>
   );
 }
