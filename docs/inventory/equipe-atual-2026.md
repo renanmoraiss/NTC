@@ -45,17 +45,17 @@ no cadastro `current-team.ts`, com a mesma foto no card e na respectiva página
 `/equipe/<slug>/`. A substituição de `Felipe_Silva.png` (arquivo inválido para
 publicação) utilizou exclusivamente `Felipe_S.png`, reenviado pelo responsável.
 
-| Integrante | Fotografia autorizada |
-| --- | --- |
-| Antonio Carlos Ancelotti Junior | `Carlos_Ancelotti.png` |
-| Thiago de Freitas Silvano | `Thiago_DeFreitas.png` |
-| Diego Morais Junqueira | `Diego_Morais.png` |
+| Integrante                       | Fotografia autorizada  |
+| -------------------------------- | ---------------------- |
+| Antonio Carlos Ancelotti Junior  | `Carlos_Ancelotti.png` |
+| Thiago de Freitas Silvano        | `Thiago_DeFreitas.png` |
+| Diego Morais Junqueira           | `Diego_Morais.png`     |
 | Gustavo Henrique Maia dos Santos | `Gustavo_Henrique.png` |
-| Kleber Roberto da Silva Santos | `Kleber_Santos.png` |
-| Eduardo Ribeiro Ancelotti | `Eduardo_Ribeiro.png` |
-| Felipe Eduardo Ribeiro Silva | `Felipe_S.png` |
-| Renan de Souza Stockler Morais | `Renan_Morais.png` |
-| José Claudio Isaias | `Jose_Claudio.png` |
+| Kleber Roberto da Silva Santos   | `Kleber_Santos.png`    |
+| Eduardo Ribeiro Ancelotti        | `Eduardo_Ribeiro.png`  |
+| Felipe Eduardo Ribeiro Silva     | `Felipe_S.png`         |
+| Renan de Souza Stockler Morais   | `Renan_Morais.png`     |
+| José Claudio Isaias              | `Jose_Claudio.png`     |
 
 A foto institucional da coordenação em `/quem-somos/` usa o mesmo retrato novo de
 Antonio Carlos Ancelotti Junior. Sua foto antiga não é mais apresentada na seção.
