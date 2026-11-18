@@ -45,7 +45,8 @@ const coveredSlugs = new Set<string>(
 export const formerTeam: readonly FormerTeamMember[] = [
   ...historicalRoster
     .map((person): FormerTeamMember => {
-      const profile = 'slug' in person ? teamRecords.find((item) => item.slug === person.slug) : null;
+      const profile =
+        'slug' in person ? teamRecords.find((item) => item.slug === person.slug) : null;
       return profile ? { name: profile.name, slug: profile.slug } : { name: person.name };
     })
     .filter((person) => !isCurrentTeamMember(person.name)),
