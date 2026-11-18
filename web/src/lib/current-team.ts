@@ -1,9 +1,12 @@
-/** Relação vigente autorizada pela equipe do NTC em 17/11/2026.
- * Fonte: planilha "Dados Equipe NTC.xlsx" entregue para divulgação institucional.
- * A fonte não informa cargos, fotografias ou categorias profissionais.
+/** Cadastro institucional vigente enviado e autorizado pelo NTC em novembro de 2026.
+ * Nomes, contatos e perfis: "Dados Equipe NTC.xlsx".
+ * Fotografias autorizadas: anexos nominados da equipe, inclusive Felipe_S.png atualizado.
+ * Não atribuir cargos ou biografias que não constem das fontes institucionais.
  */
 export type CurrentTeamMember = Readonly<{
   name: string;
+  slug: string;
+  photo: string;
   email: string;
   linkedin?: string;
   lattes: string;
@@ -11,53 +14,71 @@ export type CurrentTeamMember = Readonly<{
 
 export const currentTeam: readonly CurrentTeamMember[] = [
   {
-    name: 'Diego Morais Junqueira',
-    email: 'thejunqueira@gmail.com',
-    lattes: 'https://lattes.cnpq.br/7336322947145042',
-  },
-  {
-    name: 'Thiago de Freitas Silvano',
-    email: 'silvano@unifei.edu.br',
-    lattes: 'https://lattes.cnpq.br/8049864607657389',
-  },
-  {
-    name: 'Gustavo Henrique Maia dos Santos',
-    email: 'guxtavo.maiads@gmail.com',
-    linkedin: 'https://www.linkedin.com/in/gustavomaiaemt/',
-    lattes: 'https://lattes.cnpq.br/8005309961181485',
-  },
-  {
     name: 'Antonio Carlos Ancelotti Junior',
+    slug: 'antonio-carlos-ancelotti-junior',
+    photo: '/images/team/current/antonio-carlos-ancelotti-junior.webp',
     email: 'ancelotti@unifei.edu.br',
     linkedin: 'https://www.linkedin.com/in/antonio-carlos-ancelotti-junior-aa9aaa45',
     lattes: 'https://lattes.cnpq.br/1216552811518794',
   },
   {
+    name: 'Thiago de Freitas Silvano',
+    slug: 'thiago-de-freitas-silvano',
+    photo: '/images/team/current/thiago-de-freitas-silvano.webp',
+    email: 'silvano@unifei.edu.br',
+    lattes: 'https://lattes.cnpq.br/8049864607657389',
+  },
+  {
+    name: 'Diego Morais Junqueira',
+    slug: 'diego-morais-junqueira',
+    photo: '/images/team/current/diego-morais-junqueira.webp',
+    email: 'thejunqueira@gmail.com',
+    lattes: 'https://lattes.cnpq.br/7336322947145042',
+  },
+  {
+    name: 'Gustavo Henrique Maia dos Santos',
+    slug: 'gustavo-henrique-maia-dos-santos',
+    photo: '/images/team/current/gustavo-henrique-maia-dos-santos.webp',
+    email: 'guxtavo.maiads@gmail.com',
+    linkedin: 'https://www.linkedin.com/in/gustavomaiaemt/',
+    lattes: 'https://lattes.cnpq.br/8005309961181485',
+  },
+  {
     name: 'Kleber Roberto da Silva Santos',
+    slug: 'kleber-roberto-da-silva-santos',
+    photo: '/images/team/current/kleber-roberto-da-silva-santos.webp',
     email: 'santoskr@unifei.edu.br',
     linkedin: 'https://www.linkedin.com/in/kleber-santos-551b0820',
     lattes: 'https://lattes.cnpq.br/0821537786585254',
   },
   {
     name: 'Eduardo Ribeiro Ancelotti',
+    slug: 'eduardo-ribeiro-ancelotti',
+    photo: '/images/team/current/eduardo-ribeiro-ancelotti.webp',
     email: 'eduardo.ancelotti@gmail.com',
     linkedin: 'https://www.linkedin.com/in/eduardoancelotti',
     lattes: 'https://lattes.cnpq.br/9570448750201167',
   },
   {
     name: 'Felipe Eduardo Ribeiro Silva',
+    slug: 'felipe-eduardo-ribeiro-silva',
+    photo: '/images/team/current/felipe-eduardo-ribeiro-silva.webp',
     email: 'felipeersilva@gmail.com',
     linkedin: 'https://www.linkedin.com/in/felipeersilva/',
     lattes: 'https://lattes.cnpq.br/9312699423184548',
   },
   {
     name: 'Renan de Souza Stockler Morais',
+    slug: 'renan-de-souza-stockler-morais',
+    photo: '/images/team/current/renan-de-souza-stockler-morais.webp',
     email: 'd2025015820@unifei.edu.br',
     linkedin: 'https://www.linkedin.com/in/renanmoraiss/',
     lattes: 'https://lattes.cnpq.br/6065654001074691',
   },
   {
     name: 'José Claudio Isaias',
+    slug: 'jose-claudio-isaias',
+    photo: '/images/team/current/jose-claudio-isaias.webp',
     email: 'joseclaudio.isaias@unifei.edu.br',
     lattes: 'https://lattes.cnpq.br/1383996217137752',
   },
