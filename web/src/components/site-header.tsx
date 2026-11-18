@@ -294,9 +294,7 @@ export default function SiteHeader() {
                           className={styles.section}
                           key={section.label ?? `${group.id}-${index}`}
                         >
-                          {section.label && (
-                            <p className={styles.sectionLabel}>{section.label}</p>
-                          )}
+                          {section.label && <p className={styles.sectionLabel}>{section.label}</p>}
                           <ul>
                             {section.items.map((destination) => (
                               <li key={destination.href}>
