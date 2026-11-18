@@ -24,8 +24,15 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
           </div>
         </div>
         <div className="container content-section">
-          <div className={styles.teamGrid}>
-            <div>
+          <article className={styles.profileDetail}>
+            <span
+              className={styles.profileAvatar}
+              role="img"
+              aria-label={`Avatar com a inicial do nome de ${person.name}`}
+            >
+              {person.name.trim().charAt(0).toLocaleUpperCase('pt-BR')}
+            </span>
+            <div className={styles.profileDetailBody}>
               <h2>Apresentação</h2>
               <p>
                 {person.text ??
@@ -48,16 +55,7 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
                 Conheça a equipe do NTC →
               </Link>
             </div>
-            <figure>
-              <Image
-                src="/images/ntc-laboratory-3133.jpg"
-                width={1000}
-                height={680}
-                alt="Equipamentos e atividades do Núcleo de Tecnologia em Compósitos"
-                style={{ width: '100%', height: 'auto' }}
-              />
-            </figure>
-          </div>
+          </article>
         </div>
       </>
     );
