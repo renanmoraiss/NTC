@@ -49,6 +49,11 @@ const representativePaths = [
 ];
 const externalRequests = new WeakMap<Page, string[]>();
 
+// Aguarda a conclusão da hidratação do menu antes de testar interações React.
+async function waitForInteractiveNavigation(page: Page) {
+  await expect(page.locator('#primary-navigation')).toHaveAttribute('data-hydrated', 'true');
+}
+
 // Todos os recursos devem vir deste servidor; requisições externas são bloqueadas.
 test.beforeEach(async ({ page, baseURL }) => {
   const requests: string[] = [];
@@ -82,6 +87,7 @@ for (const destination of navigationDestinations.filter(
     expect(destination.href).toMatch(/^\/(?!\/)/);
     expect((await request.get(destination.href, { maxRedirects: 0 })).status()).toBe(200);
     await page.goto('/');
+    await waitForInteractiveNavigation(page);
     const nav = page.getByRole('navigation', { name: 'Navegação principal' });
     const group = navigationGroups.find((item) =>
       item.sections.some((section) => section.items.some((link) => link.href === destination.href)),
@@ -190,15 +196,8 @@ test('busca local por texto e tipo mantém resultados dentro do site', async ({ 
   await expect(
     page.getByRole('main').getByRole('link', { name: 'Análise Térmica' }),
   ).toHaveAttribute('href', '/analise-termica/');
-  // Aguarda a hidratação, como nos testes da navegação principal: HTML visível não
-  // garante que o Next.js tenha concluído a inicialização dos links interativos.
-  const nav = page.getByRole('navigation', { name: 'Navegação principal' });
-  const hydrationTrigger = nav.getByRole('button', { name: 'Sobre o NTC', exact: true });
-  await hydrationTrigger.click();
-  await expect(hydrationTrigger).toHaveAttribute('aria-expanded', 'true');
-  await hydrationTrigger.click();
-  await expect(hydrationTrigger).toHaveAttribute('aria-expanded', 'false');
-
+  // Testa somente a busca e a navegação pelo resultado, sem cliques artificiais no menu.
+  await waitForInteractiveNavigation(page);
   const item = page.getByRole('main').getByRole('link', { name: 'Análise Térmica' });
   await item.click();
   await expect(page).toHaveURL(new URL('/analise-termica/', baseURL!).href, { timeout: 15000 });
@@ -351,6 +350,7 @@ test('links da Home, do rodapé e das notícias mantêm o visitante no novo site
 
 test('submenus exclusivos, clique externo, Escape e foco', async ({ page }) => {
   await page.goto('/');
+  await waitForInteractiveNavigation(page);
   const nav = page.getByRole('navigation', { name: 'Navegação principal' });
   const about = nav.getByRole('button', { name: 'Sobre o NTC' });
   const services = nav.getByRole('button', { name: 'Serviços' });
@@ -374,6 +374,7 @@ test('submenus exclusivos, clique externo, Escape e foco', async ({ page }) => {
 test('menu mobile, troca de submenu e retorno à Home', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  await waitForInteractiveNavigation(page);
   const menu = page.getByRole('button', { name: 'Menu', exact: true });
   await menu.click();
   const nav = page.getByRole('navigation', { name: 'Navegação principal' });
@@ -439,6 +440,7 @@ test('acessibilidade automatizada desktop, mobile e submenu aberto', async ({ pa
           .violations,
       ).toEqual([]);
     }
+    await waitForInteractiveNavigation(page);
     if (width < 1180) await page.getByRole('button', { name: 'Menu', exact: true }).click();
     await page.getByRole('button', { name: 'Sobre o NTC' }).click();
     expect(
@@ -474,6 +476,7 @@ test('CSP permite hidratação, bloqueia indexação e troca nonce por resposta'
   expect(csp).not.toContain("form-action 'none'");
   expect(csp).not.toContain("'unsafe-eval'");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await waitForInteractiveNavigation(page);
   await page.getByRole('button', { name: 'Serviços' }).click();
   await expect(page.getByRole('button', { name: 'Serviços' })).toHaveAttribute(
     'aria-expanded',
