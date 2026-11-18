@@ -60,12 +60,6 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
                   'As informações biográficas correspondem ao período de participação no NTC.'
                 )}
               </p>
-              <Link
-                className="text-link"
-                href={`/quem-somos/#${isCurrentTeamMember(person.name) ? 'equipe-atual' : 'membros-anteriores'}`}
-              >
-                Conheça a equipe do NTC →
-              </Link>
             </div>
           </article>
         </div>
@@ -104,9 +98,6 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
                 Organização relacionada às atividades e projetos do NTC. Para informações sobre
                 cooperação e parcerias, consulte a equipe do núcleo.
               </p>
-              <Link className="text-link" href="/parceiros/">
-                Ver organizações →
-              </Link>
             </div>
           </div>
         </div>
