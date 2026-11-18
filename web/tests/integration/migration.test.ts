@@ -13,7 +13,7 @@ const exists = (path: string) => existsSync(resolve(root, path));
 
 describe('migração integrada sem dependência do endereço anterior', () => {
   it('preserva as 24 notícias na captura e publica apenas os 18 registros com conteúdo', () => {
-    const snapshot = JSON.parse(read('web/src/data/local-content.json')) as {
+    const snapshot = JSON.parse(read('docs/inventory/wordpress-snapshot.json')) as {
       pages: { kind: string }[];
     };
     expect(snapshot.pages.filter((item) => item.kind === 'page')).toHaveLength(14);
