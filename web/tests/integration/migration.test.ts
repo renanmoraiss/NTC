@@ -5,7 +5,7 @@ import { localContentPages } from '@/data/local-content';
 import { teamRecords, partnerRecords, galleryImages } from '@/lib/records';
 import { technicalVisuals } from '@/lib/technical-visuals';
 import { legacyItems } from '@/lib/legacy-taxonomies';
-import { mapOriginalHref } from '@/lib/archive';
+import { mapOriginalHref } from '../helpers/legacy-link-map';
 
 const root = resolve(process.cwd(), '..');
 const read = (path: string) => readFileSync(resolve(root, path), 'utf8');
