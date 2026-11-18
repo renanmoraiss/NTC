@@ -1,11 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import ContactIcon from './contact-icon';
-import {
-  currentTeam,
-  isCurrentTeamMember,
-  type CurrentTeamMember,
-} from '@/lib/current-team';
+import { currentTeam, isCurrentTeamMember, type CurrentTeamMember } from '@/lib/current-team';
 import {
   teamRecords,
   partnerRecords,
@@ -106,8 +102,8 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
               : 'Membros anteriores'}
           </h2>
           <p>
-            Perfis preservados da versão anterior do site, separados da equipe atual. As
-            informações biográficas descrevem o período em que foram registradas.
+            Perfis preservados da versão anterior do site, separados da equipe atual. As informações
+            biográficas descrevem o período em que foram registradas.
           </p>
         </div>
         <div className={styles.teamGrid}>
