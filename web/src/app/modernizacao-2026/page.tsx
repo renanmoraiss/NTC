@@ -35,11 +35,6 @@ export default function ModernizationPage() {
             ],
           },
         ],
-        related: [
-          { label: 'Equipamentos', href: '/equipamentos/' },
-          { label: 'Projetos', href: '/projetos/' },
-          { label: 'Qualidade e imparcialidade', href: '/gestao-da-qualidade/' },
-        ],
       }}
     />
   );
