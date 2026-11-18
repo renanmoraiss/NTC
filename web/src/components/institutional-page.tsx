@@ -88,28 +88,23 @@ function obsoleteForm(node: ContentNode): boolean {
   return false;
 }
 
+function isLegacyPostSupplement(node: ContentNode): boolean {
+  if (node.type !== 'element') return false;
+  if (node.tag !== 'section' && node.tag !== 'div') return false;
+
+  const heading = node.tag === 'section' ? 'h2' : 'h3';
+  const title = node.tag === 'section' ? 'Navegação de post:' : 'Related Posts';
+  return node.children.some((child) => {
+    if (child.type !== 'element') return false;
+    return child.tag === heading && textOf(child).trim() === title;
+  });
+}
+
 function renderNode(node: ContentNode, key: string): ReactNode {
   if (node.type === 'text') return node.text;
   if (obsoleteForm(node) || !allowedTags.has(node.tag)) return null;
-  // A captura antiga inclui navegação duplicada e imagens minúsculas de posts relacionados.
-  // Mantemos somente o texto e as fotografias do artigo, com acesso ao acervo por navegação atual.
-  if (
-    (node.tag === 'section' &&
-      node.children.some(
-        (child) =>
-          child.type === 'element' &&
-          child.tag === 'h2' &&
-          textOf(child).trim() === 'Navegação de post:',
-      )) ||
-    (node.tag === 'div' &&
-      node.children.some(
-        (child) =>
-          child.type === 'element' &&
-          child.tag === 'h3' &&
-          textOf(child).trim() === 'Related Posts',
-      ))
-  )
-    return null;
+  // Suplementos legados incluem navegação repetida e miniaturas de baixa qualidade.
+  if (isLegacyPostSupplement(node)) return null;
   const { tag, attrs, children } = node;
   const props: Record<string, string | number | boolean | undefined> = { key };
   for (const name of ['id', 'title', 'data-layout'] as const) {
@@ -129,12 +124,7 @@ function renderNode(node: ContentNode, key: string): ReactNode {
   if (tag === 'img') {
     // Miniaturas históricas (110x80 e 110x110) não têm resolução para
     // representar projetos ou artigos em tela cheia.
-    if (
-      attrs.width &&
-      attrs.height &&
-      Math.max(Number(attrs.width), Number(attrs.height)) <= 160
-    )
-      return null;
+    if (attrs.width && attrs.height && Math.max(attrs.width, attrs.height) <= 160) return null;
     if (
       !attrs.src ||
       !/^\/images\/content\/[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp|gif|avif)$/.test(attrs.src)
