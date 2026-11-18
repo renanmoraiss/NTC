@@ -79,16 +79,6 @@ export default async function HistoricalArchivePage({ searchParams }: Props) {
           </h2>
           <ArchiveListing selectedPosts={posts} />
         </section>
-        <nav aria-label="Consultar arquivos por categoria">
-          <p>Outros caminhos do acervo:</p>
-          {Object.entries(archiveCategories).map(([slug, label]) => (
-            <p key={slug}>
-              <Link className="text-link" href={'/category/' + slug + '/'}>
-                {label} →
-              </Link>
-            </p>
-          ))}
-        </nav>
       </div>
     </>
   );
