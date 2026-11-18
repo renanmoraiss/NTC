@@ -34,17 +34,20 @@ export default async function HistoricalArchivePage({ searchParams }: Props) {
         </div>
       </div>
       <div className="container content-section">
-        <p>
-          Notícias, eventos, cursos e atividades do NTC organizados por categoria e data. As
-          referências a integrantes, equipamentos e projetos correspondem ao período de cada
-          publicação.
-        </p>
-        <p>
-          Para encontrar uma palavra específica, utilize a{' '}
-          <Link className="text-link" href="/busca/">
-            busca no site →
-          </Link>
-        </p>
+        <div className="institutional-panel">
+          <h2>Acervo institucional</h2>
+          <p>
+            Notícias, eventos, cursos e atividades do NTC organizados por categoria e data. As
+            referências a integrantes, equipamentos e projetos correspondem ao período de cada
+            publicação.
+          </p>
+          <p>
+            Para encontrar uma palavra específica, utilize a{' '}
+            <Link className="text-link" href="/busca/">
+              busca no site →
+            </Link>
+          </p>
+        </div>
         <form method="get" action="/acervo-historico/" className={styles.filterForm}>
           <div className={styles.field}>
             <label htmlFor="archive-category">Categoria</label>
