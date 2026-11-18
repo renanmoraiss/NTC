@@ -406,8 +406,12 @@ test('menu mobile nativo, submenus, Escape e retorno à Home', async ({ page }) 
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Compósitos');
 });
 
-test('menu mobile abre sem JavaScript e permite navegar pela Home', async ({ browser }) => {
+test('menu mobile abre sem JavaScript e permite navegar pela Home', async ({
+  browser,
+  baseURL,
+}) => {
   const context = await browser.newContext({
+    baseURL,
     javaScriptEnabled: false,
     viewport: { width: 390, height: 844 },
   });
