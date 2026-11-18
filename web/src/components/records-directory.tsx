@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import ContactIcon from './contact-icon';
 import { currentTeam, type CurrentTeamMember } from '@/lib/current-team';
-import { formerTeam, formerTeamGroups } from '@/lib/team-history';
+import { formerTeam, formerTeamGroups, formerTeamSummaries } from '@/lib/team-history';
 import {
   teamRecords,
   partnerRecords,
@@ -128,9 +128,7 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
                 </div>
                 <div className={styles.teamGrid} role="group" aria-labelledby={`grupo-${group.id}`}>
                   {members.map((person) => {
-                    const biography = person.slug
-                      ? teamRecords.find((record) => record.slug === person.slug)?.text
-                      : undefined;
+                    const summary = person.slug ? formerTeamSummaries[person.slug] : undefined;
                     const details = (
                       <>
                         <span className={styles.personIcon} aria-hidden="true">
@@ -138,8 +136,8 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
                         </span>
                         <span className={styles.formerContent}>
                           <strong>{person.name}</strong>
-                          {biography && (
-                            <small className={styles.formerBiography}>{biography}</small>
+                          {summary && (
+                            <small className={styles.formerBiography}>{summary}</small>
                           )}
                           {person.slug && (
                             <span className={styles.profileAction}>
