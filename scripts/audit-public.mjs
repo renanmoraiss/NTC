@@ -4,6 +4,14 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// Ferramenta histórica de migração; nunca executada no site, build ou CI.
+// Evita recapturas involuntárias do servidor legado.
+if (process.env.NTC_ALLOW_LEGACY_CAPTURE !== 'yes') {
+  throw new Error(
+    'Captura histórica desativada. Somente execute mediante aprovação explícita e NTC_ALLOW_LEGACY_CAPTURE=yes.',
+  );
+}
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'docs', 'inventory');
 const imageDirectory = path.join(root, 'web', 'public', 'images');
