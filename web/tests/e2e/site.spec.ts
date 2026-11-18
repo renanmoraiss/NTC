@@ -726,6 +726,40 @@ test('links internos rolam suavemente, respeitando movimento reduzido', async ({
   await expect(page).toHaveURL(/#laboratorios$/);
 });
 
+test('cartões de integrantes anteriores usam apresentação direta e link ao final', async ({
+  page,
+}) => {
+  await page.goto('/quem-somos/');
+  const former = page.getByRole('region', { name: 'Membros anteriores' });
+  const summaries = former.locator('small[class*="formerBiography"]');
+  await expect(summaries).toHaveCount(9);
+  for (const summary of await summaries.allTextContents()) {
+    expect(summary.length).toBeLessThan(220);
+    expect(summary).not.toMatch(
+      /(?:o perfil|a apresenta[cç][aã]o|a publica[cç][aã]o|as not[ií]cias|o curr[ií]culo|o arquivo) (?:registra|descreve|apresenta|destaca)/i,
+    );
+  }
+
+  const rubens = former.locator('a[href="/dt_team/rubens-augusto-carvalho-rafanhim/"]');
+  await expect(rubens).toContainText('Iniciação científica no NTC');
+  await expect(rubens.locator('[class*="profileAction"]')).toHaveText(/Ver perfil/);
+  const positions = await rubens.evaluate((card) => {
+    const content = card.querySelector('[class*="formerContent"]');
+    const action = card.querySelector('[class*="profileAction"]');
+    const biography = card.querySelector('[class*="formerBiography"]');
+    if (!content || !action || !biography) return null;
+    return {
+      layout: getComputedStyle(content).display,
+      bottom: card.getBoundingClientRect().bottom - action.getBoundingClientRect().bottom,
+      gap: action.getBoundingClientRect().top - biography.getBoundingClientRect().bottom,
+    };
+  });
+  expect(positions).not.toBeNull();
+  expect(positions?.layout).toBe('flex');
+  expect(positions?.bottom).toBeGreaterThanOrEqual(8);
+  expect(positions?.gap).toBeGreaterThanOrEqual(8);
+});
+
 test('equipe atual e membros anteriores permanecem separados e com contatos acessíveis', async ({
   page,
 }) => {
