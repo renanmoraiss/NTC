@@ -182,7 +182,6 @@ export default function AboutPage() {
       <div className={`container ${styles.people}`}>
         <TeamDirectory />
       </div>
-
     </>
   );
 }
