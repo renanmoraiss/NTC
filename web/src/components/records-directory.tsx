@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import ContactIcon from './contact-icon';
+import TeamPortrait from './team-portrait';
 import { currentTeam, type CurrentTeamMember } from '@/lib/current-team';
 import { formerTeam, formerTeamGroups, formerTeamSummaries } from '@/lib/team-history';
 import {
@@ -16,14 +17,7 @@ function CurrentMemberCard({ member }: { member: CurrentTeamMember }) {
   return (
     <article className={styles.currentProfile}>
       <div className={styles.memberHeading}>
-        <Image
-          className={styles.memberPortrait}
-          src={member.photo}
-          width={88}
-          height={88}
-          sizes="88px"
-          alt={`Foto de ${member.name}`}
-        />
+        <TeamPortrait member={member} variant="card" />
         <h3>{member.name}</h3>
       </div>
       <a className={styles.memberEmail} href={`mailto:${member.email}`}>
