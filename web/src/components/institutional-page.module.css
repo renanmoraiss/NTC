@@ -529,3 +529,10 @@
     text-align: left;
   }
 }
+
+.postArchiveNote {
+  padding: 22px 24px;
+  color: var(--muted);
+  background: #f4f7f9;
+  border-left: 3px solid var(--teal);
+}
