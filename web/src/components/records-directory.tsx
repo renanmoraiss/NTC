@@ -122,7 +122,7 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
                     <h3 id={`grupo-${group.id}`}>{group.label}</h3>
                     <p>{group.description}</p>
                   </div>
-                  <span className={styles.formerCount} aria-label={`${members.length} integrantes`}>
+                  <span className={styles.formerCount} aria-hidden="true">
                     {members.length.toString().padStart(2, '0')}
                   </span>
                 </div>
