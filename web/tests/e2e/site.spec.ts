@@ -381,7 +381,7 @@ test('menu mobile, troca de submenu e retorno à Home', async ({ page }) => {
     'aria-expanded',
     'false',
   );
-  await page.getByRole('main').getByRole('link', { name: 'Home' }).click();
+  await page.getByRole('link', { name: 'NTC — página inicial' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Compósitos');
 });
 
@@ -1118,4 +1118,66 @@ test('modelos representativos mantêm leitura móvel sem rolagem horizontal', as
     }));
     expect(widths.content, path).toBeLessThanOrEqual(widths.viewport + 1);
   }
+});
+
+test('capa original do congresso exibe enquadramento completo nas notícias', async ({
+  page,
+}) => {
+  const original = '/images/content/4fbc3779a94f6120d238.png';
+  await page.goto('/ultimas-noticias/');
+  const card = page
+    .locator('article[class*="newsCard"]')
+    .filter({ hasText: 'O Coordenador do NTC apresenta trabalho em Congresso nos EUA' });
+  const image = card.locator('img');
+  await expect(image).toHaveAttribute('src', original);
+  await expect(image).toHaveCSS('object-fit', 'contain');
+
+  await card.getByRole('link', {
+    name: 'O Coordenador do NTC apresenta trabalho em Congresso nos EUA',
+  }).click();
+  await expect(page).toHaveURL(/o-coordenador-do-ntc-apresenta-trabalho-em-congresso-nos-eua/);
+  const articleImage = page.locator('article[class*="postArticle"] img').first();
+  await expect(articleImage).toHaveAttribute('src', original);
+  await expect(articleImage).toHaveCSS('object-fit', 'contain');
+});
+
+test('cabeçalhos e fotos principais têm respiro visual sem voltar à Home', async ({
+  page,
+}) => {
+  for (const path of [
+    '/publicacoes/',
+    '/equipamentos/',
+    '/contato/',
+    '/como-solicitar-servicos/',
+    '/gestao-da-qualidade/',
+  ]) {
+    await page.goto(path);
+    const heading = page.locator('.page-heading');
+    const visual = page.locator('.page-visual-shell');
+    await expect(heading).toBeVisible();
+    await expect(visual).toBeVisible();
+    await expect(heading.getByRole('link', { name: /^(?:← )?(?:Home|Início)$/i })).toHaveCount(
+      0,
+    );
+    const gap = await visual.evaluate((node) => {
+      const previous = node.previousElementSibling;
+      return previous
+        ? node.getBoundingClientRect().top - previous.getBoundingClientRect().bottom
+        : 0;
+    });
+    expect(gap, path).toBeGreaterThanOrEqual(24);
+  }
+});
+
+test('menu utiliza ícone de pesquisa acessível, sem o texto antigo Busca', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Navegação principal' });
+  const search = nav.getByRole('link', { name: 'Pesquisar no site' });
+  await expect(search).toHaveAttribute('href', '/busca/');
+  await expect(search.locator('svg')).toHaveCount(1);
+  await expect(search).not.toHaveText('Busca');
+  await search.click();
+  await expect(page).toHaveURL(/\/busca\/$/);
 });
