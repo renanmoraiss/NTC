@@ -30,7 +30,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  /* Mantém o topo visível em fotos verticais, evitando cortar cabelo e testa. */
+  object-position: center top;
   transform-origin: var(--photo-x) var(--photo-y);
   transform: translate(calc(50% - var(--photo-x)), calc(50% - var(--photo-y)))
     scale(var(--photo-zoom));
