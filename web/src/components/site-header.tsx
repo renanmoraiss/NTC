@@ -244,8 +244,7 @@ export default function SiteHeader() {
           className={styles.mobileDetails}
         >
           <summary ref={mobileSummaryRef} className={styles.mobileSummary} aria-label="Menu">
-            <span className={styles.mobileLabelClosed}>Menu</span>
-            <span className={styles.mobileLabelOpen}>Fechar</span>
+            <span>Menu</span>
             <svg
               className={styles.mobileIconClosed}
               aria-hidden="true"
