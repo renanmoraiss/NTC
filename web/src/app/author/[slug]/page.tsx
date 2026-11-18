@@ -19,11 +19,6 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
           respectivas datas, sem atribuição de autoria individual quando não houver identificação
           confirmada.
         </p>
-        <p>
-          <Link className="text-link" href="/acervo-historico/">
-            Consultar todas as publicações →
-          </Link>
-        </p>
       </div>
     </>
   );
