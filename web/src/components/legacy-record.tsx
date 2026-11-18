@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { legacyItemExists, legacyLabel } from '@/lib/legacy-taxonomies';
 import { teamRecords, partnerRecords, galleryImages, partnerCategoryNames } from '@/lib/records';
-import { isCurrentTeamMember } from '@/lib/current-team';
+import { currentTeam, isCurrentTeamMember } from '@/lib/current-team';
 import { TeamDirectory, PartnerDirectory, PhotoGallery } from '@/components/records-directory';
 import styles from './records-directory.module.css';
 
@@ -12,6 +12,7 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
   if (kind === 'dt_team') {
     const person = teamRecords.find((item) => item.slug === slug);
     if (!person) notFound();
+    const activeMember = currentTeam.find((member) => member.name === person.name);
     return (
       <>
         <div className="page-heading">
@@ -25,13 +26,24 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
         </div>
         <div className="container content-section">
           <article className={styles.profileDetail}>
-            <span
-              className={styles.profileAvatar}
-              role="img"
-              aria-label={`Avatar com a inicial do nome de ${person.name}`}
-            >
-              {person.name.trim().charAt(0).toLocaleUpperCase('pt-BR')}
-            </span>
+            {activeMember ? (
+              <Image
+                src={activeMember.photo}
+                width={64}
+                height={64}
+                sizes="64px"
+                className={styles.profilePhoto}
+                alt={`Foto de ${activeMember.name}`}
+              />
+            ) : (
+              <span
+                className={styles.profileAvatar}
+                role="img"
+                aria-label={`Avatar com a inicial do nome de ${person.name}`}
+              >
+                {person.name.trim().charAt(0).toLocaleUpperCase('pt-BR')}
+              </span>
+            )}
             <div className={styles.profileDetailBody}>
               <h2>Apresentação</h2>
               <p>
