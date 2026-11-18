@@ -140,6 +140,22 @@ test('todos os 83 endereços históricos respondem corretamente no novo site', a
     expect(content, originalPath).not.toMatch(
       /site anterior|site antigo|site original|versão anterior do site|dados migrados|prévia local/i,
     );
+    const oldCmsResources = $('a[href], link[href], script[src], img[src], source[src], iframe[src], form[action]')
+      .filter((_, element) => {
+        const item = $(element);
+        const target =
+          item.attr('href') ?? item.attr('src') ?? item.attr('action') ?? '';
+        return (
+          /^(?:https?:)?\/\/(?:www\.)?ntc\.eng\.br(?:\/|$)/i.test(target) ||
+          /(?:^|\/)(?:wp-content|wp-includes|wp-json|wp-admin|xmlrpc\.php)(?:\/|$)/i.test(
+            target,
+          )
+        );
+      });
+    expect(oldCmsResources.length, originalPath).toBe(0);
+    expect($('meta[name="generator"]').attr('content') ?? '', originalPath).not.toMatch(
+      /WordPress/i,
+    );
   }
 });
 
