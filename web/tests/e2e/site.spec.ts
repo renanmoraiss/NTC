@@ -190,7 +190,10 @@ test('Parceiros exibe capa vetorial e todas as logos sem links ou páginas próp
   await expect(page.locator('main a[href^="/dt_logos"]')).toHaveCount(0);
 
   for (const category of ['industrias', 'academico', 'instituicoes'] as const) {
-    const heading = directory.getByRole('heading', { name: partnerCategoryNames[category] });
+    const heading = directory.getByRole('heading', {
+      name: partnerCategoryNames[category],
+      exact: true,
+    });
     await expect(heading).toBeVisible();
     await expect(heading.locator('..')).toContainText(partnerCategoryDescriptions[category]);
   }
