@@ -1,8 +1,4 @@
-/**
- * Verifica o desacoplamento do frontend em relação ao CMS de origem.
- * Inventários, snapshots e scripts históricos de captura não entram no bundle
- * e são auditados separadamente. Nenhuma requisição externa é feita aqui.
- */
+/** Verifica que o projeto é independente e só utiliza dados e mídias locais. */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
 
@@ -15,7 +11,7 @@ function collect(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const filename = join(directory, entry.name);
     if (entry.isDirectory()) {
-      if (entry.name !== 'data') collect(filename);
+      collect(filename);
     } else if (/\.(?:tsx?|jsx?|css|mjs)$/.test(entry.name)) {
       files.push(filename);
     }
@@ -47,15 +43,10 @@ for (const filename of files) {
   const code = readFileSync(filename, 'utf8');
   const path = relative(root, filename).replaceAll('\\', '/');
   for (const rule of forbidden) {
-    // Este ramo converte URL histórica de anexos para imagem LOCAL. Não acessa o CMS.
-    if (
-      path === 'web/src/lib/archive.ts' &&
-      rule.label === 'endpoint ou script do CMS' &&
-      !/\/(?:wp-json|wp-admin|wp-includes)\/|xmlrpc\.php|wp-embed(?:\.min)?\.js/i.test(code)
-    ) {
-      continue;
-    }
     if (rule.test.test(code)) errors.push(`${path}: ${rule.label}`);
+  }
+  if (/https?:\/\/(?:www\.)?ntc\.eng\.br(?:\/|\b)/i.test(code)) {
+    errors.push(`${path}: referência direta ao endereço do site substituído`);
   }
 }
 
@@ -134,6 +125,28 @@ function walkNodes(nodes, slug) {
 }
 for (const page of siteData.pages ?? []) walkNodes(page.nodes, page.slug);
 if (imageReferences === 0) errors.push('Catálogo editorial sem imagens para conferir.');
+
+// Nenhum inventário de teste pode depender de endereços de outro servidor.
+const routes = JSON.parse(
+  readFileSync(resolve(root, 'web/tests/fixtures/route-paths.json'), 'utf8'),
+);
+if (routes.length !== 83 || routes.some((path) => !/^\/(?!\/)/.test(path))) {
+  errors.push('Inventário de rotas não pertence integralmente à aplicação.');
+}
+const assets = JSON.parse(
+  readFileSync(resolve(root, 'web/tests/fixtures/asset-manifest.json'), 'utf8'),
+);
+if (
+  assets.length < 100 ||
+  assets.some(
+    (item) =>
+      !/^web\/public\/images\/[a-zA-Z0-9_./-]+$/.test(item.filename) ||
+      Object.hasOwn(item, 'sourceUrl') ||
+      !existsSync(resolve(root, item.filename)),
+  )
+) {
+  errors.push('Manifesto de mídia possui endereço externo ou arquivo ausente.');
+}
 
 const pkg = JSON.parse(readFileSync(resolve(root, 'web/package.json'), 'utf8'));
 const dependencies = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });

@@ -117,5 +117,4 @@ describe('atualização de conteúdo 2026 e cobertura original', () => {
       expect(page.localPath).not.toMatch(/^\/\//);
     }
   });
-
 });

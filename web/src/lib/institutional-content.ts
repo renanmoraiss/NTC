@@ -1,4 +1,4 @@
-/** Transcrição da página pública em 12/11/2026. Ver docs/inventory/home-source.json. */
+/** Cadastro institucional e textos publicados pela aplicação autônoma. */
 export const institution = {
   name: 'Núcleo de Tecnologia em Compósitos',
   university: 'Universidade Federal de Itajubá',

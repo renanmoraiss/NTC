@@ -1,48 +1,34 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { contactFormProfile, technicalFormProfiles } from '@/lib/contact-form-profile';
 import { buildEmailDraft, validContactPhone } from '@/lib/email-draft';
 
-type InventoryForm = {
-  url: string;
-  fields: { name?: string; ariaRequired?: string }[];
-};
-
-const inventory = JSON.parse(
-  readFileSync(new URL('../../../docs/inventory/forms.json', import.meta.url), 'utf8'),
-) as { forms: InventoryForm[] };
-
-describe('contratos dos sete formulários históricos', () => {
-  it('corresponde às seis páginas de formulários técnicos documentadas', () => {
-    const technical = inventory.forms.filter((form) => !form.url.endsWith('/contato/'));
-    expect(technical).toHaveLength(6);
-    expect(technical.map((form) => new URL(form.url).pathname.split('/')[1]).sort()).toEqual(
-      Object.keys(technicalFormProfiles).sort(),
-    );
-
-    for (const form of technical) {
-      const slug = new URL(form.url).pathname.split('/')[1]!;
+describe('contratos dos sete formulários próprios do NTC', () => {
+  it('configura os seis serviços técnicos com campos e obrigatoriedade definidos localmente', () => {
+    expect(Object.keys(technicalFormProfiles)).toHaveLength(6);
+    for (const slug of Object.keys(technicalFormProfiles)) {
       const profile = contactFormProfile(slug);
-      const requiredPhone =
-        form.fields.find((field) => field.name === 'telephone')?.ariaRequired === 'true';
-      expect(profile.phoneRequired, slug).toBe(requiredPhone);
-      expect(profile.messageRequired, slug).toBe(true);
-      expect(profile.showSubject, slug).toBe(false);
+      expect(profile.context).toBeTruthy();
+      expect(profile.subject).toContain('Solicitação de serviços');
+      expect(profile.messageRequired).toBe(true);
+      expect(profile.showSubject).toBe(false);
+    }
+    expect(contactFormProfile('ensaios-mecanicos').phoneRequired).toBe(true);
+    for (const slug of Object.keys(technicalFormProfiles).filter(
+      (slug) => slug !== 'ensaios-mecanicos',
+    )) {
+      expect(contactFormProfile(slug).phoneRequired).toBe(false);
     }
   });
 
-  it('preserva contato com assunto e mensagem opcionais', () => {
+  it('mantém o formulário de contato geral com assunto e mensagem opcionais', () => {
     const profile = contactFormProfile('contato');
     expect(profile.phoneRequired).toBe(false);
     expect(profile.showSubject).toBe(true);
     expect(profile.messageRequired).toBe(false);
     expect(profile.context).toBe(null);
-    const form = inventory.forms.find((item) => item.url.endsWith('/contato/'));
-    expect(form?.fields.some((field) => field.name === 'your-subject')).toBe(true);
-    expect(form?.fields.some((field) => field.name === 'your-message')).toBe(true);
   });
 
-  it('destaca informações de ensaio e amostras sem exigir campos adicionais', () => {
+  it('permite informações de ensaio e amostras somente onde fazem sentido', () => {
     expect(contactFormProfile('ensaios-mecanicos').technicalDetails).toBe(true);
     expect(contactFormProfile('ensaios-nao-destrutivos').technicalDetails).toBe(true);
     expect(contactFormProfile('analise-termica').technicalDetails).toBe(false);
