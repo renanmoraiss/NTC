@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { localContentPages } from '@/data/local-content';
+import { localContentPages, type ContentNode } from '@/data/local-content';
 import { extractPostArticle } from '@/lib/post-article';
 
-function readableText(nodes: ReturnType<typeof extractPostArticle> extends infer T ? NonNullable<T>['body'] : never): string {
+function readableText(nodes: ContentNode[]): string {
   return nodes
     .map((node) => (node.type === 'text' ? node.text : readableText(node.children)))
     .join(' ')
