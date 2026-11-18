@@ -167,10 +167,8 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
   );
 }
 
-export function PartnerDirectory({ category }: { category?: PartnerRecord['category'] }) {
-  const groups = (
-    category ? [category] : ['industrias', 'academico', 'instituicoes']
-  ) as PartnerRecord['category'][];
+export function PartnerDirectory() {
+  const groups: PartnerRecord['category'][] = ['industrias', 'academico', 'instituicoes'];
   return (
     <section className={styles.directory} aria-label="Diretório de organizações">
       {groups.map((group) => (
