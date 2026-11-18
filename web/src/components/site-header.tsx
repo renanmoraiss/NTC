@@ -43,15 +43,15 @@ function NavigationLink({
 export default function SiteHeader() {
   const pathname = usePathname();
   const [openGroup, setOpenGroup] = useState<string | null>(null);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const navigationRef = useRef<HTMLElement>(null);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileDetailsRef = useRef<HTMLDetailsElement>(null);
+  const mobileSummaryRef = useRef<HTMLElement>(null);
   const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   function closeNavigation() {
     setOpenGroup(null);
-    setMobileOpen(false);
+    if (mobileDetailsRef.current) mobileDetailsRef.current.open = false;
   }
 
   useEffect(() => {
@@ -62,14 +62,14 @@ export default function SiteHeader() {
     function handlePointerDown(event: PointerEvent) {
       if (event.target instanceof Node && !headerRef.current?.contains(event.target)) {
         setOpenGroup(null);
-        setMobileOpen(false);
+        if (mobileDetailsRef.current) mobileDetailsRef.current.open = false;
       }
     }
 
     const breakpoint = window.matchMedia('(min-width: 1180px)');
     function resetAtBreakpoint() {
       setOpenGroup(null);
-      setMobileOpen(false);
+      if (mobileDetailsRef.current) mobileDetailsRef.current.open = false;
     }
 
     document.addEventListener('pointerdown', handlePointerDown);
@@ -87,10 +87,16 @@ export default function SiteHeader() {
       event.preventDefault();
       triggerRefs.current[openGroup]?.focus();
       setOpenGroup(null);
-    } else if (mobileOpen) {
+    } else if (mobileDetailsRef.current?.open) {
       event.preventDefault();
-      menuButtonRef.current?.focus();
-      setMobileOpen(false);
+      const expandedGroup = mobileDetailsRef.current.querySelector<HTMLDetailsElement>('details[open]');
+      if (expandedGroup) {
+        expandedGroup.open = false;
+        expandedGroup.querySelector('summary')?.focus();
+      } else {
+        mobileDetailsRef.current.open = false;
+        mobileSummaryRef.current?.focus();
+      }
     }
   }
 
@@ -126,34 +132,11 @@ export default function SiteHeader() {
           </span>
         </Link>
 
-        <button
-          type="button"
-          ref={menuButtonRef}
-          className={styles.menuToggle}
-          aria-label={mobileOpen ? 'Fechar menu' : 'Menu'}
-          aria-expanded={mobileOpen}
-          aria-controls="primary-navigation"
-          onClick={() => {
-            setMobileOpen((current) => !current);
-            setOpenGroup(null);
-          }}
-        >
-          <span>{mobileOpen ? 'Fechar' : 'Menu'}</span>
-          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none">
-            {mobileOpen ? (
-              <path d="m6 6 12 12M6 18 18 6" stroke="currentColor" strokeWidth="1.5" />
-            ) : (
-              <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" strokeWidth="1.5" />
-            )}
-          </svg>
-        </button>
-
         <nav
           ref={navigationRef}
           id="primary-navigation"
           aria-label="Navegação principal"
           className={styles.navigation}
-          data-open={mobileOpen}
         >
           <ul className={styles.navigationList}>
             <li>
@@ -254,6 +237,113 @@ export default function SiteHeader() {
             </li>
           </ul>
         </nav>
+        <details
+          id="mobile-navigation-details"
+          ref={mobileDetailsRef}
+          className={styles.mobileDetails}
+        >
+          <summary
+            ref={mobileSummaryRef}
+            className={styles.mobileSummary}
+            aria-label="Menu"
+          >
+            <span className={styles.mobileLabelClosed}>Menu</span>
+            <span className={styles.mobileLabelOpen}>Fechar</span>
+            <svg
+              className={styles.mobileIconClosed}
+              aria-hidden="true"
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+            <svg
+              className={styles.mobileIconOpen}
+              aria-hidden="true"
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <path d="m6 6 12 12M6 18 18 6" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+          </summary>
+          <nav className={styles.mobileNavigation} aria-label="Navegação principal">
+            <ul className={styles.mobileList}>
+              <li>
+                <Link href="/" onClick={closeNavigation} aria-current={pathname === '/' ? 'page' : undefined}>
+                  Home
+                </Link>
+              </li>
+              {navigationGroups.map((group) => (
+                <li key={group.id}>
+                  <details
+                    className={styles.mobileGroup}
+                    data-group={group.id}
+                    name="ntc-mobile-nav-group"
+                  >
+                    <summary>
+                      {group.label}
+                      <Chevron />
+                    </summary>
+                    <div className={styles.mobileSubmenu}>
+                      {group.sections.map((section, index) => (
+                        <div
+                          className={styles.section}
+                          key={section.label ?? `${group.id}-${index}`}
+                        >
+                          {section.label && <p className={styles.sectionLabel}>{section.label}</p>}
+                          <ul>
+                            {section.items.map((destination) => (
+                              <li key={destination.href}>
+                                <NavigationLink
+                                  destination={destination}
+                                  onNavigate={closeNavigation}
+                                  pathname={pathname}
+                                />
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                </li>
+              ))}
+              {navigationLinks.map((destination) => (
+                <li key={destination.href}>
+                  <NavigationLink
+                    destination={destination}
+                    onNavigate={closeNavigation}
+                    pathname={pathname}
+                  />
+                </li>
+              ))}
+              <li>
+                <Link
+                  href="/busca/"
+                  className={styles.mobileSearch}
+                  aria-current={pathname === '/busca/' || pathname === '/busca' ? 'page' : undefined}
+                  onClick={closeNavigation}
+                >
+                  Pesquisar no site
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/contato/"
+                  className={styles.mobileContact}
+                  aria-current={pathname === '/contato/' || pathname === '/contato' ? 'page' : undefined}
+                  onClick={closeNavigation}
+                >
+                  Contato
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </details>
       </div>
     </header>
   );
