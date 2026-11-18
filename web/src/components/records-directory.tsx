@@ -136,9 +136,7 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
                         </span>
                         <span className={styles.formerContent}>
                           <strong>{person.name}</strong>
-                          {summary && (
-                            <small className={styles.formerBiography}>{summary}</small>
-                          )}
+                          {summary && <small className={styles.formerBiography}>{summary}</small>}
                           {person.slug && (
                             <span className={styles.profileAction}>
                               Ver perfil <span aria-hidden="true">→</span>
