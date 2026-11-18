@@ -23,6 +23,14 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Capture exact Prettier output for team improvements (temporary)
+        run: |
+          npx prettier --write web/src/components/about-page.tsx web/src/components/records-directory.module.css web/src/components/records-directory.tsx web/src/lib/team-history.ts web/tests/e2e/site.spec.ts
+          for file in web/src/components/about-page.tsx web/src/components/records-directory.module.css web/src/components/records-directory.tsx web/src/lib/team-history.ts web/tests/e2e/site.spec.ts; do
+            echo "BEGIN_FORMATTED:${file}"
+            cat "${file}"
+            echo "END_FORMATTED:${file}"
+          done
       - run: npm run check
       - run: npm run build
       # Auditoria COMPLETA com exceção temporária, estrita e expirável. Nenhum
