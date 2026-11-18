@@ -36,7 +36,9 @@ const coordinatorExperience = [
 export default function AboutPage() {
   const visual = technicalVisuals['quem-somos'];
   if (!visual) throw new Error('Imagem institucional de Quem Somos não cadastrada.');
-  const coordinator = currentTeam.find((member) => member.name === 'Antonio Carlos Ancelotti Junior');
+  const coordinator = currentTeam.find(
+    (member) => member.name === 'Antonio Carlos Ancelotti Junior',
+  );
   if (!coordinator) throw new Error('Coordenador não cadastrado na equipe atual.');
 
   return (
@@ -115,8 +117,8 @@ export default function AboutPage() {
           <span className="eyebrow">Liderança acadêmica</span>
           <h2 id="coordenacao-title">Coordenação do NTC</h2>
           <p>
-            Conheça a formação e a experiência profissional do professor que idealizou e
-            coordenou o Núcleo de Tecnologia em Compósitos.
+            Conheça a formação e a experiência profissional do professor que idealizou e coordenou o
+            Núcleo de Tecnologia em Compósitos.
           </p>
         </div>
         <div className={styles.coordinatorCard}>
