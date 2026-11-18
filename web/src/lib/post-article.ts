@@ -40,5 +40,12 @@ export function extractPostArticle(page: LocalContentPage): PostArticleContent |
         ),
     ) ?? null;
 
-  return { image: image?.type === 'element' ? image : null, body: body.children };
+  // Um registro de 2019 não possui texto editorial: o segundo bloco é apenas
+  // a linha antiga de categoria/autor/data/comentários. Não a tratar como notícia.
+  function extractText(node: ContentNode): string {
+    return node.type === 'text' ? node.text : node.children.map(extractText).join(' ');
+  }
+  const isMetadataOnly = /^\s*Categories?:/i.test(extractText(body).trim());
+
+  return { image: image?.type === 'element' ? image : null, body: isMetadataOnly ? [] : body.children };
 }
