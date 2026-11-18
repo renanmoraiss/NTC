@@ -182,7 +182,13 @@ export function PartnerDirectory() {
               .filter((partner) => partner.category === group)
               .map((partner) => (
                 <article className={styles.partner} key={partner.label}>
-                  <span className={styles.logoFrame}>
+                  <span
+                    className={
+                      partner.label === 'Altair'
+                        ? `${styles.logoFrame} ${styles.logoFrameAltair}`
+                        : styles.logoFrame
+                    }
+                  >
                     <Image
                       src={partner.image}
                       width={300}
