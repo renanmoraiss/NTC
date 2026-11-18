@@ -277,28 +277,6 @@
 .newsList a span {
   color: var(--teal);
 }
-.contactBand {
-  background: var(--blue);
-  color: white;
-}
-.contactInner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 32px;
-  padding-block: 52px;
-}
-.contactInner :global(.eyebrow) {
-  color: #71d6de;
-  margin-bottom: 12px;
-}
-.contactInner h2 {
-  font-size: clamp(1.5rem, 3vw, 2.2rem);
-  font-weight: 500;
-}
-.contactInner :focus-visible {
-  outline-color: var(--cyan);
-}
 @media (max-width: 1100px) {
   .heroGrid {
     gap: 32px;
@@ -359,10 +337,6 @@
   .installations {
     grid-template-columns: 1fr;
     padding-block: 56px;
-  }
-  .contactInner {
-    align-items: flex-start;
-    flex-direction: column;
   }
 }
 @media (max-width: 480px) {
