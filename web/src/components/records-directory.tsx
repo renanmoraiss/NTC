@@ -115,7 +115,7 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
                 </span>
                 <span>
                   <strong>{person.name}</strong>
-                  <small>{person.slug ? 'Consultar perfil' : 'Integrante do NTC'}</small>
+                  <small>{person.slug ? 'Consultar perfil' : 'Participação registrada'}</small>
                 </span>
                 {person.slug && <span aria-hidden="true">→</span>}
               </>
