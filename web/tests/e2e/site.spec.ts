@@ -322,16 +322,16 @@ test('acervo histórico filtra por ano e categoria sem apagar publicações', as
 
 test('Projetos e Publicações preservam os conteúdos', async ({ page }) => {
   await page.goto('/projetos/');
-  const projects = page.getByRole('region', { name: 'Projetos históricos do NTC' });
+  const projects = page.getByRole('region', { name: 'Áreas de aplicação dos projetos do NTC' });
   await expect(projects.getByRole('article')).toHaveCount(6);
   await expect(projects.locator('img')).toHaveCount(6);
   await expect(projects.getByRole('heading', { name: 'Petróleo e Gás' })).toBeVisible();
   await expect(projects.getByRole('heading', { name: 'Aeronáutica', exact: true })).toBeVisible();
 
-  const support = page.getByRole('region', { name: 'Apoio técnico histórico' });
+  const support = page.getByRole('region', { name: 'Apoio Técnico' });
   await expect(support.locator('img')).toHaveCount(8);
-  await expect(support.locator('[data-layout="row"]').nth(1)).toHaveCSS('column-gap', '12px');
-  await expect(support.locator('[data-layout="row"]').nth(1)).toHaveCSS('max-width', '760px');
+  await expect(support.locator('[data-layout="row"]').nth(1)).toHaveCSS('column-gap', '18px');
+  await expect(support.locator('[data-layout="row"]').nth(1)).toHaveCSS('max-width', '1120px');
 
   await expect(
     page.getByRole('link', { name: /Projeto de modernização e infraestrutura/ }),
@@ -342,6 +342,68 @@ test('Projetos e Publicações preservam os conteúdos', async ({ page }) => {
   const bibliography = page.getByRole('region', { name: 'Acervo bibliográfico' });
   await expect(bibliography.getByRole('article')).toHaveCount(44);
   await expect(bibliography).toContainText('Heat Treatment and Lubrication');
+});
+
+test('Projetos organiza imagens e Apoio Técnico em cards proporcionais no desktop e celular', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/projetos/');
+
+  const intro = page.locator('main p[class*="sectionLead"]');
+  await expect(intro).toContainText('pesquisa em materiais compósitos');
+  await expect(intro).not.toContainText('acervo histórico');
+
+  const projects = page.getByRole('region', { name: 'Áreas de aplicação dos projetos do NTC' });
+  const cards = projects.getByRole('article');
+  await expect(cards).toHaveCount(6);
+  const projectFrames = cards.locator('figure');
+  await expect(projectFrames).toHaveCount(6);
+
+  for (const frame of await projectFrames.all()) {
+    await expect(frame).toHaveCSS('height', '174px');
+    const img = frame.locator('img');
+    await expect(img).toHaveCSS('object-fit', 'contain');
+    await expect
+      .poll(() =>
+        img.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0),
+      )
+      .toBe(true);
+    const fits = await frame.evaluate((element) => {
+      const image = element.querySelector('img');
+      if (!image) return false;
+      const outer = element.getBoundingClientRect();
+      const inner = image.getBoundingClientRect();
+      return inner.width <= outer.width && inner.height <= outer.height;
+    });
+    expect(fits).toBe(true);
+  }
+
+  const support = page.getByRole('region', { name: 'Apoio Técnico' });
+  const images = support.locator('img');
+  await expect(images).toHaveCount(8);
+  const supportCards = support.locator('[data-layout="column"]');
+  await expect(supportCards).toHaveCount(8);
+  for (const image of await images.all()) {
+    await expect(image).toHaveCSS('object-fit', 'contain');
+    await expect(image).toHaveCSS('object-position', '50% 50%');
+  }
+
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const row = support.locator('[data-layout="row"]').nth(1);
+    const cols = await row.evaluate((element) =>
+      getComputedStyle(element).gridTemplateColumns.split(' ').length,
+    );
+    expect(cols, `colunas do Apoio Técnico a ${width}px`).toBe(width <= 650 ? 2 : 4);
+    const bounds = await page.evaluate(() => ({
+      page: document.documentElement.scrollWidth,
+      viewport: document.documentElement.clientWidth,
+    }));
+    expect(bounds.page, `overflow horizontal a ${width}px`).toBeLessThanOrEqual(
+      bounds.viewport,
+    );
+  }
 });
 
 test('Páginas institucionais não têm overflow mobile', async ({ page }) => {
