@@ -317,14 +317,11 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
     <>
       <div className="page-heading">
         <div className="container">
-          <Link href="/" className="text-link">
-            ← Início
-          </Link>
           <h1>{page.title}</h1>
         </div>
       </div>
       {isPage && (
-        <div className="container">
+        <div className="container page-visual-shell">
           <TechnicalVisual slug={page.slug} />
         </div>
       )}
