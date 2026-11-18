@@ -68,7 +68,8 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
   const previousMembers = category
     ? formerTeam.filter(
         (person) =>
-          person.slug && teamRecords.some((item) => item.slug === person.slug && item.category === category),
+          person.slug &&
+          teamRecords.some((item) => item.slug === person.slug && item.category === category),
       )
     : formerTeam;
 
@@ -79,7 +80,10 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
           <div className={styles.sectionTitle}>
             <span className="eyebrow">Pessoas do NTC</span>
             <h2 id="titulo-equipe-atual">Equipe Atual</h2>
-            <p>Conheça os integrantes e os canais de contato da equipe do Núcleo de Tecnologia em Compósitos.</p>
+            <p>
+              Conheça os integrantes e os canais de contato da equipe do Núcleo de Tecnologia em
+              Compósitos.
+            </p>
           </div>
           <div className={styles.currentTeamGrid}>
             {currentTeam.map((member) => (
@@ -103,7 +107,8 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
               : 'Membros Anteriores'}
           </h2>
           <p>
-            Profissionais e estudantes que contribuíram para as atividades do NTC em diferentes períodos.
+            Profissionais e estudantes que contribuíram para as atividades do NTC em diferentes
+            períodos.
           </p>
         </div>
         <div className={styles.teamGrid}>
