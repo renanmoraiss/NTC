@@ -40,11 +40,6 @@ export default async function DatedArchivePage({
               </li>
             ))}
         </ul>
-        <p>
-          <Link className="text-link" href="/acervo-historico/">
-            Consultar todo o acervo →
-          </Link>
-        </p>
       </div>
     </>
   );
