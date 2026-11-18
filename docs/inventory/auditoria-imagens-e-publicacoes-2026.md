@@ -35,7 +35,9 @@ de carregar o carrossel de posts relacionados com miniaturas de 110×80 px.
 - **Galeria:** fotografias são exibidas integralmente, usando `object-fit: contain` e alinhamento central.
 - **Parceiros:** logomarcas ficam centralizadas e sem ampliação excessiva.
 - **Arquivo e notícias:** imagem de capa com foco vertical ajustado; miniaturas duplicadas removidas.
-- **Conteúdo histórico:** imagens declaradas com até 160 px não são ampliadas como ilustração principal.
+- **Projetos históricos:** seis cards preservam suas miniaturas originais (110×110 px), sem ampliação artificial; imagens do acervo de apoio técnico também continuam disponíveis.
+- **Publicações científicas:** as 44 referências bibliográficas são organizadas em blocos individuais, mantendo autoria, texto e links capturados.
+- **Equipamentos:** fotografias técnicas preservadas em grade responsiva, sem distorção ou corte.
 
 ## Imagens que exigem nova fonte autorizada
 
