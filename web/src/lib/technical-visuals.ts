@@ -51,7 +51,7 @@ export const technicalVisuals: Record<string, TechnicalVisual> = {
   parceiros: {
     src: '/images/content/7b653083d6b90f5f764d.png',
     alt: 'Instalações do NTC na UNIFEI',
-    caption: 'Cooperação científica, tecnológica e institucional',
+    caption: 'Cooperação entre conhecimento científico, setor produtivo e instituições',
   },
   publicacoes: {
     src: '/images/ntc-laboratory-3133.jpg',

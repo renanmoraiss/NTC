@@ -5,7 +5,12 @@ import { mkdir } from 'node:fs/promises';
 import { load } from 'cheerio';
 import { navigationDestinations, navigationGroups } from '../../src/lib/navigation';
 import type { LocalContentPage } from '../../src/data/local-content';
-import { partnerRecords, teamRecords } from '../../src/lib/records';
+import {
+  partnerRecords,
+  partnerCategoryDescriptions,
+  partnerCategoryNames,
+  teamRecords,
+} from '../../src/lib/records';
 import { currentTeam } from '../../src/lib/current-team';
 
 // Páginas e caminhos de navegação pertencem ao novo repositório.
@@ -31,9 +36,8 @@ function expectedRoutePath(path: string): string {
   if (path === '/880-2/') return '/';
   // Os anúncios de cursos sem conteúdo são removidos do catálogo e redirecionados.
   if (/^\/(?:1267|em-breve(?:-[2-5])?)\/$/.test(path)) return '/cursos/';
-  // Quatro IDs de logomarcas sem atribuição documental encaminham ao diretório.
-  const logo = /^\/dt_logos\/([^/]+)\/$/.exec(path);
-  if (logo && !partnerRecords.some(({ slug }) => slug === logo[1])) return '/parceiros/';
+  // Endereços antigos de logos e categorias agora levam somente à página Parceiros.
+  if (/^\/dt_logos(?:_category)?\/[^/]+\/$/.test(path)) return '/parceiros/';
   return path;
 }
 
@@ -155,6 +159,92 @@ test('todos os 83 caminhos da aplicação respondem corretamente sem sistemas ex
     expect($('meta[name="generator"]').attr('content') ?? '', originalPath).not.toMatch(
       /WordPress/i,
     );
+  }
+});
+
+test('Parceiros mantém fotografia original, Altair menor e logos sem links ou páginas próprias', async ({
+  page,
+  request,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/parceiros/');
+
+  const hero = page.getByRole('img', {
+    name: 'Instalações do NTC na UNIFEI',
+  });
+  await expect(hero).toBeVisible();
+  await expect(hero).toHaveAttribute('src', /7b653083d6b90f5f764d\.png/);
+  await expect
+    .poll(() =>
+      hero.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0),
+    )
+    .toBe(true);
+  const heroFrame = page.locator('.page-visual-shell figure');
+  const heroHeight = await heroFrame.evaluate((element) => element.getBoundingClientRect().height);
+  expect(heroHeight).toBeLessThanOrEqual(270);
+
+  const directory = page.getByRole('region', { name: 'Diretório de organizações' });
+  const cards = directory.locator('article[class*="partner"]');
+  await expect(cards).toHaveCount(partnerRecords.length);
+  await expect(directory.locator('a[href]')).toHaveCount(0);
+  await expect(page.locator('main a[href^="/dt_logos"]')).toHaveCount(0);
+
+  for (const category of ['industrias', 'academico', 'instituicoes'] as const) {
+    const heading = directory.getByRole('heading', {
+      name: partnerCategoryNames[category],
+      exact: true,
+    });
+    await expect(heading).toBeVisible();
+    await expect(heading.locator('..')).toContainText(partnerCategoryDescriptions[category]);
+  }
+  expect(new Set(Object.values(partnerCategoryDescriptions)).size).toBe(3);
+
+  const logos = cards.locator('img');
+  await expect(logos).toHaveCount(17);
+  const altairLogo = cards.getByRole('img', { name: 'Logomarca de Altair' });
+  await expect(altairLogo.locator('..')).toHaveClass(/logoFrameAltair/);
+  await expect(altairLogo).toHaveCSS('max-height', '88px');
+  await expect(cards.locator('[class*="logoFrameAltair"]')).toHaveCount(1);
+  for (const logo of await logos.all()) {
+    await expect(logo).toHaveCSS('object-fit', 'contain');
+    await expect(logo).toHaveCSS('object-position', '50% 50%');
+    await expect
+      .poll(() =>
+        logo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0),
+      )
+      .toBe(true);
+  }
+
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 840 });
+    const layout = await directory.evaluate((element) => ({
+      pageWidth: document.documentElement.scrollWidth,
+      viewportWidth: document.documentElement.clientWidth,
+      cards: [...element.querySelectorAll('article[class*="partner"]')].map((card) => {
+        const frame = card.querySelector('[class*="logoFrame"]');
+        const img = frame?.querySelector('img');
+        if (!frame || !img) return -1;
+        const a = frame.getBoundingClientRect();
+        const b = img.getBoundingClientRect();
+        return Math.abs((a.left + a.right) / 2 - (b.left + b.right) / 2);
+      }),
+    }));
+    expect(layout.pageWidth, `overflow em ${width}px`).toBeLessThanOrEqual(layout.viewportWidth);
+    expect(layout.cards).toHaveLength(17);
+    expect(layout.cards.every((offset) => offset >= 0 && offset <= 2)).toBe(true);
+  }
+
+  for (const oldPath of [
+    '/dt_logos/embraer/',
+    '/dt_logos/unifei/',
+    '/dt_logos/altair/',
+    '/dt_logos_category/industrias/',
+    '/dt_logos_category/academico/',
+    '/dt_logos_category/instituicoes/',
+  ]) {
+    const response = await request.get(oldPath, { maxRedirects: 0 });
+    expect(response.status(), oldPath).toBe(308);
+    expect(response.headers().location, oldPath).toBe('/parceiros/');
   }
 });
 

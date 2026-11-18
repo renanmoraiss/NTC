@@ -6,7 +6,9 @@ export default function TechnicalVisual({ slug }: { slug: string }) {
   const visual = technicalVisuals[slug];
   if (!visual) return null;
   return (
-    <figure className={styles.frame}>
+    <figure
+      className={slug === 'parceiros' ? `${styles.frame} ${styles.partnersFrame}` : styles.frame}
+    >
       <Image
         src={visual.src}
         alt={visual.alt}

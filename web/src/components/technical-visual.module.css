@@ -27,3 +27,23 @@
   font-size: clamp(0.84rem, 1.3vw, 1rem);
   font-weight: 600;
 }
+
+/* A capa de Parceiros preserva enquadramento centralizado e altura reduzida. */
+.partnersFrame {
+  height: clamp(230px, 28vw, 340px);
+  border: 1px solid #b9d7dc;
+  border-radius: 14px;
+  box-shadow: 0 16px 35px rgb(11 28 44 / 13%);
+}
+.partnersFrame .image {
+  object-fit: cover;
+  object-position: center;
+}
+@media (max-width: 600px) {
+  .partnersFrame {
+    height: clamp(210px, 65vw, 260px);
+  }
+  .partnersFrame .image {
+    object-position: 50% 50%;
+  }
+}

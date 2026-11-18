@@ -1,10 +1,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { legacyItemExists, legacyLabel } from '@/lib/legacy-taxonomies';
-import { teamRecords, partnerRecords, galleryImages, partnerCategoryNames } from '@/lib/records';
+import { teamRecords, galleryImages } from '@/lib/records';
 import { currentTeam, isCurrentTeamMember } from '@/lib/current-team';
-import { TeamDirectory, PartnerDirectory, PhotoGallery } from '@/components/records-directory';
+import { TeamDirectory, PhotoGallery } from '@/components/records-directory';
 import styles from './records-directory.module.css';
 
 export default function LegacyRecord({ kind, slug }: { kind: string; slug: string }) {
@@ -66,44 +66,6 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
       </>
     );
   }
-  if (kind === 'dt_logos') {
-    const partner = partnerRecords.find((item) => item.slug === slug);
-    // Algumas URLs de marca não possuem conteúdo identificável na captura; todo o catálogo visual está em Parceiros.
-    if (!partner) redirect('/parceiros/');
-    return (
-      <>
-        <div className="page-heading">
-          <div className="container">
-            <Link className="text-link" href="/parceiros/">
-              ← Parceiros
-            </Link>
-            <h1>{partner.label}</h1>
-          </div>
-        </div>
-        <div className="container content-section">
-          <div className={styles.gallery}>
-            <figure>
-              <Image
-                src={partner.image}
-                alt={`Logomarca de ${partner.label}`}
-                width={720}
-                height={500}
-                style={{ width: '100%', height: 'auto', objectFit: 'contain', padding: 30 }}
-              />
-              <figcaption>Organização relacionada no catálogo institucional do NTC</figcaption>
-            </figure>
-            <div>
-              <h2>Organizações e cooperação</h2>
-              <p>
-                Organização relacionada às atividades e projetos do NTC. Para informações sobre
-                cooperação e parcerias, consulte a equipe do núcleo.
-              </p>
-            </div>
-          </div>
-        </div>
-      </>
-    );
-  }
   if (kind === 'dt_gallery') {
     return (
       <>
@@ -135,24 +97,6 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
         </div>
         <div className="container">
           <TeamDirectory category={category} />
-        </div>
-      </>
-    );
-  }
-  if (kind === 'dt_logos_category') {
-    const category = slug as 'industrias' | 'academico' | 'instituicoes';
-    return (
-      <>
-        <div className="page-heading">
-          <div className="container">
-            <Link href="/parceiros/" className="text-link">
-              ← Parceiros
-            </Link>
-            <h1>{partnerCategoryNames[category]}</h1>
-          </div>
-        </div>
-        <div className="container">
-          <PartnerDirectory category={category} />
         </div>
       </>
     );
