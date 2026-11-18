@@ -91,6 +91,25 @@ function obsoleteForm(node: ContentNode): boolean {
 function renderNode(node: ContentNode, key: string): ReactNode {
   if (node.type === 'text') return node.text;
   if (obsoleteForm(node) || !allowedTags.has(node.tag)) return null;
+  // A captura antiga inclui navegação duplicada e imagens minúsculas de posts relacionados.
+  // Mantemos somente o texto e as fotografias do artigo, com acesso ao acervo por navegação atual.
+  if (
+    (node.tag === 'section' &&
+      node.children.some(
+        (child) =>
+          child.type === 'element' &&
+          child.tag === 'h2' &&
+          textOf(child).trim() === 'Navegação de post:',
+      )) ||
+    (node.tag === 'div' &&
+      node.children.some(
+        (child) =>
+          child.type === 'element' &&
+          child.tag === 'h3' &&
+          textOf(child).trim() === 'Related Posts',
+      ))
+  )
+    return null;
   const { tag, attrs, children } = node;
   const props: Record<string, string | number | boolean | undefined> = { key };
   for (const name of ['id', 'title', 'data-layout'] as const) {
@@ -169,6 +188,7 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
   const isNews = page.slug === 'ultimas-noticias';
   const isEvents = page.slug === 'eventos';
   const isPartners = page.slug === 'parceiros';
+  const isCourses = page.slug === 'cursos';
   return (
     <>
       <div className="page-heading">
@@ -214,6 +234,18 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
           </>
         ) : isPartners ? (
           <PartnerDirectory />
+        ) : isCourses ? (
+          <section className={styles.editorialBlock} aria-label="Cursos e capacitação">
+            <h2>Formação e capacitação técnica</h2>
+            <p>
+              O NTC possui histórico de cursos e atividades de capacitação em engenharia e
+              materiais compósitos. Consulte o núcleo para obter informações atualizadas sobre
+              atividades e oportunidades de formação.
+            </p>
+            <Link className="text-link" href="/contato/">
+              Entrar em contato com o NTC →
+            </Link>
+          </section>
         ) : (
           <article className={styles.content} aria-label={page.title}>
             {page.nodes.map((node, index) => renderNode(node, `content-${index}`))}
