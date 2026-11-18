@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import ContactIcon from './contact-icon';
 import { currentTeam, type CurrentTeamMember } from '@/lib/current-team';
-import { formerTeam } from '@/lib/team-history';
+import { formerTeam, formerTeamGroups } from '@/lib/team-history';
 import {
   teamRecords,
   partnerRecords,
@@ -107,32 +107,62 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
               : 'Membros Anteriores'}
           </h2>
           <p>
-            Profissionais e estudantes que contribuíram para as atividades do NTC em diferentes
-            períodos.
+            Pessoas que contribuíram para a pesquisa e as atividades do NTC. A organização abaixo
+            acompanha as categorias de participação registradas pelo núcleo à época.
           </p>
         </div>
-        <div className={styles.teamGrid}>
-          {previousMembers.map((person) => {
-            const details = (
-              <>
-                <span className={styles.personIcon} aria-hidden="true">
-                  {person.name.slice(0, 1)}
-                </span>
-                <span>
-                  <strong>{person.name}</strong>
-                  <small>{person.slug ? 'Consultar perfil' : 'Participação registrada'}</small>
-                </span>
-                {person.slug && <span aria-hidden="true">→</span>}
-              </>
-            );
-            return person.slug ? (
-              <Link key={person.slug} className={styles.profile} href={`/dt_team/${person.slug}/`}>
-                {details}
-              </Link>
-            ) : (
-              <article key={person.name} className={styles.profile}>
-                {details}
-              </article>
+        <div className={styles.formerGroups}>
+          {formerTeamGroups.map((group) => {
+            const members = previousMembers.filter((person) => person.group === group.id);
+            if (!members.length) return null;
+            return (
+              <div className={styles.formerGroup} key={group.id}>
+                <div className={styles.formerGroupHeading}>
+                  <div>
+                    <h3 id={`grupo-${group.id}`}>{group.label}</h3>
+                    <p>{group.description}</p>
+                  </div>
+                  <span className={styles.formerCount} aria-label={`${members.length} integrantes`}>
+                    {members.length.toString().padStart(2, '0')}
+                  </span>
+                </div>
+                <div className={styles.teamGrid} role="group" aria-labelledby={`grupo-${group.id}`}>
+                  {members.map((person) => {
+                    const biography = person.slug
+                      ? teamRecords.find((record) => record.slug === person.slug)?.text
+                      : undefined;
+                    const details = (
+                      <>
+                        <span className={styles.personIcon} aria-hidden="true">
+                          {person.name.slice(0, 1)}
+                        </span>
+                        <span className={styles.formerContent}>
+                          <strong>{person.name}</strong>
+                          {biography && <small className={styles.formerBiography}>{biography}</small>}
+                          {person.slug && (
+                            <span className={styles.profileAction}>
+                              Ver perfil <span aria-hidden="true">→</span>
+                            </span>
+                          )}
+                        </span>
+                      </>
+                    );
+                    return person.slug ? (
+                      <Link
+                        key={person.slug}
+                        className={styles.profile}
+                        href={`/dt_team/${person.slug}/`}
+                      >
+                        {details}
+                      </Link>
+                    ) : (
+                      <article key={person.name} className={styles.profile}>
+                        {details}
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
             );
           })}
         </div>
