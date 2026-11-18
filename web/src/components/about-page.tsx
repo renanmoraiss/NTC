@@ -183,21 +183,6 @@ export default function AboutPage() {
         <TeamDirectory />
       </div>
 
-      <section className={styles.contactBand} aria-labelledby="participar-title">
-        <div className={`container ${styles.contactLayout}`}>
-          <div>
-            <span className="eyebrow">Pesquisa e colaboração</span>
-            <h2 id="participar-title">Faça parte do NTC</h2>
-            <p>
-              Interessado em conhecer oportunidades de participação em pesquisas e atividades do
-              núcleo? Entre em contato para obter informações.
-            </p>
-          </div>
-          <Link className="button" href="/contato/">
-            Entre em contato <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-      </section>
     </>
   );
 }
