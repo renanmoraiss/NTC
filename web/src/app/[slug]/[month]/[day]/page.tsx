@@ -28,8 +28,10 @@ export default async function DatedArchivePage({
         </div>
       </div>
       <div className="container content-section">
-        <p>Registro histórico da data selecionada.</p>
-        <ul>
+        <section className="institutional-panel" aria-label="Publicações na data selecionada">
+          <h2>Registros da data</h2>
+          <p>Publicações preservadas no acervo institucional para esta data.</p>
+          <ul className="institutional-list">
           {archivePosts()
             .filter((post) => post.date.startsWith(date))
             .map((post) => (
@@ -39,7 +41,8 @@ export default async function DatedArchivePage({
                 </Link>
               </li>
             ))}
-        </ul>
+          </ul>
+        </section>
       </div>
     </>
   );
