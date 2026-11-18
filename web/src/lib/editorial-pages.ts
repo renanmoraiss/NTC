@@ -20,7 +20,7 @@ const confirmAvailability =
 
 export const editorialPages: Readonly<Record<string, EditorialPage>> = {
   'quem-somos': {
-    kicker: 'Apresentação institucional · revisão 2026',
+    kicker: 'Apresentação institucional',
     intro:
       'Criado em 2012 com apoio da FINEP, o Núcleo de Tecnologia em Compósitos da Universidade Federal de Itajubá articula pesquisa, formação acadêmica, desenvolvimento tecnológico e prestação de serviços para aplicações em materiais compósitos.',
     sections: [
@@ -44,12 +44,6 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
           'Formação e capacitação de profissionais, pesquisa aplicada e melhoria contínua.',
         ],
       },
-      {
-        title: 'Equipe',
-        paragraphs: [
-          'A composição atual da equipe está sendo conferida pela coordenação. Os nomes publicados na versão anterior do site são mantidos abaixo como registro histórico e não devem ser interpretados como quadro de pessoal vigente.',
-        ],
-      },
     ],
     action: { label: 'Conhecer a política da qualidade', href: '/gestao-da-qualidade/' },
   },
@@ -69,7 +63,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
       {
         title: 'Consulta de disponibilidade',
         paragraphs: [
-          'Os equipamentos da relação histórica abaixo constavam do site anterior, mas sua disponibilidade atual, calibração e escopo de ensaios devem ser confirmados diretamente com o laboratório. A presença de um equipamento não significa que todos os serviços associados estejam sendo ofertados.',
+          'Os equipamentos apresentados fazem parte da infraestrutura técnica do NTC. A disponibilidade, a calibração e o escopo dos ensaios podem ser confirmados diretamente com o laboratório.',
         ],
       },
     ],
@@ -117,7 +111,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
       'O NTC atua em ensaios mecânicos de materiais e componentes, com metodologias e condições de carregamento definidas conforme os objetivos de cada solicitação.',
     sections: [
       {
-        title: 'Possibilidades descritas no site histórico',
+        title: 'Possibilidades de ensaio',
         items: [
           'Tração, compressão, flexão e cisalhamento.',
           'Ensaios de fadiga e avaliações mecânicas de componentes.',
@@ -140,7 +134,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
       'Métodos de inspeção não destrutiva auxiliam na identificação de possíveis descontinuidades e na avaliação de integridade de materiais e componentes.',
     sections: [
       {
-        title: 'Métodos mencionados no acervo original',
+        title: 'Métodos de inspeção',
         items: [
           'Inspeção por ultrassom.',
           'Emissão acústica.',
@@ -163,7 +157,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
       'A caracterização de materiais envolve a investigação de propriedades físicas, químicas, térmicas e mecânicas de matérias-primas, materiais compósitos e produtos.',
     sections: [
       {
-        title: 'Áreas descritas no site anterior',
+        title: 'Áreas de atuação',
         items: [
           'Caracterização físico-química e morfológica.',
           'Análises térmicas e termomecânicas.',
@@ -208,7 +202,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
   projetos: {
     kicker: 'Projetos de pesquisa e tecnologia',
     intro:
-      'O histórico do NTC reúne projetos em materiais compósitos e aplicações industriais. A relação antiga é preservada para referência e não equivale a um catálogo de projetos ativos.',
+      'O NTC reúne experiências em projetos de materiais compósitos e aplicações industriais. Para informações sobre projetos em andamento, consulte a equipe do núcleo.',
     sections: [
       {
         title: 'Projeto documentado em 2025–2026',
@@ -220,7 +214,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
       {
         title: 'Projetos históricos',
         paragraphs: [
-          'As referências a organizações e projetos no conteúdo anterior registram atividades passadas; não constituem afirmação de parceria ou contrato vigente.',
+          'As informações sobre organizações e projetos refletem iniciativas realizadas em diferentes períodos. Consulte o NTC para confirmar oportunidades atuais de cooperação.',
         ],
       },
     ],
@@ -234,7 +228,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
       {
         title: 'Relações institucionais',
         paragraphs: [
-          'O site anterior apresenta uma galeria de organizações associadas a atividades e projetos históricos do NTC. A condição de parceria ativa, a autorização para uso de logomarcas e o período de cada vínculo ainda precisam de confirmação formal.',
+          'A relação de organizações do NTC reúne instituições associadas às suas atividades de pesquisa e cooperação em diferentes períodos. A equipe pode fornecer informações atualizadas sobre parcerias.',
         ],
         items: [
           'Universidade Federal de Itajubá (UNIFEI): vínculo institucional do laboratório.',
@@ -247,7 +241,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
   publicacoes: {
     kicker: 'Produção científica e acervo bibliográfico',
     intro:
-      'A relação de publicações recuperada do site original reúne trabalhos científicos cadastrados até 2019. Ela foi preservada abaixo como acervo bibliográfico histórico.',
+      'O catálogo bibliográfico do NTC reúne publicações científicas cadastradas até 2019 e organizadas para consulta.',
     sections: [
       {
         title: 'Atualização das publicações',
@@ -301,7 +295,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
   'ultimas-noticias': {
     kicker: 'Atualizações e memória institucional',
     intro:
-      'O conteúdo da versão anterior do site reúne notícias de 2016–2019. Abaixo, os registros históricos estão organizados por data, enquanto os avanços de 2026 são apresentados separadamente como informações documentadas.',
+      'As notícias do NTC estão organizadas cronologicamente, com publicações de 2016 a 2019 e informações sobre atividades recentes do núcleo.',
     sections: [
       {
         title: 'Informações documentadas em 2026',
