@@ -1020,20 +1020,32 @@ test('todas as notícias históricas exibem artigo limpo, sem comentários ou au
 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/defesa-de-mestrado-realizada-com-sucesso/');
-  await expect(page.getByRole('heading', { name: 'Defesa de Mestrado realizada com Sucesso!' })).toBeVisible();
-  await expect(page.getByRole('img', { name: /Imagem de arquivo relacionada à publicação/ })).toBeVisible();
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
-  ).toBeLessThanOrEqual(376);
+  await expect(
+    page.getByRole('heading', { name: 'Defesa de Mestrado realizada com Sucesso!' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('img', { name: /Imagem de arquivo relacionada à publicação/ }),
+  ).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    376,
+  );
 });
 
 test('páginas internas não exibem barras de atalhos redundantes no encerramento', async ({
   request,
 }) => {
   const paths = [
-    '/', '/quem-somos/', '/projetos/', '/publicacoes/', '/contato/',
-    '/acervo-historico/', '/author/ntc-adm/', '/2018/02/16/',
-    '/como-solicitar-servicos/', '/gestao-da-qualidade/', '/modernizacao-2026/',
+    '/',
+    '/quem-somos/',
+    '/projetos/',
+    '/publicacoes/',
+    '/contato/',
+    '/acervo-historico/',
+    '/author/ntc-adm/',
+    '/2018/02/16/',
+    '/como-solicitar-servicos/',
+    '/gestao-da-qualidade/',
+    '/modernizacao-2026/',
   ];
   for (const path of paths) {
     const response = await request.get(path);
@@ -1041,6 +1053,9 @@ test('páginas internas não exibem barras de atalhos redundantes no encerrament
     const $ = load(await response.text());
     expect($('main nav[aria-label="Navegação da página"]').length, path).toBe(0);
     expect($('main nav[aria-label="Conteúdo relacionado"]').length, path).toBe(0);
-    expect($('main a').filter((_, a) => $(a).text().trim() === 'Entre em contato →').length, path).toBe(0);
+    expect(
+      $('main a').filter((_, a) => $(a).text().trim() === 'Entre em contato →').length,
+      path,
+    ).toBe(0);
   }
 });
