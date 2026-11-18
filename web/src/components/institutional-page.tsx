@@ -232,7 +232,9 @@ function EditorialPost({ page }: { page: LocalContentPage }) {
   const backPath = page.categorySlugs.includes('eventos')
     ? '/acervo-historico/'
     : '/ultimas-noticias/';
-  const backLabel = page.categorySlugs.includes('eventos') ? 'Acervo histórico' : 'Últimas Notícias';
+  const backLabel = page.categorySlugs.includes('eventos')
+    ? 'Acervo histórico'
+    : 'Últimas Notícias';
   const image = content.image;
   const imageSrc = image?.attrs.src;
 
@@ -260,8 +262,12 @@ function EditorialPost({ page }: { page: LocalContentPage }) {
                   image.attrs.alt?.trim() ||
                   `Imagem de arquivo relacionada à publicação: ${page.title}`
                 }
-                width={image.attrs.width && image.attrs.width > 0 ? image.attrs.width : 1200}
-                height={image.attrs.height && image.attrs.height > 0 ? image.attrs.height : 600}
+                width={
+                  image.attrs.width && image.attrs.width > 0 ? image.attrs.width : 1200
+                }
+                height={
+                  image.attrs.height && image.attrs.height > 0 ? image.attrs.height : 600
+                }
                 sizes="(max-width: 960px) 100vw, 960px"
                 className={styles.postImage}
               />
