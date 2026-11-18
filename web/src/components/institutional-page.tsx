@@ -122,9 +122,6 @@ function renderNode(node: ContentNode, key: string): ReactNode {
       props.rel = 'noopener noreferrer';
   }
   if (tag === 'img') {
-    // Miniaturas históricas (110x80 e 110x110) não têm resolução para
-    // representar projetos ou artigos em tela cheia.
-    if (attrs.width && attrs.height && Math.max(attrs.width, attrs.height) <= 160) return null;
     if (
       !attrs.src ||
       !/^\/images\/content\/[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp|gif|avif)$/.test(attrs.src)
@@ -173,6 +170,54 @@ function renderNode(node: ContentNode, key: string): ReactNode {
   return createElement(tag, props, content);
 }
 
+type ParsedProjectContent = {
+  entries: ContentNode[];
+  supporting: ContentNode[];
+};
+
+function projectContent(nodes: ContentNode[]): ParsedProjectContent | null {
+  const section = nodes.find((node) => node.type === 'element' && node.tag === 'section');
+  if (!section || section.type !== 'element') return null;
+
+  const rows = section.children.filter(
+    (node) => node.type === 'element' && node.attrs['data-layout'] === 'row',
+  );
+  const first = rows[0];
+  if (!first || first.type !== 'element') return null;
+
+  const entries = first.children.filter(
+    (node) => node.type === 'element' && node.attrs['data-layout'] === 'column',
+  );
+  if (entries.length !== 6) return null;
+
+  return { entries, supporting: rows.slice(1) };
+}
+
+function publicationContent(nodes: ContentNode[]): ContentNode[] {
+  function find(node: ContentNode): ContentNode[] {
+    if (node.type === 'text') return [];
+    const entries = node.children.filter(
+      (child) =>
+        child.type === 'element' &&
+        child.tag === 'div' &&
+        /^\\s*\\d{1,3}\\.\\s/.test(textOf(child)),
+    );
+    if (entries.length >= 10) return entries;
+
+    for (const child of node.children) {
+      const nested = find(child);
+      if (nested.length) return nested;
+    }
+    return [];
+  }
+
+  for (const node of nodes) {
+    const entries = find(node);
+    if (entries.length) return entries;
+  }
+  return [];
+}
+
 function publishedDate(value: string) {
   const parsed = new Date(`${value.slice(0, 10)}T12:00:00Z`);
   if (Number.isNaN(parsed.getTime())) return value;
@@ -187,6 +232,8 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
   const isEvents = page.slug === 'eventos';
   const isPartners = page.slug === 'parceiros';
   const isCourses = page.slug === 'cursos';
+  const projects = page.slug === 'projetos' ? projectContent(page.nodes) : null;
+  const publications = page.slug === 'publicacoes' ? publicationContent(page.nodes) : [];
   return (
     <>
       <div className="page-heading">
@@ -252,6 +299,45 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
             <Link className="text-link" href="/contato/">
               Entrar em contato com o NTC →
             </Link>
+          </section>
+        ) : projects ? (
+          <div className={styles.projectsContent}>
+            <p className={styles.sectionLead}>
+              Projetos e parcerias registrados no acervo histórico do NTC. Os vínculos e as
+              atividades descritos correspondem aos respectivos períodos, não necessariamente à
+              atuação atual.
+            </p>
+            <section aria-label="Projetos históricos do NTC">
+              <div className={styles.projectsGrid}>
+                {projects.entries.map((entry, index) => (
+                  <article className={styles.projectCard} key={index}>
+                    {renderNode(entry, `project-${index}`)}
+                  </article>
+                ))}
+              </div>
+            </section>
+            {projects.supporting.length > 0 && (
+              <section className={styles.supportingSection} aria-label="Apoio técnico histórico">
+                {projects.supporting.map((node, index) =>
+                  renderNode(node, `supporting-${index}`),
+                )}
+              </section>
+            )}
+          </div>
+        ) : publications.length > 0 ? (
+          <section className={styles.publicationsContent} aria-label="Acervo bibliográfico">
+            <p className={styles.sectionLead}>
+              Referências bibliográficas preservadas do acervo institucional histórico. Para
+              consultar atualizações ou confirmar a vinculação de um trabalho ao NTC, contate a
+              equipe do núcleo.
+            </p>
+            <div className={styles.publicationsList}>
+              {publications.map((entry, index) => (
+                <article className={styles.publicationCard} key={index}>
+                  {renderNode(entry, `publication-${index}`)}
+                </article>
+              ))}
+            </div>
           </section>
         ) : (
           <article className={styles.content} aria-label={page.title}>
