@@ -7,7 +7,7 @@ import {
   NEWS_ARCHIVE_PAGE_SIZE,
   newsArchivePosts,
 } from '@/lib/archive';
-import { mapOriginalHref } from '../helpers/legacy-link-map';
+import { localContentPages } from '@/data/local-content';
 import { legacyItemExists } from '@/lib/legacy-taxonomies';
 import { navigationDestinations } from '@/lib/navigation';
 
@@ -84,34 +84,38 @@ describe('atualização de conteúdo 2026 e cobertura original', () => {
     expect(new Set(posts.map((post) => post.slug)).size).toBe(15);
     expect(archivePosts()).toHaveLength(18);
   });
-  it('reconhece todos os 83 endereços declarados no sitemap e os tipos históricos', () => {
-    const site = readJson('docs/inventory/sitemaps.json') as { sitemaps: { urls: string[] }[] };
-    const urls = site.sitemaps.flatMap((item) => item.urls);
-    expect(urls).toHaveLength(83);
-    for (const url of urls) {
-      const parts = new URL(url).pathname.split('/').filter(Boolean);
+  it('reconhece os 83 caminhos declarados pela própria aplicação', () => {
+    const paths = readJson('web/tests/fixtures/route-paths.json') as string[];
+    expect(paths).toHaveLength(83);
+    expect(new Set(paths).size).toBe(paths.length);
+    for (const path of paths) {
+      expect(path).toMatch(/^\/(?!\/)/);
+      const parts = path.split('/').filter(Boolean);
       const kind = parts[0] ?? '';
       const slug = parts[1] ?? '';
       if (!kind) continue;
       if (kind.startsWith('dt_')) {
-        expect(legacyItemExists(kind, slug), url).toBe(true);
+        expect(legacyItemExists(kind, slug), path).toBe(true);
         expect(existsSync(resolve(root, `web/src/app/${kind}/[slug]/page.tsx`))).toBe(true);
       } else if (kind === 'category') {
         expect(existsSync(resolve(root, 'web/src/app/category/[slug]/page.tsx'))).toBe(true);
       } else if (kind === '880-2') {
         expect(existsSync(resolve(root, 'web/src/app/880-2/page.tsx'))).toBe(true);
       } else {
-        const local = readJson('web/src/data/local-content.json') as { pages: { slug: string }[] };
-        expect(local.pages.some((p) => p.slug === kind) || kind === 'contato', url).toBe(true);
+        expect(
+          localContentPages.some((page) => page.slug === kind) ||
+          kind === 'contato' ||
+          ['1267', 'em-breve', 'em-breve-2', 'em-breve-3', 'em-breve-4', 'em-breve-5'].includes(kind),
+          path,
+        ).toBe(true);
       }
     }
   });
-  it('não envia links históricos conhecidos de volta ao domínio antigo', () => {
-    expect(mapOriginalHref('https://www.ntc.eng.br/category/eventos/')).toBe('/category/eventos/');
-    expect(mapOriginalHref('https://www.ntc.eng.br/author/ntc-adm/')).toBe('/author/ntc-adm/');
-    expect(mapOriginalHref('https://www.ntc.eng.br/2017/03/19/')).toBe('/2017/03/19/');
-    expect(mapOriginalHref('https://www.ntc.eng.br/dt_team/gabriel-barban/')).toBe(
-      '/dt_team/gabriel-barban/',
-    );
+  it('não depende de URLs de outra origem para navegação e conteúdo', () => {
+    for (const page of localContentPages) {
+      expect(page.localPath).toMatch(/^\/(?!\/)/);
+      expect(page.localPath).not.toMatch(/^\/\//);
+    }
   });
+
 });

@@ -8,18 +8,14 @@ import type { LocalContentPage } from '../../src/data/local-content';
 import { partnerRecords, teamRecords } from '../../src/lib/records';
 import { currentTeam } from '../../src/lib/current-team';
 
-// Os testes executam no Node.js: ler o snapshot evita importar JSON como módulo ESM.
+// Páginas e caminhos de navegação pertencem ao novo repositório.
 const { pages: localContentPages } = JSON.parse(
-  readFileSync(new URL('../../../docs/inventory/wordpress-snapshot.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../src/data/site-content.json', import.meta.url), 'utf8'),
 ) as { pages: LocalContentPage[] };
 
-// Os 83 caminhos são originados do inventário versionado, nunca do site remoto em teste.
-const sitemap = JSON.parse(
-  readFileSync(new URL('../../../docs/inventory/sitemaps.json', import.meta.url), 'utf8'),
-) as { sitemaps: { urls: string[] }[] };
-const historicalPaths = sitemap.sitemaps.flatMap(({ urls }) =>
-  urls.map((url) => new URL(url).pathname),
-);
+const siteRoutePaths = JSON.parse(
+  readFileSync(new URL('../fixtures/route-paths.json', import.meta.url), 'utf8'),
+) as string[];
 
 const removedCourseSlugs = [
   '1267',
@@ -30,8 +26,8 @@ const removedCourseSlugs = [
   'em-breve-5',
 ] as const;
 
-function expectedHistoricalPath(path: string): string {
-  // A página de teste WordPress é propositalmente redirecionada ao início.
+function expectedRoutePath(path: string): string {
+  // O caminho reservado para testes redireciona ao início.
   if (path === '/880-2/') return '/';
   // Os anúncios de cursos sem conteúdo são removidos do catálogo e redirecionados.
   if (/^\/(?:1267|em-breve(?:-[2-5])?)\/$/.test(path)) return '/cursos/';
@@ -53,7 +49,7 @@ const representativePaths = [
 ];
 const externalRequests = new WeakMap<Page, string[]>();
 
-// A regressão de navegação não pode fazer o teste consultar a produção.
+// Todos os recursos devem vir deste servidor; requisições externas são bloqueadas.
 test.beforeEach(async ({ page, baseURL }) => {
   const requests: string[] = [];
   externalRequests.set(page, requests);
@@ -71,7 +67,7 @@ test.beforeEach(async ({ page, baseURL }) => {
 test.afterEach(async ({ page }) => {
   expect(
     externalRequests.get(page),
-    'O novo site não deve carregar recursos da aplicação anterior',
+    'O site não pode requisitar serviços de outra origem',
   ).toEqual([]);
 });
 
@@ -119,20 +115,20 @@ for (const destination of navigationDestinations.filter(
   });
 }
 
-test('todos os 83 endereços históricos respondem corretamente no novo site', async ({
+test('todos os 83 caminhos da aplicação respondem corretamente sem sistemas externos', async ({
   request,
   baseURL,
 }) => {
   test.setTimeout(180000);
-  expect(historicalPaths).toHaveLength(83);
-  expect(new Set(historicalPaths).size).toBe(historicalPaths.length);
+  expect(siteRoutePaths).toHaveLength(83);
+  expect(new Set(siteRoutePaths).size).toBe(siteRoutePaths.length);
 
-  for (const originalPath of historicalPaths) {
+  for (const originalPath of siteRoutePaths) {
     const response = await request.get(originalPath);
     const finalUrl = new URL(response.url());
     expect(response.status(), originalPath).toBe(200);
     expect(finalUrl.origin, originalPath).toBe(new URL(baseURL!).origin);
-    expect(finalUrl.pathname, originalPath).toBe(expectedHistoricalPath(originalPath));
+    expect(finalUrl.pathname, originalPath).toBe(expectedRoutePath(originalPath));
     const $ = load(await response.text());
     expect($('main h1').text().trim().length, originalPath).toBeGreaterThan(0);
     const content = $('main').text().replace(/\s+/g, ' ').trim();
@@ -159,7 +155,7 @@ test('todos os 83 endereços históricos respondem corretamente no novo site', a
   }
 });
 
-test('notícias históricas têm duas páginas distintas e arquivos inválidos retornam 404', async ({
+test('notícias possuem duas páginas distintas e arquivos inválidos retornam 404', async ({
   page,
   request,
   baseURL,

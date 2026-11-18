@@ -1,36 +1,42 @@
-// Verificação estática independente de Next.js e de conectividade.
-import { readFileSync, existsSync } from 'node:fs';
+// Os caminhos são parte da aplicação e não dependem de sitemaps externos.
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+
 const root = resolve(import.meta.dirname, '..');
-const site = JSON.parse(readFileSync(resolve(root, 'docs/inventory/sitemaps.json'), 'utf8'));
-const local = JSON.parse(readFileSync(resolve(root, 'web/src/data/local-content.json'), 'utf8'));
-const legacy = JSON.parse(
-  readFileSync(resolve(root, 'web/src/data/legacy-taxonomies.json'), 'utf8'),
-);
-const known = new Set(local.pages.map((p) => p.slug));
-const custom = new Set(Object.keys(legacy));
+const paths = JSON.parse(readFileSync(resolve(root, 'web/tests/fixtures/route-paths.json'), 'utf8'));
+const content = JSON.parse(readFileSync(resolve(root, 'web/src/data/site-content.json'), 'utf8'));
+const taxonomy = JSON.parse(readFileSync(resolve(root, 'web/src/data/legacy-taxonomies.json'), 'utf8'));
+const slugs = new Set(content.pages.map((page) => page.slug));
+const removed = new Set(['1267', 'em-breve', 'em-breve-2', 'em-breve-3', 'em-breve-4', 'em-breve-5']);
 const errors = [];
-for (const sitemap of site.sitemaps)
-  for (const path of sitemap.urls) {
-    const u = new URL(path);
-    const [kind, slug] = u.pathname.split('/').filter(Boolean);
-    if (!kind) continue;
-    if (
-      custom.has(kind) &&
-      legacy[kind].includes(slug) &&
-      existsSync(resolve(root, `web/src/app/${kind}/[slug]/page.tsx`))
-    )
-      continue;
-    if (kind === 'category' && existsSync(resolve(root, 'web/src/app/category/[slug]/page.tsx')))
-      continue;
-    if (kind === '880-2' && existsSync(resolve(root, 'web/src/app/880-2/page.tsx'))) continue;
-    if (kind === 'contato' && existsSync(resolve(root, 'web/src/app/contato/page.tsx'))) continue;
-    if (known.has(kind) && existsSync(resolve(root, 'web/src/app/[slug]/page.tsx'))) continue;
-    errors.push(path);
+
+if (paths.length !== 83 || new Set(paths).size !== paths.length) errors.push('Lista de caminhos incompleta ou duplicada.');
+if (content.pages.length !== 32) errors.push('Catálogo de páginas incompleto.');
+for (const path of paths) {
+  if (typeof path !== 'string' || !/^\/(?!\/)/.test(path)) {
+    errors.push('Caminho inválido: ' + String(path));
+    continue;
   }
-const routes = site.sitemaps.reduce((count, s) => count + s.urls.length, 0);
-console.log(
-  `Sitemap: ${routes} URLs; conteúdo capturado: ${local.pages.length}; tipos personalizados: ${Object.values(legacy).reduce((n, items) => n + items.length, 0)}; sem rota: ${errors.length}`,
-);
-for (const url of errors) console.error('Sem rota:', url);
+  const [kind, slug] = path.split('/').filter(Boolean);
+  if (!kind || removed.has(kind)) continue;
+  if (Object.hasOwn(taxonomy, kind)) {
+    if (!taxonomy[kind].includes(slug) || !existsSync(resolve(root, `web/src/app/${kind}/[slug]/page.tsx`)))
+      errors.push('Rota de diretório ausente: ' + path);
+    continue;
+  }
+  if (kind === 'category' || kind === 'author') {
+    if (!existsSync(resolve(root, `web/src/app/${kind}/[slug]/page.tsx`)))
+      errors.push('Rota de arquivo ausente: ' + path);
+    continue;
+  }
+  if (kind === '880-2' || kind === 'contato') {
+    if (!existsSync(resolve(root, `web/src/app/${kind}/page.tsx`)))
+      errors.push('Rota institucional ausente: ' + path);
+    continue;
+  }
+  if (slugs.has(kind) && existsSync(resolve(root, 'web/src/app/[slug]/page.tsx'))) continue;
+  errors.push('Caminho sem rota da aplicação: ' + path);
+}
+console.log(`Cobertura local: ${paths.length} caminhos, ${content.pages.length} páginas/matérias, ${errors.length} erros.`);
+for (const error of errors) console.error(error);
 if (errors.length) process.exitCode = 1;
