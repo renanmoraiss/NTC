@@ -1,8 +1,12 @@
-import { notFound } from 'next/navigation';
-import LegacyRecord from '@/components/legacy-record';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { legacyItemExists } from '@/lib/legacy-taxonomies';
-export default async function LegacyPage({ params }: { params: Promise<{ slug: string }> }) {
+
+export default async function FormerPartnerLink({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
   if (!legacyItemExists('dt_logos', slug)) notFound();
-  return <LegacyRecord kind="dt_logos" slug={slug} />;
+  permanentRedirect('/parceiros/');
 }
