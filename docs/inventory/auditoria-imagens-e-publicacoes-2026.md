@@ -27,17 +27,15 @@ de carregar o carrossel de posts relacionados com miniaturas de 110×80 px.
 
 ## Imagens — correções nesta etapa
 
-| Superfície | Correção | Critério |
-| --- | --- | --- |
-| Análise Térmica | Substituída capa de produto pequena por fotografia autêntica de amostras de compósitos do acervo | Texto alternativo descreve a amostra; não atribui o equipamento incorreto ao laboratório |
-| Projetos | Substituído destaque de equipe de motociclismo por registro real de usinagem | Conteúdo mais adequado à página de P&D |
-| Publicações | Substituída capa raster com logotipo por fotografia real de material compósito | Não usa arte genérica como fotografia científica |
-| Eventos | Foto de destaque substituída por registro histórico mais legível de premiação em congresso | Evento e pessoas não são apresentados como atuais |
-| Como Solicitar Serviços | Capa de 523×393 px substituída por fotografia institucional de ensaio em alta resolução | Evita ampliação excessiva |
-| Galeria | Imagens passam a usar `object-fit: contain` e enquadramento central | Pessoas e equipamentos não são cortados |
-| Parceiros | Logos não são ampliados além da área reservada; centralização e proporção preservadas | Integridade das marcas |
-| Arquivo/notícias | Imagens das capas recebem foco vertical moderado; repetição das miniaturas antigas removida | Melhor consistência entre cards |
-| Conteúdo histórico | Imagens declaradas com até 160 px não são usadas como imagem editorial ampliada | Evita apresentar miniaturas pixeladas |
+- **Análise Térmica:** capa de produto pequena substituída por fotografia autêntica de materiais compósitos. A descrição não inventa equipamentos.
+- **Projetos:** registro de usinagem substitui destaque de equipe de motociclismo, mais adequado à página de pesquisa e desenvolvimento.
+- **Publicações:** fotografia real de compósitos substitui arte rasterizada com logotipo.
+- **Eventos:** destaque histórico de premiação em congresso, com contexto e data preservados.
+- **Como Solicitar Serviços:** capa de 523×393 px substituída por imagem institucional de ensaio em resolução maior.
+- **Galeria:** fotografias são exibidas integralmente, usando `object-fit: contain` e alinhamento central.
+- **Parceiros:** logomarcas ficam centralizadas e sem ampliação excessiva.
+- **Arquivo e notícias:** imagem de capa com foco vertical ajustado; miniaturas duplicadas removidas.
+- **Conteúdo histórico:** imagens declaradas com até 160 px não são ampliadas como ilustração principal.
 
 ## Imagens que exigem nova fonte autorizada
 
