@@ -1,6 +1,6 @@
 /** Utilitário exclusivamente de testes de preservação da migração histórica. */
 import { localContentPages, isRemovedPublicationSlug } from '@/data/local-content';
-import assetLookup from '@/data/asset-lookup.json';
+import assetLookup from '../../../docs/inventory/wordpress-asset-lookup.json';
 
 /** Remapeia links capturados para recursos da nova aplicação; não direciona ao WordPress. */
 export function mapOriginalHref(href: string | undefined): string | undefined {
