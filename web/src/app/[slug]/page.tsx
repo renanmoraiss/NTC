@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import InstitutionalPage from '@/components/institutional-page';
-import { getLocalContentPage } from '@/data/local-content';
+import { getLocalContentPage, isRemovedPublicationSlug } from '@/data/local-content';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -11,7 +11,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ContentPage({ params }: Props) {
-  const page = getLocalContentPage((await params).slug);
+  const { slug } = await params;
+  if (isRemovedPublicationSlug(slug)) permanentRedirect('/cursos/');
+  const page = getLocalContentPage(slug);
   if (!page) notFound();
   return <InstitutionalPage page={page} />;
 }
