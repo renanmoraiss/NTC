@@ -30,6 +30,16 @@ describe('apresentação editorial das publicações históricas', () => {
     }
   });
 
+  it('substitui exclusivamente a miniatura recortada do congresso pela imagem original', () => {
+    const article = localContentPages.find(
+      (item) => item.slug === 'o-coordenador-do-ntc-apresenta-trabalho-em-congresso-nos-eua',
+    );
+    expect(article).toBeDefined();
+    expect(extractPostArticle(article!)?.image?.attrs.src).toBe(
+      '/images/content/4fbc3779a94f6120d238.png',
+    );
+  });
+
   it('gera resumos curtos a partir do acervo sem inventar autoria ou comentários', () => {
     const posts = localContentPages.filter((page) => page.kind === 'post');
     for (const post of posts) {
