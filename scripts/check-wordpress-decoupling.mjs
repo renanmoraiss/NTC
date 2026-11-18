@@ -83,6 +83,23 @@ for (const script of ['scripts/audit-public.mjs', 'scripts/capture-local-content
 
 // O site usa somente o catálogo final. O snapshot e o mapeamento antigos servem
 // exclusivamente para testes e documentação, sem importação em runtime.
+for (const oldPath of [
+  'web/src/data/local-content.json',
+  'web/src/data/asset-lookup.json',
+]) {
+  if (existsSync(resolve(root, oldPath))) {
+    errors.push(`Arquivo de migração ainda dentro do código de produção: ${oldPath}`);
+  }
+}
+for (const evidencePath of [
+  'docs/inventory/wordpress-snapshot.json',
+  'docs/inventory/wordpress-asset-lookup.json',
+]) {
+  if (!existsSync(resolve(root, evidencePath))) {
+    errors.push(`Evidência histórica ausente do inventário: ${evidencePath}`);
+  }
+}
+
 const contentLoader = readFileSync(resolve(root, 'web/src/data/local-content.ts'), 'utf8');
 if (!contentLoader.includes("from './site-content.json'")) {
   errors.push('Frontend não está conectado ao conteúdo editorial independente.');
