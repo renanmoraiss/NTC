@@ -45,6 +45,7 @@ export default function SiteHeader() {
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const navigationRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -54,6 +55,10 @@ export default function SiteHeader() {
   }
 
   useEffect(() => {
+    // Sinaliza que os controles do menu já possuem handlers ativos após a hidratação.
+    const navigationElement = navigationRef.current;
+    navigationElement?.setAttribute('data-hydrated', 'true');
+
     function handlePointerDown(event: PointerEvent) {
       if (event.target instanceof Node && !headerRef.current?.contains(event.target)) {
         setOpenGroup(null);
@@ -70,6 +75,7 @@ export default function SiteHeader() {
     document.addEventListener('pointerdown', handlePointerDown);
     breakpoint.addEventListener('change', resetAtBreakpoint);
     return () => {
+      navigationElement?.removeAttribute('data-hydrated');
       document.removeEventListener('pointerdown', handlePointerDown);
       breakpoint.removeEventListener('change', resetAtBreakpoint);
     };
@@ -143,6 +149,7 @@ export default function SiteHeader() {
         </button>
 
         <nav
+          ref={navigationRef}
           id="primary-navigation"
           aria-label="Navegação principal"
           className={styles.navigation}
@@ -211,10 +218,26 @@ export default function SiteHeader() {
             <li>
               <Link
                 href="/busca/"
+                className={styles.searchLink}
+                aria-label="Pesquisar no site"
+                title="Pesquisar no site"
                 aria-current={pathname === '/busca/' || pathname === '/busca' ? 'page' : undefined}
                 onClick={closeNavigation}
               >
-                Busca
+                <svg
+                  aria-hidden="true"
+                  width="21"
+                  height="21"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="10.8" cy="10.8" r="6.8" />
+                  <path d="m16 16 4.5 4.5" />
+                </svg>
               </Link>
             </li>
             <li>

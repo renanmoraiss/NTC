@@ -1,4 +1,4 @@
-import snapshot from './local-content.json';
+import siteCatalog from './site-content.json';
 
 export type ContentAttributes = {
   href?: string;
@@ -31,27 +31,20 @@ export type ContentNode =
 export type LocalContentPage = {
   slug: string;
   title: string;
-  sourceUrl: string;
   localPath: string;
   kind: 'page' | 'post';
   date: string;
   modified: string;
-  sourceSha256: string;
-  textSha256: string;
   nodes: ContentNode[];
   forms: {
     id: string;
     kind: 'contact' | 'comments';
     fields: { name: string; type: string; label: string; required: boolean; options: string[] }[];
-    sourceUrl: string;
   }[];
   categorySlugs: string[];
-  localLinks: string[];
-  unmappedInternalLinks: string[];
-  issues: string[];
 };
 
-// Preserva o inventário histórico, mas não publica seis anúncios de cursos sem conteúdo.
+// Os seis anúncios vazios foram descontinuados e redirecionados para Cursos.
 export const removedPublicationSlugs = new Set([
   '1267',
   'em-breve',
@@ -65,8 +58,8 @@ export function isRemovedPublicationSlug(slug: string): boolean {
   return removedPublicationSlugs.has(slug);
 }
 
-// Apenas páginas com conteúdo real são disponibilizadas na interface pública.
-export const localContentPages = (snapshot.pages as LocalContentPage[]).filter(
+// Catálogo editorial interno: nenhuma consulta a serviços externos é necessária.
+export const localContentPages = (siteCatalog.pages as LocalContentPage[]).filter(
   (page) => !isRemovedPublicationSlug(page.slug),
 );
 export function getLocalContentPage(slug: string): LocalContentPage | undefined {

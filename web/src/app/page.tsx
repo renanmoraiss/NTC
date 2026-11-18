@@ -209,17 +209,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <section className={styles.contactBand} aria-labelledby="titulo-contato">
-        <div className={`container ${styles.contactInner}`}>
-          <div>
-            <span className="eyebrow">Contato</span>
-            <h2 id="titulo-contato">Caracterização de Materiais</h2>
-          </div>
-          <Link className="button" href="/caracterizacao-de-materiais/">
-            Consultar serviços e orçamento <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-      </section>
     </>
   );
 }

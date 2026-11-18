@@ -5,6 +5,7 @@ export default function ModernizationPage() {
   return (
     <CuratedPage
       data={{
+        presentation: 'programme',
         title: 'Modernização do NTC 2025–2026',
         eyebrow: 'Projeto de estruturação e consolidação',
         introduction:
@@ -34,11 +35,6 @@ export default function ModernizationPage() {
               'As informações apresentadas referem-se às atividades de 2025–2026. Para dados atualizados sobre funcionamento, equipamentos e serviços, consulte a equipe do NTC.',
             ],
           },
-        ],
-        related: [
-          { label: 'Equipamentos', href: '/equipamentos/' },
-          { label: 'Projetos', href: '/projetos/' },
-          { label: 'Qualidade e imparcialidade', href: '/gestao-da-qualidade/' },
         ],
       }}
     />

@@ -84,3 +84,8 @@
     flex-direction: column;
   }
 }
+
+/* Rodapé preservado como navegação institucional global. */
+.footer {
+  margin-top: 0;
+}

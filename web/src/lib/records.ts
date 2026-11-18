@@ -1,5 +1,4 @@
-/** Conteúdo factual do diretório institucional anterior.
- * Os dados de atuação pessoal referem-se às apresentações publicadas na época; não são cadastro vigente. */
+/** Registros biográficos históricos preservados pelo próprio NTC; não são cadastro vigente. */
 export type TeamRecord = {
   slug: string;
   name: string;

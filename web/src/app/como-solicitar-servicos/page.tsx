@@ -5,6 +5,7 @@ export default function HowToPage() {
   return (
     <CuratedPage
       data={{
+        presentation: 'steps',
         title: 'Como Solicitar Serviços',
         eyebrow: 'Atendimento a empresas, instituições e pesquisadores',
         introduction:
@@ -40,11 +41,6 @@ export default function HowToPage() {
               'O faturamento inclui solicitação de nota fiscal à FUPAI, envio ao cliente e pagamento nas condições estabelecidas. Valores, prazos, logística e responsabilidades são determinados no processo de contratação.',
             ],
           },
-        ],
-        related: [
-          { label: 'Entre em contato', href: '/contato/' },
-          { label: 'Caracterização de materiais', href: '/caracterizacao-de-materiais/' },
-          { label: 'Gestão da qualidade', href: '/gestao-da-qualidade/' },
         ],
       }}
     />

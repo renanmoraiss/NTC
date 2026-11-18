@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { localContentPages, type ContentNode } from '@/data/local-content';
+import { extractPostArticle, postExcerpt } from '@/lib/post-article';
+
+function readableText(nodes: ContentNode[]): string {
+  return nodes
+    .map((node) => (node.type === 'text' ? node.text : readableText(node.children)))
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+describe('apresentação editorial das publicações históricas', () => {
+  it('isola conteúdo editorial de todas as 18 notícias históricas', () => {
+    const posts = localContentPages.filter((page) => page.kind === 'post');
+    expect(posts).toHaveLength(18);
+
+    for (const post of posts) {
+      const content = extractPostArticle(post);
+      expect(content, post.slug).not.toBeNull();
+      expect(content?.image?.attrs.src, post.slug).toMatch(/^\/images\/content\//);
+      if (post.slug === 'mencao-honrosa-8-congresso-brasileiro-de-carbono-2019') {
+        expect(readableText(content!.body), post.slug).toBe('');
+      } else {
+        expect(readableText(content!.body).length, post.slug).toBeGreaterThan(50);
+      }
+      expect(readableText(content!.body), post.slug).not.toMatch(
+        /(?:Deixe um comentário|Cancelar resposta|Related Posts|Navegação de post:)/,
+      );
+    }
+  });
+
+  it('substitui exclusivamente a miniatura recortada do congresso pela imagem original', () => {
+    const article = localContentPages.find(
+      (item) => item.slug === 'o-coordenador-do-ntc-apresenta-trabalho-em-congresso-nos-eua',
+    );
+    expect(article).toBeDefined();
+    expect(extractPostArticle(article!)?.image?.attrs.src).toBe(
+      '/images/content/4fbc3779a94f6120d238.png',
+    );
+  });
+
+  it('gera resumos curtos a partir do acervo sem inventar autoria ou comentários', () => {
+    const posts = localContentPages.filter((page) => page.kind === 'post');
+    for (const post of posts) {
+      const excerpt = postExcerpt(post);
+      expect(excerpt.length, post.slug).toBeGreaterThan(30);
+      expect(excerpt.length, post.slug).toBeLessThanOrEqual(161);
+      expect(excerpt, post.slug).not.toMatch(
+        /(?:Categories:|Category:|Deixe um comentário|Related Posts|Navegação de post:)/,
+      );
+    }
+    const photoOnly = posts.find(
+      (page) => page.slug === 'mencao-honrosa-8-congresso-brasileiro-de-carbono-2019',
+    );
+    expect(photoOnly).toBeDefined();
+    expect(postExcerpt(photoOnly!)).toContain('Registro fotográfico preservado');
+  });
+
+  it('não aplica o extrator a páginas institucionais', () => {
+    const page = localContentPages.find((item) => item.kind === 'page');
+    expect(page).toBeDefined();
+    expect(extractPostArticle(page!)).toBeNull();
+  });
+});

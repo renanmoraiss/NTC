@@ -71,3 +71,12 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.profileCard {
+  margin-inline: auto;
+  border-radius: 14px;
+  box-shadow: 0 14px 40px #0b1c2c0d;
+}
+.additional {
+  border-top-color: #b5cbd0;
+}

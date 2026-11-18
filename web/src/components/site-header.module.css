@@ -196,6 +196,27 @@
   box-shadow: inset 2px 0 var(--cyan, #17b8c4);
 }
 
+.navigationList > li > .searchLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 8px;
+  border-radius: 9px;
+  color: var(--navy);
+}
+.navigationList > li > .searchLink:hover,
+.navigationList > li > .searchLink[aria-current='page'] {
+  color: var(--teal);
+  background: #e8f2f4;
+}
+.searchLink svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
 .navigationList > li > .contact {
   gap: 15px;
   margin-left: 4px;
@@ -273,6 +294,13 @@
     border-left: 2px solid var(--cyan, #17b8c4);
     background: #f3f6f8;
     box-shadow: none;
+  }
+
+  .navigationList > li > .searchLink {
+    justify-content: flex-start;
+    width: 100%;
+    border-radius: 0;
+    padding-inline: 8px;
   }
 
   .navigationList > li > .contact {

@@ -1,7 +1,6 @@
 /**
- * Os seis formulários técnicos compartilhavam nome, e-mail, telefone e mensagem.
- * Somente Ensaios Mecânicos exigia telefone no inventário público de 12/11/2026.
- * As instruções sobre amostras/ensaio eram texto de orientação, não campos obrigatórios.
+ * Contratos próprios dos seis formulários técnicos do NTC.
+ * Somente Ensaios Mecânicos exige telefone; dados de amostras são opcionais.
  */
 export const technicalFormProfiles = {
   'analise-termica': {

@@ -1,95 +1,48 @@
-# NTC / UNIFEI — modernização institucional
+# NTC / UNIFEI — site institucional próprio
 
-Reconstrução iniciada em 12/11/2026 para o Núcleo de Tecnologia em Compósitos da Universidade Federal de Itajubá. Fonte institucional: https://www.ntc.eng.br/.
+Aplicação institucional em **Next.js 16, React, TypeScript e CSS Modules**, construída para funcionar independentemente de qualquer outro site ou CMS.
 
-## Estado da migração local — novembro de 2026
+## Conteúdo do projeto
 
-A aplicação em **Next.js 16, React e TypeScript** apresenta a Home, Contato, 14 páginas institucionais e 24 notícias capturadas, além de diretórios de equipe, parceiros e galerias. As informações herdadas são exibidas no corpo das páginas sem depender de botões para visitar a versão anterior. Imagens técnicas originais estão armazenadas em `web/public/images` e são utilizadas em seções, laboratórios e arquivos de notícias.
+- 14 páginas institucionais, 18 notícias e páginas de equipe, parceiros, projetos e serviços.
+- Conteúdo editorial próprio armazenado em `web/src/data/site-content.json`.
+- Imagens, logos e retratos hospedados em `web/public/images/`.
+- Navegação, busca e arquivos por categorias implementados na aplicação.
+- Formulários que preparam um rascunho de e-mail no computador do visitante, sem envio para um servidor.
+- 83 caminhos protegidos por testes de navegador e inventário de rotas local.
+- Manifesto de integridade de 128 arquivos de mídia, com SHA-256 ou Git SHA de conteúdo, em `web/tests/fixtures/asset-manifest.json`.
 
-O projeto contém 83 rotas previstas a partir do sitemap anterior. **Cobertura de URL não significa migração integral do conteúdo:** sete biografias e quatro identificadores antigos de organizações exigem documentação complementar, e o envio de formulário depende do programa de e-mail do visitante, sem backend. Não houve alteração no site publicado.
+A interface não importa dados de CMS externos, não consulta APIs do site anterior e não depende de fontes, scripts, imagens ou CSS remotos. Links para currículos acadêmicos ou redes sociais só são abertos mediante ação do visitante.
 
-Leia [Migração Local de 2026](docs/MIGRACAO-LOCAL-2026.md) para as limitações e detalhes de recuperação. Os textos e políticas mais recentes permanecem sujeitos à revisão institucional.
+## Desenvolvimento local — PowerShell
 
-## Documentação
-
-- [Requisitos e escopo](docs/requisitos.md)
-- [Pendências](docs/pendencias.md)
-- [Histórico de decisões](docs/decisions/contexto-inicial.md)
-- [Auditoria pública e limites](docs/inventory/auditoria-publica.md)
-- [Matriz de preservação](docs/inventory/matriz-preservacao.csv)
-- [Inventário dos formulários](docs/inventory/formularios.md)
-- [ADR de integração WordPress](docs/architecture/0001-wordpress-integration.md)
-- [Design System](docs/design/design-system.md)
-- [Segurança](docs/security/modelo-ameacas.md)
-- [Plano de testes](docs/testing/plano.md)
-- [Homologação, implantação e rollback futuros](docs/architecture/implantacao.md)
-
-## Ambiente verificado
-
-Windows / PowerShell; Node.js 24.21.0; npm 11.19.0 via `npm.cmd`; Git 2.55.0.windows.5. GitHub CLI não encontrada no PATH. O conector GitHub está autenticado, mas isso não comprova autenticação para `git push`.
-
-Use `npm.cmd` e `npx.cmd` no PowerShell: a política local bloqueia os wrappers `.ps1`. Não é necessário mudar a política do Windows. As versões exatas estão no lockfile; `npm ci` reproduz a instalação.
-
-`web/next-env.d.ts` é gerado pelo Next.js e fica fora do versionamento. `npm.cmd run typecheck`, `dev` e `build` o regeneram; não edite seus imports manualmente. Isso evita diferenças automáticas entre os tipos de desenvolvimento e produção.
-
-## Executar e visualizar no Windows / VS Code
-
-No terminal PowerShell:
+Na pasta do projeto:
 
 ```powershell
-Set-Location -LiteralPath 'C:\Users\Renan Morais\Downloads\NTC-Website'
-code .
 npm.cmd ci
 npm.cmd run dev
 ```
 
-Abra http://127.0.0.1:3000. O terminal integrado do VS Code aceita os mesmos comandos. Para encerrar, use Ctrl+C. Em um clone novo, execute os comandos na raiz do clone. Não há variáveis secretas, banco de dados ou login necessários para a base local.
+Abrir `http://127.0.0.1:3000`. É necessário Node 24 e npm 11; versões das dependências estão fixadas no lockfile.
 
-## Validar
+## Verificações
 
 ```powershell
-Set-Location -LiteralPath 'C:\Users\Renan Morais\Downloads\NTC-Website'
 npm.cmd run check
 npm.cmd run build
 npx.cmd playwright install chromium
 npm.cmd run test:e2e
 npm.cmd run audit:policy
-npm.cmd audit --omit=dev --audit-level=high
 ```
 
-Até existir correção oficial para `picomatch`, a auditoria completa padrão (`npm.cmd audit --audit-level=high`) pode falhar com o aviso já conhecido: **não trate esse resultado como erro resolvido**. `npm.cmd run audit:policy` executa a auditoria completa e a auditoria de produção com uma exceção **estrita, somente para dependências de desenvolvimento e com expiração em 17/12/2026**. Novos riscos continuam bloqueando o comando e o CI. Veja [a política e a aprovação registrada](docs/security/picomatch-excecao-temporaria.md) e a [issue #17](https://github.com/renanmoraiss/NTC-Website/issues/17).
+`npm run check` inclui lint, Prettier, TypeScript, Vitest, segredos, rotas, integridade de conteúdo, independência técnica e controles de CI. O Playwright usa o servidor local e bloqueia acessos automáticos a outras origens. Os testes devem ser executados antes do merge; a falha de faturamento do GitHub Actions não significa aprovação dos testes.
 
-O E2E inicia e encerra seu próprio servidor em http://127.0.0.1:3100 a partir do build. Essa porta deve estar livre. Relatório em `web/playwright-report/index.html`; capturas em `artifacts/`. Não são baselines visuais aprovadas. Para visualizar o build manualmente, use `npm.cmd run start` e abra http://127.0.0.1:3000.
+A auditoria de dependências tem exceção temporária documentada em [política picomatch](docs/security/picomatch-excecao-temporaria.md) até 17/12/2026. A exceção não representa correção da vulnerabilidade.
 
-`npm.cmd run format` aplica a formatação. `npm.cmd run audit:public` refaz apenas consultas GET públicas do NTC e atualiza evidências e imagens; revise os diffs. Não é necessário acesso à internet para navegar na aplicação local já instalada; links oficiais precisam de conexão.
+## Publicação
 
-## Estrutura
+O site novo **não foi implantado** no domínio oficial por esta mudança. O projeto está com `noindex` e exige revisão de hospedagem, DNS, formulários, segurança, permissões de uso de conteúdo e aprovação institucional antes de publicação. Nenhum merge ou deploy é automático.
 
-```text
-.github/       CI e atualização de dependências; sem deploy
-docs/          requisitos, inventário, decisões, design, segurança e testes
-scripts/       auditoria pública e verificação de segredos
-web/public/    imagens originais com procedência no inventário
-web/src/app/   App Router, Home, Contato, páginas institucionais, erros e robots
-web/src/data/  conteúdo público capturado e tipos da árvore de elementos
-web/src/components/  navegação, rodapé, conteúdo e canais de contato
-web/src/lib/   dados institucionais e contratos de navegação
-web/src/styles/      tokens e estilos globais
-web/tests/     unitários, integração de preservação e E2E
-```
+Consulte [arquitetura autônoma](docs/architecture/site-autonomo.md), [modelos de ameaça](docs/security/modelo-ameacas.md) e [pendências de homologação](docs/pendencias.md).
 
-O frontend não consulta o WordPress em runtime. Dados locais são uma captura controlada, não um substituto editorial do CMS. `npm.cmd run capture:content` atualiza conteúdo e imagens por GET público; revise os diffs e as evidências antes de aceitar uma nova captura. O renderer usa elementos React permitidos, sem executar HTML, scripts ou estilos do WordPress. A CSP usa nonce por resposta e renderização dinâmica; a aplicação está temporariamente configurada como não indexável. Existe formulário de contato local que prepara um e-mail no dispositivo do visitante, mas **não** envia dados para um servidor; não há analytics ou cookies de rastreamento.
-
-LinkedIn foi confirmado pelo responsável pelo projeto. Em 13/11/2026, o responsável informou que Instagram e WhatsApp ainda não existem e pediu manter os controles visíveis: eles abrem um aviso de indisponibilidade, sem link fictício. O telefone fixo não é presumido como WhatsApp. A configuração está em `web/src/lib/contact-links.ts` e `web/src/lib/institutional-content.ts`.
-
-## Versionamento
-
-Remoto confirmado pelo usuário: [renanmoraiss/NTC-Website](https://github.com/renanmoraiss/NTC-Website), verificado como privado e inicialmente vazio. `main` contém a fundação e as atualizações revisadas por Pull Requests. Em 17/11/2026, o PR #18 de segurança foi integrado sob aceitação temporária de risco, enquanto o PR #16 de acessibilidade permanece em Draft, sem merge. O Git usa a conta `renanmoraiss` já cadastrada no Git Credential Manager; a conexão de aplicativo GitHub disponível nesta sessão pertence a outra conta. Nenhum token é incluído nos arquivos ou no remoto.
-
-GitHub CLI não instalada; o transporte Git e a API autenticada permitem sincronização e PR. Não fazer merge sem aprovação. Não habilitar deploy de produção nesta fase. O sandbox exigiu uma exceção `safe.directory` limitada ao comando e ao caminho deste checkout; nenhuma configuração global foi alterada.
-
-## Atualizações de 2026 e próximas etapas
-
-O inventário técnico e a migração vigente estão descritos em [`docs/MIGRACAO-LOCAL-2026.md`](docs/MIGRACAO-LOCAL-2026.md); as notas editoriais da rodada anterior permanecem em [`docs/ATUALIZACAO-NTC-2026.md`](docs/ATUALIZACAO-NTC-2026.md), como histórico de desenvolvimento. A próxima etapa é confirmar com a coordenação dados atuais de equipe, serviços, projetos, acreditação e publicações.
-
-Após extrair o ZIP no Windows, execute `npm.cmd ci`, `npm.cmd run format`, `npm.cmd run check` e `npm.cmd run build`. Para revisão de navegador, instale o Chromium do Playwright e rode `npm.cmd run test:e2e`.
+Conteúdo hospedado localmente e licença/titularidade são coisas distintas: autorizações de imagens, textos e marcas devem ser verificadas antes do lançamento.

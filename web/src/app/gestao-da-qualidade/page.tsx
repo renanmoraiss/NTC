@@ -5,6 +5,7 @@ export default function QualityPage() {
   return (
     <CuratedPage
       data={{
+        presentation: 'principles',
         title: 'Gestão da Qualidade e Imparcialidade',
         eyebrow: 'Compromissos institucionais e imparcialidade',
         introduction:
@@ -40,10 +41,6 @@ export default function QualityPage() {
               'Em 2026, o NTC realizou ações de adequação do sistema de gestão aos requisitos da ABNT NBR ISO/IEC 17025:2017 e de preparação para a acreditação. Essa informação não equivale à conclusão do processo nem autoriza apresentar o NTC como laboratório acreditado.',
             ],
           },
-        ],
-        related: [
-          { label: 'Como solicitar serviços', href: '/como-solicitar-servicos/' },
-          { label: 'Conhecer o NTC', href: '/quem-somos/' },
         ],
       }}
     />

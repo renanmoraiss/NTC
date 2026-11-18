@@ -8,18 +8,14 @@ import type { LocalContentPage } from '../../src/data/local-content';
 import { partnerRecords, teamRecords } from '../../src/lib/records';
 import { currentTeam } from '../../src/lib/current-team';
 
-// Os testes executam no Node.js: ler o snapshot evita importar JSON como módulo ESM.
+// Páginas e caminhos de navegação pertencem ao novo repositório.
 const { pages: localContentPages } = JSON.parse(
-  readFileSync(new URL('../../src/data/local-content.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../src/data/site-content.json', import.meta.url), 'utf8'),
 ) as { pages: LocalContentPage[] };
 
-// Os 83 caminhos são originados do inventário versionado, nunca do site remoto em teste.
-const sitemap = JSON.parse(
-  readFileSync(new URL('../../../docs/inventory/sitemaps.json', import.meta.url), 'utf8'),
-) as { sitemaps: { urls: string[] }[] };
-const historicalPaths = sitemap.sitemaps.flatMap(({ urls }) =>
-  urls.map((url) => new URL(url).pathname),
-);
+const siteRoutePaths = JSON.parse(
+  readFileSync(new URL('../fixtures/route-paths.json', import.meta.url), 'utf8'),
+) as string[];
 
 const removedCourseSlugs = [
   '1267',
@@ -30,8 +26,8 @@ const removedCourseSlugs = [
   'em-breve-5',
 ] as const;
 
-function expectedHistoricalPath(path: string): string {
-  // A página de teste WordPress é propositalmente redirecionada ao início.
+function expectedRoutePath(path: string): string {
+  // O caminho reservado para testes redireciona ao início.
   if (path === '/880-2/') return '/';
   // Os anúncios de cursos sem conteúdo são removidos do catálogo e redirecionados.
   if (/^\/(?:1267|em-breve(?:-[2-5])?)\/$/.test(path)) return '/cursos/';
@@ -53,7 +49,12 @@ const representativePaths = [
 ];
 const externalRequests = new WeakMap<Page, string[]>();
 
-// A regressão de navegação não pode fazer o teste consultar a produção.
+// Aguarda a conclusão da hidratação do menu antes de testar interações React.
+async function waitForInteractiveNavigation(page: Page) {
+  await expect(page.locator('#primary-navigation')).toHaveAttribute('data-hydrated', 'true');
+}
+
+// Todos os recursos devem vir deste servidor; requisições externas são bloqueadas.
 test.beforeEach(async ({ page, baseURL }) => {
   const requests: string[] = [];
   externalRequests.set(page, requests);
@@ -69,10 +70,9 @@ test.beforeEach(async ({ page, baseURL }) => {
 });
 
 test.afterEach(async ({ page }) => {
-  expect(
-    externalRequests.get(page),
-    'O novo site não deve carregar recursos da aplicação anterior',
-  ).toEqual([]);
+  expect(externalRequests.get(page), 'O site não pode requisitar serviços de outra origem').toEqual(
+    [],
+  );
 });
 
 for (const destination of navigationDestinations.filter(
@@ -86,6 +86,7 @@ for (const destination of navigationDestinations.filter(
     expect(destination.href).toMatch(/^\/(?!\/)/);
     expect((await request.get(destination.href, { maxRedirects: 0 })).status()).toBe(200);
     await page.goto('/');
+    await waitForInteractiveNavigation(page);
     const nav = page.getByRole('navigation', { name: 'Navegação principal' });
     const group = navigationGroups.find((item) =>
       item.sections.some((section) => section.items.some((link) => link.href === destination.href)),
@@ -119,20 +120,20 @@ for (const destination of navigationDestinations.filter(
   });
 }
 
-test('todos os 83 endereços históricos respondem corretamente no novo site', async ({
+test('todos os 83 caminhos da aplicação respondem corretamente sem sistemas externos', async ({
   request,
   baseURL,
 }) => {
   test.setTimeout(180000);
-  expect(historicalPaths).toHaveLength(83);
-  expect(new Set(historicalPaths).size).toBe(historicalPaths.length);
+  expect(siteRoutePaths).toHaveLength(83);
+  expect(new Set(siteRoutePaths).size).toBe(siteRoutePaths.length);
 
-  for (const originalPath of historicalPaths) {
+  for (const originalPath of siteRoutePaths) {
     const response = await request.get(originalPath);
     const finalUrl = new URL(response.url());
     expect(response.status(), originalPath).toBe(200);
     expect(finalUrl.origin, originalPath).toBe(new URL(baseURL!).origin);
-    expect(finalUrl.pathname, originalPath).toBe(expectedHistoricalPath(originalPath));
+    expect(finalUrl.pathname, originalPath).toBe(expectedRoutePath(originalPath));
     const $ = load(await response.text());
     expect($('main h1').text().trim().length, originalPath).toBeGreaterThan(0);
     const content = $('main').text().replace(/\s+/g, ' ').trim();
@@ -140,10 +141,24 @@ test('todos os 83 endereços históricos respondem corretamente no novo site', a
     expect(content, originalPath).not.toMatch(
       /site anterior|site antigo|site original|versão anterior do site|dados migrados|prévia local/i,
     );
+    const oldCmsResources = $(
+      'a[href], link[href], script[src], img[src], source[src], iframe[src], form[action]',
+    ).filter((_, element) => {
+      const item = $(element);
+      const target = item.attr('href') ?? item.attr('src') ?? item.attr('action') ?? '';
+      return (
+        /^(?:https?:)?\/\/(?:www\.)?ntc\.eng\.br(?:\/|$)/i.test(target) ||
+        /(?:^|\/)(?:wp-content|wp-includes|wp-json|wp-admin|xmlrpc\.php)(?:\/|$)/i.test(target)
+      );
+    });
+    expect(oldCmsResources.length, originalPath).toBe(0);
+    expect($('meta[name="generator"]').attr('content') ?? '', originalPath).not.toMatch(
+      /WordPress/i,
+    );
   }
 });
 
-test('notícias históricas têm duas páginas distintas e arquivos inválidos retornam 404', async ({
+test('notícias possuem duas páginas distintas e arquivos inválidos retornam 404', async ({
   page,
   request,
   baseURL,
@@ -178,15 +193,8 @@ test('busca local por texto e tipo mantém resultados dentro do site', async ({ 
   await expect(
     page.getByRole('main').getByRole('link', { name: 'Análise Térmica' }),
   ).toHaveAttribute('href', '/analise-termica/');
-  // Aguarda a hidratação, como nos testes da navegação principal: HTML visível não
-  // garante que o Next.js tenha concluído a inicialização dos links interativos.
-  const nav = page.getByRole('navigation', { name: 'Navegação principal' });
-  const hydrationTrigger = nav.getByRole('button', { name: 'Sobre o NTC', exact: true });
-  await hydrationTrigger.click();
-  await expect(hydrationTrigger).toHaveAttribute('aria-expanded', 'true');
-  await hydrationTrigger.click();
-  await expect(hydrationTrigger).toHaveAttribute('aria-expanded', 'false');
-
+  // Testa somente a busca e a navegação pelo resultado, sem cliques artificiais no menu.
+  await waitForInteractiveNavigation(page);
   const item = page.getByRole('main').getByRole('link', { name: 'Análise Térmica' });
   await item.click();
   await expect(page).toHaveURL(new URL('/analise-termica/', baseURL!).href, { timeout: 15000 });
@@ -235,12 +243,10 @@ test('Projetos e Publicações preservam os conteúdos', async ({ page }) => {
   await expect(support.locator('[data-layout="row"]').nth(1)).toHaveCSS('column-gap', '12px');
   await expect(support.locator('[data-layout="row"]').nth(1)).toHaveCSS('max-width', '760px');
 
-  const shortcut = page.getByRole('link', { name: /Projeto de modernização e infraestrutura/ });
-  await expect(shortcut.locator('..')).toHaveCSS('border-bottom-width', '0px');
-  await expect(page.getByRole('navigation', { name: 'Navegação da página' })).toHaveCSS(
-    'border-top-width',
-    '0px',
-  );
+  await expect(
+    page.getByRole('link', { name: /Projeto de modernização e infraestrutura/ }),
+  ).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Navegação da página' })).toHaveCount(0);
 
   await page.goto('/publicacoes/');
   const bibliography = page.getByRole('region', { name: 'Acervo bibliográfico' });
@@ -266,10 +272,7 @@ test('arquivo de autor não atribui indevidamente todas as notícias a uma conta
   await page.goto('/author/ntc-adm/');
   await expect(page.getByRole('heading', { name: 'Publicações do NTC' })).toBeVisible();
   await expect(page.getByText(/sem atribuição de autoria individual/)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Consultar todas as publicações' })).toHaveAttribute(
-    'href',
-    '/acervo-historico/',
-  );
+  await expect(page.getByRole('link', { name: 'Consultar todas as publicações' })).toHaveCount(0);
   await expect(page.getByRole('main').getByRole('article')).toHaveCount(0);
 });
 
@@ -291,18 +294,21 @@ test('páginas institucionais não exibem referências a documentos internos', a
     );
     expect($('main h1').text().length, path).toBeGreaterThan(5);
     expect($('main section h2').length, path).toBeGreaterThan(0);
-    expect($('main nav[aria-label="Conteúdo relacionado"] a').length, path).toBeGreaterThan(0);
+    expect($('main nav[aria-label="Conteúdo relacionado"] a').length, path).toBe(0);
   }
 });
 
-test('todas as páginas capturadas respondem localmente com título e conteúdo', async ({
+test('todas as páginas publicadas respondem localmente com título e conteúdo', async ({
   request,
 }) => {
   test.setTimeout(60000);
-  expect(localContentPages.length).toBe(38);
-  const removed = new Set<string>(removedCourseSlugs);
+  expect(localContentPages).toHaveLength(32);
+  expect(localContentPages.filter((content) => content.kind === 'page')).toHaveLength(14);
+  expect(localContentPages.filter((content) => content.kind === 'post')).toHaveLength(18);
+  expect(
+    localContentPages.some((content) => removedCourseSlugs.some((slug) => slug === content.slug)),
+  ).toBe(false);
   for (const content of localContentPages) {
-    if (removed.has(content.slug)) continue;
     const response = await request.get(content.localPath, { maxRedirects: 0 });
     expect(response.status(), content.localPath).toBe(200);
     const $ = load(await response.text());
@@ -343,6 +349,7 @@ test('links da Home, do rodapé e das notícias mantêm o visitante no novo site
 
 test('submenus exclusivos, clique externo, Escape e foco', async ({ page }) => {
   await page.goto('/');
+  await waitForInteractiveNavigation(page);
   const nav = page.getByRole('navigation', { name: 'Navegação principal' });
   const about = nav.getByRole('button', { name: 'Sobre o NTC' });
   const services = nav.getByRole('button', { name: 'Serviços' });
@@ -366,6 +373,7 @@ test('submenus exclusivos, clique externo, Escape e foco', async ({ page }) => {
 test('menu mobile, troca de submenu e retorno à Home', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  await waitForInteractiveNavigation(page);
   const menu = page.getByRole('button', { name: 'Menu', exact: true });
   await menu.click();
   const nav = page.getByRole('navigation', { name: 'Navegação principal' });
@@ -388,7 +396,7 @@ test('menu mobile, troca de submenu e retorno à Home', async ({ page }) => {
     'aria-expanded',
     'false',
   );
-  await page.getByRole('main').getByRole('link', { name: 'Home' }).click();
+  await page.getByRole('link', { name: 'NTC — página inicial' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Compósitos');
 });
 
@@ -431,6 +439,7 @@ test('acessibilidade automatizada desktop, mobile e submenu aberto', async ({ pa
           .violations,
       ).toEqual([]);
     }
+    await waitForInteractiveNavigation(page);
     if (width < 1180) await page.getByRole('button', { name: 'Menu', exact: true }).click();
     await page.getByRole('button', { name: 'Sobre o NTC' }).click();
     expect(
@@ -466,6 +475,7 @@ test('CSP permite hidratação, bloqueia indexação e troca nonce por resposta'
   expect(csp).not.toContain("form-action 'none'");
   expect(csp).not.toContain("'unsafe-eval'");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await waitForInteractiveNavigation(page);
   await page.getByRole('button', { name: 'Serviços' }).click();
   await expect(page.getByRole('button', { name: 'Serviços' })).toHaveAttribute(
     'aria-expanded',
@@ -941,11 +951,7 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   );
   await expect(page.getByRole('heading', { name: /Nossa Equipe/i })).toHaveCount(0);
   await expect(page.getByText('Undergraduate', { exact: true })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Faça parte do NTC' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Entre em contato', exact: false })).toHaveAttribute(
-    'href',
-    '/contato/',
-  );
+  await expect(page.getByRole('heading', { name: 'Faça parte do NTC' })).toHaveCount(0);
   await expect(current.locator('article')).toHaveCount(9);
   await expect(current.locator('a[href^="mailto:"]')).toHaveCount(9);
   await expect(current.getByRole('link', { name: /^LinkedIn de / })).toHaveCount(6);
@@ -999,4 +1005,197 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
     'href',
     '/quem-somos/#equipe-atual',
   );
+});
+
+test('todas as notícias históricas exibem artigo limpo, sem comentários ou autoria legada', async ({
+  request,
+  page,
+}) => {
+  test.setTimeout(120000);
+  const removed = new Set<string>(removedCourseSlugs);
+  const posts = localContentPages.filter((item) => item.kind === 'post' && !removed.has(item.slug));
+  expect(posts).toHaveLength(18);
+
+  for (const post of posts) {
+    const response = await request.get(post.localPath);
+    expect(response.status(), post.slug).toBe(200);
+    const $ = load(await response.text());
+    const main = $('main');
+    const article = main.find('article[class*="postArticle"]');
+    expect(main.find('h1').first().text().trim(), post.slug).toBe(post.title);
+    expect(article.length, post.slug).toBe(1);
+    expect(article.find('figure img').first().attr('src'), post.slug).toBeTruthy();
+    expect(article.text().trim().length, post.slug).toBeGreaterThan(50);
+    expect(main.find('header time').length, post.slug).toBe(1);
+    expect(main.text(), post.slug).not.toMatch(
+      /Deixe um comentário|Cancelar resposta|Categories:|Category:|Autor:|Related Posts|Navegação de post:/,
+    );
+    expect(main.find('nav[aria-label="Navegação da página"]').length, post.slug).toBe(0);
+  }
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/defesa-de-mestrado-realizada-com-sucesso/');
+  await expect(
+    page.getByRole('heading', { name: 'Defesa de Mestrado realizada com Sucesso!' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('img', { name: /Imagem de arquivo relacionada à publicação/ }),
+  ).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(376);
+});
+
+test('páginas internas não exibem barras de atalhos redundantes no encerramento', async ({
+  request,
+}) => {
+  const paths = [
+    '/',
+    '/quem-somos/',
+    '/projetos/',
+    '/publicacoes/',
+    '/contato/',
+    '/acervo-historico/',
+    '/author/ntc-adm/',
+    '/2018/02/16/',
+    '/como-solicitar-servicos/',
+    '/gestao-da-qualidade/',
+    '/modernizacao-2026/',
+  ];
+  for (const path of paths) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    const $ = load(await response.text());
+    expect($('main nav[aria-label="Navegação da página"]').length, path).toBe(0);
+    expect($('main nav[aria-label="Conteúdo relacionado"]').length, path).toBe(0);
+    expect(
+      $('main a').filter((_, a) => $(a).text().trim() === 'Entre em contato →').length,
+      path,
+    ).toBe(0);
+  }
+});
+
+test('cards de notícias apresentam resumo, legenda e imagem inteira sem corte', async ({
+  page,
+}) => {
+  await page.goto('/ultimas-noticias/');
+  const cards = page.locator('article[class*="newsCard"]');
+  await expect(cards).toHaveCount(10);
+  const target = cards.filter({
+    hasText: 'O Coordenador do NTC apresenta trabalho em Congresso nos EUA',
+  });
+  await expect(target).toHaveCount(1);
+  await expect(target.locator('figcaption')).toContainText('Imagem do acervo do NTC');
+  await expect(target.locator('p[class*="newsCardExcerpt"]')).not.toBeEmpty();
+  const img = target.locator('img');
+  await expect(img).toHaveCSS('object-fit', 'contain');
+  await expect
+    .poll(() =>
+      img.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0),
+    )
+    .toBe(true);
+});
+
+test('páginas técnicas, institucionais e editoriais usam modelos adequados', async ({ page }) => {
+  await page.goto('/ensaios-mecanicos/');
+  await expect(page.locator('article[class*="technicalContent"]')).toHaveCount(1);
+  await page.goto('/como-solicitar-servicos/');
+  await expect(page.locator('[data-presentation="steps"] > section')).toHaveCount(4);
+  await page.goto('/gestao-da-qualidade/');
+  await expect(page.locator('[data-presentation="principles"] > section')).toHaveCount(4);
+  await page.goto('/modernizacao-2026/');
+  await expect(page.locator('[data-presentation="programme"] > section')).toHaveCount(4);
+  await page.goto('/publicacoes/');
+  await expect(
+    page.getByRole('region', { name: 'Acervo bibliográfico' }).getByRole('article'),
+  ).toHaveCount(44);
+});
+
+test('modelos representativos mantêm leitura móvel sem rolagem horizontal', async ({ page }) => {
+  test.setTimeout(180000);
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const path of [
+    '/ultimas-noticias/',
+    '/defesa-de-mestrado-realizada-com-sucesso/',
+    '/ensaios-mecanicos/',
+    '/parceiros/',
+    '/projetos/',
+    '/como-solicitar-servicos/',
+    '/acervo-historico/',
+    '/busca/',
+    '/contato/',
+  ]) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const widths = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(widths.content, path).toBeLessThanOrEqual(widths.viewport + 1);
+  }
+});
+
+test('capa original do congresso exibe enquadramento completo nas notícias', async ({ page }) => {
+  const original = /4fbc3779a94f6120d238\.png/;
+  await page.goto('/ultimas-noticias/');
+  const card = page
+    .locator('article[class*="newsCard"]')
+    .filter({ hasText: 'O Coordenador do NTC apresenta trabalho em Congresso nos EUA' });
+  const image = card.locator('img');
+  await expect(image).toHaveAttribute('src', original);
+  await expect(image).toHaveCSS('object-fit', 'contain');
+
+  await card
+    .getByRole('link', {
+      name: 'O Coordenador do NTC apresenta trabalho em Congresso nos EUA',
+      exact: true,
+    })
+    .click();
+  await expect(page).toHaveURL(/o-coordenador-do-ntc-apresenta-trabalho-em-congresso-nos-eua/);
+  const articleImage = page.locator('article[class*="postArticle"] img').first();
+  await expect(articleImage).toHaveAttribute('src', original);
+  await expect(articleImage).toHaveCSS('object-fit', 'contain');
+});
+
+test('cabeçalhos e fotos principais têm respiro visual sem voltar à Home', async ({ page }) => {
+  for (const path of [
+    '/publicacoes/',
+    '/equipamentos/',
+    '/contato/',
+    '/como-solicitar-servicos/',
+    '/gestao-da-qualidade/',
+  ]) {
+    await page.goto(path);
+    const heading = page.locator('.page-heading');
+    const visual = page.locator('.page-visual-shell');
+    await expect(heading).toBeVisible();
+    await expect(visual).toBeVisible();
+    await expect(heading.getByRole('link', { name: /^(?:← )?(?:Home|Início)$/i })).toHaveCount(0);
+    const gap = await visual.evaluate((node) => {
+      const previous = node.previousElementSibling;
+      return previous
+        ? node.getBoundingClientRect().top - previous.getBoundingClientRect().bottom
+        : 0;
+    });
+    expect(gap, path).toBeGreaterThanOrEqual(24);
+  }
+});
+
+test('menu utiliza ícone de pesquisa acessível, sem o texto antigo Busca', async ({ page }) => {
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Navegação principal' });
+  const search = nav.getByRole('link', { name: 'Pesquisar no site' });
+  await expect(search).toHaveAttribute('href', '/busca/');
+  await expect(search.locator('svg')).toHaveCount(1);
+  await expect(search).not.toHaveText('Busca');
+  await search.click();
+  await expect(page).toHaveURL(/\/busca\/$/);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  const mobileSearch = page
+    .getByRole('navigation', { name: 'Navegação principal' })
+    .getByRole('link', { name: 'Pesquisar no site' });
+  await expect(mobileSearch).toBeVisible();
+  await mobileSearch.click();
+  await expect(page).toHaveURL(/\/busca\/$/);
 });

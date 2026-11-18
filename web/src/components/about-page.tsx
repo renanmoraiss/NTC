@@ -47,9 +47,6 @@ export default function AboutPage() {
       <header className={styles.hero}>
         <div className={`container ${styles.heroGrid}`}>
           <div className={styles.heroCopy}>
-            <Link className={styles.backLink} href="/">
-              ← Início
-            </Link>
             <span className="eyebrow">Núcleo de Tecnologia em Compósitos · UNIFEI</span>
             <h1>Quem Somos</h1>
             <p className={styles.heroLead}>
@@ -182,22 +179,6 @@ export default function AboutPage() {
       <div className={`container ${styles.people}`}>
         <TeamDirectory />
       </div>
-
-      <section className={styles.contactBand} aria-labelledby="participar-title">
-        <div className={`container ${styles.contactLayout}`}>
-          <div>
-            <span className="eyebrow">Pesquisa e colaboração</span>
-            <h2 id="participar-title">Faça parte do NTC</h2>
-            <p>
-              Interessado em conhecer oportunidades de participação em pesquisas e atividades do
-              núcleo? Entre em contato para obter informações.
-            </p>
-          </div>
-          <Link className="button" href="/contato/">
-            Entre em contato <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-      </section>
     </>
   );
 }

@@ -27,24 +27,24 @@ export default async function HistoricalArchivePage({ searchParams }: Props) {
     <>
       <div className="page-heading">
         <div className="container">
-          <Link className="text-link" href="/">
-            ← Home
-          </Link>
           <h1>Todas as publicações</h1>
         </div>
       </div>
       <div className="container content-section">
-        <p>
-          Notícias, eventos, cursos e atividades do NTC organizados por categoria e data. As
-          referências a integrantes, equipamentos e projetos correspondem ao período de cada
-          publicação.
-        </p>
-        <p>
-          Para encontrar uma palavra específica, utilize a{' '}
-          <Link className="text-link" href="/busca/">
-            busca no site →
-          </Link>
-        </p>
+        <div className="institutional-panel">
+          <h2>Acervo institucional</h2>
+          <p>
+            Notícias, eventos, cursos e atividades do NTC organizados por categoria e data. As
+            referências a integrantes, equipamentos e projetos correspondem ao período de cada
+            publicação.
+          </p>
+          <p>
+            Para encontrar uma palavra específica, utilize a{' '}
+            <Link className="text-link" href="/busca/">
+              busca no site →
+            </Link>
+          </p>
+        </div>
         <form method="get" action="/acervo-historico/" className={styles.filterForm}>
           <div className={styles.field}>
             <label htmlFor="archive-category">Categoria</label>
@@ -79,16 +79,6 @@ export default async function HistoricalArchivePage({ searchParams }: Props) {
           </h2>
           <ArchiveListing selectedPosts={posts} />
         </section>
-        <nav aria-label="Consultar arquivos por categoria">
-          <p>Outros caminhos do acervo:</p>
-          {Object.entries(archiveCategories).map(([slug, label]) => (
-            <p key={slug}>
-              <Link className="text-link" href={'/category/' + slug + '/'}>
-                {label} →
-              </Link>
-            </p>
-          ))}
-        </nav>
       </div>
     </>
   );

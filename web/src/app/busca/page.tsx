@@ -25,9 +25,6 @@ export default async function SearchPage({ searchParams }: Props) {
     <>
       <header className="page-heading">
         <div className="container">
-          <Link href="/" className="text-link">
-            ← Início
-          </Link>
           <h1>Busca no NTC</h1>
           <p>Pesquise páginas institucionais, notícias e publicações preservadas no site.</p>
         </div>
@@ -87,8 +84,8 @@ export default async function SearchPage({ searchParams }: Props) {
           </section>
         ) : (
           <p className={styles.guidance}>
-            Digite uma palavra ou expressão para consultar o conteúdo local, sem acessar o site
-            antigo. Também é possível{' '}
+            Digite uma palavra ou expressão para localizar informações institucionais, notícias e
+            publicações do NTC. Também é possível{' '}
             <Link href="/acervo-historico/">explorar o acervo histórico</Link>.
           </p>
         )}

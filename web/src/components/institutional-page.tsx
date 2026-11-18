@@ -1,4 +1,5 @@
 import { createElement, type ReactNode } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { type ContentNode, type LocalContentPage } from '@/data/local-content';
 import styles from './institutional-page.module.css';
@@ -7,7 +8,8 @@ import ContactRequestForm from './contact-request-form';
 import { PartnerDirectory } from './records-directory';
 import AboutPage from './about-page';
 import ArchiveListing from './archive-listing';
-import { mapOriginalHref, NEWS_ARCHIVE_PAGE_SIZE, newsArchivePosts } from '@/lib/archive';
+import { NEWS_ARCHIVE_PAGE_SIZE, newsArchivePosts } from '@/lib/archive';
+import { extractPostArticle } from '@/lib/post-article';
 
 // This is a second boundary after capture: never execute source HTML or spread its attributes.
 const allowedTags = new Set([
@@ -111,7 +113,7 @@ function renderNode(node: ContentNode, key: string): ReactNode {
     if (attrs[name]) props[name] = attrs[name];
   }
   if (tag === 'a') {
-    props.href = safeHref(mapOriginalHref(attrs.href));
+    props.href = safeHref(attrs.href);
     if (!props.href)
       return createElement(
         'span',
@@ -222,7 +224,71 @@ function publishedDate(value: string) {
   return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' }).format(parsed);
 }
 
+function EditorialPost({ page }: { page: LocalContentPage }) {
+  const content = extractPostArticle(page);
+  if (!content) throw new Error(`Estrutura editorial não reconhecida: ${page.slug}`);
+
+  const category = page.categorySlugs.includes('eventos') ? 'Eventos' : 'Notícias e atividades';
+  const backPath = page.categorySlugs.includes('eventos')
+    ? '/acervo-historico/'
+    : '/ultimas-noticias/';
+  const backLabel = page.categorySlugs.includes('eventos')
+    ? 'Acervo histórico'
+    : 'Últimas Notícias';
+  const image = content.image;
+  const imageSrc = image?.attrs.src;
+
+  return (
+    <>
+      <header className={styles.postHeader}>
+        <div className={`container ${styles.postHeaderInner}`}>
+          <Link href={backPath} className={styles.postBack}>
+            <span aria-hidden="true">←</span> {backLabel}
+          </Link>
+          <p className={styles.postCategory}>Acervo institucional · {category}</p>
+          <h1>{page.title}</h1>
+          <time className={styles.postDate} dateTime={page.date.slice(0, 10)}>
+            {publishedDate(page.date)}
+          </time>
+        </div>
+      </header>
+      <div className={`container ${styles.postLayout}`}>
+        <article className={styles.postArticle} aria-label={page.title}>
+          {image && imageSrc && (
+            <figure className={styles.postFigure}>
+              <Image
+                src={imageSrc}
+                alt={
+                  image.attrs.alt?.trim() ||
+                  `Imagem de arquivo relacionada à publicação: ${page.title}`
+                }
+                width={image.attrs.width && image.attrs.width > 0 ? image.attrs.width : 1200}
+                height={image.attrs.height && image.attrs.height > 0 ? image.attrs.height : 600}
+                sizes="(max-width: 960px) 100vw, 960px"
+                className={styles.postImage}
+              />
+              <figcaption>Imagem do acervo institucional do NTC</figcaption>
+            </figure>
+          )}
+          <div className={`${styles.content} ${styles.postContent}`}>
+            <span className={styles.postContentLabel}>Conteúdo da publicação</span>
+            {content.body.length ? (
+              content.body.map((node, index) => renderNode(node, `post-${index}`))
+            ) : (
+              <p className={styles.postArchiveNote}>
+                Este registro do acervo histórico contém somente a imagem original, sem texto
+                complementar publicado na fonte.
+              </p>
+            )}
+          </div>
+        </article>
+      </div>
+    </>
+  );
+}
+
 export default function InstitutionalPage({ page }: { page: LocalContentPage }) {
+  if (page.kind === 'post') return <EditorialPost page={page} />;
   if (page.slug === 'quem-somos') return <AboutPage />;
 
   const isPage = page.kind === 'page';
@@ -234,27 +300,38 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
   const publications = page.slug === 'publicacoes' ? publicationContent(page.nodes) : [];
   let contentClassName = styles.content;
   if (page.slug === 'equipamentos') contentClassName += ` ${styles.equipmentContent}`;
+  const technicalPages = new Set([
+    'ensaios-nao-destrutivos',
+    'ensaios-mecanicos',
+    'processamento-e-fabricacao',
+    'analise-termica',
+    'projeto-de-p-e-d',
+    'caracterizacao-de-materiais',
+  ]);
+  if (technicalPages.has(page.slug)) contentClassName += ` ${styles.technicalContent}`;
   return (
     <>
       <div className="page-heading">
         <div className="container">
-          <Link href="/" className="text-link">
-            ← Início
-          </Link>
           <h1>{page.title}</h1>
-          {page.kind === 'post' && (
-            <p>
-              <time dateTime={page.date}>{publishedDate(page.date)}</time>
-            </p>
-          )}
         </div>
       </div>
       {isPage && (
-        <div className="container">
+        <div className="container page-visual-shell">
           <TechnicalVisual slug={page.slug} />
         </div>
       )}
-      <div className={`container ${styles.body}`} data-kind={page.kind}>
+      <div
+        className={`container ${styles.body}`}
+        data-kind={page.kind}
+        data-template={
+          technicalPages.has(page.slug)
+            ? 'technical'
+            : page.slug === 'equipamentos'
+              ? 'equipment'
+              : 'institutional'
+        }
+      >
         {isNews ? (
           <>
             <section className={styles.editorialBlock}>
@@ -295,9 +372,6 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
               compósitos. Consulte o núcleo para obter informações atualizadas sobre atividades e
               oportunidades de formação.
             </p>
-            <Link className="text-link" href="/contato/">
-              Entrar em contato com o NTC →
-            </Link>
           </section>
         ) : projects ? (
           <div className={styles.projectsContent}>
@@ -342,24 +416,9 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
           </article>
         )}
         {isEvents && <ArchiveListing category="eventos" />}
-        {page.slug === 'projetos' && (
-          <div className={styles.internalShortcut}>
-            <Link className="text-link" href="/modernizacao-2026/">
-              Projeto de modernização e infraestrutura →
-            </Link>
-          </div>
-        )}
         {isPage && page.forms.some((form) => form.kind === 'contact') && (
           <ContactRequestForm sourceSlug={page.slug} />
         )}
-        <nav className={styles.source} aria-label="Navegação da página">
-          <Link className="text-link" href="/">
-            ← Início
-          </Link>
-          <Link className="text-link" href="/contato/">
-            Entre em contato →
-          </Link>
-        </nav>
       </div>
     </>
   );
