@@ -388,6 +388,15 @@
     background: var(--paper, #e8eef2);
   }
 
+  .mobileList > li > .mobileSearch {
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .mobileSearch svg {
+    flex-shrink: 0;
+  }
+
   .mobileList > li > .mobileContact {
     margin-top: 12px;
     padding-inline: 16px;
