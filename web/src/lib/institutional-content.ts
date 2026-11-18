@@ -2,7 +2,6 @@
 export const institution = {
   name: 'Núcleo de Tecnologia em Compósitos',
   university: 'Universidade Federal de Itajubá',
-  source: 'https://www.ntc.eng.br/',
   purpose:
     'O Núcleo de Tecnologia em Compósitos tem como objetivo manter-se na vanguarda tecnológica para os setores de processamento, ensaio e caracterização de materiais compósitos.',
   phone: '(35) 3629-1948',
