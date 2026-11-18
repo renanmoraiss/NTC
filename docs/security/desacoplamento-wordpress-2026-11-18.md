@@ -6,16 +6,14 @@ Revisão do repositório `renanmoraiss/NTC-Website`, branch `fix/editorial-artic
 
 ## Resultado da inspeção estática
 
-| Superfície | Constatação |
-| --- | --- |
-| Frontend | Next.js 16 / React, sem pacote ou SDK WordPress nas dependências declaradas |
-| Código de aplicação | 74 arquivos de fonte/configuração inspecionados; nenhuma chamada ativa a `/wp-json/`, `/wp-admin/`, `xmlrpc.php` ou recursos remotos `wp-content` identificada |
-| Dados exibidos | 38 entradas preservadas no snapshot de conteúdo (14 páginas e 24 posts capturados; 6 anúncios vazios são removidos da apresentação) |
-| Arquivos de mídia | Imagens usadas na interface têm caminhos locais em `/images/`; `next.config.ts` define `images.remotePatterns: []` |
-| Navegação | `mapOriginalHref()` converte URLs do domínio de origem em rotas locais, resolve anexos por `asset-lookup.json` e descarta destinos legados não reconhecidos |
-| Requisições | CSP com `img-src 'self'` e `connect-src 'self'`; teste Playwright aborta e acusa requisições a origens externas durante navegação |
-| Formulários | Componente local prepara um rascunho `mailto:` no cliente; não usa Contact Form 7 nem endpoint do WordPress |
-| SEO/rotas | Mantidas URLs históricas para compatibilidade e redirecionamentos locais; caminhos como `/category/`, `/author/` e `/dt_team/` **não** indicam execução de WordPress |
+- **Frontend:** Next.js 16 / React, sem pacote ou SDK WordPress nas dependências declaradas.
+- **Código de aplicação:** 74 arquivos de fonte e configuração inspecionados; não foi encontrada chamada ativa a `/wp-json/`, `/wp-admin/`, `xmlrpc.php` nem recursos remotos `wp-content`.
+- **Dados exibidos:** 38 entradas preservadas no snapshot (14 páginas e 24 posts capturados; 6 anúncios vazios são removidos da apresentação).
+- **Arquivos de mídia:** imagens usadas na interface estão em caminhos locais `/images/`; `next.config.ts` define `images.remotePatterns: []`.
+- **Navegação:** `mapOriginalHref()` converte URLs do domínio de origem em rotas locais, resolve anexos por `asset-lookup.json` e descarta destinos legados não reconhecidos.
+- **Requisições:** CSP com `img-src 'self'` e `connect-src 'self'`; Playwright aborta e acusa requisições a origens externas durante a navegação.
+- **Formulários:** componente local prepara um rascunho `mailto:` no navegador; não utiliza Contact Form 7 nem endpoint do WordPress.
+- **SEO e rotas:** URLs históricas são mantidas por compatibilidade; `/category/`, `/author/` e `/dt_team/` não indicam execução de WordPress.
 
 ## Vestígios históricos intencionais
 
