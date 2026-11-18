@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { currentTeam, isCurrentTeamMember } from '@/lib/current-team';
 import { teamRecords } from '@/lib/records';
-import { formerTeam } from '@/lib/team-history';
+import { formerTeam, formerTeamGroups } from '@/lib/team-history';
 
 describe('cadastro institucional da equipe atual', () => {
   it('preserva as nove pessoas autorizadas sem duplicidade', () => {
@@ -29,6 +29,30 @@ describe('cadastro institucional da equipe atual', () => {
       expect(linkedin.pathname).toMatch(/^\/in\/[A-Za-z0-9-]+\/?$/);
       expect(linkedin.search).toBe('');
     }
+  });
+
+  it('preserva os agrupamentos acadêmicos da relação institucional', () => {
+    expect(formerTeamGroups.map((group) => group.label)).toEqual([
+      'Graduação',
+      'Mestrado',
+      'Doutorado',
+      'Pós-doutorado',
+      'Outros integrantes',
+    ]);
+    const counts = formerTeamGroups.map(
+      (group) => formerTeam.filter((member) => member.group === group.id).length,
+    );
+    expect(counts).toEqual([9, 3, 10, 3, 1]);
+    expect(counts.reduce((total, count) => total + count, 0)).toBe(26);
+    expect(formerTeam.find((member) => member.name === 'Gabriel Bissaro Barban')?.group).toBe(
+      'mestrado',
+    );
+    expect(formerTeam.find((member) => member.name === 'Ricardo Mello Di Benedetto')?.group).toBe(
+      'pos-doutorado',
+    );
+    expect(formerTeam.find((member) => member.name === 'Daniel Consoli Silveira')?.group).toBe(
+      'outros',
+    );
   });
 
   it('unifica todos os integrantes anteriores e preserva páginas individuais', () => {
