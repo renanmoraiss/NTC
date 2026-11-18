@@ -14,9 +14,9 @@ export const technicalVisuals: Record<string, TechnicalVisual> = {
     caption: 'Infraestrutura laboratorial de ensaios de materiais',
   },
   'analise-termica': {
-    src: '/images/content/375fc64b24cc8937104f.jpg',
-    alt: 'Equipamento laboratorial de análise térmica',
-    caption: 'Caracterização térmica de materiais e sistemas poliméricos',
+    src: '/images/ntc-laboratory-3133.jpg',
+    alt: 'Amostras de materiais compósitos do acervo institucional do NTC',
+    caption: 'Materiais compósitos utilizados na pesquisa e caracterização',
   },
   'processamento-e-fabricacao': {
     src: '/images/content/0e64300f04430e84857d.jpg',
@@ -44,9 +44,9 @@ export const technicalVisuals: Record<string, TechnicalVisual> = {
     caption: 'Pesquisa aplicada, prototipagem e desenvolvimento tecnológico',
   },
   projetos: {
-    src: '/images/content/97cdbd16da6550718a83.jpg',
-    alt: 'Equipe universitária em projeto de engenharia',
-    caption: 'Projetos de pesquisa, protótipos e aplicações industriais',
+    src: '/images/ntc-laboratory-4269.jpg',
+    alt: 'Processo de usinagem de componente em equipamento do NTC',
+    caption: 'Pesquisa aplicada, prototipagem e desenvolvimento tecnológico',
   },
   parceiros: {
     src: '/images/content/7b653083d6b90f5f764d.png',
@@ -54,9 +54,9 @@ export const technicalVisuals: Record<string, TechnicalVisual> = {
     caption: 'Cooperação científica, tecnológica e institucional',
   },
   publicacoes: {
-    src: '/images/content/23fd7f4154ce967715cb.jpg',
-    alt: 'Materiais compósitos e identidade do laboratório',
-    caption: 'Produção técnica e científica em materiais compósitos',
+    src: '/images/ntc-laboratory-3133.jpg',
+    alt: 'Amostras de tecidos de materiais compósitos do acervo do NTC',
+    caption: 'Materiais compósitos em pesquisa e desenvolvimento',
   },
   cursos: {
     src: '/images/content/c37bc074779c5c308b5c.jpg',
@@ -64,9 +64,9 @@ export const technicalVisuals: Record<string, TechnicalVisual> = {
     caption: 'Formação e capacitação profissional em engenharia',
   },
   eventos: {
-    src: '/images/content/556af1a5f8d196b3db27.jpg',
-    alt: 'Encontro técnico e científico com participantes',
-    caption: 'Eventos e atividades de divulgação científica',
+    src: '/images/content/a2f7ba5da69d97e2c9ab.jpg',
+    alt: 'Registro histórico de premiação em congresso de materiais compósitos',
+    caption: 'Participação em congressos e divulgação científica',
   },
   'ultimas-noticias': {
     src: '/images/content/4b4f1951ad90ee386c33.jpg',
@@ -79,9 +79,9 @@ export const technicalVisuals: Record<string, TechnicalVisual> = {
     caption: 'Rastreabilidade, competência técnica e controle de resultados',
   },
   'como-solicitar-servicos': {
-    src: '/images/content/cb046f3d5ad53e16021e.png',
-    alt: 'Área técnica de fabricação e realização de ensaios',
-    caption: 'Da análise da demanda ao relatório de resultados',
+    src: '/images/ntc-equipment-9566.jpg',
+    alt: 'Amostra curva submetida a equipamento de ensaio mecânico do acervo NTC',
+    caption: 'Do preparo da amostra à documentação dos resultados',
   },
   'modernizacao-2026': {
     src: '/images/ntc-laboratory-4269.jpg',

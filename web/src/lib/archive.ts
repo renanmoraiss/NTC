@@ -1,4 +1,8 @@
-import { localContentPages, type LocalContentPage } from '@/data/local-content';
+import {
+  isRemovedPublicationSlug,
+  localContentPages,
+  type LocalContentPage,
+} from '@/data/local-content';
 import assetLookup from '@/data/asset-lookup.json';
 
 export const archiveCategories = {
@@ -12,10 +16,6 @@ export function archivePosts(category?: string): LocalContentPage[] {
   const posts = localContentPages.filter((page) => page.kind === 'post');
   const selected = category ? posts.filter((post) => post.categorySlugs.includes(category)) : posts;
   return [...selected].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
-}
-
-export function isPlaceholder(post: LocalContentPage): boolean {
-  return post.title === 'Em breve!' && post.categorySlugs.includes('cursos');
 }
 
 /**
@@ -32,15 +32,16 @@ const eventOnlyArchiveSlugs = new Set([
 export const NEWS_ARCHIVE_PAGE_SIZE = 10;
 
 export function newsArchivePosts(): LocalContentPage[] {
-  return archivePosts().filter(
-    (post) => !isPlaceholder(post) && !eventOnlyArchiveSlugs.has(post.slug),
-  );
+  return archivePosts().filter((post) => !eventOnlyArchiveSlugs.has(post.slug));
 }
 
 /** Remapeia links capturados para recursos da nova aplicação; não direciona ao WordPress. */
 export function mapOriginalHref(href: string | undefined): string | undefined {
   if (!href || href.startsWith('#')) return href;
-  if (href.startsWith('/') && !href.startsWith('//')) return href;
+  if (href.startsWith('/') && !href.startsWith('//')) {
+    const slug = href.split('/').filter(Boolean)[0];
+    return slug && isRemovedPublicationSlug(slug) ? undefined : href;
+  }
   try {
     const url = new URL(href);
     if (!['www.ntc.eng.br', 'ntc.eng.br'].includes(url.hostname)) return href;
@@ -51,6 +52,8 @@ export function mapOriginalHref(href: string | undefined): string | undefined {
       );
     }
     if (url.pathname === '/') return '/';
+    const slug = url.pathname.split('/').filter(Boolean)[0];
+    if (slug && isRemovedPublicationSlug(slug)) return undefined;
     const path = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
     const single = path.split('/').filter(Boolean);
     if (single.length === 1 && localContentPages.some((page) => page.slug === single[0]))

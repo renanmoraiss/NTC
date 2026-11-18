@@ -77,7 +77,7 @@ export default async function HistoricalArchivePage({ searchParams }: Props) {
             {posts.length}{' '}
             {posts.length === 1 ? 'publicação encontrada' : 'publicações encontradas'}
           </h2>
-          <ArchiveListing selectedPosts={posts} showPlaceholders />
+          <ArchiveListing selectedPosts={posts} />
         </section>
         <nav aria-label="Consultar arquivos por categoria">
           <p>Outros caminhos do acervo:</p>

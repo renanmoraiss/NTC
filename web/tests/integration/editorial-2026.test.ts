@@ -4,7 +4,6 @@ import { resolve } from 'node:path';
 import { editorialPages } from '@/lib/editorial-pages';
 import {
   archivePosts,
-  isPlaceholder,
   mapOriginalHref,
   NEWS_ARCHIVE_PAGE_SIZE,
   newsArchivePosts,
@@ -54,12 +53,11 @@ describe('atualização de conteúdo 2026 e cobertura original', () => {
     expect(navigationDestinations.some((x) => x.href === '/gestao-da-qualidade/')).toBe(true);
     expect(navigationDestinations.some((x) => x.href === '/como-solicitar-servicos/')).toBe(true);
   });
-  it('preserva todas as 24 notícias e diferencia os seis avisos legados de cursos', () => {
-    expect(archivePosts()).toHaveLength(24);
-    expect(archivePosts().filter(isPlaceholder)).toHaveLength(6);
+  it('preserva as 18 publicações com conteúdo e exclui os seis anúncios vazios', () => {
+    expect(archivePosts()).toHaveLength(18);
     expect(archivePosts('eventos')).toHaveLength(4);
-    expect(archivePosts('cursos')).toHaveLength(6);
-    expect(archivePosts('ultimas-noticias').every((post) => !isPlaceholder(post))).toBe(true);
+    expect(archivePosts('cursos')).toHaveLength(0);
+    expect(archivePosts().some((post) => post.title === 'Em breve!')).toBe(false);
   });
   it('respeita as duas páginas originais de notícias sem duplicar publicações', () => {
     const posts = newsArchivePosts();
@@ -84,7 +82,7 @@ describe('atualização de conteúdo 2026 e cobertura original', () => {
     expect(posts.slice(0, NEWS_ARCHIVE_PAGE_SIZE)).toHaveLength(10);
     expect(posts.slice(NEWS_ARCHIVE_PAGE_SIZE)).toHaveLength(5);
     expect(new Set(posts.map((post) => post.slug)).size).toBe(15);
-    expect(archivePosts()).toHaveLength(24);
+    expect(archivePosts()).toHaveLength(18);
   });
   it('reconhece todos os 83 endereços declarados no sitemap e os tipos históricos', () => {
     const site = readJson('docs/inventory/sitemaps.json') as { sitemaps: { urls: string[] }[] };

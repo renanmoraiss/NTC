@@ -21,9 +21,20 @@ const historicalPaths = sitemap.sitemaps.flatMap(({ urls }) =>
   urls.map((url) => new URL(url).pathname),
 );
 
+const removedCourseSlugs = [
+  '1267',
+  'em-breve',
+  'em-breve-2',
+  'em-breve-3',
+  'em-breve-4',
+  'em-breve-5',
+] as const;
+
 function expectedHistoricalPath(path: string): string {
   // A página de teste WordPress é propositalmente redirecionada ao início.
   if (path === '/880-2/') return '/';
+  // Os anúncios de cursos sem conteúdo são removidos do catálogo e redirecionados.
+  if (/^\/(?:1267|em-breve(?:-[2-5])?)\/$/.test(path)) return '/cursos/';
   // Quatro IDs de logomarcas sem atribuição documental encaminham ao diretório.
   const logo = /^\/dt_logos\/([^/]+)\/$/.exec(path);
   if (logo && !partnerRecords.some(({ slug }) => slug === logo[1])) return '/parceiros/';
@@ -183,9 +194,23 @@ test('busca local por texto e tipo mantém resultados dentro do site', async ({ 
   await expect(page.getByText('Nenhum conteúdo encontrado.')).toBeVisible();
 });
 
+test('anúncios de cursos sem conteúdo não são publicados', async ({ page, request }) => {
+  await page.goto('/acervo-historico/');
+  await expect(page.getByRole('main').getByText('Em breve!', { exact: true })).toHaveCount(0);
+  await page.goto('/cursos/');
+  await expect(page.getByRole('main')).not.toContainText('Em breve!');
+  await page.goto('/category/cursos/');
+  await expect(page.getByRole('main')).not.toContainText('Em breve!');
+  for (const slug of removedCourseSlugs) {
+    const response = await request.get(`/${slug}/`, { maxRedirects: 0 });
+    expect(response.status(), slug).toBe(308);
+    expect(response.headers().location, slug).toBe('/cursos/');
+  }
+});
+
 test('acervo histórico filtra por ano e categoria sem apagar publicações', async ({ page }) => {
   await page.goto('/acervo-historico/');
-  await expect(page.getByRole('heading', { name: '24 publicações encontradas' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '18 publicações encontradas' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Ano' }).selectOption('2019');
   await page.getByRole('button', { name: 'Filtrar' }).click();
   await expect(page.getByRole('heading', { name: '1 publicação encontrada' })).toBeVisible();
@@ -195,6 +220,44 @@ test('acervo histórico filtra por ano e categoria sem apagar publicações', as
   await page.getByRole('button', { name: 'Filtrar' }).click();
   await expect(page.getByRole('heading', { name: '4 publicações encontradas' })).toBeVisible();
   await expect(page.getByRole('main').getByRole('article')).toHaveCount(4);
+});
+
+test('Projetos e Publicações preservam os conteúdos', async ({ page }) => {
+  await page.goto('/projetos/');
+  const projects = page.getByRole('region', { name: 'Projetos históricos do NTC' });
+  await expect(projects.getByRole('article')).toHaveCount(6);
+  await expect(projects.locator('img')).toHaveCount(6);
+  await expect(projects.getByRole('heading', { name: 'Petróleo e Gás' })).toBeVisible();
+  await expect(projects.getByRole('heading', { name: 'Aeronáutica', exact: true })).toBeVisible();
+
+  const support = page.getByRole('region', { name: 'Apoio técnico histórico' });
+  await expect(support.locator('img')).toHaveCount(8);
+  await expect(support.locator('[data-layout="row"]').nth(1)).toHaveCSS('column-gap', '12px');
+  await expect(support.locator('[data-layout="row"]').nth(1)).toHaveCSS('max-width', '760px');
+
+  const shortcut = page.getByRole('link', { name: /Projeto de modernização e infraestrutura/ });
+  await expect(shortcut.locator('..')).toHaveCSS('border-bottom-width', '0px');
+  await expect(page.getByRole('navigation', { name: 'Navegação da página' })).toHaveCSS(
+    'border-top-width',
+    '0px',
+  );
+
+  await page.goto('/publicacoes/');
+  const bibliography = page.getByRole('region', { name: 'Acervo bibliográfico' });
+  await expect(bibliography.getByRole('article')).toHaveCount(44);
+  await expect(bibliography).toContainText('Heat Treatment and Lubrication');
+});
+
+test('Páginas institucionais não têm overflow mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ['/projetos/', '/publicacoes/', '/equipamentos/']) {
+    await page.goto(path);
+    const sizes = await page.evaluate(() => ({
+      content: document.documentElement.scrollWidth,
+      viewport: window.innerWidth,
+    }));
+    expect(sizes.content, path).toBeLessThanOrEqual(sizes.viewport + 1);
+  }
 });
 
 test('arquivo de autor não atribui indevidamente todas as notícias a uma conta', async ({
@@ -237,7 +300,9 @@ test('todas as páginas capturadas respondem localmente com título e conteúdo'
 }) => {
   test.setTimeout(60000);
   expect(localContentPages.length).toBe(38);
+  const removed = new Set<string>(removedCourseSlugs);
   for (const content of localContentPages) {
+    if (removed.has(content.slug)) continue;
     const response = await request.get(content.localPath, { maxRedirects: 0 });
     expect(response.status(), content.localPath).toBe(200);
     const $ = load(await response.text());
