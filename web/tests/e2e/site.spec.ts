@@ -235,12 +235,8 @@ test('Projetos e Publicações preservam os conteúdos', async ({ page }) => {
   await expect(support.locator('[data-layout="row"]').nth(1)).toHaveCSS('column-gap', '12px');
   await expect(support.locator('[data-layout="row"]').nth(1)).toHaveCSS('max-width', '760px');
 
-  const shortcut = page.getByRole('link', { name: /Projeto de modernização e infraestrutura/ });
-  await expect(shortcut.locator('..')).toHaveCSS('border-bottom-width', '0px');
-  await expect(page.getByRole('navigation', { name: 'Navegação da página' })).toHaveCSS(
-    'border-top-width',
-    '0px',
-  );
+  await expect(page.getByRole('link', { name: /Projeto de modernização e infraestrutura/ })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Navegação da página' })).toHaveCount(0);
 
   await page.goto('/publicacoes/');
   const bibliography = page.getByRole('region', { name: 'Acervo bibliográfico' });
@@ -266,10 +262,7 @@ test('arquivo de autor não atribui indevidamente todas as notícias a uma conta
   await page.goto('/author/ntc-adm/');
   await expect(page.getByRole('heading', { name: 'Publicações do NTC' })).toBeVisible();
   await expect(page.getByText(/sem atribuição de autoria individual/)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Consultar todas as publicações' })).toHaveAttribute(
-    'href',
-    '/acervo-historico/',
-  );
+  await expect(page.getByRole('link', { name: 'Consultar todas as publicações' })).toHaveCount(0);
   await expect(page.getByRole('main').getByRole('article')).toHaveCount(0);
 });
 
@@ -291,7 +284,7 @@ test('páginas institucionais não exibem referências a documentos internos', a
     );
     expect($('main h1').text().length, path).toBeGreaterThan(5);
     expect($('main section h2').length, path).toBeGreaterThan(0);
-    expect($('main nav[aria-label="Conteúdo relacionado"] a').length, path).toBeGreaterThan(0);
+    expect($('main nav[aria-label="Conteúdo relacionado"] a').length, path).toBe(0);
   }
 });
 
@@ -941,11 +934,7 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   );
   await expect(page.getByRole('heading', { name: /Nossa Equipe/i })).toHaveCount(0);
   await expect(page.getByText('Undergraduate', { exact: true })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Faça parte do NTC' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Entre em contato', exact: false })).toHaveAttribute(
-    'href',
-    '/contato/',
-  );
+  await expect(page.getByRole('heading', { name: 'Faça parte do NTC' })).toHaveCount(0);
   await expect(current.locator('article')).toHaveCount(9);
   await expect(current.locator('a[href^="mailto:"]')).toHaveCount(9);
   await expect(current.getByRole('link', { name: /^LinkedIn de / })).toHaveCount(6);
@@ -999,4 +988,59 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
     'href',
     '/quem-somos/#equipe-atual',
   );
+});
+
+test('todas as notícias históricas exibem artigo limpo, sem comentários ou autoria legada', async ({
+  request,
+  page,
+}) => {
+  test.setTimeout(120000);
+  const removed = new Set<string>(removedCourseSlugs);
+  const posts = localContentPages.filter(
+    (item) => item.kind === 'post' && !removed.has(item.slug),
+  );
+  expect(posts).toHaveLength(18);
+
+  for (const post of posts) {
+    const response = await request.get(post.localPath);
+    expect(response.status(), post.slug).toBe(200);
+    const $ = load(await response.text());
+    const main = $('main');
+    const article = main.find('article[class*="postArticle"]');
+    expect(main.find('h1').first().text().trim(), post.slug).toBe(post.title);
+    expect(article.length, post.slug).toBe(1);
+    expect(article.find('figure img').first().attr('src'), post.slug).toBeTruthy();
+    expect(article.text().trim().length, post.slug).toBeGreaterThan(50);
+    expect(main.find('time').length, post.slug).toBe(1);
+    expect(main.text(), post.slug).not.toMatch(
+      /Deixe um comentário|Cancelar resposta|Categories:|Category:|Autor:|Related Posts|Navegação de post:/,
+    );
+    expect(main.find('nav[aria-label="Navegação da página"]').length, post.slug).toBe(0);
+  }
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/defesa-de-mestrado-realizada-com-sucesso/');
+  await expect(page.getByRole('heading', { name: 'Defesa de Mestrado realizada com Sucesso!' })).toBeVisible();
+  await expect(page.getByRole('img', { name: /Imagem de arquivo relacionada à publicação/ })).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(376);
+});
+
+test('páginas internas não exibem barras de atalhos redundantes no encerramento', async ({
+  request,
+}) => {
+  const paths = [
+    '/', '/quem-somos/', '/projetos/', '/publicacoes/', '/contato/',
+    '/acervo-historico/', '/author/ntc-adm/', '/2018/02/16/',
+    '/como-solicitar-servicos/', '/gestao-da-qualidade/', '/modernizacao-2026/',
+  ];
+  for (const path of paths) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    const $ = load(await response.text());
+    expect($('main nav[aria-label="Navegação da página"]').length, path).toBe(0);
+    expect($('main nav[aria-label="Conteúdo relacionado"]').length, path).toBe(0);
+    expect($('main a').filter((_, a) => $(a).text().trim() === 'Entre em contato →').length, path).toBe(0);
+  }
 });
