@@ -1,6 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { TeamDirectory } from './records-directory';
+import { currentTeam } from '@/lib/current-team';
+import ContactIcon from './contact-icon';
 import { technicalVisuals } from '@/lib/technical-visuals';
 import styles from './about-page.module.css';
 
@@ -19,9 +21,23 @@ const principles = [
   },
 ] as const;
 
+const coordinatorEducation = [
+  'Engenheiro Mecânico pela Universidade Federal de Itajubá (UNIFEI).',
+  'Mestre em Engenharia Aeronáutica e Mecânica pelo Instituto Tecnológico de Aeronáutica (ITA).',
+  'Doutor em Engenharia Aeronáutica e Mecânica pelo ITA.',
+] as const;
+
+const coordinatorExperience = [
+  'Engenheiro de desenvolvimento de produtos na Embraer (2001–2011).',
+  'Professor Adjunto da Universidade Federal de Itajubá (UNIFEI).',
+  'Coordenador do Programa de Pós-graduação em Engenharia Mecânica da UNIFEI.',
+] as const;
+
 export default function AboutPage() {
   const visual = technicalVisuals['quem-somos'];
   if (!visual) throw new Error('Imagem institucional de Quem Somos não cadastrada.');
+  const coordinator = currentTeam.find((member) => member.name === 'Antonio Carlos Ancelotti Junior');
+  if (!coordinator) throw new Error('Coordenador não cadastrado na equipe atual.');
 
   return (
     <>
@@ -37,12 +53,12 @@ export default function AboutPage() {
               Pesquisa, desenvolvimento tecnológico e formação em materiais compósitos.
             </p>
             <div className={styles.heroActions}>
-              <Link href="#equipe-atual" className="button">
+              <a href="#equipe-atual" className="button">
                 Conheça a equipe <span aria-hidden="true">↓</span>
-              </Link>
-              <Link href="#identidade" className={styles.subtleLink}>
+              </a>
+              <a href="#identidade" className={styles.subtleLink}>
                 Sobre o núcleo <span aria-hidden="true">→</span>
-              </Link>
+              </a>
             </div>
           </div>
           <figure className={styles.heroFigure}>
@@ -87,6 +103,83 @@ export default function AboutPage() {
               <p>{item.text}</p>
             </article>
           ))}
+        </div>
+      </section>
+
+      <section
+        className={`container ${styles.coordination}`}
+        id="coordenacao"
+        aria-labelledby="coordenacao-title"
+      >
+        <div className={styles.coordinationHeading}>
+          <span className="eyebrow">Liderança acadêmica</span>
+          <h2 id="coordenacao-title">Coordenação do NTC</h2>
+          <p>
+            Conheça a formação e a experiência profissional do professor que idealizou e
+            coordenou o Núcleo de Tecnologia em Compósitos.
+          </p>
+        </div>
+        <div className={styles.coordinatorCard}>
+          <div className={styles.coordinatorPortrait}>
+            <Image
+              src="/images/content/07cfc1954448325f99d7.jpg"
+              alt="Retrato institucional do Prof. Dr. Antonio Carlos Ancelotti Junior"
+              width={280}
+              height={280}
+              sizes="(max-width: 650px) 100vw, 300px"
+              className={styles.coordinatorImage}
+            />
+          </div>
+          <div className={styles.coordinatorDetails}>
+            <span className={styles.coordinatorRole}>Professor Doutor</span>
+            <h3>Antonio Carlos Ancelotti Junior</h3>
+            <div className={styles.coordinatorLinks}>
+              <a href={`mailto:${coordinator.email}`} className={styles.coordinatorLink}>
+                <ContactIcon name="mail" size={18} />
+                <span>{coordinator.email}</span>
+              </a>
+              <a
+                href={coordinator.lattes}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.coordinatorLink}
+                aria-label="Currículo Lattes de Antonio Carlos Ancelotti Junior — abre em nova aba"
+              >
+                <ContactIcon name="lattes" size={18} />
+                Currículo Lattes
+              </a>
+              {coordinator.linkedin && (
+                <a
+                  href={coordinator.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.coordinatorLink}
+                  aria-label="LinkedIn de Antonio Carlos Ancelotti Junior — abre em nova aba"
+                >
+                  <ContactIcon name="linkedin" size={18} />
+                  LinkedIn
+                </a>
+              )}
+            </div>
+            <div className={styles.coordinatorResume}>
+              <div>
+                <h4>Formação acadêmica</h4>
+                <ul>
+                  {coordinatorEducation.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h4>Trajetória profissional e acadêmica</h4>
+                <ul>
+                  {coordinatorExperience.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
