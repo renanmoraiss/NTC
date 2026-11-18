@@ -1,4 +1,4 @@
-import snapshot from './site-content.json';
+import siteCatalog from './site-content.json';
 
 export type ContentAttributes = {
   href?: string;
@@ -44,7 +44,7 @@ export type LocalContentPage = {
   categorySlugs: string[];
 };
 
-// Compatibilidade de rotas antigas: os seis anúncios sem conteúdo não integram o catálogo.
+// Os seis anúncios vazios foram descontinuados e redirecionados para Cursos.
 export const removedPublicationSlugs = new Set([
   '1267',
   'em-breve',
@@ -58,8 +58,8 @@ export function isRemovedPublicationSlug(slug: string): boolean {
   return removedPublicationSlugs.has(slug);
 }
 
-// Fonte editorial do site independente: não importa dados brutos nem URLs do CMS anterior.
-export const localContentPages = (snapshot.pages as LocalContentPage[]).filter(
+// Catálogo editorial interno: nenhuma consulta a serviços externos é necessária.
+export const localContentPages = (siteCatalog.pages as LocalContentPage[]).filter(
   (page) => !isRemovedPublicationSlug(page.slug),
 );
 export function getLocalContentPage(slug: string): LocalContentPage | undefined {

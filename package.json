@@ -25,7 +25,7 @@
     "test:audit-policy": "node --test scripts/security/picomatch-risk-policy.test.mjs",
     "test:workflow-security": "node --test scripts/security/github-actions-guard.test.mjs && node scripts/security/github-actions-guard.mjs",
     "audit:policy": "node scripts/audit-dependencies.mjs",
-    "check:content": "node scripts/check-migration.mjs",
+    "check:content": "node scripts/check-local-content.mjs",
     "check:independence": "node scripts/check-site-independence.mjs"
   },
   "overrides": {
