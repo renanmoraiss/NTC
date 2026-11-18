@@ -9,6 +9,7 @@ import {
   partnerRecords,
   galleryImages,
   partnerCategoryNames,
+  partnerCategoryDescriptions,
   type PartnerRecord,
 } from '@/lib/records';
 import styles from './records-directory.module.css';
@@ -176,42 +177,25 @@ export function PartnerDirectory({ category }: { category?: PartnerRecord['categ
         <div key={group} className={styles.group}>
           <div className={styles.sectionTitle}>
             <h2>{partnerCategoryNames[group]}</h2>
-            <p>
-              Instituições e organizações relacionadas às atividades, pesquisas e projetos do NTC.
-            </p>
+            <p>{partnerCategoryDescriptions[group]}</p>
           </div>
           <div className={styles.partners}>
             {partnerRecords
-              .filter((x) => x.category === group)
-              .map((partner) => {
-                const img = (
-                  <>
-                    <span className={styles.logoFrame}>
-                      <Image
-                        src={partner.image}
-                        width={300}
-                        height={150}
-                        sizes="(max-width: 600px) 43vw, 220px"
-                        alt={`Logomarca de ${partner.label}`}
-                      />
-                    </span>
-                    <strong>{partner.label}</strong>
-                  </>
-                );
-                return partner.slug ? (
-                  <Link
-                    className={styles.partner}
-                    href={`/dt_logos/${partner.slug}/`}
-                    key={partner.label}
-                  >
-                    {img}
-                  </Link>
-                ) : (
-                  <div className={styles.partner} key={partner.label}>
-                    {img}
-                  </div>
-                );
-              })}
+              .filter((partner) => partner.category === group)
+              .map((partner) => (
+                <article className={styles.partner} key={partner.label}>
+                  <span className={styles.logoFrame}>
+                    <Image
+                      src={partner.image}
+                      width={300}
+                      height={150}
+                      sizes="(max-width: 600px) 40vw, (max-width: 1100px) 26vw, 215px"
+                      alt={`Logomarca de ${partner.label}`}
+                    />
+                  </span>
+                  <strong>{partner.label}</strong>
+                </article>
+              ))}
           </div>
         </div>
       ))}
