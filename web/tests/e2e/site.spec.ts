@@ -196,8 +196,8 @@ test('arquivo de autor não atribui indevidamente todas as notícias a uma conta
   page,
 }) => {
   await page.goto('/author/ntc-adm/');
-  await expect(page.getByRole('heading', { name: 'Arquivo editorial histórico' })).toBeVisible();
-  await expect(page.getByText(/não permitem confirmar a autoria/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Publicações do NTC' })).toBeVisible();
+  await expect(page.getByText(/sem atribuição de autoria individual/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Consultar todas as publicações' })).toHaveAttribute(
     'href',
     '/acervo-historico/',
@@ -655,6 +655,26 @@ test('capturas para revisão visual sem alegar baseline aprovada', async ({ page
   }
 });
 
+test('conteúdo institucional não expõe mensagens de migração ao visitante', async ({ request }) => {
+  for (const path of [
+    '/',
+    '/quem-somos/',
+    '/equipamentos/',
+    '/parceiros/',
+    '/publicacoes/',
+    '/author/ntc-adm/',
+    '/modernizacao-2026/',
+  ]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    const $ = load(await response.text());
+    const text = $('main').text().replace(/\s+/g, ' ').trim();
+    expect(text, path).not.toMatch(
+      /site anterior|site antigo|site original|versão anterior do site|dados migrados|antes de publicação definitiva|prévia local/i,
+    );
+  }
+});
+
 test('equipe atual e membros anteriores permanecem separados e com contatos acessíveis', async ({
   page,
 }) => {
@@ -664,15 +684,24 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
 
   await expect(current).toBeVisible();
   await expect(former).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Equipe Atual', exact: true })).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'Membros Anteriores', exact: true })).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: /Nossa Equipe/i })).toHaveCount(0);
+  await expect(page.getByText('Undergraduate', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Faça parte do NTC' })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Entre em contato', exact: false }),
+  ).toHaveAttribute('href', '/contato/');
   await expect(current.locator('article')).toHaveCount(9);
   await expect(current.locator('a[href^="mailto:"]')).toHaveCount(9);
   await expect(current.getByRole('link', { name: /^LinkedIn de / })).toHaveCount(6);
   await expect(current.getByRole('link', { name: /^Currículo Lattes de / })).toHaveCount(9);
   await expect(former.locator('a[href^="/dt_team/"]')).toHaveCount(13);
+  await expect(former.locator('a[href^="/dt_team/"], article')).toHaveCount(26);
 
   await expect(current).toContainText('Diego Morais Junqueira');
   await expect(former).not.toContainText('Diego Morais Junqueira');
-  await expect(current.getByRole('link', { name: 'Ver registro histórico' })).toHaveAttribute(
+  await expect(current.getByRole('link', { name: 'Ver perfil' })).toHaveAttribute(
     'href',
     '/dt_team/diego-morais-junqueira/',
   );
