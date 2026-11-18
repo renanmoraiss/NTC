@@ -234,6 +234,8 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
   const isCourses = page.slug === 'cursos';
   const projects = page.slug === 'projetos' ? projectContent(page.nodes) : null;
   const publications = page.slug === 'publicacoes' ? publicationContent(page.nodes) : [];
+  const contentClassName =
+    page.slug === 'equipamentos' ? `${styles.content} ${styles.equipmentContent}` : styles.content;
   return (
     <>
       <div className="page-heading">
@@ -340,10 +342,7 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
             </div>
           </section>
         ) : (
-          <article
-            className={page.slug === 'equipamentos' ? `${styles.content} ${styles.equipmentContent}` : styles.content}
-            aria-label={page.title}
-          >
+          <article className={contentClassName} aria-label={page.title}>
             {page.nodes.map((node, index) => renderNode(node, `content-${index}`))}
           </article>
         )}
