@@ -208,8 +208,15 @@
   margin-bottom: 14px;
 }
 .internalShortcut {
-  padding-block: 32px;
-  border-bottom: 1px solid var(--line);
+  padding-block: 32px 12px;
+  border-bottom: 0;
+}
+
+/* Projetos: não duplicar os divisores abaixo do link de modernização. */
+.internalShortcut ~ .source {
+  margin-top: 12px;
+  padding-top: 0;
+  border-top: 0;
 }
 .newsCards {
   display: grid;
@@ -330,9 +337,11 @@
 
 .supportingSection > [data-layout='row']:not(:first-child) {
   display: grid;
+  width: 100%;
+  max-width: 760px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
-  margin-bottom: 24px;
+  gap: 12px;
+  margin: 0 auto 12px;
 }
 
 .supportingSection [data-layout='column'] {
@@ -345,9 +354,9 @@
   display: grid;
   place-items: center;
   width: 100%;
-  min-height: 132px;
+  min-height: 108px;
   margin: 0;
-  padding: 12px;
+  padding: 8px;
   background: #fff;
   border: 1px solid var(--line);
 }
@@ -356,8 +365,8 @@
   display: block;
   width: auto;
   height: auto;
-  max-width: 110px;
-  max-height: 110px;
+  max-width: 100%;
+  max-height: 90px;
   object-fit: contain;
   margin: 0 auto;
 }
