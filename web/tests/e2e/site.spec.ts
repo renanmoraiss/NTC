@@ -1059,3 +1059,61 @@ test('páginas internas não exibem barras de atalhos redundantes no encerrament
     ).toBe(0);
   }
 });
+
+test('cards de notícias apresentam resumo, legenda e imagem inteira sem corte', async ({
+  page,
+}) => {
+  await page.goto('/ultimas-noticias/');
+  const cards = page.locator('article[class*="newsCard"]');
+  await expect(cards).toHaveCount(10);
+  const target = cards.filter({
+    hasText: 'O Coordenador do NTC apresenta trabalho em Congresso nos EUA',
+  });
+  await expect(target).toHaveCount(1);
+  await expect(target.locator('figcaption')).toContainText('Imagem do acervo do NTC');
+  await expect(target.locator('p[class*="newsCardExcerpt"]')).not.toBeEmpty();
+  const img = target.locator('img');
+  await expect(img).toHaveCSS('object-fit', 'contain');
+  await expect
+    .poll(() => img.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0))
+    .toBe(true);
+});
+
+test('páginas técnicas, institucionais e editoriais usam modelos adequados', async ({ page }) => {
+  await page.goto('/ensaios-mecanicos/');
+  await expect(page.locator('article[class*="technicalContent"]')).toHaveCount(1);
+  await page.goto('/como-solicitar-servicos/');
+  await expect(page.locator('[data-presentation="steps"] > section')).toHaveCount(4);
+  await page.goto('/gestao-da-qualidade/');
+  await expect(page.locator('[data-presentation="principles"] > section')).toHaveCount(4);
+  await page.goto('/modernizacao-2026/');
+  await expect(page.locator('[data-presentation="programme"] > section')).toHaveCount(4);
+  await page.goto('/publicacoes/');
+  await expect(
+    page.getByRole('region', { name: 'Acervo bibliográfico' }).getByRole('article'),
+  ).toHaveCount(44);
+});
+
+test('modelos representativos mantêm leitura móvel sem rolagem horizontal', async ({ page }) => {
+  test.setTimeout(180000);
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const path of [
+    '/ultimas-noticias/',
+    '/defesa-de-mestrado-realizada-com-sucesso/',
+    '/ensaios-mecanicos/',
+    '/parceiros/',
+    '/projetos/',
+    '/como-solicitar-servicos/',
+    '/acervo-historico/',
+    '/busca/',
+    '/contato/',
+  ]) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const widths = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(widths.content, path).toBeLessThanOrEqual(widths.viewport + 1);
+  }
+});
