@@ -79,9 +79,9 @@ export const technicalVisuals: Record<string, TechnicalVisual> = {
     caption: 'Rastreabilidade, competência técnica e controle de resultados',
   },
   'como-solicitar-servicos': {
-    src: '/images/content/cb046f3d5ad53e16021e.png',
-    alt: 'Área técnica de fabricação e realização de ensaios',
-    caption: 'Da análise da demanda ao relatório de resultados',
+    src: '/images/ntc-equipment-9566.jpg',
+    alt: 'Amostra curva submetida a equipamento de ensaio mecânico do acervo NTC',
+    caption: 'Do preparo da amostra à documentação dos resultados',
   },
   'modernizacao-2026': {
     src: '/images/ntc-laboratory-4269.jpg',
