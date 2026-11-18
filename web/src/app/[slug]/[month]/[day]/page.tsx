@@ -32,15 +32,15 @@ export default async function DatedArchivePage({
           <h2>Registros da data</h2>
           <p>Publicações preservadas no acervo institucional para esta data.</p>
           <ul className="institutional-list">
-          {archivePosts()
-            .filter((post) => post.date.startsWith(date))
-            .map((post) => (
-              <li key={post.slug}>
-                <Link className="text-link" href={post.localPath}>
-                  {post.title}
-                </Link>
-              </li>
-            ))}
+            {archivePosts()
+              .filter((post) => post.date.startsWith(date))
+              .map((post) => (
+                <li key={post.slug}>
+                  <Link className="text-link" href={post.localPath}>
+                    {post.title}
+                  </Link>
+                </li>
+              ))}
           </ul>
         </section>
       </div>
