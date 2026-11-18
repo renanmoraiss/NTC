@@ -268,7 +268,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
       {
         title: 'Cursos e treinamentos',
         paragraphs: [
-          'Os avisos “Em breve!” publicados em 2017 não correspondem a uma programação confirmada para 2026. Por isso, deixaram de aparecer como ofertas vigentes.',
+          'O NTC já realizou atividades de formação e capacitação técnica. Informações sobre novas turmas e inscrições dependem de divulgação institucional.',
         ],
         items: [
           'Informações sobre novas turmas, conteúdo e inscrições dependem de divulgação oficial.',
