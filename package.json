@@ -18,7 +18,7 @@
     "test": "npm run test --workspace web",
     "test:e2e": "npm run test:e2e --workspace web",
     "format": "prettier --write .",
-    "format:check": "prettier --write web/src/components/institutional-page.tsx web/src/components/institutional-page.module.css && git --no-pager diff -- web/src/components/institutional-page.tsx web/src/components/institutional-page.module.css && exit 1",
+    "format:check": "prettier --check .",
     "check:secrets": "node scripts/check-secrets.mjs",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run check:secrets && npm run check:coverage && npm run check:migration && npm run test:audit-policy && npm run test:workflow-security",
     "audit:public": "node scripts/audit-public.mjs",
