@@ -5,6 +5,7 @@ export default function HowToPage() {
   return (
     <CuratedPage
       data={{
+        presentation: 'steps',
         title: 'Como Solicitar Serviços',
         eyebrow: 'Atendimento a empresas, instituições e pesquisadores',
         introduction:
