@@ -382,7 +382,9 @@ test('Projetos organiza imagens e Apoio Técnico em cards proporcionais no deskt
   const support = page.getByRole('region', { name: 'Apoio Técnico' });
   const images = support.locator('img');
   await expect(images).toHaveCount(8);
-  const supportCards = support.locator('[data-layout="column"]');
+  const supportCards = support.locator(
+    '[data-layout="row"]:not(:first-child) > [data-layout="column"]',
+  );
   await expect(supportCards).toHaveCount(8);
   for (const image of await images.all()) {
     await expect(image).toHaveCSS('object-fit', 'contain');
@@ -395,7 +397,7 @@ test('Projetos organiza imagens e Apoio Técnico em cards proporcionais no deskt
     const cols = await row.evaluate((element) =>
       getComputedStyle(element).gridTemplateColumns.split(' ').length,
     );
-    expect(cols, `colunas do Apoio Técnico a ${width}px`).toBe(width <= 650 ? 2 : 4);
+    expect(cols, `colunas do Apoio Técnico a ${width}px`).toBe(width <= 980 ? 2 : 4);
     const bounds = await page.evaluate(() => ({
       page: document.documentElement.scrollWidth,
       viewport: document.documentElement.clientWidth,
