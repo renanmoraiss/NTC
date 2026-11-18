@@ -4,6 +4,14 @@ import { resolve, extname } from 'node:path';
 import { load } from 'cheerio';
 
 // Explicit GET-only capture. Source HTML stays in ignored .local, never in runtime or Git.
+// Ferramenta histórica de migração; nunca executada no site, build ou CI.
+// Evita recapturas involuntárias do servidor legado.
+if (process.env.NTC_ALLOW_LEGACY_CAPTURE !== 'yes') {
+  throw new Error(
+    'Captura histórica desativada. Somente execute mediante aprovação explícita e NTC_ALLOW_LEGACY_CAPTURE=yes.',
+  );
+}
+
 const root = resolve(import.meta.dirname, '..');
 const origin = 'https://www.ntc.eng.br';
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
