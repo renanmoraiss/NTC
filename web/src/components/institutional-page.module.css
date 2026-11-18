@@ -122,35 +122,10 @@
   background: var(--paper);
 }
 .archive {
-  margin-top: 48px;
-  padding-top: 40px;
-  border-top: 2px solid var(--teal);
+  margin-top: 32px;
 }
-.archive h2 {
-  margin-bottom: 24px;
-}
-.archive ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.archive li {
-  display: grid;
-  grid-template-columns: 210px 1fr;
-  gap: 24px;
-  padding-block: 24px;
-  border-top: 1px solid var(--line);
-}
-.archive time {
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-.archive a {
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
-  font-weight: 700;
-  color: var(--teal);
+.archive:empty {
+  display: none;
 }
 .formNotice {
   margin-top: 48px;
@@ -196,51 +171,127 @@
 }
 .newsCards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(18px, 2.5vw, 30px);
 }
 .newsCard {
-  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   overflow: hidden;
+  box-shadow: 0 5px 20px #0b1c2c0b;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+.newsCard:hover,
+.newsCard:focus-within {
+  transform: translateY(-3px);
+  border-color: #a3bac3;
+  box-shadow: 0 14px 35px #0b1c2c1c;
+}
+.newsCardFigure {
+  margin: 0;
+  background: #f0f4f7;
 }
 .newsCardImage {
-  display: block;
-  height: 200px;
-  background: var(--paper);
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2 / 1;
+  background: #e8eef2;
   overflow: hidden;
 }
 .newsCardImage img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 38%;
-  transition: transform 0.25s ease;
+  object-fit: contain;
+  object-position: center;
 }
-.newsCardImage:hover img {
-  transform: scale(1.04);
+.newsCardFigure figcaption {
+  padding: 8px 18px;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
 }
 .newsCardBody {
-  padding: 22px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(22px, 2.2vw, 30px);
 }
-.newsCardBody time {
-  display: block;
-  font-size: 0.79rem;
+.newsCardMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 13px;
+  margin-bottom: 17px;
+}
+.newsCardMeta span {
+  padding: 4px 9px;
+  border-radius: 4px;
+  color: var(--teal);
+  background: #e3f4f3;
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.newsCardMeta time {
   color: var(--muted);
-  margin-bottom: 12px;
+  font-size: 0.77rem;
 }
 .newsCardBody h3 {
-  font-size: 1.12rem;
-  line-height: 1.4;
+  margin: 0 0 14px;
+  font-size: clamp(1.16rem, 1.55vw, 1.38rem);
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+  color: var(--navy);
 }
 .newsCardBody h3 a {
-  color: var(--navy);
+  color: inherit;
   text-decoration: none;
 }
 .newsCardBody h3 a:hover {
   color: var(--teal);
 }
-
+.newsCardExcerpt {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.91rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.newsCardAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin-top: auto;
+  padding-top: 26px;
+  color: var(--teal);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.newsCardAction:hover {
+  text-decoration: underline;
+}
+@media (max-width: 1060px) {
+  .newsCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 660px) {
+  .newsCards {
+    grid-template-columns: 1fr;
+  }
+}
 /* Páginas institucionais com conteúdo histórico:
    cards e bibliografia independentes do HTML aninhado do WordPress. */
 .sectionLead {
@@ -535,4 +586,56 @@
   color: var(--muted);
   background: #f4f7f9;
   border-left: 3px solid var(--teal);
+}
+
+/* Enquadramento integral e leitura confortável em páginas editoriais. */
+.postHeader {
+  background: linear-gradient(135deg, #f6f9fa 0%, #e8f1f4 100%);
+}
+.postHeaderInner {
+  max-width: 1060px;
+}
+.postHeader h1 {
+  max-width: 26ch;
+  letter-spacing: -0.035em;
+}
+.postLayout {
+  max-width: 1200px;
+}
+.postArticle {
+  max-width: 1020px;
+}
+.postFigure {
+  padding: clamp(8px, 1.1vw, 14px);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 18px 48px #0b1c2c0f;
+}
+.postImage {
+  border: 0;
+  border-radius: 9px;
+}
+.postFigure figcaption {
+  padding: 9px 4px 1px;
+  text-align: left;
+}
+.postContent {
+  max-width: 84ch;
+  margin: 0 auto;
+  padding: clamp(24px, 5.5vw, 58px);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--teal);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 10px 34px #0b1c2c09;
+}
+.postContentLabel {
+  display: block;
+  margin-bottom: 28px;
+  color: var(--teal);
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
