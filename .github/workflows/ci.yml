@@ -25,8 +25,8 @@ jobs:
       - run: npm ci
       - name: Team Prettier capture (temporary)
         run: |
-          npx prettier --write docs/pendencias.md web/src/app/author/'[slug]'/page.tsx web/src/components/about-page.tsx web/src/components/records-directory.tsx web/src/lib/team-history.ts web/tests/e2e/site.spec.ts
-          for file in docs/pendencias.md web/src/app/author/'[slug]'/page.tsx web/src/components/about-page.tsx web/src/components/records-directory.tsx web/src/lib/team-history.ts web/tests/e2e/site.spec.ts; do
+          npx prettier --write docs/pendencias.md web/src/app/author/'[slug]'/page.tsx web/src/components/about-page.tsx web/src/components/records-directory.tsx web/src/lib/team-history.ts web/src/lib/search.ts web/tests/e2e/site.spec.ts web/tests/unit/search.test.ts
+          for file in docs/pendencias.md web/src/app/author/'[slug]'/page.tsx web/src/components/about-page.tsx web/src/components/records-directory.tsx web/src/lib/team-history.ts web/src/lib/search.ts web/tests/e2e/site.spec.ts web/tests/unit/search.test.ts; do
             echo "BEGIN_FORMATTED:${file}"
             cat "${file}"
             echo "END_FORMATTED:${file}"
