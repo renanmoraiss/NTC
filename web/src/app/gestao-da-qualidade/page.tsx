@@ -5,6 +5,7 @@ export default function QualityPage() {
   return (
     <CuratedPage
       data={{
+        presentation: 'principles',
         title: 'Gestão da Qualidade e Imparcialidade',
         eyebrow: 'Compromissos institucionais e imparcialidade',
         introduction:
