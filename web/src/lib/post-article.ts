@@ -14,7 +14,7 @@ export type PostArticleContent = {
 /**
  * O snapshot conserva o HTML histórico completo para rastreabilidade.
  * A apresentação editorial usa apenas a foto de abertura e o corpo da notícia;
- * metadados duplicados, navegação WordPress, autoria e comentários não são publicados.
+ * metadados duplicados, navegação antiga, autoria e comentários não são publicados.
  */
 export function extractPostArticle(page: LocalContentPage): PostArticleContent | null {
   if (page.kind !== 'post') return null;
@@ -51,7 +51,7 @@ export function extractPostArticle(page: LocalContentPage): PostArticleContent |
   };
 }
 
-/** Resumo extraído do texto original, sem inferir fatos ou incluir metadados do WordPress. */
+/** Resumo extraído do texto original, sem inferir fatos ou incluir metadados da plataforma anterior. */
 export function postExcerpt(page: LocalContentPage, maxLength = 160): string {
   const article = extractPostArticle(page);
   if (!article?.body.length) return 'Registro fotográfico preservado no acervo histórico do NTC.';
