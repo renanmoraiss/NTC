@@ -48,16 +48,18 @@ export default function CurrentTeamProfile({ member }: { member: CurrentTeamMemb
                   <span>LinkedIn</span>
                 </a>
               )}
-              <a
-                className={styles.contact}
-                href={member.lattes}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Currículo Lattes de ${member.name} — abre em nova aba`}
-              >
-                <ContactIcon name="lattes" size={18} />
-                <span>Currículo Lattes</span>
-              </a>
+              {member.lattes && (
+                <a
+                  className={styles.contact}
+                  href={member.lattes}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Currículo Lattes de ${member.name} — abre em nova aba`}
+                >
+                  <ContactIcon name="lattes" size={18} />
+                  <span>Currículo Lattes</span>
+                </a>
+              )}
             </div>
             {(isCoordinator || previousProfile) && (
               <div className={styles.additional}>
