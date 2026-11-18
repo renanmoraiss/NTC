@@ -127,6 +127,14 @@ function renderNode(node: ContentNode, key: string): ReactNode {
       props.rel = 'noopener noreferrer';
   }
   if (tag === 'img') {
+    // Miniaturas históricas (110x80 e 110x110) não têm resolução para
+    // representar projetos ou artigos em tela cheia.
+    if (
+      attrs.width &&
+      attrs.height &&
+      Math.max(Number(attrs.width), Number(attrs.height)) <= 160
+    )
+      return null;
     if (
       !attrs.src ||
       !/^\/images\/content\/[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp|gif|avif)$/.test(attrs.src)
