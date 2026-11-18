@@ -4,10 +4,10 @@ import { resolve, join } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const read = (file) => readFileSync(resolve(root, file), 'utf8');
-const data = JSON.parse(read('web/src/data/local-content.json'));
+const data = JSON.parse(read('docs/inventory/wordpress-snapshot.json'));
 const taxonomies = JSON.parse(read('web/src/data/legacy-taxonomies.json'));
 const sitemap = JSON.parse(read('docs/inventory/sitemaps.json'));
-const assets = JSON.parse(read('web/src/data/asset-lookup.json'));
+const assets = JSON.parse(read('docs/inventory/wordpress-asset-lookup.json'));
 const allUrls = sitemap.sitemaps.flatMap((part) => part.urls);
 const issues = [];
 const counts = { images: 0, uniqueImages: new Set(), links: 0, sourceLinks: 0 };
