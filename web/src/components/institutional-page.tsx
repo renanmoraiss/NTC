@@ -275,6 +275,7 @@ function EditorialPost({ page }: { page: LocalContentPage }) {
             </figure>
           )}
           <div className={`${styles.content} ${styles.postContent}`}>
+            <span className={styles.postContentLabel}>Conteúdo da publicação</span>
             {content.body.length ? (
               content.body.map((node, index) => renderNode(node, `post-${index}`))
             ) : (
@@ -303,6 +304,15 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
   const publications = page.slug === 'publicacoes' ? publicationContent(page.nodes) : [];
   let contentClassName = styles.content;
   if (page.slug === 'equipamentos') contentClassName += ` ${styles.equipmentContent}`;
+  const technicalPages = new Set([
+    'ensaios-nao-destrutivos',
+    'ensaios-mecanicos',
+    'processamento-e-fabricacao',
+    'analise-termica',
+    'projeto-de-p-e-d',
+    'caracterizacao-de-materiais',
+  ]);
+  if (technicalPages.has(page.slug)) contentClassName += ` ${styles.technicalContent}`;
   return (
     <>
       <div className="page-heading">
@@ -318,7 +328,17 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
           <TechnicalVisual slug={page.slug} />
         </div>
       )}
-      <div className={`container ${styles.body}`} data-kind={page.kind}>
+      <div
+        className={`container ${styles.body}`}
+        data-kind={page.kind}
+        data-template={
+          technicalPages.has(page.slug)
+            ? 'technical'
+            : page.slug === 'equipamentos'
+              ? 'equipment'
+              : 'institutional'
+        }
+      >
         {isNews ? (
           <>
             <section className={styles.editorialBlock}>
