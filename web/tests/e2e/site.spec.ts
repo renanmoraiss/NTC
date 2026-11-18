@@ -992,7 +992,9 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   await expect(former).not.toContainText('Diego Morais Junqueira');
   await expect(current.locator('a[href^="/equipe/"]')).toHaveCount(11);
   await expect(current.locator('img[alt^="Foto de "]')).toHaveCount(9);
-  await expect(current.locator('[role="img"][aria-label^="Avatar com iniciais de "]')).toHaveCount(2);
+  await expect(
+    current.locator('[role="img"][aria-label^="Avatar com iniciais de "]'),
+  ).toHaveCount(2);
   await expect(current.locator('a[href="/equipe/diego-morais-junqueira/"]')).toHaveCount(1);
 
   const linkedin = current.getByRole('link', {
