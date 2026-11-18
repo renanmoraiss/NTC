@@ -14,14 +14,14 @@ Os dados públicos da equipe atual estão em `web/src/lib/current-team.ts`, sepa
 - Links de perfis abrem em nova aba com `noopener noreferrer`; e-mails utilizam `mailto:`.
 - Quando uma pessoa não possui LinkedIn na planilha, nenhum ícone/link fictício é exibido.
 - A planilha não informa cargos, categorias, biografias atuais ou fotos. Nenhuma dessas informações foi inventada.
-- O arquivo anterior permanece com **14 URLs históricas**. Diego Morais Junqueira consta também da lista atual: sua página histórica foi preservada e vinculada ao cartão atual, mas ele não é listado entre os **13 membros anteriores**.
+- A lista nominal institucional registra **26 pessoas**, incluindo Diego Morais Junqueira, que também consta na equipe atual. A união dos nomes publicados com as **14 biografias próprias** resulta em **26 membros anteriores distintos** e preserva as **14 URLs individuais**, inclusive a de Diego, sem duplicá-lo na lista anterior.
 - Os links históricos continuam acessíveis por suas rotas originais. As páginas antigas documentam informações referentes à data de publicação, sem apresentá-las como biografias atuais.
 
 ## Escopo e critérios de aceite
 
 A nova divisão aparece em `/quem-somos/`, em seções distintas **Equipe atual** e **Membros anteriores**. As páginas e categorias históricas continuam disponíveis.
 
-Validar o registro de 9 atuais e 13 anteriores; as URLs de todos os currículos; ausência de links vazios; visibilidade e operação por teclado; comportamento a 320 e 390 px; e regressões do acervo. Os testes automáticos não comprovam que perfis externos ainda respondem a requisições, nem substituem revisão institucional da versão apresentada.
+Validar o registro de 9 atuais e 26 anteriores; as URLs de todos os currículos; ausência de links vazios; visibilidade e operação por teclado; comportamento a 320 e 390 px; e regressões do acervo. Os testes automáticos não comprovam que perfis externos ainda respondem a requisições, nem substituem revisão institucional da versão apresentada.
 
 ## Manutenção futura
 
