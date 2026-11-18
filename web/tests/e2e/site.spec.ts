@@ -1011,7 +1011,7 @@ test('todas as notícias históricas exibem artigo limpo, sem comentários ou au
     expect(article.length, post.slug).toBe(1);
     expect(article.find('figure img').first().attr('src'), post.slug).toBeTruthy();
     expect(article.text().trim().length, post.slug).toBeGreaterThan(50);
-    expect(main.find('time').length, post.slug).toBe(1);
+    expect(main.find('header time').length, post.slug).toBe(1);
     expect(main.text(), post.slug).not.toMatch(
       /Deixe um comentário|Cancelar resposta|Categories:|Category:|Autor:|Related Posts|Navegação de post:/,
     );
