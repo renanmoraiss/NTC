@@ -593,5 +593,50 @@
     "filename": "web/public/images/ntc-unifei-logo.png",
     "sha256": "4f82029659bbd1f7d76861df01a3d57729b994c731f69218e6da23d9a7c7e4be",
     "bytes": 17138
+  },
+  {
+    "filename": "web/public/images/team/current/antonio-carlos-ancelotti-junior.webp",
+    "gitSha": "42fdad4a2762ac835829b22a75665f32799cb8fa",
+    "bytes": 9928
+  },
+  {
+    "filename": "web/public/images/team/current/diego-morais-junqueira.webp",
+    "gitSha": "c75ccf7898b3103d96aa74ae1abb31cbd88193b1",
+    "bytes": 1978
+  },
+  {
+    "filename": "web/public/images/team/current/eduardo-ribeiro-ancelotti.webp",
+    "gitSha": "d934c80333417155aaeeaef5f2da66504828402c",
+    "bytes": 51188
+  },
+  {
+    "filename": "web/public/images/team/current/felipe-eduardo-ribeiro-silva.webp",
+    "gitSha": "01d71ee8976f298e81708c9b7e3ae7629cbd8c63",
+    "bytes": 9458
+  },
+  {
+    "filename": "web/public/images/team/current/gustavo-henrique-maia-dos-santos.webp",
+    "gitSha": "2509d162cb43f31feb5054a6a2c2d53618d226b8",
+    "bytes": 15138
+  },
+  {
+    "filename": "web/public/images/team/current/jose-claudio-isaias.webp",
+    "gitSha": "72597e8c49ff00fe014a99b5864890e667b4fd97",
+    "bytes": 4592
+  },
+  {
+    "filename": "web/public/images/team/current/kleber-roberto-da-silva-santos.webp",
+    "gitSha": "681d939a633429f5fc96cf904b6d12a4f142fa3f",
+    "bytes": 2712
+  },
+  {
+    "filename": "web/public/images/team/current/renan-de-souza-stockler-morais.webp",
+    "gitSha": "7a6179c1ca8833bdbb62a121f9d23ba6fe112c1d",
+    "bytes": 4150
+  },
+  {
+    "filename": "web/public/images/team/current/thiago-de-freitas-silvano.webp",
+    "gitSha": "de02bd836fe27411638643718611f4bd8d73967e",
+    "bytes": 7072
   }
 ]

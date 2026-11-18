@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { localContentPages, type ContentNode } from '@/data/local-content';
 import { navigationDestinations } from '@/lib/navigation';
 
-type Asset = { filename: string; sha256: string; bytes: number };
+type Asset = { filename: string; sha256?: string; gitSha?: string; bytes: number };
 const root = resolve(process.cwd(), '..');
 const manifest = JSON.parse(
   readFileSync(resolve(root, 'web/tests/fixtures/asset-manifest.json'), 'utf8'),
@@ -97,8 +97,15 @@ describe('conteúdo e mídias pertencem ao novo projeto', () => {
       expect(asset.filename).not.toContain('..');
       const bytes = readFileSync(resolve(root, asset.filename));
       expect(bytes.length, asset.filename).toBe(asset.bytes);
-      const digest = createHash('sha256').update(bytes).digest('hex');
-      expect(digest, asset.filename).toBe(asset.sha256);
+      if (asset.sha256) {
+        const digest = createHash('sha256').update(bytes).digest('hex');
+        expect(digest, asset.filename).toBe(asset.sha256);
+      } else {
+        expect(asset.gitSha, asset.filename).toMatch(/^[a-f0-9]{40}$/);
+        const prefix = Buffer.from(`blob ${bytes.length}\0`);
+        const digest = createHash('sha1').update(prefix).update(bytes).digest('hex');
+        expect(digest, asset.filename).toBe(asset.gitSha);
+      }
     }
   });
 });

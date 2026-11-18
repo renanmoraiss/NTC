@@ -4,7 +4,7 @@
 
 O novo site usa Next.js, React e TypeScript. O catálogo editorial em `web/src/data/site-content.json` contém 14 páginas e 18 matérias. As imagens são servidas de `web/public/images/`, a navegação é implementada no próprio projeto e nenhum comando de execução depende do CMS ou da infraestrutura do site anterior.
 
-O registro de 83 caminhos e as somas SHA-256 das mídias ficam em `web/tests/fixtures/`, sem endereços do servidor anterior. Contatos utilizam rascunhos `mailto:`, sem envio nem armazenamento no servidor. Links para currículos e instituições são destinos opcionais, acionados pelo usuário, não requisições para renderizar o site.
+O registro de 83 caminhos e as somas de integridade SHA-256/Git SHA de todas as mídias ficam em `web/tests/fixtures/`, sem endereços do servidor anterior. Contatos utilizam rascunhos `mailto:`, sem envio nem armazenamento no servidor. Links para currículos e instituições são destinos opcionais, acionados pelo usuário, não requisições para renderizar o site.
 
 ## Invariantes de execução
 

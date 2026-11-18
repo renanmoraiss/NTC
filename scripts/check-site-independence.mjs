@@ -148,6 +148,24 @@ if (
   errors.push('Manifesto de mídia possui endereço externo ou arquivo ausente.');
 }
 
+// Toda imagem distribuída pelo projeto deve constar no manifesto interno.
+function imageFiles(directory) {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((item) => {
+    const pathname = join(directory, item.name);
+    return item.isDirectory() ? imageFiles(pathname) : [pathname];
+  });
+}
+const manifested = new Set(assets.map((item) => item.filename));
+for (const pathname of imageFiles(resolve(root, 'web/public/images'))) {
+  const relativePath = relative(root, pathname).replaceAll('\\', '/');
+  if (!manifested.has(relativePath)) {
+    errors.push(`Imagem sem registro de integridade: ${relativePath}`);
+  }
+}
+if (manifested.size !== imageFiles(resolve(root, 'web/public/images')).length) {
+  errors.push('Manifesto de mídia não corresponde a todos os arquivos locais.');
+}
+
 const pkg = JSON.parse(readFileSync(resolve(root, 'web/package.json'), 'utf8'));
 const dependencies = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
 if (dependencies.some((name) => /(?:^|\/)(?:wordpress|wp-)/i.test(name))) {
