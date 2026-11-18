@@ -56,6 +56,48 @@
   color: var(--muted);
   margin-top: 3px;
 }
+.profileDetail {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  max-width: 940px;
+  padding: clamp(20px, 3.5vw, 40px);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--teal);
+}
+.profileAvatar {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #d1e3e8;
+  color: var(--navy);
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+.profileDetailBody {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.profileDetailBody h2 {
+  margin-top: 0;
+}
+@media (max-width: 480px) {
+  .profileDetail {
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .profileAvatar {
+    width: 52px;
+    height: 52px;
+    font-size: 1.4rem;
+  }
+}
 .personIcon {
   display: grid;
   place-items: center;
