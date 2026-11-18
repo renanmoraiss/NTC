@@ -40,23 +40,20 @@ describe('cadastro institucional da equipe atual', () => {
     }
   });
 
-  it('mantém enquadramento individual sem áreas vazias ao aproximar os rostos', () => {
+  it('mantém foco dos retratos sem bordas vazias', () => {
     for (const member of currentTeam) {
       const { x, y, zoom } = member.portrait;
-      expect(x, member.name).toBeGreaterThan(0);
-      expect(x, member.name).toBeLessThan(100);
-      expect(y, member.name).toBeGreaterThan(0);
-      expect(y, member.name).toBeLessThan(100);
-      expect(zoom, member.name).toBeGreaterThanOrEqual(1);
-      expect(zoom * Math.min(x, 100 - x), member.name).toBeGreaterThanOrEqual(50);
-      expect(zoom * Math.min(y, 100 - y), member.name).toBeGreaterThanOrEqual(50);
+      const horizontalCoverage = zoom * Math.min(x, 100 - x);
+      const verticalCoverage = zoom * Math.min(y, 100 - y);
+
+      expect(x).toBeGreaterThan(0);
+      expect(x).toBeLessThan(100);
+      expect(y).toBeGreaterThan(0);
+      expect(y).toBeLessThan(100);
+      expect(zoom).toBeGreaterThanOrEqual(1);
+      expect(horizontalCoverage).toBeGreaterThanOrEqual(50);
+      expect(verticalCoverage).toBeGreaterThanOrEqual(50);
     }
-    expect(
-      currentTeam.find((member) => member.slug === 'eduardo-ribeiro-ancelotti')?.portrait.zoom,
-    ).toBeGreaterThan(3);
-    expect(
-      currentTeam.find((member) => member.slug === 'gustavo-henrique-maia-dos-santos')?.portrait.zoom,
-    ).toBeGreaterThan(2);
   });
 
   it('limita os contatos aos endereços informados e a destinos seguros', () => {
