@@ -15,9 +15,9 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
       </div>
       <div className="container content-section">
         <p>
-          Esta página reúne referências editoriais do NTC. As publicações são apresentadas
-          com suas respectivas datas, sem atribuição de autoria individual quando não houver
-          identificação confirmada.
+          Esta página reúne referências editoriais do NTC. As publicações são apresentadas com suas
+          respectivas datas, sem atribuição de autoria individual quando não houver identificação
+          confirmada.
         </p>
         <p>
           <Link className="text-link" href="/acervo-historico/">
