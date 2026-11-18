@@ -471,3 +471,33 @@
     height: 210px;
   }
 }
+
+/* Destaques da Home alinhados à linguagem editorial das páginas internas. */
+.news {
+  padding-block: clamp(60px, 7vw, 96px);
+  background: #f3f7f9;
+}
+.newsList {
+  gap: 20px;
+}
+.newsList article {
+  min-width: 0;
+  padding: clamp(24px, 3vw, 34px);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--teal);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 26px #0b1c2c0a;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.newsList article:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px #0b1c2c18;
+}
+.newsList h3 {
+  margin-top: 16px;
+  color: var(--navy);
+  font-size: clamp(1.15rem, 1.8vw, 1.35rem);
+  letter-spacing: -0.025em;
+  line-height: 1.4;
+}
