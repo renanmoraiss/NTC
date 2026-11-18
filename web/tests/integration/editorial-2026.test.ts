@@ -2,11 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { editorialPages } from '@/lib/editorial-pages';
-import {
-  archivePosts,
-  NEWS_ARCHIVE_PAGE_SIZE,
-  newsArchivePosts,
-} from '@/lib/archive';
+import { archivePosts, NEWS_ARCHIVE_PAGE_SIZE, newsArchivePosts } from '@/lib/archive';
 import { localContentPages } from '@/data/local-content';
 import { legacyItemExists } from '@/lib/legacy-taxonomies';
 import { navigationDestinations } from '@/lib/navigation';
@@ -104,8 +100,10 @@ describe('atualização de conteúdo 2026 e cobertura original', () => {
       } else {
         expect(
           localContentPages.some((page) => page.slug === kind) ||
-          kind === 'contato' ||
-          ['1267', 'em-breve', 'em-breve-2', 'em-breve-3', 'em-breve-4', 'em-breve-5'].includes(kind),
+            kind === 'contato' ||
+            ['1267', 'em-breve', 'em-breve-2', 'em-breve-3', 'em-breve-4', 'em-breve-5'].includes(
+              kind,
+            ),
           path,
         ).toBe(true);
       }

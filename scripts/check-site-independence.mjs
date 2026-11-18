@@ -75,10 +75,7 @@ for (const obsolete of [
 }
 
 // O site deve usar exclusivamente o catálogo final, nunca os arquivos brutos da migração.
-for (const oldPath of [
-  'web/src/data/local-content.json',
-  'web/src/data/asset-lookup.json',
-]) {
+for (const oldPath of ['web/src/data/local-content.json', 'web/src/data/asset-lookup.json']) {
   if (existsSync(resolve(root, oldPath))) {
     errors.push(`Arquivo de migração ainda dentro do código de produção: ${oldPath}`);
   }
@@ -95,9 +92,7 @@ for (const filename of files) {
     errors.push(`Importação histórica no runtime: ${relativeName}`);
   }
 }
-const siteData = JSON.parse(
-  readFileSync(resolve(root, 'web/src/data/site-content.json'), 'utf8'),
-);
+const siteData = JSON.parse(readFileSync(resolve(root, 'web/src/data/site-content.json'), 'utf8'));
 if (!Array.isArray(siteData.pages) || siteData.pages.length !== 32) {
   errors.push('Catálogo editorial local está incompleto.');
 }

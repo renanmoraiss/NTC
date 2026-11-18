@@ -17,9 +17,9 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
         <section className="institutional-panel" aria-label="Referências editoriais do acervo">
           <h2>Registro institucional</h2>
           <p>
-            Esta página reúne referências editoriais do NTC. As publicações são apresentadas com suas
-            respectivas datas, sem atribuição de autoria individual quando não houver identificação
-            confirmada.
+            Esta página reúne referências editoriais do NTC. As publicações são apresentadas com
+            suas respectivas datas, sem atribuição de autoria individual quando não houver
+            identificação confirmada.
           </p>
         </section>
       </div>

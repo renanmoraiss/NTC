@@ -184,7 +184,10 @@
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 5px 20px #0b1c2c0b;
-  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    border-color 200ms ease;
 }
 .newsCard:hover,
 .newsCard:focus-within {
@@ -650,7 +653,9 @@
   display: grid;
   gap: clamp(24px, 3vw, 40px);
 }
-.technicalContent > section > [data-layout='row']:has(> [data-layout='column']:nth-child(2):last-child) {
+.technicalContent
+  > section
+  > [data-layout='row']:has(> [data-layout='column']:nth-child(2):last-child) {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.8fr);
   gap: clamp(22px, 3vw, 44px);
@@ -705,7 +710,9 @@
 .equipmentContent [data-layout='row'] > [data-layout='column'] {
   border-radius: 12px;
   box-shadow: 0 8px 24px #0b1c2c0a;
-  transition: border-color 200ms ease, transform 200ms ease;
+  transition:
+    border-color 200ms ease,
+    transform 200ms ease;
 }
 .equipmentContent [data-layout='row'] > [data-layout='column']:hover {
   border-color: #9cb9bf;
@@ -729,7 +736,9 @@
   box-shadow: 0 8px 24px #0b1c2c08;
 }
 .projectCard {
-  transition: transform 180ms ease, border-color 180ms ease;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
 }
 .projectCard:hover {
   border-color: #aac0c5;
@@ -739,7 +748,9 @@
   max-width: 100%;
 }
 @media (max-width: 860px) {
-  .technicalContent > section > [data-layout='row']:has(> [data-layout='column']:nth-child(2):last-child) {
+  .technicalContent
+    > section
+    > [data-layout='row']:has(> [data-layout='column']:nth-child(2):last-child) {
     grid-template-columns: minmax(0, 1fr);
   }
 }

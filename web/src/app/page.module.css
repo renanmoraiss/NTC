@@ -488,7 +488,9 @@
   border-radius: 10px;
   background: #fff;
   box-shadow: 0 8px 26px #0b1c2c0a;
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
 }
 .newsList article:hover {
   transform: translateY(-2px);

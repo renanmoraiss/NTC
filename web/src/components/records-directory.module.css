@@ -358,14 +358,19 @@
   box-shadow: 0 8px 26px #0b1c2c0a;
 }
 .currentProfile {
-  transition: transform 200ms ease, box-shadow 200ms ease;
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease;
 }
 .currentProfile:hover {
   transform: translateY(-2px);
   box-shadow: 0 14px 34px #0b1c2c14;
 }
 .partner {
-  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    border-color 200ms ease;
 }
 .partner[href]:hover {
   transform: translateY(-2px);

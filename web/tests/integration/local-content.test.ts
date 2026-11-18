@@ -55,7 +55,9 @@ describe('conteúdo e mídias pertencem ao novo projeto', () => {
   });
 
   it('usa somente elementos seguros e mídias servidas pela própria aplicação', () => {
-    const imageFiles = new Set(manifest.map((asset) => '/' + asset.filename.replace('web/public/', '')));
+    const imageFiles = new Set(
+      manifest.map((asset) => '/' + asset.filename.replace('web/public/', '')),
+    );
     let checked = 0;
     for (const page of localContentPages) {
       const ids: string[] = [];

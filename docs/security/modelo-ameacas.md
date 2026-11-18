@@ -3,6 +3,7 @@
 O site é uma aplicação Next.js, com conteúdo e mídias armazenados no próprio repositório. Não há integração ativa com outro CMS nem backend de envio de formulários.
 
 Controles principais:
+
 - Versões de dependências fixadas e auditadas; sem segredos no código-fonte.
 - Conteúdo estruturado renderizado via React; nunca executar HTML arbitrário externo.
 - Política CSP com scripts, imagens, fontes e conexões restritos à própria origem.

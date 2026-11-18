@@ -70,10 +70,9 @@ test.beforeEach(async ({ page, baseURL }) => {
 });
 
 test.afterEach(async ({ page }) => {
-  expect(
-    externalRequests.get(page),
-    'O site não pode requisitar serviços de outra origem',
-  ).toEqual([]);
+  expect(externalRequests.get(page), 'O site não pode requisitar serviços de outra origem').toEqual(
+    [],
+  );
 });
 
 for (const destination of navigationDestinations.filter(
@@ -149,9 +148,7 @@ test('todos os 83 caminhos da aplicação respondem corretamente sem sistemas ex
       const target = item.attr('href') ?? item.attr('src') ?? item.attr('action') ?? '';
       return (
         /^(?:https?:)?\/\/(?:www\.)?ntc\.eng\.br(?:\/|$)/i.test(target) ||
-        /(?:^|\/)(?:wp-content|wp-includes|wp-json|wp-admin|xmlrpc\.php)(?:\/|$)/i.test(
-          target,
-        )
+        /(?:^|\/)(?:wp-content|wp-includes|wp-json|wp-admin|xmlrpc\.php)(?:\/|$)/i.test(target)
       );
     });
     expect(oldCmsResources.length, originalPath).toBe(0);
@@ -246,7 +243,9 @@ test('Projetos e Publicações preservam os conteúdos', async ({ page }) => {
   await expect(support.locator('[data-layout="row"]').nth(1)).toHaveCSS('column-gap', '12px');
   await expect(support.locator('[data-layout="row"]').nth(1)).toHaveCSS('max-width', '760px');
 
-  await expect(page.getByRole('link', { name: /Projeto de modernização e infraestrutura/ })).toHaveCount(0);
+  await expect(
+    page.getByRole('link', { name: /Projeto de modernização e infraestrutura/ }),
+  ).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Navegação da página' })).toHaveCount(0);
 
   await page.goto('/publicacoes/');
@@ -1014,9 +1013,7 @@ test('todas as notícias históricas exibem artigo limpo, sem comentários ou au
 }) => {
   test.setTimeout(120000);
   const removed = new Set<string>(removedCourseSlugs);
-  const posts = localContentPages.filter(
-    (item) => item.kind === 'post' && !removed.has(item.slug),
-  );
+  const posts = localContentPages.filter((item) => item.kind === 'post' && !removed.has(item.slug));
   expect(posts).toHaveLength(18);
 
   for (const post of posts) {
@@ -1044,9 +1041,7 @@ test('todas as notícias históricas exibem artigo limpo, sem comentários ou au
   await expect(
     page.getByRole('img', { name: /Imagem de arquivo relacionada à publicação/ }),
   ).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-    376,
-  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(376);
 });
 
 test('páginas internas não exibem barras de atalhos redundantes no encerramento', async ({
@@ -1138,9 +1133,7 @@ test('modelos representativos mantêm leitura móvel sem rolagem horizontal', as
   }
 });
 
-test('capa original do congresso exibe enquadramento completo nas notícias', async ({
-  page,
-}) => {
+test('capa original do congresso exibe enquadramento completo nas notícias', async ({ page }) => {
   const original = /4fbc3779a94f6120d238\.png/;
   await page.goto('/ultimas-noticias/');
   const card = page
@@ -1150,19 +1143,19 @@ test('capa original do congresso exibe enquadramento completo nas notícias', as
   await expect(image).toHaveAttribute('src', original);
   await expect(image).toHaveCSS('object-fit', 'contain');
 
-  await card.getByRole('link', {
-    name: 'O Coordenador do NTC apresenta trabalho em Congresso nos EUA',
-    exact: true,
-  }).click();
+  await card
+    .getByRole('link', {
+      name: 'O Coordenador do NTC apresenta trabalho em Congresso nos EUA',
+      exact: true,
+    })
+    .click();
   await expect(page).toHaveURL(/o-coordenador-do-ntc-apresenta-trabalho-em-congresso-nos-eua/);
   const articleImage = page.locator('article[class*="postArticle"] img').first();
   await expect(articleImage).toHaveAttribute('src', original);
   await expect(articleImage).toHaveCSS('object-fit', 'contain');
 });
 
-test('cabeçalhos e fotos principais têm respiro visual sem voltar à Home', async ({
-  page,
-}) => {
+test('cabeçalhos e fotos principais têm respiro visual sem voltar à Home', async ({ page }) => {
   for (const path of [
     '/publicacoes/',
     '/equipamentos/',
@@ -1175,9 +1168,7 @@ test('cabeçalhos e fotos principais têm respiro visual sem voltar à Home', as
     const visual = page.locator('.page-visual-shell');
     await expect(heading).toBeVisible();
     await expect(visual).toBeVisible();
-    await expect(heading.getByRole('link', { name: /^(?:← )?(?:Home|Início)$/i })).toHaveCount(
-      0,
-    );
+    await expect(heading.getByRole('link', { name: /^(?:← )?(?:Home|Início)$/i })).toHaveCount(0);
     const gap = await visual.evaluate((node) => {
       const previous = node.previousElementSibling;
       return previous
@@ -1188,9 +1179,7 @@ test('cabeçalhos e fotos principais têm respiro visual sem voltar à Home', as
   }
 });
 
-test('menu utiliza ícone de pesquisa acessível, sem o texto antigo Busca', async ({
-  page,
-}) => {
+test('menu utiliza ícone de pesquisa acessível, sem o texto antigo Busca', async ({ page }) => {
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Navegação principal' });
   const search = nav.getByRole('link', { name: 'Pesquisar no site' });

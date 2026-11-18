@@ -41,9 +41,7 @@ export default function CuratedPage({ data }: { data: CuratedPageData }) {
                 {String(index + 1).padStart(2, '0')}
               </span>
               <h2>
-                {data.presentation === 'steps'
-                  ? part.title.replace(/^\d+\.\s*/, '')
-                  : part.title}
+                {data.presentation === 'steps' ? part.title.replace(/^\d+\.\s*/, '') : part.title}
               </h2>
               {part.paragraphs?.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>

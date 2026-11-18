@@ -20,9 +20,9 @@ describe('integração de conteúdo sem servidor ou CMS externo', () => {
   });
   it('dispõe dos perfis e das imagens locais de parceiros', () => {
     expect(teamRecords).toHaveLength(14);
-    expect(legacyItems('dt_team').every((slug) => teamRecords.some((item) => item.slug === slug))).toBe(
-      true,
-    );
+    expect(
+      legacyItems('dt_team').every((slug) => teamRecords.some((item) => item.slug === slug)),
+    ).toBe(true);
     expect(partnerRecords).toHaveLength(17);
     expect(partnerRecords.every((item) => item.image.startsWith('/images/'))).toBe(true);
     expect(galleryImages.length).toBeGreaterThanOrEqual(4);
