@@ -25,9 +25,6 @@ export default async function SearchPage({ searchParams }: Props) {
     <>
       <header className="page-heading">
         <div className="container">
-          <Link href="/" className="text-link">
-            ← Início
-          </Link>
           <h1>Busca no NTC</h1>
           <p>Pesquise páginas institucionais, notícias e publicações preservadas no site.</p>
         </div>
