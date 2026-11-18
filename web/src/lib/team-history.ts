@@ -37,7 +37,9 @@ const historicalRoster = [
 
 export type FormerTeamMember = Readonly<{ name: string; slug?: string }>;
 
-const coveredSlugs = new Set(historicalRoster.map((person) => ('slug' in person ? person.slug : null)));
+const coveredSlugs = new Set<string>(
+  historicalRoster.flatMap((person) => ('slug' in person ? [person.slug] : [])),
+);
 
 /** União da relação nominal e das biografias: não perde nomes nem inventa URLs pessoais. */
 export const formerTeam: readonly FormerTeamMember[] = [
