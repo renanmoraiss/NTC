@@ -32,9 +32,7 @@ const eventOnlyArchiveSlugs = new Set([
 export const NEWS_ARCHIVE_PAGE_SIZE = 10;
 
 export function newsArchivePosts(): LocalContentPage[] {
-  return archivePosts().filter(
-    (post) => !eventOnlyArchiveSlugs.has(post.slug),
-  );
+  return archivePosts().filter((post) => !eventOnlyArchiveSlugs.has(post.slug));
 }
 
 /** Remapeia links capturados para recursos da nova aplicação; não direciona ao WordPress. */
