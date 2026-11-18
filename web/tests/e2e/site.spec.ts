@@ -816,9 +816,9 @@ test('fotos, ordem e perfis individuais da equipe atual estão consistentes', as
   await page.goto('/equipe/felipe-eduardo-ribeiro-silva/');
   const portrait = page.getByRole('img', { name: 'Foto de Felipe Eduardo Ribeiro Silva' });
   await expect(portrait).toBeVisible();
-  await expect.poll(() =>
-    portrait.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
-  ).toBe(true);
+  await expect
+    .poll(() => portrait.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+    .toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
