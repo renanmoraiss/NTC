@@ -1181,4 +1181,14 @@ test('menu utiliza ícone de pesquisa acessível, sem o texto antigo Busca', asy
   await expect(search).not.toHaveText('Busca');
   await search.click();
   await expect(page).toHaveURL(/\/busca\/$/);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  const mobileSearch = page
+    .getByRole('navigation', { name: 'Navegação principal' })
+    .getByRole('link', { name: 'Pesquisar no site' });
+  await expect(mobileSearch).toBeVisible();
+  await mobileSearch.click();
+  await expect(page).toHaveURL(/\/busca\/$/);
 });
