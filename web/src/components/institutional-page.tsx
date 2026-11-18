@@ -298,11 +298,6 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
             ← Início
           </Link>
           <h1>{page.title}</h1>
-          {page.kind === 'post' && (
-            <p>
-              <time dateTime={page.date}>{publishedDate(page.date)}</time>
-            </p>
-          )}
         </div>
       </div>
       {isPage && (
