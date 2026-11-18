@@ -50,3 +50,18 @@ export function extractPostArticle(page: LocalContentPage): PostArticleContent |
     body: isMetadataOnly ? [] : body.children,
   };
 }
+
+/** Resumo extraído do texto original, sem inferir fatos ou incluir metadados do WordPress. */
+export function postExcerpt(page: LocalContentPage, maxLength = 160): string {
+  const article = extractPostArticle(page);
+  if (!article?.body.length) return 'Registro fotográfico preservado no acervo histórico do NTC.';
+
+  function text(node: ContentNode): string {
+    return node.type === 'text' ? node.text : node.children.map(text).join(' ');
+  }
+  const content = article.body.map(text).join(' ').replace(/\s+/g, ' ').trim();
+  if (content.length <= maxLength) return content;
+  const prefix = content.slice(0, maxLength + 1);
+  const cut = prefix.lastIndexOf(' ');
+  return `${prefix.slice(0, cut > maxLength * 0.65 ? cut : maxLength).trimEnd()}…`;
+}
