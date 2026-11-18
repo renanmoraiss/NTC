@@ -10,6 +10,7 @@ import AboutPage from './about-page';
 import ArchiveListing from './archive-listing';
 import { NEWS_ARCHIVE_PAGE_SIZE, newsArchivePosts } from '@/lib/archive';
 import { extractPostArticle } from '@/lib/post-article';
+import { getPublicationRecords } from '@/lib/publications';
 
 // This is a second boundary after capture: never execute source HTML or spread its attributes.
 const allowedTags = new Set([
@@ -195,29 +196,6 @@ function projectContent(nodes: ContentNode[]): ParsedProjectContent | null {
   return { entries, supporting: rows.slice(1) };
 }
 
-function publicationContent(nodes: ContentNode[]): ContentNode[] {
-  function find(node: ContentNode): ContentNode[] {
-    if (node.type === 'text') return [];
-    const entries = node.children.filter(
-      (child) =>
-        child.type === 'element' && child.tag === 'div' && /^\s*\d{1,3}\.\s/.test(textOf(child)),
-    );
-    if (entries.length >= 10) return entries;
-
-    for (const child of node.children) {
-      const nested = find(child);
-      if (nested.length) return nested;
-    }
-    return [];
-  }
-
-  for (const node of nodes) {
-    const entries = find(node);
-    if (entries.length) return entries;
-  }
-  return [];
-}
-
 function publishedDate(value: string) {
   const parsed = new Date(`${value.slice(0, 10)}T12:00:00Z`);
   if (Number.isNaN(parsed.getTime())) return value;
@@ -297,7 +275,8 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
   const isPartners = page.slug === 'parceiros';
   const isCourses = page.slug === 'cursos';
   const projects = page.slug === 'projetos' ? projectContent(page.nodes) : null;
-  const publications = page.slug === 'publicacoes' ? publicationContent(page.nodes) : [];
+  const publications = page.slug === 'publicacoes' ? getPublicationRecords(page.nodes) : [];
+  const publicationYears = [...new Set(publications.map((item) => item.year))].sort((a, b) => b - a);
   let contentClassName = styles.content;
   if (page.slug === 'equipamentos') contentClassName += ` ${styles.equipmentContent}`;
   const technicalPages = new Set([
@@ -311,7 +290,10 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
   if (technicalPages.has(page.slug)) contentClassName += ` ${styles.technicalContent}`;
   return (
     <>
-      <div className="page-heading">
+      <div
+        className="page-heading"
+        id={page.slug === 'publicacoes' ? 'inicio-publicacoes' : undefined}
+      >
         <div className="container">
           <h1>{page.title}</h1>
         </div>
@@ -397,18 +379,82 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
             )}
           </div>
         ) : publications.length > 0 ? (
-          <section className={styles.publicationsContent} aria-label="Acervo bibliográfico">
+          <section className={styles.publicationsContent} aria-label="Publicações científicas do NTC">
             <p className={styles.sectionLead}>
-              Referências bibliográficas preservadas do acervo institucional histórico. Para
-              consultar atualizações ou confirmar a vinculação de um trabalho ao NTC, contate a
-              equipe do núcleo.
+              A produção científica relacionada às pesquisas do NTC reúne estudos sobre materiais
+              compósitos, processos de fabricação, caracterização e aplicações em engenharia.
+              Consulte os trabalhos organizados por ano, com seus autores, títulos e informações
+              de publicação.
             </p>
-            <div className={styles.publicationsList}>
-              {publications.map((entry, index) => (
-                <article className={styles.publicationCard} key={index}>
-                  {renderNode(entry, `publication-${index}`)}
-                </article>
+            <div className={styles.publicationsSummary}>
+              <strong>{publications.length} publicações</strong>
+              <span>
+                {publicationYears[publicationYears.length - 1]}–{publicationYears[0]}
+              </span>
+            </div>
+            <nav className={styles.publicationsYearNav} aria-label="Navegar por ano de publicação">
+              {publicationYears.map((year) => (
+                <a href={`#publicacoes-${year}`} key={year}>
+                  <span>{year}</span>
+                  <small>{publications.filter((entry) => entry.year === year).length}</small>
+                </a>
               ))}
+            </nav>
+            <div className={styles.publicationYears}>
+              {publicationYears.map((year) => {
+                const entries = publications.filter((entry) => entry.year === year);
+                return (
+                  <section
+                    className={styles.publicationYear}
+                    key={year}
+                    id={`publicacoes-${year}`}
+                    aria-labelledby={`titulo-publicacoes-${year}`}
+                  >
+                    <div className={styles.publicationYearHeading}>
+                      <h2 id={`titulo-publicacoes-${year}`}>{year}</h2>
+                      <span>
+                        {entries.length} {entries.length === 1 ? 'publicação' : 'publicações'}
+                      </span>
+                    </div>
+                    <div className={styles.publicationsList}>
+                      {entries.map((entry) => (
+                        <article className={styles.publicationCard} key={entry.number}>
+                          <span className={styles.publicationNumber}>
+                            Publicação {String(entry.number).padStart(2, '0')}
+                          </span>
+                          <h3>{entry.title}</h3>
+                          <p className={styles.publicationAuthors}>
+                            {entry.authors.map((author, index) => (
+                              <span key={`${entry.number}-${index}`}>
+                                {index > 0 ? '; ' : ''}
+                                {author.lattes ? (
+                                  <a
+                                    href={author.lattes}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label={`Currículo Lattes de ${author.name} — abre em nova aba`}
+                                  >
+                                    {author.name}
+                                  </a>
+                                ) : (
+                                  author.name
+                                )}
+                              </span>
+                            ))}
+                          </p>
+                          <p className={styles.publicationSource}>{entry.source}</p>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+            <div className={styles.publicationsFooter}>
+              <a className={styles.publicationsBackToTop} href="#inicio-publicacoes">
+                <span aria-hidden="true">↑</span>
+                Voltar ao topo
+              </a>
             </div>
           </section>
         ) : (
