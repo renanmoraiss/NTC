@@ -222,9 +222,7 @@ test('acervo histórico filtra por ano e categoria sem apagar publicações', as
   await expect(page.getByRole('main').getByRole('article')).toHaveCount(4);
 });
 
-test('projetos preservam imagens e publicações mantêm referências legíveis', async ({
-  page,
-}) => {
+test('Projetos e Publicações preservam os conteúdos', async ({ page }) => {
   await page.goto('/projetos/');
   const projects = page.getByRole('region', { name: 'Projetos históricos do NTC' });
   await expect(projects.getByRole('article')).toHaveCount(6);
@@ -238,16 +236,15 @@ test('projetos preservam imagens e publicações mantêm referências legíveis'
   await expect(bibliography).toContainText('Heat Treatment and Lubrication');
 });
 
-test('projetos, publicações e equipamentos mantêm layout mobile sem rolagem horizontal', async ({
-  page,
-}) => {
+test('Páginas institucionais não têm overflow mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const path of ['/projetos/', '/publicacoes/', '/equipamentos/']) {
     await page.goto(path);
-    const hasHorizontalOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth + 1,
-    );
-    expect(hasHorizontalOverflow, path).toBe(false);
+    const sizes = await page.evaluate(() => ({
+      content: document.documentElement.scrollWidth,
+      viewport: window.innerWidth,
+    }));
+    expect(sizes.content, path).toBeLessThanOrEqual(sizes.viewport + 1);
   }
 });
 
