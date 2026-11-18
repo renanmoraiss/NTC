@@ -348,3 +348,41 @@
     height: 230px;
   }
 }
+
+/* Cards de equipe, parceiros e galeria consistentes com o restante do portal. */
+.currentProfile,
+.profile,
+.profileDetail,
+.partner {
+  border-radius: 11px;
+  box-shadow: 0 8px 26px #0b1c2c0a;
+}
+.currentProfile {
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+.currentProfile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px #0b1c2c14;
+}
+.partner {
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+.partner[href]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 13px 29px #0b1c2c16;
+}
+.gallery figure {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 26px #0b1c2c0b;
+}
+.gallery figcaption {
+  padding: 15px 19px;
+  background: #fff;
+  line-height: 1.6;
+}
+.sectionTitle h2 {
+  letter-spacing: -0.035em;
+}
