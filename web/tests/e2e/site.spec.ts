@@ -5,7 +5,7 @@ import { mkdir } from 'node:fs/promises';
 import { load } from 'cheerio';
 import { navigationDestinations, navigationGroups } from '../../src/lib/navigation';
 import type { LocalContentPage } from '../../src/data/local-content';
-import { partnerRecords } from '../../src/lib/records';
+import { partnerRecords, teamRecords } from '../../src/lib/records';
 
 // Os testes executam no Node.js: ler o snapshot evita importar JSON como módulo ESM.
 const { pages: localContentPages } = JSON.parse(
@@ -724,6 +724,49 @@ test('links internos rolam suavemente, respeitando movimento reduzido', async ({
   await expect(laboratories).toHaveAttribute('href', '#laboratorios');
   await laboratories.click();
   await expect(page).toHaveURL(/#laboratorios$/);
+});
+
+
+test('todos os perfis individuais exibem somente avatar pequeno com inicial, sem foto genérica', async ({
+  request,
+  page,
+}) => {
+  for (const person of teamRecords) {
+    const response = await request.get(`/dt_team/${person.slug}/`);
+    expect(response.status(), person.slug).toBe(200);
+    const $ = load(await response.text());
+    const profile = $('article[class*="profileDetail"]');
+    expect(profile.length, person.slug).toBe(1);
+    expect(profile.find('img').length, person.slug).toBe(0);
+    const avatar = profile.find('[role="img"]');
+    expect(avatar.length, person.slug).toBe(1);
+    expect(avatar.text().trim(), person.slug).toBe(
+      person.name.trim().charAt(0).toLocaleUpperCase('pt-BR'),
+    );
+    expect(avatar.attr('aria-label'), person.slug).toContain(person.name);
+    expect(profile.find('h2').text(), person.slug).toContain('Apresentação');
+  }
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/dt_team/rubens-augusto-carvalho-rafanhim/');
+  const avatar = page.getByRole('img', {
+    name: 'Avatar com a inicial do nome de Rubens Augusto Carvalho Rafanhim',
+  });
+  await expect(avatar).toBeVisible();
+  await expect(avatar).toHaveCSS('border-radius', '50%');
+  const small = await avatar.boundingBox();
+  expect(small).not.toBeNull();
+  expect(small?.width).toBeLessThanOrEqual(52);
+  expect(small?.height).toBeLessThanOrEqual(52);
+  const mobileOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(mobileOverflow).toBe(false);
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const desktop = await avatar.boundingBox();
+  expect(desktop?.width).toBeLessThanOrEqual(64);
+  expect(desktop?.height).toBeLessThanOrEqual(64);
 });
 
 test('cartões de integrantes anteriores usam apresentação direta e link ao final', async ({
