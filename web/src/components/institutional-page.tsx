@@ -198,9 +198,7 @@ function publicationContent(nodes: ContentNode[]): ContentNode[] {
     if (node.type === 'text') return [];
     const entries = node.children.filter(
       (child) =>
-        child.type === 'element' &&
-        child.tag === 'div' &&
-        /^\s*\d{1,3}\.\s/.test(textOf(child)),
+        child.type === 'element' && child.tag === 'div' && /^\s*\d{1,3}\.\s/.test(textOf(child)),
     );
     if (entries.length >= 10) return entries;
 
@@ -285,18 +283,17 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
           <section className={styles.editorialBlock} aria-label="Eventos e participação acadêmica">
             <h2>Participação em eventos</h2>
             <p>
-              Registros históricos de congressos, encontros técnicos e atividades acadêmicas
-              com participação de integrantes do NTC. Consulte as publicações e suas datas
-              abaixo.
+              Registros históricos de congressos, encontros técnicos e atividades acadêmicas com
+              participação de integrantes do NTC. Consulte as publicações e suas datas abaixo.
             </p>
           </section>
         ) : isCourses ? (
           <section className={styles.editorialBlock} aria-label="Cursos e capacitação">
             <h2>Formação e capacitação técnica</h2>
             <p>
-              O NTC possui histórico de cursos e atividades de capacitação em engenharia e
-              materiais compósitos. Consulte o núcleo para obter informações atualizadas sobre
-              atividades e oportunidades de formação.
+              O NTC possui histórico de cursos e atividades de capacitação em engenharia e materiais
+              compósitos. Consulte o núcleo para obter informações atualizadas sobre atividades e
+              oportunidades de formação.
             </p>
             <Link className="text-link" href="/contato/">
               Entrar em contato com o NTC →
