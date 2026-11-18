@@ -9,6 +9,11 @@ test('aceita somente actions revisadas, token de leitura e checkout sem credenci
   assert.deepEqual(validateWorkflowSecurity(workflow), []);
 });
 
+test('não executa CI duplicado em pushes de branches com PR aberto', () => {
+  assert.match(workflow, /^  push:\n    branches: \[main\]$/m);
+  assert.match(workflow, /^  pull_request:$/m);
+});
+
 test('bloqueia referência mutável como tag v7', () => {
   const changed = workflow.replace(
     'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
