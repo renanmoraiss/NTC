@@ -27,9 +27,6 @@ export default async function HistoricalArchivePage({ searchParams }: Props) {
     <>
       <div className="page-heading">
         <div className="container">
-          <Link className="text-link" href="/">
-            ← Home
-          </Link>
           <h1>Todas as publicações</h1>
         </div>
       </div>
