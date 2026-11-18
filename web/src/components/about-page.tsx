@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { TeamDirectory } from './records-directory';
 import { currentTeam } from '@/lib/current-team';
 import ContactIcon from './contact-icon';
+import TeamPortrait from './team-portrait';
 import { technicalVisuals } from '@/lib/technical-visuals';
 import styles from './about-page.module.css';
 
@@ -123,14 +124,7 @@ export default function AboutPage() {
         </div>
         <div className={styles.coordinatorCard}>
           <div className={styles.coordinatorPortrait}>
-            <Image
-              src={coordinator.photo}
-              alt="Retrato institucional do Prof. Dr. Antonio Carlos Ancelotti Junior"
-              width={280}
-              height={280}
-              sizes="(max-width: 650px) 100vw, 300px"
-              className={styles.coordinatorImage}
-            />
+            <TeamPortrait member={coordinator} variant="coordinator" />
           </div>
           <div className={styles.coordinatorDetails}>
             <span className={styles.coordinatorRole}>Professor Doutor</span>
