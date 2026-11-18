@@ -204,9 +204,11 @@ test('Parceiros exibe capa vetorial e todas as logos sem links ou páginas próp
   for (const logo of await logos.all()) {
     await expect(logo).toHaveCSS('object-fit', 'contain');
     await expect(logo).toHaveCSS('object-position', '50% 50%');
-    await expect.poll(() =>
-      logo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0),
-    ).toBe(true);
+    await expect
+      .poll(() =>
+        logo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0),
+      )
+      .toBe(true);
   }
 
   for (const width of [320, 390, 1440]) {
