@@ -54,10 +54,6 @@
   color: var(--muted);
   margin-top: 3px;
 }
-.profile > span:last-child {
-  color: var(--teal);
-  font-weight: 800;
-}
 .personIcon {
   display: grid;
   place-items: center;
