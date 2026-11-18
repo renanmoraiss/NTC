@@ -615,6 +615,11 @@
     "bytes": 9458
   },
   {
+    "filename": "web/public/images/team/current/giovanni-rodrigues-pereira.webp",
+    "sha256": "0fa56fe58992e6d679fa066651402a960ab35dab7156957a983420c2315af716",
+    "bytes": 11278
+  },
+  {
     "filename": "web/public/images/team/current/gustavo-henrique-maia-dos-santos.webp",
     "gitSha": "2509d162cb43f31feb5054a6a2c2d53618d226b8",
     "bytes": 15138
@@ -628,6 +633,11 @@
     "filename": "web/public/images/team/current/kleber-roberto-da-silva-santos.webp",
     "gitSha": "681d939a633429f5fc96cf904b6d12a4f142fa3f",
     "bytes": 2712
+  },
+  {
+    "filename": "web/public/images/team/current/luis-gustavo-da-palma-fernandes.webp",
+    "sha256": "2126db0744846beff2dc961616af2c5b57f7de3f9cfbb499cb3abdba4965ae69",
+    "bytes": 8360
   },
   {
     "filename": "web/public/images/team/current/renan-de-souza-stockler-morais.webp",

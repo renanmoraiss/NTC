@@ -33,17 +33,13 @@ describe('cadastro institucional da equipe atual', () => {
     expect(new Set(currentTeam.map((member) => member.slug)).size).toBe(11);
     expect(
       new Set(currentTeam.flatMap((member) => (member.photo ? [member.photo] : []))).size,
-    ).toBe(9);
-    expect(currentTeam.filter((member) => member.photo === null)).toHaveLength(2);
+    ).toBe(11);
+    expect(currentTeam.filter((member) => member.photo === null)).toHaveLength(0);
 
     for (const member of currentTeam) {
       expect(member.slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-      if (!member.photo) {
-        expect(['luis-gustavo-da-palma-fernandes', 'giovanni-rodrigues-pereira']).toContain(
-          member.slug,
-        );
-        continue;
-      }
+      expect(member.photo).not.toBeNull();
+      if (!member.photo) continue;
       expect(member.photo).toBe(`/images/team/current/${member.slug}.webp`);
       const asset = new URL(`../../public${member.photo}`, import.meta.url);
       expect(existsSync(asset), member.name).toBe(true);
@@ -61,7 +57,7 @@ describe('cadastro institucional da equipe atual', () => {
       name: 'Luis Gustavo Da Palma Fernandes',
       email: 'luis.gdpf337@gmail.com',
       linkedin: 'https://www.linkedin.com/in/luis-gustavo-fernandes-291979380/',
-      photo: null,
+      photo: '/images/team/current/luis-gustavo-da-palma-fernandes.webp',
     });
     expect(luis?.lattes).toBeUndefined();
     expect(giovanni).toMatchObject({
@@ -69,7 +65,7 @@ describe('cadastro institucional da equipe atual', () => {
       email: 'giovanni.proxy@gmail.com',
       linkedin: 'https://www.linkedin.com/in/giovanni-rodrigues-pereira-19511551/',
       lattes: 'https://lattes.cnpq.br/4286213522867808',
-      photo: null,
+      photo: '/images/team/current/giovanni-rodrigues-pereira.webp',
     });
   });
 
