@@ -376,11 +376,12 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
         ) : projects ? (
           <div className={styles.projectsContent}>
             <p className={styles.sectionLead}>
-              Projetos e parcerias registrados no acervo histórico do NTC. Os vínculos e as
-              atividades descritos correspondem aos respectivos períodos, não necessariamente à
-              atuação atual.
+              De aplicações em petróleo e gás a soluções para a aeronáutica, os projetos
+              apresentados mostram como a pesquisa em materiais compósitos se relaciona com desafios
+              de diferentes áreas da engenharia. O trabalho do NTC envolve desenvolvimento e
+              avaliação de materiais, processos e componentes.
             </p>
-            <section aria-label="Projetos históricos do NTC">
+            <section aria-label="Áreas de aplicação dos projetos do NTC">
               <div className={styles.projectsGrid}>
                 {projects.entries.map((entry, index) => (
                   <article className={styles.projectCard} key={index}>
@@ -390,7 +391,7 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
               </div>
             </section>
             {projects.supporting.length > 0 && (
-              <section className={styles.supportingSection} aria-label="Apoio técnico histórico">
+              <section className={styles.supportingSection} aria-label="Apoio Técnico">
                 {projects.supporting.map((node, i) => renderNode(node, `support-${i}`))}
               </section>
             )}
