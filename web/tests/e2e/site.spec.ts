@@ -788,6 +788,9 @@ test('fotos, ordem e perfis individuais da equipe atual estão consistentes', as
     const cardPhoto = card.getByRole('img', { name: `Foto de ${member.name}` });
     await expect(cardPhoto).toBeVisible();
     await expect(cardPhoto).toHaveAttribute('src', new RegExp(`${member.slug}\\.webp`));
+    await expect(cardPhoto).toHaveCSS('object-fit', 'cover');
+    await expect(cardPhoto).not.toHaveCSS('transform', 'none');
+    await expect(cardPhoto.locator('..')).toHaveCSS('overflow', 'hidden');
     await expect(card.getByRole('link', { name: 'Ver perfil' })).toHaveAttribute(
       'href',
       `/equipe/${member.slug}/`,
