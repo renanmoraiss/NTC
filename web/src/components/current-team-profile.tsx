@@ -1,6 +1,6 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import ContactIcon from './contact-icon';
+import TeamPortrait from './team-portrait';
 import type { CurrentTeamMember } from '@/lib/current-team';
 import { teamRecords } from '@/lib/records';
 import styles from './current-team-profile.module.css';
@@ -22,17 +22,7 @@ export default function CurrentTeamProfile({ member }: { member: CurrentTeamMemb
       </header>
       <div className="container content-section">
         <article className={styles.profileCard}>
-          <div className={styles.portraitFrame}>
-            <Image
-              src={member.photo}
-              alt={`Foto de ${member.name}`}
-              width={176}
-              height={176}
-              sizes="(max-width: 600px) 112px, 176px"
-              className={styles.portrait}
-              priority
-            />
-          </div>
+          <TeamPortrait member={member} variant="profile" priority />
           <div className={styles.profileContent}>
             <span className="eyebrow">Perfil institucional</span>
             <h2>{member.name}</h2>
