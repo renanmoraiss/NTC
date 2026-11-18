@@ -7,9 +7,6 @@ test-results
 artifacts
 .local
 .codex
-docs/inventory/evidence
-docs/inventory/*.json
-docs/inventory/local-content
-web/src/data/local-content.json
+web/tests/fixtures/*.json
 web/public
 web/next-env.d.ts

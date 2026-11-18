@@ -15,7 +15,6 @@ function collect(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const filename = join(directory, entry.name);
     if (entry.isDirectory()) {
-      // Snapshots de migração e chaves originais são registros históricos, não integrações.
       if (entry.name !== 'data') collect(filename);
     } else if (/\.(?:tsx?|jsx?|css|mjs)$/.test(entry.name)) {
       files.push(filename);

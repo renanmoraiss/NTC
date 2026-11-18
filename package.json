@@ -20,13 +20,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:secrets": "node scripts/check-secrets.mjs",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run check:secrets && npm run check:coverage && npm run check:migration && npm run check:decoupling && npm run test:audit-policy && npm run test:workflow-security",
-    "check:decoupling": "node scripts/check-wordpress-decoupling.mjs",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run check:secrets && npm run check:coverage && npm run check:content && npm run check:independence && npm run test:audit-policy && npm run test:workflow-security",
     "check:coverage": "node scripts/check-coverage-2026.mjs",
-    "check:migration": "node scripts/check-migration.mjs",
     "test:audit-policy": "node --test scripts/security/picomatch-risk-policy.test.mjs",
     "test:workflow-security": "node --test scripts/security/github-actions-guard.test.mjs && node scripts/security/github-actions-guard.mjs",
-    "audit:policy": "node scripts/audit-dependencies.mjs"
+    "audit:policy": "node scripts/audit-dependencies.mjs",
+    "check:content": "node scripts/check-migration.mjs",
+    "check:independence": "node scripts/check-site-independence.mjs"
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {

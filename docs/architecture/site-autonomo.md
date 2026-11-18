@@ -1,11 +1,24 @@
-# Site institucional autônomo — NTC
+# Aplicação institucional autônoma do NTC
 
-A aplicação de produção é Next.js/React, com dados editoriais próprios no repositório e mídias servidas localmente em `web/public/images`. Nenhuma página depende de consulta, execução, plugin, API ou servidor do CMS anterior.
+## Fonte da aplicação
 
-**Publicação:** a independência de código não comprova a migração da hospedagem. Antes de publicar, aprovar direitos de uso de textos, imagens e marcas, revisar DNS, redirecionamentos, cache, headers, indexação e resultados de testes em navegador. Não alterar `main` nem fazer deploy sem autorização.
+O novo site usa Next.js, React e TypeScript. O catálogo editorial em `web/src/data/site-content.json` contém 14 páginas e 18 matérias. As imagens são servidas de `web/public/images/`, a navegação é implementada no próprio projeto e nenhum comando de execução depende do CMS ou da infraestrutura do site anterior.
 
-**Conteúdo:** `web/src/data/site-content.json` é a fonte editorial única. Links acadêmicos externos são referências clicáveis e não carregamento de recursos. Formulários geram rascunhos `mailto:`; sem backend de envio.
+O registro de 83 caminhos e as somas SHA-256 das mídias ficam em `web/tests/fixtures/`, sem endereços do servidor anterior. Contatos utilizam rascunhos `mailto:`, sem envio nem armazenamento no servidor. Links para currículos e instituições são destinos opcionais, acionados pelo usuário, não requisições para renderizar o site.
 
-**Segurança de regressão:** `npm run check:decoupling` e testes E2E verificam dados, arquivos, recursos remotos e HTML. Utilitários de captura externa foram retirados do checkout ativo. Documentos antigos, quando preservados como histórico, não são código de produção nem autorizam novas capturas.
+## Invariantes de execução
 
-**Direitos:** cópia local não equivale a cessão de direitos. O aceite institucional das fotos e textos deve ser registrado antes da publicação oficial.
+- Nunca buscar conteúdo, HTML, CSS, JavaScript, imagem, font, formulário ou JSON de um site antigo.
+- Nenhum `fetch`, serviço externo, iframe, tag de script ou mídia remota é necessário para abrir uma página.
+- Não reintroduzir ferramentas de coleta de páginas de outros sites.
+- `npm run check:independence` verifica origem local, ausência de dependências do CMS e arquivos de imagem.
+- `npm run check:content` verifica estrutura, conteúdos e imagens locais.
+- Testes Playwright abortam requisições de outra origem e cobrem os 83 caminhos registrados no próprio projeto.
+
+## Publicação e direitos
+
+O PR é de desenvolvimento. Nem o DNS, a hospedagem nem o site já publicado são alterados aqui. Antes do lançamento oficial devem ser revisados DNS, proxy, cache/CDN, HTTPS, headers, indexação, redirecionamentos, conteúdo, formulários e plano de reversão. O `noindex` de homologação só deve ser retirado na publicação aprovada.
+
+**Hospedar uma imagem ou texto no repositório novo não transfere direitos autorais.** O NTC deve comprovar autorização/licença de textos, fotos, marcas e logomarcas usados. Não remover evidências de titularidade de terceiros nem afirmar posse legal sem documento.
+
+Registros históricos anteriores continuam recuperáveis no histórico Git; não são consumidos no checkout atual, nem pelo build, nem pelos testes. Não reescrever a história Git sem decisão separada e consciente.
