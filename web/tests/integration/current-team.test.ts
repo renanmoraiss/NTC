@@ -5,12 +5,13 @@ import { teamRecords } from '@/lib/records';
 import { formerTeam, formerTeamGroups, formerTeamSummaries } from '@/lib/team-history';
 
 describe('cadastro institucional da equipe atual', () => {
-  it('preserva as nove pessoas autorizadas sem duplicidade', () => {
-    expect(currentTeam).toHaveLength(9);
-    expect(new Set(currentTeam.map((member) => member.name)).size).toBe(9);
-    expect(new Set(currentTeam.map((member) => member.email)).size).toBe(9);
-    expect(currentTeam.filter((member) => member.linkedin)).toHaveLength(6);
-    expect(currentTeam.every((member) => member.lattes)).toBe(true);
+  it('preserva as onze pessoas autorizadas sem duplicidade', () => {
+    expect(currentTeam).toHaveLength(11);
+    expect(new Set(currentTeam.map((member) => member.name)).size).toBe(11);
+    expect(new Set(currentTeam.map((member) => member.email)).size).toBe(11);
+    expect(currentTeam.filter((member) => member.linkedin)).toHaveLength(8);
+    expect(currentTeam.filter((member) => member.lattes)).toHaveLength(10);
+    expect(currentTeam.find((member) => member.slug === 'luis-gustavo-da-palma-fernandes')?.lattes).toBeUndefined();
   });
 
   it('mantém as fotos corretas e a ordem institucional solicitada', () => {
@@ -24,12 +25,19 @@ describe('cadastro institucional da equipe atual', () => {
       'Felipe Eduardo Ribeiro Silva',
       'Renan de Souza Stockler Morais',
       'José Claudio Isaias',
+      'Luis Gustavo Da Palma Fernandes',
+      'Giovanni Rodrigues Pereira',
     ]);
-    expect(new Set(currentTeam.map((member) => member.slug)).size).toBe(9);
-    expect(new Set(currentTeam.map((member) => member.photo)).size).toBe(9);
+    expect(new Set(currentTeam.map((member) => member.slug)).size).toBe(11);
+    expect(new Set(currentTeam.flatMap((member) => (member.photo ? [member.photo] : []))).size).toBe(9);
+    expect(currentTeam.filter((member) => member.photo === null)).toHaveLength(2);
 
     for (const member of currentTeam) {
       expect(member.slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      if (!member.photo) {
+        expect(['luis-gustavo-da-palma-fernandes', 'giovanni-rodrigues-pereira']).toContain(member.slug);
+        continue;
+      }
       expect(member.photo).toBe(`/images/team/current/${member.slug}.webp`);
       const asset = new URL(`../../public${member.photo}`, import.meta.url);
       expect(existsSync(asset), member.name).toBe(true);
@@ -38,6 +46,25 @@ describe('cadastro institucional da equipe atual', () => {
       expect(bytes.toString('ascii', 0, 4), member.name).toBe('RIFF');
       expect(bytes.toString('ascii', 8, 12), member.name).toBe('WEBP');
     }
+  });
+
+  it('mantém exatamente os contatos fornecidos para Luis e Giovanni', () => {
+    const luis = currentTeam.find((member) => member.slug === 'luis-gustavo-da-palma-fernandes');
+    const giovanni = currentTeam.find((member) => member.slug === 'giovanni-rodrigues-pereira');
+    expect(luis).toMatchObject({
+      name: 'Luis Gustavo Da Palma Fernandes',
+      email: 'luis.gdpf337@gmail.com',
+      linkedin: 'https://www.linkedin.com/in/luis-gustavo-fernandes-291979380/',
+      photo: null,
+    });
+    expect(luis?.lattes).toBeUndefined();
+    expect(giovanni).toMatchObject({
+      name: 'Giovanni Rodrigues Pereira',
+      email: 'giovanni.proxy@gmail.com',
+      linkedin: 'https://www.linkedin.com/in/giovanni-rodrigues-pereira-19511551/',
+      lattes: 'https://lattes.cnpq.br/4286213522867808',
+      photo: null,
+    });
   });
 
   it('mantém foco dos retratos sem bordas vazias', () => {
@@ -61,11 +88,13 @@ describe('cadastro institucional da equipe atual', () => {
       expect(member.name.trim()).toBe(member.name);
       expect(member.email).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
       expect(member.email).not.toMatch(/[\r\n]/);
-      const lattes = new URL(member.lattes);
-      expect(lattes.protocol).toBe('https:');
-      expect(lattes.hostname).toBe('lattes.cnpq.br');
-      expect(lattes.pathname).toMatch(/^\/\d{16}$/);
-      expect(lattes.search).toBe('');
+      if (member.lattes) {
+        const lattes = new URL(member.lattes);
+        expect(lattes.protocol).toBe('https:');
+        expect(lattes.hostname).toBe('lattes.cnpq.br');
+        expect(lattes.pathname).toMatch(/^\/\d{16}$/);
+        expect(lattes.search).toBe('');
+      }
       if (!member.linkedin) continue;
       const linkedin = new URL(member.linkedin);
       expect(linkedin.protocol).toBe('https:');
