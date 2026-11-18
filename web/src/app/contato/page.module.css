@@ -31,3 +31,23 @@
     padding: 24px;
   }
 }
+
+.grid > div:first-child,
+.formNotice {
+  min-width: 0;
+  padding: clamp(24px, 3vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 9px 28px #0b1c2c09;
+}
+.grid > div:first-child {
+  border-top: 3px solid var(--teal);
+}
+.formNotice {
+  border-top: 3px solid #9abfc5;
+  background: #f4f8f9;
+}
+.grid {
+  gap: clamp(20px, 4vw, 48px);
+}
