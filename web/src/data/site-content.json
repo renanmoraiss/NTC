@@ -31226,49 +31226,7 @@
           ]
         }
       ],
-      "forms": [
-        {
-          "id": "commentform",
-          "kind": "comments",
-          "fields": [
-            {
-              "name": "comment",
-              "type": "textarea",
-              "label": "Comentário",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "author",
-              "type": "text",
-              "label": "Nome *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "email",
-              "type": "text",
-              "label": "E-mail *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "url",
-              "type": "text",
-              "label": "Website",
-              "required": false,
-              "options": []
-            },
-            {
-              "name": "wp-comment-cookies-consent",
-              "type": "checkbox",
-              "label": "Save my name, email, and website in this browser for the next time I comment.",
-              "required": false,
-              "options": []
-            }
-          ]
-        }
-      ],
+      "forms": [],
       "categorySlugs": [
         "compositos",
         "eventos",
@@ -31334,49 +31292,7 @@
           ]
         }
       ],
-      "forms": [
-        {
-          "id": "commentform",
-          "kind": "comments",
-          "fields": [
-            {
-              "name": "comment",
-              "type": "textarea",
-              "label": "Comentário",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "author",
-              "type": "text",
-              "label": "Nome *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "email",
-              "type": "text",
-              "label": "E-mail *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "url",
-              "type": "text",
-              "label": "Website",
-              "required": false,
-              "options": []
-            },
-            {
-              "name": "wp-comment-cookies-consent",
-              "type": "checkbox",
-              "label": "Save my name, email, and website in this browser for the next time I comment.",
-              "required": false,
-              "options": []
-            }
-          ]
-        }
-      ],
+      "forms": [],
       "categorySlugs": [
         "compositos",
         "ultimas-noticias"
@@ -31560,49 +31476,7 @@
           ]
         }
       ],
-      "forms": [
-        {
-          "id": "commentform",
-          "kind": "comments",
-          "fields": [
-            {
-              "name": "comment",
-              "type": "textarea",
-              "label": "Comentário",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "author",
-              "type": "text",
-              "label": "Nome *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "email",
-              "type": "text",
-              "label": "E-mail *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "url",
-              "type": "text",
-              "label": "Website",
-              "required": false,
-              "options": []
-            },
-            {
-              "name": "wp-comment-cookies-consent",
-              "type": "checkbox",
-              "label": "Save my name, email, and website in this browser for the next time I comment.",
-              "required": false,
-              "options": []
-            }
-          ]
-        }
-      ],
+      "forms": [],
       "categorySlugs": [
         "compositos",
         "ultimas-noticias"
@@ -31778,49 +31652,7 @@
           ]
         }
       ],
-      "forms": [
-        {
-          "id": "commentform",
-          "kind": "comments",
-          "fields": [
-            {
-              "name": "comment",
-              "type": "textarea",
-              "label": "Comentário",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "author",
-              "type": "text",
-              "label": "Nome *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "email",
-              "type": "text",
-              "label": "E-mail *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "url",
-              "type": "text",
-              "label": "Website",
-              "required": false,
-              "options": []
-            },
-            {
-              "name": "wp-comment-cookies-consent",
-              "type": "checkbox",
-              "label": "Save my name, email, and website in this browser for the next time I comment.",
-              "required": false,
-              "options": []
-            }
-          ]
-        }
-      ],
+      "forms": [],
       "categorySlugs": [
         "compositos",
         "ultimas-noticias"
@@ -31965,49 +31797,7 @@
           ]
         }
       ],
-      "forms": [
-        {
-          "id": "commentform",
-          "kind": "comments",
-          "fields": [
-            {
-              "name": "comment",
-              "type": "textarea",
-              "label": "Comentário",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "author",
-              "type": "text",
-              "label": "Nome *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "email",
-              "type": "text",
-              "label": "E-mail *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "url",
-              "type": "text",
-              "label": "Website",
-              "required": false,
-              "options": []
-            },
-            {
-              "name": "wp-comment-cookies-consent",
-              "type": "checkbox",
-              "label": "Save my name, email, and website in this browser for the next time I comment.",
-              "required": false,
-              "options": []
-            }
-          ]
-        }
-      ],
+      "forms": [],
       "categorySlugs": [
         "compositos"
       ]
@@ -32070,49 +31860,7 @@
           ]
         }
       ],
-      "forms": [
-        {
-          "id": "commentform",
-          "kind": "comments",
-          "fields": [
-            {
-              "name": "comment",
-              "type": "textarea",
-              "label": "Comentário",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "author",
-              "type": "text",
-              "label": "Nome *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "email",
-              "type": "text",
-              "label": "E-mail *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "url",
-              "type": "text",
-              "label": "Website",
-              "required": false,
-              "options": []
-            },
-            {
-              "name": "wp-comment-cookies-consent",
-              "type": "checkbox",
-              "label": "Save my name, email, and website in this browser for the next time I comment.",
-              "required": false,
-              "options": []
-            }
-          ]
-        }
-      ],
+      "forms": [],
       "categorySlugs": [
         "compositos"
       ]
@@ -32252,49 +32000,7 @@
           ]
         }
       ],
-      "forms": [
-        {
-          "id": "commentform",
-          "kind": "comments",
-          "fields": [
-            {
-              "name": "comment",
-              "type": "textarea",
-              "label": "Comentário",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "author",
-              "type": "text",
-              "label": "Nome *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "email",
-              "type": "text",
-              "label": "E-mail *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "url",
-              "type": "text",
-              "label": "Website",
-              "required": false,
-              "options": []
-            },
-            {
-              "name": "wp-comment-cookies-consent",
-              "type": "checkbox",
-              "label": "Save my name, email, and website in this browser for the next time I comment.",
-              "required": false,
-              "options": []
-            }
-          ]
-        }
-      ],
+      "forms": [],
       "categorySlugs": [
         "compositos"
       ]
@@ -32435,49 +32141,7 @@
           ]
         }
       ],
-      "forms": [
-        {
-          "id": "commentform",
-          "kind": "comments",
-          "fields": [
-            {
-              "name": "comment",
-              "type": "textarea",
-              "label": "Comentário",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "author",
-              "type": "text",
-              "label": "Nome *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "email",
-              "type": "text",
-              "label": "E-mail *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "url",
-              "type": "text",
-              "label": "Website",
-              "required": false,
-              "options": []
-            },
-            {
-              "name": "wp-comment-cookies-consent",
-              "type": "checkbox",
-              "label": "Save my name, email, and website in this browser for the next time I comment.",
-              "required": false,
-              "options": []
-            }
-          ]
-        }
-      ],
+      "forms": [],
       "categorySlugs": [
         "compositos"
       ]
@@ -32541,49 +32205,7 @@
           ]
         }
       ],
-      "forms": [
-        {
-          "id": "commentform",
-          "kind": "comments",
-          "fields": [
-            {
-              "name": "comment",
-              "type": "textarea",
-              "label": "Comentário",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "author",
-              "type": "text",
-              "label": "Nome *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "email",
-              "type": "text",
-              "label": "E-mail *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "url",
-              "type": "text",
-              "label": "Website",
-              "required": false,
-              "options": []
-            },
-            {
-              "name": "wp-comment-cookies-consent",
-              "type": "checkbox",
-              "label": "Save my name, email, and website in this browser for the next time I comment.",
-              "required": false,
-              "options": []
-            }
-          ]
-        }
-      ],
+      "forms": [],
       "categorySlugs": [
         "eventos"
       ]
@@ -32647,49 +32269,7 @@
           ]
         }
       ],
-      "forms": [
-        {
-          "id": "commentform",
-          "kind": "comments",
-          "fields": [
-            {
-              "name": "comment",
-              "type": "textarea",
-              "label": "Comentário",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "author",
-              "type": "text",
-              "label": "Nome *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "email",
-              "type": "text",
-              "label": "E-mail *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "url",
-              "type": "text",
-              "label": "Website",
-              "required": false,
-              "options": []
-            },
-            {
-              "name": "wp-comment-cookies-consent",
-              "type": "checkbox",
-              "label": "Save my name, email, and website in this browser for the next time I comment.",
-              "required": false,
-              "options": []
-            }
-          ]
-        }
-      ],
+      "forms": [],
       "categorySlugs": [
         "eventos"
       ]
@@ -32753,49 +32333,7 @@
           ]
         }
       ],
-      "forms": [
-        {
-          "id": "commentform",
-          "kind": "comments",
-          "fields": [
-            {
-              "name": "comment",
-              "type": "textarea",
-              "label": "Comentário",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "author",
-              "type": "text",
-              "label": "Nome *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "email",
-              "type": "text",
-              "label": "E-mail *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "url",
-              "type": "text",
-              "label": "Website",
-              "required": false,
-              "options": []
-            },
-            {
-              "name": "wp-comment-cookies-consent",
-              "type": "checkbox",
-              "label": "Save my name, email, and website in this browser for the next time I comment.",
-              "required": false,
-              "options": []
-            }
-          ]
-        }
-      ],
+      "forms": [],
       "categorySlugs": [
         "eventos"
       ]
@@ -32935,49 +32473,7 @@
           ]
         }
       ],
-      "forms": [
-        {
-          "id": "commentform",
-          "kind": "comments",
-          "fields": [
-            {
-              "name": "comment",
-              "type": "textarea",
-              "label": "Comentário",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "author",
-              "type": "text",
-              "label": "Nome *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "email",
-              "type": "text",
-              "label": "E-mail *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "url",
-              "type": "text",
-              "label": "Website",
-              "required": false,
-              "options": []
-            },
-            {
-              "name": "wp-comment-cookies-consent",
-              "type": "checkbox",
-              "label": "Save my name, email, and website in this browser for the next time I comment.",
-              "required": false,
-              "options": []
-            }
-          ]
-        }
-      ],
+      "forms": [],
       "categorySlugs": [
         "compositos"
       ]
@@ -33118,49 +32614,7 @@
           ]
         }
       ],
-      "forms": [
-        {
-          "id": "commentform",
-          "kind": "comments",
-          "fields": [
-            {
-              "name": "comment",
-              "type": "textarea",
-              "label": "Comentário",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "author",
-              "type": "text",
-              "label": "Nome *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "email",
-              "type": "text",
-              "label": "E-mail *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "url",
-              "type": "text",
-              "label": "Website",
-              "required": false,
-              "options": []
-            },
-            {
-              "name": "wp-comment-cookies-consent",
-              "type": "checkbox",
-              "label": "Save my name, email, and website in this browser for the next time I comment.",
-              "required": false,
-              "options": []
-            }
-          ]
-        }
-      ],
+      "forms": [],
       "categorySlugs": [
         "compositos"
       ]
@@ -33301,49 +32755,7 @@
           ]
         }
       ],
-      "forms": [
-        {
-          "id": "commentform",
-          "kind": "comments",
-          "fields": [
-            {
-              "name": "comment",
-              "type": "textarea",
-              "label": "Comentário",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "author",
-              "type": "text",
-              "label": "Nome *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "email",
-              "type": "text",
-              "label": "E-mail *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "url",
-              "type": "text",
-              "label": "Website",
-              "required": false,
-              "options": []
-            },
-            {
-              "name": "wp-comment-cookies-consent",
-              "type": "checkbox",
-              "label": "Save my name, email, and website in this browser for the next time I comment.",
-              "required": false,
-              "options": []
-            }
-          ]
-        }
-      ],
+      "forms": [],
       "categorySlugs": [
         "compositos"
       ]
@@ -33484,49 +32896,7 @@
           ]
         }
       ],
-      "forms": [
-        {
-          "id": "commentform",
-          "kind": "comments",
-          "fields": [
-            {
-              "name": "comment",
-              "type": "textarea",
-              "label": "Comentário",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "author",
-              "type": "text",
-              "label": "Nome *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "email",
-              "type": "text",
-              "label": "E-mail *",
-              "required": true,
-              "options": []
-            },
-            {
-              "name": "url",
-              "type": "text",
-              "label": "Website",
-              "required": false,
-              "options": []
-            },
-            {
-              "name": "wp-comment-cookies-consent",
-              "type": "checkbox",
-              "label": "Save my name, email, and website in this browser for the next time I comment.",
-              "required": false,
-              "options": []
-            }
-          ]
-        }
-      ],
+      "forms": [],
       "categorySlugs": [
         "compositos"
       ]
