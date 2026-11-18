@@ -27,8 +27,6 @@ export default function TeamPortrait({
   priority?: boolean;
 }) {
   const { x, y, zoom } = member.portrait;
-  const parts = member.name.trim().split(/\s+/);
-  const initials = `${parts[0][0]}${parts.at(-1)?.[0] ?? ''}`.toLocaleUpperCase('pt-BR');
   const displayZoom = variant === 'coordinator' ? Math.min(1.4, zoom) : zoom;
   const cropStyle = {
     '--photo-x': `${x}%`,
@@ -38,29 +36,19 @@ export default function TeamPortrait({
 
   return (
     <div className={`${styles.frame} ${styles[variant]}`} style={cropStyle}>
-      {member.photo ? (
-        <Image
-          className={styles.image}
-          src={member.photo}
-          alt={
-            variant === 'coordinator'
-              ? `Retrato institucional do Prof. Dr. ${member.name}`
-              : `Foto de ${member.name}`
-          }
-          width={dimensions[variant]}
-          height={dimensions[variant]}
-          sizes={imageSizes[variant]}
-          priority={priority}
-        />
-      ) : (
-        <span
-          className={styles.placeholder}
-          role="img"
-          aria-label={`Avatar com iniciais de ${member.name}`}
-        >
-          {initials}
-        </span>
-      )}
+      <Image
+        className={styles.image}
+        src={member.photo}
+        alt={
+          variant === 'coordinator'
+            ? `Retrato institucional do Prof. Dr. ${member.name}`
+            : `Foto de ${member.name}`
+        }
+        width={dimensions[variant]}
+        height={dimensions[variant]}
+        sizes={imageSizes[variant]}
+        priority={priority}
+      />
     </div>
   );
 }

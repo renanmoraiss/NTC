@@ -860,48 +860,36 @@ test('fotos, ordem e perfis individuais da equipe atual estão consistentes', as
 
   for (const member of currentTeam) {
     const card = current.locator('article').filter({ hasText: member.name });
-    if (member.photo) {
-      const cardPhoto = card.getByRole('img', { name: `Foto de ${member.name}` });
-      await expect(cardPhoto).toBeVisible();
-      await expect(cardPhoto).toHaveAttribute('src', new RegExp(`${member.slug}\\.webp`));
-      await expect(cardPhoto).toHaveCSS('object-fit', 'cover');
-      await expect(cardPhoto).not.toHaveCSS('transform', 'none');
-      await expect(cardPhoto.locator('..')).toHaveCSS('overflow', 'hidden');
-      const imageResponse = await request.get(member.photo);
-      expect(imageResponse.status(), member.slug).toBe(200);
-      expect(imageResponse.headers()['content-type'], member.slug).toContain('image/webp');
-    } else {
-      await expect(
-        card.getByRole('img', { name: `Avatar com iniciais de ${member.name}` }),
-      ).toBeVisible();
-      await expect(card.locator('img')).toHaveCount(0);
-    }
+    const cardPhoto = card.getByRole('img', { name: `Foto de ${member.name}` });
+    await expect(cardPhoto).toBeVisible();
+    await expect(cardPhoto).toHaveAttribute('src', new RegExp(`${member.slug}\\.webp`));
+    await expect(cardPhoto).toHaveCSS('object-fit', 'cover');
+    await expect(cardPhoto).not.toHaveCSS('transform', 'none');
+    await expect(cardPhoto.locator('..')).toHaveCSS('overflow', 'hidden');
     await expect(card.getByRole('link', { name: 'Ver perfil' })).toHaveAttribute(
       'href',
       `/equipe/${member.slug}/`,
     );
 
+    const imageResponse = await request.get(member.photo);
+    expect(imageResponse.status(), member.slug).toBe(200);
+    expect(imageResponse.headers()['content-type'], member.slug).toContain('image/webp');
+
     const response = await request.get(`/equipe/${member.slug}/`);
     expect(response.status(), member.slug).toBe(200);
     const $ = load(await response.text());
     expect($('main h1').text().trim(), member.slug).toBe(member.name);
-    const profileCard = $('article[class*="profileCard"]');
-    const portrait = profileCard.find('img');
-    if (member.photo) {
-      expect(portrait.length, member.slug).toBe(1);
-      expect(portrait.attr('alt'), member.slug).toBe(`Foto de ${member.name}`);
-      expect(portrait.attr('src'), member.slug).toContain(`${member.slug}.webp`);
-    } else {
-      expect(portrait.length, member.slug).toBe(0);
-      expect(profileCard.find('[role="img"]').attr('aria-label'), member.slug).toBe(
-        `Avatar com iniciais de ${member.name}`,
-      );
-    }
+    const portrait = $('article[class*="profileCard"] img');
+    expect(portrait.length, member.slug).toBe(1);
+    expect(portrait.attr('alt'), member.slug).toBe(`Foto de ${member.name}`);
+    expect(portrait.attr('src'), member.slug).toContain(`${member.slug}.webp`);
     expect($(`a[href="mailto:${member.email}"]`).length, member.slug).toBeGreaterThan(0);
     if (member.lattes) {
       expect($(`a[href="${member.lattes}"]`).length, member.slug).toBeGreaterThan(0);
     } else {
-      expect(profileCard.find('a[aria-label^="Currículo Lattes de"]').length).toBe(0);
+      expect($('article[class*="profileCard"] a[aria-label^="Currículo Lattes de"]').length).toBe(
+        0,
+      );
     }
     if (member.linkedin) {
       expect($(`a[href="${member.linkedin}"]`).length, member.slug).toBeGreaterThan(0);
@@ -992,9 +980,6 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   await expect(former).not.toContainText('Diego Morais Junqueira');
   await expect(current.locator('a[href^="/equipe/"]')).toHaveCount(11);
   await expect(current.locator('img[alt^="Foto de "]')).toHaveCount(11);
-  await expect(
-    current.locator('[role="img"][aria-label^="Avatar com iniciais de "]'),
-  ).toHaveCount(0);
   await expect(current.locator('a[href="/equipe/diego-morais-junqueira/"]')).toHaveCount(1);
 
   const linkedin = current.getByRole('link', {

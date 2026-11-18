@@ -6,7 +6,7 @@
 export type CurrentTeamMember = Readonly<{
   name: string;
   slug: string;
-  photo: string | null;
+  photo: string;
   /** Foco e aproximação do rosto para recortes quadrados; a foto não é editada. */
   portrait: Readonly<{ x: number; y: number; zoom: number }>;
   email: string;
