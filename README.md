@@ -61,7 +61,7 @@ Até existir correção oficial para `picomatch`, a auditoria completa padrão (
 
 O E2E inicia e encerra seu próprio servidor em http://127.0.0.1:3100 a partir do build. Essa porta deve estar livre. Relatório em `web/playwright-report/index.html`; capturas em `artifacts/`. Não são baselines visuais aprovadas. Para visualizar o build manualmente, use `npm.cmd run start` e abra http://127.0.0.1:3000.
 
-`npm.cmd run format` aplica a formatação. `npm.cmd run audit:public` refaz apenas consultas GET públicas do NTC e atualiza evidências e imagens; revise os diffs. Não é necessário acesso à internet para navegar na aplicação local já instalada; links oficiais precisam de conexão.
+`npm.cmd run format` aplica a formatação. `npm.cmd run check:decoupling` verifica estaticamente que o frontend não carrega recursos nem consulta APIs do WordPress. Não é necessário acesso à internet para navegar na aplicação local já instalada; links externos de instituições e currículos precisam de conexão.
 
 ## Estrutura
 
@@ -78,7 +78,7 @@ web/src/styles/      tokens e estilos globais
 web/tests/     unitários, integração de preservação e E2E
 ```
 
-O frontend não consulta o WordPress em runtime. Dados locais são uma captura controlada, não um substituto editorial do CMS. `npm.cmd run capture:content` atualiza conteúdo e imagens por GET público; revise os diffs e as evidências antes de aceitar uma nova captura. O renderer usa elementos React permitidos, sem executar HTML, scripts ou estilos do WordPress. A CSP usa nonce por resposta e renderização dinâmica; a aplicação está temporariamente configurada como não indexável. Existe formulário de contato local que prepara um e-mail no dispositivo do visitante, mas **não** envia dados para um servidor; não há analytics ou cookies de rastreamento.
+O frontend não consulta o WordPress em runtime. O conteúdo e as imagens estão versionados localmente. Os arquivos de inventário, URLs antigas e scripts de captura são **evidências históricas da migração**, não integrações do site. As ações `audit:public` e `capture:content` foram retiradas dos atalhos npm para prevenir recapturas acidentais; os scripts legados exigem opt-in explícito (`NTC_ALLOW_LEGACY_CAPTURE=yes`) e autorização antes de qualquer uso. O renderer usa elementos React permitidos, sem executar HTML, scripts ou estilos do WordPress. A CSP usa nonce por resposta e renderização dinâmica; a aplicação está temporariamente configurada como não indexável. Existe formulário de contato local que prepara um e-mail no dispositivo do visitante, mas **não** envia dados para um servidor; não há analytics ou cookies de rastreamento. A auditoria de desacoplamento está em [`docs/security/desacoplamento-wordpress-2026-11-18.md`](docs/security/desacoplamento-wordpress-2026-11-18.md).
 
 LinkedIn foi confirmado pelo responsável pelo projeto. Em 13/11/2026, o responsável informou que Instagram e WhatsApp ainda não existem e pediu manter os controles visíveis: eles abrem um aviso de indisponibilidade, sem link fictício. O telefone fixo não é presumido como WhatsApp. A configuração está em `web/src/lib/contact-links.ts` e `web/src/lib/institutional-content.ts`.
 
