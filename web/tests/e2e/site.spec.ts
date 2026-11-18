@@ -436,8 +436,11 @@ test('menu mobile abre sem JavaScript e permite navegar pela Home', async ({
     await expect(page).toHaveURL(/\/quem-somos\/$/);
     await expect(page.getByRole('heading', { name: 'Quem Somos', exact: true })).toBeVisible();
 
+    await page.setViewportSize({ width: 320, height: 740 });
     const newDetails = page.locator('#mobile-navigation-details');
+    await expect(newDetails.locator(':scope > summary')).toBeVisible();
     await newDetails.locator(':scope > summary').click();
+    await expect(newDetails).toHaveAttribute('open', '');
     const services = newDetails.locator('details[data-group="services"]');
     await services.locator('summary').click();
     await expect(
