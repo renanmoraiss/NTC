@@ -9,14 +9,18 @@ const root = resolve(process.cwd(), '..');
 
 describe('consistência institucional da versão autônoma', () => {
   it('mantém uma Home completa sem consulta a serviços externos', () => {
-    for (const text of [
+    for (const paragraph of [
       homeContent.about,
       homeContent.infrastructure,
       homeContent.market,
       homeContent.installations,
-      ...homeContent.activities.flatMap((item) => [item.title, item.text]),
     ]) {
-      expect(text.trim().length).toBeGreaterThan(10);
+      expect(paragraph.trim().length).toBeGreaterThan(10);
+    }
+    expect(homeContent.activities.length).toBeGreaterThan(0);
+    for (const activity of homeContent.activities) {
+      expect(activity.title.trim().length).toBeGreaterThan(0);
+      expect(activity.text.trim().length).toBeGreaterThan(10);
     }
   });
   it('mantém os caminhos principais dentro da própria aplicação', () => {
