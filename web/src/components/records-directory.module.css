@@ -67,6 +67,17 @@
   border: 1px solid var(--line);
   border-top: 3px solid var(--teal);
 }
+.profilePhoto {
+  display: block;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border-radius: 50%;
+  border: 2px solid #d9e7eb;
+  background: var(--paper);
+  object-fit: cover;
+  object-position: center;
+}
 .profileAvatar {
   display: grid;
   place-items: center;
@@ -96,6 +107,11 @@
     width: 52px;
     height: 52px;
     font-size: 1.4rem;
+  }
+  .profilePhoto {
+    width: 52px;
+    height: 52px;
+    flex-basis: 52px;
   }
 }
 .personIcon {
