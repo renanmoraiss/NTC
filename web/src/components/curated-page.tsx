@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import styles from './curated-page.module.css';
 import TechnicalVisual from './technical-visual';
 
@@ -16,13 +15,10 @@ export default function CuratedPage({ data }: { data: CuratedPageData }) {
     <>
       <div className="page-heading">
         <div className="container">
-          <Link className="text-link" href="/">
-            ← Home
-          </Link>
           <h1>{data.title}</h1>
         </div>
       </div>
-      <div className="container">
+      <div className="container page-visual-shell">
         <TechnicalVisual
           slug={
             data.title.includes('Qualidade')
