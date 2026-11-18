@@ -26,15 +26,19 @@ describe('busca local do conteúdo capturado', () => {
   });
 
   it('indexa a página institucional atual sem recuperar a lista antiga oculta', () => {
-    expect(searchLocalContent('Thiago de Freitas Silvano', 'page').some(
-      (record) => record.href === '/quem-somos/',
-    )).toBe(true);
-    expect(searchLocalContent('Bruno Antonieto', 'page').some(
-      (record) => record.href === '/quem-somos/',
-    )).toBe(true);
-    expect(searchLocalContent('Undergraduate', 'page').some(
-      (record) => record.href === '/quem-somos/',
-    )).toBe(false);
+    expect(
+      searchLocalContent('Thiago de Freitas Silvano', 'page').some(
+        (record) => record.href === '/quem-somos/',
+      ),
+    ).toBe(true);
+    expect(
+      searchLocalContent('Bruno Antonieto', 'page').some(
+        (record) => record.href === '/quem-somos/',
+      ),
+    ).toBe(true);
+    expect(
+      searchLocalContent('Undergraduate', 'page').some((record) => record.href === '/quem-somos/'),
+    ).toBe(false);
     const about = searchLocalContent('quem somos', 'page').find(
       (record) => record.href === '/quem-somos/',
     );
