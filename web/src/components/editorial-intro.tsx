@@ -6,7 +6,7 @@ export default function EditorialIntro({ slug }: { slug: string }) {
   const update = editorialPages[slug];
   if (!update) return null;
   return (
-    <section className={styles.wrapper} aria-label="Informações revisadas para 2026">
+    <section className={styles.wrapper} aria-label="Informações institucionais">
       <p className={styles.eyebrow}>{update.kicker}</p>
       <p className={styles.intro}>{update.intro}</p>
       <div className={styles.sections}>

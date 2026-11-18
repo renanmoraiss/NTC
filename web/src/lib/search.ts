@@ -1,5 +1,7 @@
 import { localContentPages, type ContentNode } from '@/data/local-content';
 import { editorialPages } from '@/lib/editorial-pages';
+import { currentTeam } from '@/lib/current-team';
+import { formerTeam } from '@/lib/team-history';
 
 export type SearchKind = 'all' | 'page' | 'post';
 
@@ -57,10 +59,22 @@ const extraPages = [
   },
 ] as const;
 
+const aboutSearchText = [
+  'Quem Somos',
+  'Núcleo de Tecnologia em Compósitos UNIFEI',
+  'Pesquisa, desenvolvimento tecnológico e formação em materiais compósitos',
+  'Missão Visão Valores',
+  'Equipe Atual',
+  ...currentTeam.map((member) => member.name),
+  'Membros Anteriores',
+  ...formerTeam.map((member) => member.name),
+  'Faça parte do NTC',
+].join(' ');
+
 const indexedRecords: readonly IndexedRecord[] = [
   ...localContentPages.map((page) => {
     const editorial = editorialPages[page.slug];
-    const sourceText = textFromNodes(page.nodes);
+    const sourceText = page.slug === 'quem-somos' ? aboutSearchText : textFromNodes(page.nodes);
     const editorialText = editorial
       ? [
           editorial.intro,

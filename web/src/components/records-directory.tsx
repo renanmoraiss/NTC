@@ -1,5 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import ContactIcon from './contact-icon';
+import TeamPortrait from './team-portrait';
+import { currentTeam, type CurrentTeamMember } from '@/lib/current-team';
+import { formerTeam, formerTeamGroups, formerTeamSummaries } from '@/lib/team-history';
 import {
   teamRecords,
   partnerRecords,
@@ -9,35 +13,154 @@ import {
 } from '@/lib/records';
 import styles from './records-directory.module.css';
 
-export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador' }) {
-  const people = teamRecords.filter((person) => !category || category === person.category);
+function CurrentMemberCard({ member }: { member: CurrentTeamMember }) {
   return (
-    <section className={styles.directory} aria-labelledby="titulo-perfis">
-      <div className={styles.sectionTitle}>
-        <span className="eyebrow">Equipe e pesquisadores</span>
-        <h2 id="titulo-perfis">Perfis do NTC</h2>
-        <p>
-          Perfis preservados com base em registros institucionais. Funções e vínculos indicados nas
-          biografias pertencem ao período de sua publicação.
-        </p>
+    <article className={styles.currentProfile}>
+      <div className={styles.memberHeading}>
+        <TeamPortrait member={member} variant="card" />
+        <h3>{member.name}</h3>
       </div>
-      <div className={styles.teamGrid}>
-        {people.map((person) => (
-          <Link key={person.slug} className={styles.profile} href={`/dt_team/${person.slug}/`}>
-            <span className={styles.personIcon} aria-hidden="true">
-              {person.name.slice(0, 1)}
-            </span>
-            <span>
-              <strong>{person.name}</strong>
-              <small>
-                {person.category === 'aluno' ? 'Formação e pesquisa' : 'Pesquisa e desenvolvimento'}
-              </small>
-            </span>
-            <span aria-hidden="true">→</span>
-          </Link>
-        ))}
+      <a className={styles.memberEmail} href={`mailto:${member.email}`}>
+        <ContactIcon name="mail" size={18} />
+        <span>{member.email}</span>
+      </a>
+      <div
+        className={styles.memberSocials}
+        role="group"
+        aria-label={`Perfis profissionais e acadêmicos de ${member.name}`}
+      >
+        {member.linkedin && (
+          <a
+            className={styles.memberSocial}
+            href={member.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`LinkedIn de ${member.name} — abre em nova aba`}
+          >
+            <ContactIcon name="linkedin" size={19} />
+            <span>LinkedIn</span>
+          </a>
+        )}
+        <a
+          className={styles.memberSocial}
+          href={member.lattes}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Currículo Lattes de ${member.name} — abre em nova aba`}
+        >
+          <ContactIcon name="lattes" size={19} />
+          <span>Lattes</span>
+        </a>
       </div>
-    </section>
+      <Link className={styles.memberProfileLink} href={`/equipe/${member.slug}/`}>
+        Ver perfil <span aria-hidden="true">→</span>
+      </Link>
+    </article>
+  );
+}
+
+export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador' }) {
+  const previousMembers = category
+    ? formerTeam.filter(
+        (person) =>
+          person.slug &&
+          teamRecords.some((item) => item.slug === person.slug && item.category === category),
+      )
+    : formerTeam;
+
+  return (
+    <div className={styles.directory}>
+      {!category && (
+        <section className={styles.group} aria-labelledby="titulo-equipe-atual" id="equipe-atual">
+          <div className={styles.sectionTitle}>
+            <span className="eyebrow">Pessoas do NTC</span>
+            <h2 id="titulo-equipe-atual">Equipe Atual</h2>
+            <p>
+              Conheça os integrantes e os canais de contato da equipe do Núcleo de Tecnologia em
+              Compósitos.
+            </p>
+          </div>
+          <div className={styles.currentTeamGrid}>
+            {currentTeam.map((member) => (
+              <CurrentMemberCard key={member.email} member={member} />
+            ))}
+          </div>
+        </section>
+      )}
+      <section
+        className={styles.group}
+        aria-labelledby="titulo-membros-anteriores"
+        id={category ? undefined : 'membros-anteriores'}
+      >
+        <div className={styles.sectionTitle}>
+          <span className="eyebrow">Nossa trajetória</span>
+          <h2 id="titulo-membros-anteriores">
+            {category
+              ? category === 'aluno'
+                ? 'Ex-alunos'
+                : 'Pesquisadores'
+              : 'Membros Anteriores'}
+          </h2>
+          <p>
+            Pessoas que contribuíram para a pesquisa e as atividades do NTC. A organização abaixo
+            acompanha as categorias de participação registradas pelo núcleo à época.
+          </p>
+        </div>
+        <div className={styles.formerGroups}>
+          {formerTeamGroups.map((group) => {
+            const members = previousMembers.filter((person) => person.group === group.id);
+            if (!members.length) return null;
+            return (
+              <div className={styles.formerGroup} key={group.id}>
+                <div className={styles.formerGroupHeading}>
+                  <div>
+                    <h3 id={`grupo-${group.id}`}>{group.label}</h3>
+                    <p>{group.description}</p>
+                  </div>
+                  <span className={styles.formerCount} aria-hidden="true">
+                    {members.length.toString().padStart(2, '0')}
+                  </span>
+                </div>
+                <div className={styles.teamGrid} role="group" aria-labelledby={`grupo-${group.id}`}>
+                  {members.map((person) => {
+                    const summary = person.slug ? formerTeamSummaries[person.slug] : undefined;
+                    const details = (
+                      <>
+                        <span className={styles.personIcon} aria-hidden="true">
+                          {person.name.slice(0, 1)}
+                        </span>
+                        <span className={styles.formerContent}>
+                          <strong>{person.name}</strong>
+                          {summary && <small className={styles.formerBiography}>{summary}</small>}
+                          {person.slug && (
+                            <span className={styles.profileAction}>
+                              Ver perfil <span aria-hidden="true">→</span>
+                            </span>
+                          )}
+                        </span>
+                      </>
+                    );
+                    return person.slug ? (
+                      <Link
+                        key={person.slug}
+                        className={styles.profile}
+                        href={`/dt_team/${person.slug}/`}
+                      >
+                        {details}
+                      </Link>
+                    ) : (
+                      <article key={person.name} className={styles.profile}>
+                        {details}
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </div>
   );
 }
 
@@ -52,8 +175,7 @@ export function PartnerDirectory({ category }: { category?: PartnerRecord['categ
           <div className={styles.sectionTitle}>
             <h2>{partnerCategoryNames[group]}</h2>
             <p>
-              Organizações presentes na documentação institucional do núcleo. Esta apresentação não
-              confirma vínculos contratuais atuais.
+              Instituições e organizações relacionadas às atividades, pesquisas e projetos do NTC.
             </p>
           </div>
           <div className={styles.partners}>

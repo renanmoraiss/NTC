@@ -21,6 +21,7 @@
 html {
   color-scheme: light;
   scroll-padding-top: 2rem;
+  scroll-behavior: smooth;
 }
 body {
   margin: 0;

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { legacyItemExists, legacyLabel } from '@/lib/legacy-taxonomies';
 import { teamRecords, partnerRecords, galleryImages, partnerCategoryNames } from '@/lib/records';
+import { currentTeam, isCurrentTeamMember } from '@/lib/current-team';
 import { TeamDirectory, PartnerDirectory, PhotoGallery } from '@/components/records-directory';
 import styles from './records-directory.module.css';
 
@@ -11,6 +12,7 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
   if (kind === 'dt_team') {
     const person = teamRecords.find((item) => item.slug === slug);
     if (!person) notFound();
+    const activeMember = currentTeam.find((member) => member.name === person.name);
     return (
       <>
         <div className="page-heading">
@@ -23,29 +25,49 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
           </div>
         </div>
         <div className="container content-section">
-          <div className={styles.teamGrid}>
-            <div>
+          <article className={styles.profileDetail}>
+            {activeMember ? (
+              <Image
+                src={activeMember.photo}
+                width={64}
+                height={64}
+                sizes="64px"
+                className={styles.profilePhoto}
+                alt={`Foto de ${activeMember.name}`}
+              />
+            ) : (
+              <span
+                className={styles.profileAvatar}
+                role="img"
+                aria-label={`Avatar com a inicial do nome de ${person.name}`}
+              >
+                {person.name.trim().charAt(0).toLocaleUpperCase('pt-BR')}
+              </span>
+            )}
+            <div className={styles.profileDetailBody}>
               <h2>Apresentação</h2>
               <p>
                 {person.text ??
                   'Integrante registrado na relação de equipe e pesquisa do Núcleo de Tecnologia em Compósitos da UNIFEI.'}
               </p>
               <p>
-                Informações da atuação registrada à época; o vínculo atual deve ser confirmado pela
-                coordenação.
+                {isCurrentTeamMember(person.name) ? (
+                  <>
+                    Este integrante também faz parte da{' '}
+                    <Link href="/quem-somos/#equipe-atual">equipe atual</Link>.
+                  </>
+                ) : (
+                  'As informações biográficas correspondem ao período de participação no NTC.'
+                )}
               </p>
+              <Link
+                className="text-link"
+                href={`/quem-somos/#${isCurrentTeamMember(person.name) ? 'equipe-atual' : 'membros-anteriores'}`}
+              >
+                Conheça a equipe do NTC →
+              </Link>
             </div>
-            <figure>
-              <Image
-                src="/images/ntc-laboratory-3133.jpg"
-                width={1000}
-                height={680}
-                alt="Equipamentos e atividades do Núcleo de Tecnologia em Compósitos"
-                style={{ width: '100%', height: 'auto' }}
-              />
-            </figure>
-          </div>
-          <TeamDirectory category={person.category} />
+          </article>
         </div>
       </>
     );
@@ -79,9 +101,8 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
             <div>
               <h2>Organizações e cooperação</h2>
               <p>
-                A logomarca faz parte do conjunto de organizações apresentado pelo NTC. O histórico
-                do vínculo, a autorização para uso da marca e a vigência de parcerias dependem de
-                confirmação institucional.
+                Organização relacionada às atividades e projetos do NTC. Para informações sobre
+                cooperação e parcerias, consulte a equipe do núcleo.
               </p>
               <Link className="text-link" href="/parceiros/">
                 Ver organizações →

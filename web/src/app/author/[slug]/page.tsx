@@ -10,14 +10,14 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
           <Link className="text-link" href="/acervo-historico/">
             ← Todas as publicações
           </Link>
-          <h1>Arquivo editorial histórico</h1>
+          <h1>Publicações do NTC</h1>
         </div>
       </div>
       <div className="container content-section">
         <p>
-          O endereço desta conta editorial foi preservado, mas os dados públicos migrados não
-          permitem confirmar a autoria de cada notícia. Para evitar atribuições incorretas, o
-          conteúdo não é apresentado como se tivesse sido assinado por esta conta.
+          Esta página reúne referências editoriais do NTC. As publicações são apresentadas com suas
+          respectivas datas, sem atribuição de autoria individual quando não houver identificação
+          confirmada.
         </p>
         <p>
           <Link className="text-link" href="/acervo-historico/">

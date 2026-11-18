@@ -19,9 +19,9 @@ export default function HomePage() {
               <Link href="/quem-somos/" className="button">
                 Conheça o NTC <span aria-hidden="true">→</span>
               </Link>
-              <Link href="#laboratorios" className="button button-secondary">
+              <a href="#laboratorios" className="button button-secondary">
                 Nossos laboratórios <span aria-hidden="true">↓</span>
-              </Link>
+              </a>
             </div>
           </div>
           <figure className={styles.heroFigure}>

@@ -1,0 +1,316 @@
+.hero {
+  background: var(--navy);
+  color: #fff;
+}
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(30px, 5vw, 76px);
+  align-items: center;
+}
+.heroCopy {
+  padding-block: clamp(56px, 7vw, 106px);
+}
+.backLink {
+  display: inline-block;
+  margin-bottom: 50px;
+  color: #b6d9de;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.heroCopy :global(.eyebrow) {
+  color: #8ce4e8;
+  margin-bottom: 18px;
+}
+.heroCopy h1 {
+  font-size: clamp(3rem, 5vw, 4.8rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+.heroLead {
+  max-width: 44ch;
+  color: #d0e0e6;
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  line-height: 1.7;
+  margin-top: 26px;
+}
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  margin-top: 36px;
+}
+.subtleLink {
+  color: #e0f7f8;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.heroFigure {
+  position: relative;
+  margin: 44px 0;
+  height: clamp(320px, 31vw, 420px);
+  min-width: 0;
+  overflow: hidden;
+  background: #193548;
+}
+.heroImage {
+  object-fit: cover;
+}
+.identity {
+  padding-block: clamp(64px, 8vw, 110px) 40px;
+  scroll-margin-top: 30px;
+}
+.identityHeader {
+  max-width: 920px;
+}
+.identityHeader h2 {
+  color: var(--navy);
+  font-size: clamp(2rem, 4vw, 3rem);
+  max-width: 19ch;
+  letter-spacing: -0.035em;
+}
+.identityHeader p {
+  color: var(--muted);
+  line-height: 1.8;
+  max-width: 86ch;
+  margin-top: 26px;
+}
+.galleryLink {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 0.88rem;
+  margin-top: 20px;
+}
+.principles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin-top: clamp(48px, 6vw, 76px);
+}
+.principle {
+  border-top: 2px solid var(--teal);
+  padding-block: 25px 15px;
+}
+.principleIndex {
+  color: var(--teal);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.principle h3 {
+  margin-top: 20px;
+  color: var(--navy);
+  font-size: 1.3rem;
+}
+.principle p {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.75;
+}
+.coordination {
+  padding-block: clamp(50px, 7vw, 90px);
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 28px;
+}
+.coordinationHeading {
+  max-width: 760px;
+  margin-bottom: 32px;
+}
+.coordinationHeading h2 {
+  color: var(--navy);
+  font-size: clamp(2rem, 3.8vw, 2.9rem);
+  letter-spacing: -0.035em;
+}
+.coordinationHeading p {
+  margin-top: 16px;
+  color: var(--muted);
+  line-height: 1.75;
+}
+.coordinatorCard {
+  display: grid;
+  grid-template-columns: minmax(225px, 300px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(24px, 4vw, 58px);
+  padding: clamp(20px, 3.5vw, 44px);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--teal);
+  background: #fff;
+  box-shadow: 0 14px 40px #0b1c2c0a;
+}
+.coordinatorPortrait {
+  min-width: 0;
+  background: var(--paper);
+  overflow: hidden;
+  aspect-ratio: 1;
+}
+.coordinatorDetails {
+  min-width: 0;
+}
+.coordinatorRole {
+  display: block;
+  color: var(--teal);
+  font-size: 0.77rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.coordinatorDetails h3 {
+  margin-top: 10px;
+  color: var(--navy);
+  font-size: clamp(1.55rem, 3vw, 2.2rem);
+  letter-spacing: -0.025em;
+}
+.coordinatorLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.coordinatorLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--navy);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.coordinatorLink svg {
+  flex-shrink: 0;
+}
+.coordinatorLink:hover,
+.coordinatorLink:focus-visible {
+  border-color: var(--teal);
+  background: #d1e3e8;
+}
+.coordinatorResume {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.coordinatorResume h4 {
+  margin: 0 0 16px;
+  color: var(--navy);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.coordinatorResume ul {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.75;
+}
+.coordinatorResume li + li {
+  margin-top: 9px;
+}
+@media (max-width: 900px) {
+  .coordinatorResume {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 650px) {
+  .coordinatorCard {
+    grid-template-columns: 1fr;
+  }
+  .coordinatorPortrait {
+    width: min(100%, 320px);
+  }
+  .coordinatorResume {
+    margin-top: 24px;
+  }
+}
+.people {
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 28px;
+}
+.contactBand {
+  margin-top: 40px;
+  color: #fff;
+  background: var(--blue);
+}
+.contactLayout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 48px;
+  padding-block: clamp(52px, 6vw, 80px);
+}
+.contactLayout > div {
+  max-width: 690px;
+}
+.contactLayout :global(.eyebrow) {
+  color: #8ce4e8;
+  margin-bottom: 16px;
+}
+.contactLayout h2 {
+  font-size: clamp(2rem, 3vw, 2.8rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.contactLayout p {
+  max-width: 61ch;
+  margin-top: 15px;
+  color: #d0e0e6;
+  line-height: 1.75;
+}
+.contactLayout :global(.button) {
+  flex-shrink: 0;
+}
+.hero :focus-visible,
+.contactBand :focus-visible {
+  outline-color: #8ce4e8;
+}
+@media (max-width: 850px) {
+  .heroGrid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .heroCopy {
+    padding-block: 52px 30px;
+  }
+  .backLink {
+    margin-bottom: 28px;
+  }
+  .heroFigure {
+    height: 330px;
+    margin: 0 0 40px;
+  }
+  .principles {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .contactLayout {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (max-width: 480px) {
+  .heroFigure {
+    height: 250px;
+    margin-bottom: 24px;
+  }
+  .heroActions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .contactLayout :global(.button) {
+    width: 100%;
+  }
+}
