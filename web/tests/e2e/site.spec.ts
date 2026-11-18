@@ -307,7 +307,9 @@ test('todas as páginas publicadas respondem localmente com título e conteúdo'
   expect(localContentPages).toHaveLength(32);
   expect(localContentPages.filter((content) => content.kind === 'page')).toHaveLength(14);
   expect(localContentPages.filter((content) => content.kind === 'post')).toHaveLength(18);
-  expect(localContentPages.some((content) => removedCourseSlugs.includes(content.slug as typeof removedCourseSlugs[number]))).toBe(false);
+  expect(
+    localContentPages.some((content) => removedCourseSlugs.some((slug) => slug === content.slug)),
+  ).toBe(false);
   for (const content of localContentPages) {
     const response = await request.get(content.localPath, { maxRedirects: 0 });
     expect(response.status(), content.localPath).toBe(200);
