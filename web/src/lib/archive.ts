@@ -1,8 +1,4 @@
-import {
-  isRemovedPublicationSlug,
-  localContentPages,
-  type LocalContentPage,
-} from '@/data/local-content';
+import { localContentPages, type LocalContentPage } from '@/data/local-content';
 
 export const archiveCategories = {
   compositos: 'Compósitos',
