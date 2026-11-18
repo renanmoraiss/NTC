@@ -340,7 +340,10 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
             </div>
           </section>
         ) : (
-          <article className={styles.content} aria-label={page.title}>
+          <article
+            className={page.slug === 'equipamentos' ? `${styles.content} ${styles.equipmentContent}` : styles.content}
+            aria-label={page.title}
+          >
             {page.nodes.map((node, index) => renderNode(node, `content-${index}`))}
           </article>
         )}
