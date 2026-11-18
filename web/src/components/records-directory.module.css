@@ -320,6 +320,13 @@
   object-fit: contain;
   object-position: center;
 }
+/* Apenas a Altair mantém a escala anterior; as demais marcas não são alteradas. */
+.logoFrameAltair img {
+  width: auto;
+  height: auto;
+  max-width: min(100%, 220px);
+  max-height: 88px;
+}
 @media (max-width: 600px) {
   .partners {
     grid-template-columns: repeat(2, minmax(0, 1fr));
