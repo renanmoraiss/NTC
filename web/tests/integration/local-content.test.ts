@@ -42,7 +42,7 @@ type PageEvidence = {
 
 const root = resolve(process.cwd(), '..');
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(resolve(root, path), 'utf8'));
-const pages = readJson<{ pages: CapturedPage[] }>('web/src/data/local-content.json').pages;
+const pages = readJson<{ pages: CapturedPage[] }>('docs/inventory/wordpress-snapshot.json').pages;
 const evidence = readJson<{ pages: PageEvidence[] }>(
   'docs/inventory/local-content/pages.json',
 ).pages;
