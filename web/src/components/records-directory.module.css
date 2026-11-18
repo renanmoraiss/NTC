@@ -195,6 +195,16 @@
   align-items: center;
   gap: 14px;
 }
+.memberPortrait {
+  width: 88px;
+  height: 88px;
+  flex: 0 0 88px;
+  border-radius: 50%;
+  border: 2px solid #d9e7eb;
+  background: var(--paper);
+  object-fit: cover;
+  object-position: center;
+}
 .memberHeading h3 {
   min-width: 0;
   font-size: 1.05rem;
@@ -221,7 +231,7 @@
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  margin-top: auto;
+  margin-top: 0;
 }
 .memberSocial {
   display: inline-flex;
@@ -242,10 +252,32 @@
   border-color: var(--teal);
   background: #d1e3e8;
 }
-.historicProfileLink {
+.memberProfileLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: auto;
+  padding-top: 12px;
   color: var(--teal);
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   font-weight: 700;
+  text-decoration-thickness: 1px;
+}
+.memberProfileLink:hover,
+.memberProfileLink:focus-visible {
+  text-decoration: underline;
+}
+@media (max-width: 480px) {
+  .memberPortrait {
+    width: 74px;
+    height: 74px;
+    flex-basis: 74px;
+  }
+  .currentProfile {
+    padding: 20px;
+  }
 }
 .partners {
   display: grid;
