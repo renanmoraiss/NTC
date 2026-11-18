@@ -47,9 +47,6 @@ export default function AboutPage() {
       <header className={styles.hero}>
         <div className={`container ${styles.heroGrid}`}>
           <div className={styles.heroCopy}>
-            <Link className={styles.backLink} href="/">
-              ← Início
-            </Link>
             <span className="eyebrow">Núcleo de Tecnologia em Compósitos · UNIFEI</span>
             <h1>Quem Somos</h1>
             <p className={styles.heroLead}>
