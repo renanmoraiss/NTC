@@ -6,7 +6,7 @@ A migração local está descrita em [MIGRACAO-LOCAL-2026.md](MIGRACAO-LOCAL-202
 | --- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
 | P01 | Referência visual V3.1 não fornecida nesta sessão                                                      | Comparar com a versão aprovada da equipe                                                   |
 | P02 | 83 endereços com rotas locais; 14 páginas e 24 posts preservados                                       | Executar E2E e revisar visualmente as 83 páginas                                           |
-| P03 | 14 perfis históricos preservados; sete biografias incompletas. Um perfil também consta da equipe atual | Obter dados autorizados para complementar apenas os registros históricos ainda incompletos |
+| P03 | 14 perfis individuais e 26 membros anteriores unificados; sete biografias incompletas | Completar apenas biografias com dados institucionais verificáveis |
 | P04 | 17 imagens de organizações locais; quatro slugs opacos sem atribuição confiável                        | Confirmar qual nome corresponde a cada identificador                                       |
 | P05 | Galeria de fotos operante, acervo de mídia pode ser parcial                                            | Confirmar inventário de galeria e licenças/autorizações                                    |
 | P06 | Formulário prepara e-mail local sem backend                                                            | Implementar e homologar envio somente após definição de privacidade e antispam             |
