@@ -84,8 +84,8 @@ export default async function SearchPage({ searchParams }: Props) {
           </section>
         ) : (
           <p className={styles.guidance}>
-            Digite uma palavra ou expressão para consultar o conteúdo local, sem acessar o site
-            antigo. Também é possível{' '}
+            Digite uma palavra ou expressão para localizar informações institucionais, notícias
+            e publicações do NTC. Também é possível{' '}
             <Link href="/acervo-historico/">explorar o acervo histórico</Link>.
           </p>
         )}
