@@ -26,10 +26,22 @@ collect(source);
 files.push(resolve(root, 'web/next.config.ts'));
 
 const forbidden = [
-  { label: 'URL de API/asset do WordPress', test: /https?:\/\/(?:www\.)?ntc\.eng\.br\/(?:wp-json|wp-content|wp-admin|wp-includes|xmlrpc\.php)(?:\/|\b)/i },
-  { label: 'endpoint ou script do CMS', test: /(?:\/wp-json\/|\/wp-admin\/|\/wp-includes\/|xmlrpc\.php|wp-embed(?:\.min)?\.js)/i },
-  { label: 'recurso externo WordPress', test: /(?:src|href)\s*=\s*[{\s]*['"`]https?:\/\/[^'"`]*?(?:wp-content|wp-includes|wordpress\.org)/i },
-  { label: 'requisição HTTP ao CMS de origem', test: /(?:fetch|axios\.(?:get|post|request)|new\s+WebSocket)\s*\(\s*['"`]https?:\/\/(?:www\.)?ntc\.eng\.br\b/i },
+  {
+    label: 'URL de API/asset do WordPress',
+    test: /https?:\/\/(?:www\.)?ntc\.eng\.br\/(?:wp-json|wp-content|wp-admin|wp-includes|xmlrpc\.php)(?:\/|\b)/i,
+  },
+  {
+    label: 'endpoint ou script do CMS',
+    test: /(?:\/wp-json\/|\/wp-admin\/|\/wp-includes\/|xmlrpc\.php|wp-embed(?:\.min)?\.js)/i,
+  },
+  {
+    label: 'recurso externo WordPress',
+    test: /(?:src|href)\s*=\s*[{\s]*['"`]https?:\/\/[^'"`]*?(?:wp-content|wp-includes|wordpress\.org)/i,
+  },
+  {
+    label: 'requisição HTTP ao CMS de origem',
+    test: /(?:fetch|axios\.(?:get|post|request)|new\s+WebSocket)\s*\(\s*['"`]https?:\/\/(?:www\.)?ntc\.eng\.br\b/i,
+  },
 ];
 
 for (const filename of files) {
@@ -63,6 +75,8 @@ if (dependencies.some((name) => /(?:^|\/)(?:wordpress|wp-)/i.test(name))) {
   errors.push('Pacote do WordPress encontrado no frontend.');
 }
 
-console.log(`Desacoplamento CMS: ${files.length} arquivos de aplicação inspecionados, ${errors.length} ocorrências proibidas.`);
+console.log(
+  `Desacoplamento CMS: ${files.length} arquivos de aplicação inspecionados, ${errors.length} ocorrências proibidas.`,
+);
 for (const error of errors) console.error(error);
 if (errors.length) process.exitCode = 1;
