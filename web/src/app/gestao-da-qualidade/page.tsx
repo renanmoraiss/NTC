@@ -41,10 +41,6 @@ export default function QualityPage() {
             ],
           },
         ],
-        related: [
-          { label: 'Como solicitar serviços', href: '/como-solicitar-servicos/' },
-          { label: 'Conhecer o NTC', href: '/quem-somos/' },
-        ],
       }}
     />
   );
