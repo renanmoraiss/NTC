@@ -69,6 +69,18 @@ for (const directive of ["img-src 'self'", "connect-src 'self'"]) {
   if (!proxy.includes(directive)) errors.push(`CSP sem restrição: ${directive}`);
 }
 
+const rootPackage = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
+for (const obsoleteCommand of ['audit:public', 'capture:content']) {
+  if (obsoleteCommand in rootPackage.scripts) {
+    errors.push(`Atalho de recaptura do CMS ainda disponível: ${obsoleteCommand}`);
+  }
+}
+for (const script of ['scripts/audit-public.mjs', 'scripts/capture-local-content.mjs']) {
+  if (!readFileSync(resolve(root, script), 'utf8').includes('NTC_ALLOW_LEGACY_CAPTURE')) {
+    errors.push(`Script de migração não protegido por consentimento explícito: ${script}`);
+  }
+}
+
 const pkg = JSON.parse(readFileSync(resolve(root, 'web/package.json'), 'utf8'));
 const dependencies = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
 if (dependencies.some((name) => /(?:^|\/)(?:wordpress|wp-)/i.test(name))) {
