@@ -5,6 +5,7 @@ export default function ModernizationPage() {
   return (
     <CuratedPage
       data={{
+        presentation: 'programme',
         title: 'Modernização do NTC 2025–2026',
         eyebrow: 'Projeto de estruturação e consolidação',
         introduction:
