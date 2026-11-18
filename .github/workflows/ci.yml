@@ -23,14 +23,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Current team format capture (temporary)
-        run: |
-          npx prettier --write docs/inventory/equipe-atual-2026.md web/tests/e2e/site.spec.ts
-          for file in docs/inventory/equipe-atual-2026.md web/tests/e2e/site.spec.ts; do
-            echo "BEGIN_FORMATTED:${file}"
-            cat "${file}"
-            echo "END_FORMATTED:${file}"
-          done
       - run: npm run check
       - run: npm run build
       # Auditoria COMPLETA com exceção temporária, estrita e expirável. Nenhum
