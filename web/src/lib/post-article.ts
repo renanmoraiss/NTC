@@ -20,9 +20,7 @@ export function extractPostArticle(page: LocalContentPage): PostArticleContent |
   if (page.kind !== 'post') return null;
 
   const article = page.nodes.find(
-    (node) =>
-      isElement(node, 'article') &&
-      node.attrs.id?.startsWith(`${page.slug}--post-`),
+    (node) => isElement(node, 'article') && node.attrs.id?.startsWith(`${page.slug}--post-`),
   );
   if (!article || article.type !== 'element') return null;
 
@@ -45,7 +43,10 @@ export function extractPostArticle(page: LocalContentPage): PostArticleContent |
   function extractText(node: ContentNode): string {
     return node.type === 'text' ? node.text : node.children.map(extractText).join(' ');
   }
-  const isMetadataOnly = /^\s*Categories?:/i.test(extractText(body).trim());
+  const isMetadataOnly = /^\s*Categor(?:y|ies):/i.test(extractText(body).trim());
 
-  return { image: image?.type === 'element' ? image : null, body: isMetadataOnly ? [] : body.children };
+  return {
+    image: image?.type === 'element' ? image : null,
+    body: isMetadataOnly ? [] : body.children,
+  };
 }
