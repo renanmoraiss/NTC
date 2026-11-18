@@ -234,6 +234,15 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
           </>
         ) : isPartners ? (
           <PartnerDirectory />
+        ) : isEvents ? (
+          <section className={styles.editorialBlock} aria-label="Eventos e participação acadêmica">
+            <h2>Participação em eventos</h2>
+            <p>
+              Registros históricos de congressos, encontros técnicos e atividades acadêmicas
+              com participação de integrantes do NTC. Consulte as publicações e suas datas
+              abaixo.
+            </p>
+          </section>
         ) : isCourses ? (
           <section className={styles.editorialBlock} aria-label="Cursos e capacitação">
             <h2>Formação e capacitação técnica</h2>
