@@ -884,7 +884,12 @@ test('fotos, ordem e perfis individuais da equipe atual estão consistentes', as
     expect(portrait.attr('alt'), member.slug).toBe(`Foto de ${member.name}`);
     expect(portrait.attr('src'), member.slug).toContain(`${member.slug}.webp`);
     expect($(`a[href="mailto:${member.email}"]`).length, member.slug).toBeGreaterThan(0);
-    expect($(`a[href="${member.lattes}"]`).length, member.slug).toBeGreaterThan(0);
+    if (member.lattes) {
+      expect($(`a[href="${member.lattes}"]`).length, member.slug).toBeGreaterThan(0);
+    } else {
+      const lattesLinks = $('article[class*="profileCard"] a[aria-label^="Currículo Lattes de"]');
+      expect(lattesLinks.length).toBe(0);
+    }
     if (member.linkedin) {
       expect($(`a[href="${member.linkedin}"]`).length, member.slug).toBeGreaterThan(0);
     }
@@ -952,10 +957,10 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   await expect(page.getByRole('heading', { name: /Nossa Equipe/i })).toHaveCount(0);
   await expect(page.getByText('Undergraduate', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Faça parte do NTC' })).toHaveCount(0);
-  await expect(current.locator('article')).toHaveCount(9);
-  await expect(current.locator('a[href^="mailto:"]')).toHaveCount(9);
-  await expect(current.getByRole('link', { name: /^LinkedIn de / })).toHaveCount(6);
-  await expect(current.getByRole('link', { name: /^Currículo Lattes de / })).toHaveCount(9);
+  await expect(current.locator('article')).toHaveCount(11);
+  await expect(current.locator('a[href^="mailto:"]')).toHaveCount(11);
+  await expect(current.getByRole('link', { name: /^LinkedIn de / })).toHaveCount(8);
+  await expect(current.getByRole('link', { name: /^Currículo Lattes de / })).toHaveCount(10);
   await expect(former.locator('a[href^="/dt_team/"]')).toHaveCount(13);
   await expect(former.locator('a[href^="/dt_team/"], article')).toHaveCount(26);
   for (const [label, count] of [
@@ -972,8 +977,8 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
 
   await expect(current).toContainText('Diego Morais Junqueira');
   await expect(former).not.toContainText('Diego Morais Junqueira');
-  await expect(current.locator('a[href^="/equipe/"]')).toHaveCount(9);
-  await expect(current.locator('img[alt^="Foto de "]')).toHaveCount(9);
+  await expect(current.locator('a[href^="/equipe/"]')).toHaveCount(11);
+  await expect(current.locator('img[alt^="Foto de "]')).toHaveCount(11);
   await expect(current.locator('a[href="/equipe/diego-morais-junqueira/"]')).toHaveCount(1);
 
   const linkedin = current.getByRole('link', {
@@ -996,7 +1001,7 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   const widths = await current
     .locator('article')
     .evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().width));
-  expect(widths).toHaveLength(9);
+  expect(widths).toHaveLength(11);
   expect(widths.every((width) => width > 0 && width <= 320)).toBe(true);
 
   await page.goto('/dt_team/diego-morais-junqueira/');

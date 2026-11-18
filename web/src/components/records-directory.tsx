@@ -41,16 +41,18 @@ function CurrentMemberCard({ member }: { member: CurrentTeamMember }) {
             <span>LinkedIn</span>
           </a>
         )}
-        <a
-          className={styles.memberSocial}
-          href={member.lattes}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Currículo Lattes de ${member.name} — abre em nova aba`}
-        >
-          <ContactIcon name="lattes" size={19} />
-          <span>Lattes</span>
-        </a>
+        {member.lattes && (
+          <a
+            className={styles.memberSocial}
+            href={member.lattes}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Currículo Lattes de ${member.name} — abre em nova aba`}
+          >
+            <ContactIcon name="lattes" size={19} />
+            <span>Lattes</span>
+          </a>
+        )}
       </div>
       <Link className={styles.memberProfileLink} href={`/equipe/${member.slug}/`}>
         Ver perfil <span aria-hidden="true">→</span>

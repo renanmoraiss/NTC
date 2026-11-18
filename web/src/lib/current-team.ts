@@ -1,5 +1,5 @@
 /** Cadastro institucional vigente enviado e autorizado pelo NTC em novembro de 2026.
- * Nomes, contatos e perfis: "Dados Equipe NTC.xlsx".
+ * Nomes, contatos e perfis: "Dados Equipe NTC.xlsx" e inclusões informadas em novembro de 2026.
  * Fotografias autorizadas: anexos nominados da equipe, inclusive Felipe_S.png atualizado.
  * Não atribuir cargos ou biografias que não constem das fontes institucionais.
  */
@@ -11,7 +11,7 @@ export type CurrentTeamMember = Readonly<{
   portrait: Readonly<{ x: number; y: number; zoom: number }>;
   email: string;
   linkedin?: string;
-  lattes: string;
+  lattes?: string;
 }>;
 
 export const currentTeam: readonly CurrentTeamMember[] = [
@@ -92,6 +92,23 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     portrait: { x: 50, y: 54, zoom: 1.1 },
     email: 'joseclaudio.isaias@unifei.edu.br',
     lattes: 'https://lattes.cnpq.br/1383996217137752',
+  },
+  {
+    name: 'Luis Gustavo Da Palma Fernandes',
+    slug: 'luis-gustavo-da-palma-fernandes',
+    photo: '/images/team/current/luis-gustavo-da-palma-fernandes.webp',
+    portrait: { x: 50, y: 40, zoom: 1.35 },
+    email: 'luis.gdpf337@gmail.com',
+    linkedin: 'https://www.linkedin.com/in/luis-gustavo-fernandes-291979380/',
+  },
+  {
+    name: 'Giovanni Rodrigues Pereira',
+    slug: 'giovanni-rodrigues-pereira',
+    photo: '/images/team/current/giovanni-rodrigues-pereira.webp',
+    portrait: { x: 50, y: 46, zoom: 1.15 },
+    email: 'giovanni.proxy@gmail.com',
+    linkedin: 'https://www.linkedin.com/in/giovanni-rodrigues-pereira-19511551/',
+    lattes: 'https://lattes.cnpq.br/4286213522867808',
   },
 ];
 
