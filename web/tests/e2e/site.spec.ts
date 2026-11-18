@@ -230,6 +230,18 @@ test('Projetos e Publicações preservam os conteúdos', async ({ page }) => {
   await expect(projects.getByRole('heading', { name: 'Petróleo e Gás' })).toBeVisible();
   await expect(projects.getByRole('heading', { name: 'Aeronáutica', exact: true })).toBeVisible();
 
+  const support = page.getByRole('region', { name: 'Apoio técnico histórico' });
+  await expect(support.locator('img')).toHaveCount(8);
+  await expect(support.locator('[data-layout="row"]').nth(1)).toHaveCSS('column-gap', '12px');
+  await expect(support.locator('[data-layout="row"]').nth(1)).toHaveCSS('max-width', '760px');
+
+  const shortcut = page.getByRole('link', { name: /Projeto de modernização e infraestrutura/ });
+  await expect(shortcut.locator('..')).toHaveCSS('border-bottom-width', '0px');
+  await expect(page.getByRole('navigation', { name: 'Navegação da página' })).toHaveCSS(
+    'border-top-width',
+    '0px',
+  );
+
   await page.goto('/publicacoes/');
   const bibliography = page.getByRole('region', { name: 'Acervo bibliográfico' });
   await expect(bibliography.getByRole('article')).toHaveCount(44);
