@@ -726,11 +726,7 @@ test('links internos rolam suavemente, respeitando movimento reduzido', async ({
   await expect(page).toHaveURL(/#laboratorios$/);
 });
 
-
-test('todos os perfis individuais exibem somente avatar pequeno com inicial, sem foto genérica', async ({
-  request,
-  page,
-}) => {
+test('perfis usam avatar pequeno com inicial, sem foto genérica', async ({ request, page }) => {
   for (const person of teamRecords) {
     const response = await request.get(`/dt_team/${person.slug}/`);
     expect(response.status(), person.slug).toBe(200);
