@@ -1,4 +1,4 @@
-import snapshot from './local-content.json';
+import snapshot from './site-content.json';
 
 export type ContentAttributes = {
   href?: string;
@@ -31,27 +31,20 @@ export type ContentNode =
 export type LocalContentPage = {
   slug: string;
   title: string;
-  sourceUrl: string;
   localPath: string;
   kind: 'page' | 'post';
   date: string;
   modified: string;
-  sourceSha256: string;
-  textSha256: string;
   nodes: ContentNode[];
   forms: {
     id: string;
     kind: 'contact' | 'comments';
     fields: { name: string; type: string; label: string; required: boolean; options: string[] }[];
-    sourceUrl: string;
   }[];
   categorySlugs: string[];
-  localLinks: string[];
-  unmappedInternalLinks: string[];
-  issues: string[];
 };
 
-// Preserva o inventário histórico, mas não publica seis anúncios de cursos sem conteúdo.
+// Compatibilidade de rotas antigas: os seis anúncios sem conteúdo não integram o catálogo.
 export const removedPublicationSlugs = new Set([
   '1267',
   'em-breve',
@@ -65,7 +58,7 @@ export function isRemovedPublicationSlug(slug: string): boolean {
   return removedPublicationSlugs.has(slug);
 }
 
-// Apenas páginas com conteúdo real são disponibilizadas na interface pública.
+// Fonte editorial do site independente: não importa dados brutos nem URLs do CMS anterior.
 export const localContentPages = (snapshot.pages as LocalContentPage[]).filter(
   (page) => !isRemovedPublicationSlug(page.slug),
 );
