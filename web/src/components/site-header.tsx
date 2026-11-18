@@ -89,7 +89,8 @@ export default function SiteHeader() {
       setOpenGroup(null);
     } else if (mobileDetailsRef.current?.open) {
       event.preventDefault();
-      const expandedGroup = mobileDetailsRef.current.querySelector<HTMLDetailsElement>('details[open]');
+      const expandedGroup =
+        mobileDetailsRef.current.querySelector<HTMLDetailsElement>('details[open]');
       if (expandedGroup) {
         expandedGroup.open = false;
         expandedGroup.querySelector('summary')?.focus();
@@ -242,11 +243,7 @@ export default function SiteHeader() {
           ref={mobileDetailsRef}
           className={styles.mobileDetails}
         >
-          <summary
-            ref={mobileSummaryRef}
-            className={styles.mobileSummary}
-            aria-label="Menu"
-          >
+          <summary ref={mobileSummaryRef} className={styles.mobileSummary} aria-label="Menu">
             <span className={styles.mobileLabelClosed}>Menu</span>
             <span className={styles.mobileLabelOpen}>Fechar</span>
             <svg
@@ -273,7 +270,11 @@ export default function SiteHeader() {
           <nav className={styles.mobileNavigation} aria-label="Navegação principal">
             <ul className={styles.mobileList}>
               <li>
-                <Link href="/" onClick={closeNavigation} aria-current={pathname === '/' ? 'page' : undefined}>
+                <Link
+                  href="/"
+                  onClick={closeNavigation}
+                  aria-current={pathname === '/' ? 'page' : undefined}
+                >
                   Home
                 </Link>
               </li>
@@ -294,7 +295,9 @@ export default function SiteHeader() {
                           className={styles.section}
                           key={section.label ?? `${group.id}-${index}`}
                         >
-                          {section.label && <p className={styles.sectionLabel}>{section.label}</p>}
+                          {section.label && (
+                            <p className={styles.sectionLabel}>{section.label}</p>
+                          )}
                           <ul>
                             {section.items.map((destination) => (
                               <li key={destination.href}>
@@ -325,7 +328,9 @@ export default function SiteHeader() {
                 <Link
                   href="/busca/"
                   className={styles.mobileSearch}
-                  aria-current={pathname === '/busca/' || pathname === '/busca' ? 'page' : undefined}
+                  aria-current={
+                    pathname === '/busca/' || pathname === '/busca' ? 'page' : undefined
+                  }
                   onClick={closeNavigation}
                 >
                   Pesquisar no site
@@ -335,7 +340,9 @@ export default function SiteHeader() {
                 <Link
                   href="/contato/"
                   className={styles.mobileContact}
-                  aria-current={pathname === '/contato/' || pathname === '/contato' ? 'page' : undefined}
+                  aria-current={
+                    pathname === '/contato/' || pathname === '/contato' ? 'page' : undefined
+                  }
                   onClick={closeNavigation}
                 >
                   Contato
