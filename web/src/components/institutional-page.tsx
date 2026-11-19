@@ -336,7 +336,10 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
           <PartnerDirectory />
         ) : isEvents ? (
           <>
-            <section className={styles.editorialBlock} aria-label="Eventos e participação acadêmica">
+            <section
+              className={styles.editorialBlock}
+              aria-label="Eventos e participação acadêmica"
+            >
               <h2>Participação em eventos</h2>
               <p>
                 Congressos, encontros técnicos e atividades acadêmicas com participação de
