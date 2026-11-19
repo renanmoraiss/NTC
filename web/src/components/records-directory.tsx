@@ -104,10 +104,7 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
                 : 'Pesquisadores'
               : 'Membros Anteriores'}
           </h2>
-          <p>
-            Pessoas que contribuíram para a pesquisa e as atividades do NTC. A organização abaixo
-            acompanha as categorias de participação registradas pelo núcleo à época.
-          </p>
+          <p>Pessoas que contribuíram para a pesquisa e as atividades do NTC.</p>
         </div>
         <div className={styles.formerGroups}>
           {formerTeamGroups.map((group) => {
