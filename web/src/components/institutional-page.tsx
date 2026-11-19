@@ -424,9 +424,6 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
                     <div className={styles.publicationsList}>
                       {entries.map((entry) => (
                         <article className={styles.publicationCard} key={entry.number}>
-                          <span className={styles.publicationNumber}>
-                            Publicação {String(entry.number).padStart(2, '0')}
-                          </span>
                           <h3>{entry.title}</h3>
                           <p className={styles.publicationAuthors}>
                             {entry.authors.map((author, index) => (
