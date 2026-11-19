@@ -157,7 +157,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
     photos: [
       {
         src: '/images/content/cb046f3d5ad53e16021e.png',
-        alt: 'Equipamento de análise térmica',
+        alt: 'Equipamento utilizado em análise térmica de materiais',
       },
     ],
   },
