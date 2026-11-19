@@ -14,11 +14,10 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
         </div>
       </div>
       <div className="container content-section">
-        <section className="institutional-panel" aria-label="Referências editoriais do acervo">
-          <h2>Registro institucional</h2>
+        <section className="institutional-panel" aria-label="Informações sobre as publicações">
+          <h2>Publicações e datas</h2>
           <p>
-            Esta página reúne referências editoriais do NTC. As publicações são apresentadas com
-            suas respectivas datas, sem atribuição de autoria individual quando não houver
+            Consulte as publicações por data. A autoria individual é informada somente quando há
             identificação confirmada.
           </p>
         </section>
