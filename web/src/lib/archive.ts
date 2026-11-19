@@ -50,7 +50,8 @@ export function groupPostsByYear(posts: readonly LocalContentPage[]): ArchiveYea
     .map(([year, entries]) => ({
       year,
       posts: [...entries].sort(
-        (first, second) => second.date.localeCompare(first.date) || first.slug.localeCompare(second.slug),
+        (first, second) =>
+          second.date.localeCompare(first.date) || first.slug.localeCompare(second.slug),
       ),
     }));
 }
