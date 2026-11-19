@@ -643,8 +643,12 @@ test('links da Home, do rodapé e das notícias mantêm o visitante no novo site
     .getByRole('link', { name: 'Todas as notícias', exact: false })
     .click();
   await expect(page).toHaveURL(new URL('/ultimas-noticias/', baseURL!).href);
-  const article = localContentPages.find((content) => content.kind === 'post')!;
-  await page.getByRole('main').locator(`a[href="${article.localPath}"]`).first().click();
+  const article = localContentPages.find(
+    (content) => content.kind === 'post' && !content.categorySlugs.includes('eventos'),
+  )!;
+  const articleLink = page.getByRole('main').locator(`a[href="${article.localPath}"]`).first();
+  await expect(articleLink).toBeVisible();
+  await articleLink.click();
   await expect(page).toHaveURL(new URL(article.localPath, baseURL!).href);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(article.title);
 });
