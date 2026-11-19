@@ -54,7 +54,7 @@ describe('apresentação editorial das publicações históricas', () => {
       (page) => page.slug === 'mencao-honrosa-8-congresso-brasileiro-de-carbono-2019',
     );
     expect(photoOnly).toBeDefined();
-    expect(postExcerpt(photoOnly!)).toContain('Registro fotográfico preservado');
+    expect(postExcerpt(photoOnly!)).toBe('Confira a fotografia desta publicação.');
   });
 
   it('apresenta corretamente o início do relato do 22º CBECIMAT', () => {
