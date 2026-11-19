@@ -375,7 +375,7 @@ test('Publicações apresenta 44 referências uniformes, navegação por ano e r
     'Heat Treatment and Lubrication Analysis of the Surface Integrity',
   );
   await expect(records.last()).toContainText('Redes neurais artificiais aplicadas');
-  await expect(bibliography.locator('a[href^="http://lattes.cnpq.br/"]').first()).toBeVisible();
+  await expect(records.getByRole('link')).toHaveCount(0);
 
   await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth');
   await nav.getByRole('link', { name: /2007/ }).click();
