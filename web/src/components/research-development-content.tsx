@@ -10,19 +10,18 @@ export default function ResearchDevelopmentContent() {
           <span className={styles.eyebrow}>Pesquisa &amp; Desenvolvimento</span>
           <h2 id="ped-introduction">Projetos de Inovação Tecnológica</h2>
           <p>
-            O NTC desenvolve projetos de pesquisa e desenvolvimento que conectam ciência, tecnologia
+            Desenvolvemos projetos de pesquisa e desenvolvimento que conectam ciência, tecnologia
             e desafios da engenharia, com foco na inovação e na aplicação de conhecimentos técnicos.
           </p>
           <p>
-            A atuação do núcleo contempla os setores de petróleo e gás, indústria aeronáutica,
-            energia e próteses ortopédicas, incluindo iniciativas de desenvolvimento experimental e
-            transferência de tecnologia.
+            Atuamos em áreas como petróleo e gás, indústria aeronáutica, energia e próteses
+            ortopédicas, com desenvolvimento experimental e transferência de tecnologia.
           </p>
         </div>
         <figure className={styles.overviewFigure}>
           <Image
             src="/images/content/ef74d7b74a2ffefd3de6.jpg"
-            alt="Imagem do acervo institucional relacionada a pesquisa e desenvolvimento no NTC"
+            alt="Atividade laboratorial de pesquisa e desenvolvimento em materiais compósitos"
             width={640}
             height={480}
             sizes="(max-width: 860px) 100vw, 430px"
@@ -36,8 +35,8 @@ export default function ResearchDevelopmentContent() {
         <header className={styles.sectionHeading}>
           <h2 id="ped-areas">Serviços de P&amp;D</h2>
           <p>
-            As frentes de atuação reúnem atividades de pesquisa, aplicações tecnológicas,
-            planejamento e possíveis resultados de projetos de inovação.
+            Nossas atividades incluem pesquisa, aplicações tecnológicas, planejamento e
+            desenvolvimento de projetos de inovação.
           </p>
         </header>
         <div className={styles.areaGrid}>
