@@ -1,3 +1,4 @@
+import { type ReactNode } from 'react';
 import styles from './curated-page.module.css';
 import TechnicalVisual from './technical-visual';
 
@@ -10,7 +11,15 @@ export type CuratedPageData = {
   presentation?: 'steps' | 'principles' | 'programme';
 };
 
-export default function CuratedPage({ data }: { data: CuratedPageData }) {
+export default function CuratedPage({
+  data,
+  beforeSections,
+  sectionHeading,
+}: {
+  data: CuratedPageData;
+  beforeSections?: ReactNode;
+  sectionHeading?: string;
+}) {
   return (
     <>
       <div className="page-heading">
@@ -29,11 +38,17 @@ export default function CuratedPage({ data }: { data: CuratedPageData }) {
           }
         />
       </div>
-      <div className={`container ${styles.main}`}>
+      <div className={`container ${styles.main}`} data-presentation={data.presentation}>
         <div className={styles.introPanel}>
           <span className="eyebrow">{data.eyebrow}</span>
           <p className={styles.lede}>{data.introduction}</p>
         </div>
+        {beforeSections}
+        {sectionHeading && (
+          <div className={styles.sectionHeading}>
+            <h2>{sectionHeading}</h2>
+          </div>
+        )}
         <div className={styles.grid} data-presentation={data.presentation ?? 'principles'}>
           {data.sections.map((part, index) => (
             <section className={styles.card} key={part.title}>

@@ -105,3 +105,87 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Apresentação dedicada à solicitação de serviços: formulário primeiro, etapas depois. */
+.main[data-presentation='steps'] .introPanel {
+  max-width: 1140px;
+  margin-bottom: clamp(26px, 4vw, 42px);
+  padding: clamp(22px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--teal);
+  border-radius: 12px;
+  background: #f4f8fa;
+}
+.main[data-presentation='steps'] .introPanel :global(.eyebrow) {
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+}
+.main[data-presentation='steps'] .lede {
+  max-width: 86ch;
+  font-size: clamp(0.98rem, 1.3vw, 1.1rem);
+  line-height: 1.8;
+}
+.sectionHeading {
+  max-width: 1140px;
+  margin: 0 auto 24px;
+}
+.sectionHeading h2 {
+  margin: 0;
+  color: var(--navy);
+  font-size: clamp(1.5rem, 2.7vw, 2rem);
+  line-height: 1.3;
+}
+.main[data-presentation='steps'] .grid {
+  max-width: 1140px;
+  margin-inline: auto;
+  gap: clamp(18px, 2.4vw, 26px);
+}
+.main[data-presentation='steps'] .card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(22px, 3vw, 32px);
+  border-top-width: 4px;
+  box-shadow: 0 8px 26px rgb(11 28 44 / 6%);
+}
+.main[data-presentation='steps'] .cardNumber {
+  min-width: 40px;
+  height: 34px;
+  margin-bottom: 18px;
+  font-size: 0.78rem;
+}
+.main[data-presentation='steps'] .card h2 {
+  max-width: 31ch;
+  margin: 0 0 14px;
+  font-size: clamp(1.1rem, 1.55vw, 1.27rem);
+  line-height: 1.36;
+}
+.main[data-presentation='steps'] .card p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.93rem;
+  line-height: 1.75;
+}
+.main[data-presentation='steps'] .card p:last-child {
+  margin-bottom: 0;
+}
+.main[data-presentation='steps'] .card ul {
+  width: 100%;
+  margin-top: 14px;
+}
+.main[data-presentation='steps'] .card li {
+  padding-block: 9px;
+  font-size: 0.89rem;
+  line-height: 1.6;
+}
+.main[data-presentation='steps'] .card li::before {
+  top: 19px;
+}
+@media (max-width: 600px) {
+  .main[data-presentation='steps'] .introPanel {
+    padding: 22px;
+  }
+  .main[data-presentation='steps'] .card {
+    padding: 23px;
+  }
+}
