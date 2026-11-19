@@ -12,6 +12,7 @@ import {
   teamRecords,
 } from '../../src/lib/records';
 import { currentTeam } from '../../src/lib/current-team';
+import { isLaboratorySlug } from '../../src/lib/laboratory-pages';
 
 // Páginas e caminhos de navegação pertencem ao novo repositório.
 const { pages: localContentPages } = JSON.parse(
@@ -620,6 +621,7 @@ test('todas as páginas publicadas respondem localmente com título e conteúdo'
     expect($('main').text().length, content.localPath).toBeGreaterThan(content.title.length + 20);
     const hasContactForm =
       !['caracterizacao-de-materiais', 'projeto-de-p-e-d'].includes(content.slug) &&
+      !isLaboratorySlug(content.slug) &&
       content.forms.some((form) => form.kind === 'contact');
     expect($('main form').length, content.localPath).toBe(hasContactForm ? 1 : 0);
     expect($('main a[href*="www.ntc.eng.br"]').length, content.localPath).toBe(0);
@@ -642,11 +644,15 @@ test('links da Home, do rodapé e das notícias mantêm o visitante no novo site
     .locator('a[href]')
     .evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
   expect(footerLinks.every((href) => /^\/(?!\/)/.test(href))).toBe(true);
-  await page
+  await waitForInteractiveNavigation(page);
+  const allNewsLink = page
     .getByRole('main')
-    .getByRole('link', { name: 'Todas as notícias', exact: false })
-    .click();
-  await expect(page).toHaveURL(new URL('/ultimas-noticias/', baseURL!).href);
+    .getByRole('link', { name: 'Todas as notícias', exact: false });
+  await expect(allNewsLink).toHaveAttribute('href', '/ultimas-noticias/');
+  await allNewsLink.click();
+  await expect(page).toHaveURL(new URL('/ultimas-noticias/', baseURL!).href, {
+    timeout: 15000,
+  });
   const article = localContentPages.find(
     (content) => content.kind === 'post' && !content.categorySlugs.includes('eventos'),
   )!;
@@ -1036,51 +1042,60 @@ test('P&D apresenta quatro eixos temáticos sem novos projetos e atendimento té
   }
 });
 
-test('os cinco formulários restantes preservam obrigatoriedade e instruções técnicas', async ({
-  page,
-}) => {
-  test.setTimeout(90000);
-  for (const slug of [
-    'contato',
-    'analise-termica',
-    'processamento-e-fabricacao',
-    'ensaios-mecanicos',
-    'ensaios-nao-destrutivos',
-  ]) {
+test('o formulário geral de Contato permanece disponível e acessível', async ({ page }) => {
+  await page.goto('/contato/');
+  const form = page.getByRole('main').locator('form');
+  await expect(form).toHaveCount(1);
+  await expect(form.locator('input[name="name"]')).toHaveAttribute('required', '');
+  await expect(form.locator('input[name="email"]')).toHaveAttribute('required', '');
+  await expect(form.locator('input[name="phone"]')).not.toHaveAttribute('required');
+  await expect(form.locator('textarea[name="message"]')).not.toHaveAttribute('required');
+  await expect(form.locator('input[name="subject"]')).toBeVisible();
+  await expect(form.locator('input[name="testType"]')).toHaveCount(0);
+  await expect(form.getByRole('button', { name: 'Preparar e-mail' })).toBeVisible();
+  await expect(
+    page.getByText('O envio só acontece após sua confirmação no e-mail.', { exact: false }),
+  ).toBeVisible();
+});
+
+test('laboratórios apresentam conteúdo técnico sem orçamento ou atendimento', async ({ page }) => {
+  test.setTimeout(120000);
+  for (const [slug, methods, photos, heading] of [
+    ['analise-termica', 4, 1, 'Técnicas de análise'],
+    ['processamento-e-fabricacao', 6, 3, 'Processos de fabricação'],
+    ['ensaios-mecanicos', 4, 4, 'Modalidades de ensaio'],
+    ['ensaios-nao-destrutivos', 4, 3, 'Métodos de inspeção'],
+  ] as const) {
     await page.goto('/' + slug + '/');
-    const form = page.getByRole('main').locator('form').first();
-    await expect(form.locator('input[name="name"]')).toHaveAttribute('required', '');
-    await expect(form.locator('input[name="email"]')).toHaveAttribute('required', '');
-    const phone = form.locator('input[name="phone"]');
-    const message = form.locator('textarea[name="message"]');
-    if (slug === 'ensaios-mecanicos') {
-      await expect(phone).toHaveAttribute('required', '');
-    } else {
-      await expect(phone).not.toHaveAttribute('required');
-    }
-    if (slug === 'contato') {
-      await expect(form.locator('input[name="subject"]')).toBeVisible();
-      await expect(message).not.toHaveAttribute('required');
-    } else {
-      await expect(form.locator('input[name="subject"]')).toHaveCount(0);
-      await expect(message).toHaveAttribute('required', '');
-    }
-    if (['ensaios-mecanicos', 'ensaios-nao-destrutivos'].includes(slug)) {
-      await expect(form.locator('input[name="testType"]')).toBeVisible();
-      await expect(form.locator('input[name="samples"]')).toBeVisible();
-      await expect(form.locator('textarea[name="conditions"]')).toBeVisible();
-    } else {
-      await expect(form.locator('input[name="testType"]')).toHaveCount(0);
-    }
-    await expect(form.getByRole('button', { name: 'Preparar e-mail' })).toBeVisible();
+    const main = page.getByRole('main');
+    const content = main.locator('[data-presentation="laboratory"]');
+    await expect(content).toBeVisible();
+    await expect(content).toHaveAttribute('data-laboratory', slug);
+    await expect(content.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+    await expect(content.locator('article[class*="methodCard"]')).toHaveCount(methods);
+    await expect(content.locator('figure')).toHaveCount(photos);
+    await expect(main.locator('form')).toHaveCount(0);
     await expect(
-      page.getByText('O envio só acontece após sua confirmação no e-mail.', { exact: false }),
-    ).toBeVisible();
+      main.getByRole('heading', {
+        name: /solicite um orçamento|solicitar orçamento|atendimento técnico|fale com o ntc/i,
+      }),
+    ).toHaveCount(0);
+    await expect(main).not.toContainText(/solicite um orçamento|atendimento técnico/i);
+    await expect(content.locator('a[href]')).toHaveCount(0);
+
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const sizes = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        content: document.documentElement.scrollWidth,
+      }));
+      expect(sizes.content, slug + ' em ' + width + 'px').toBeLessThanOrEqual(sizes.viewport + 1);
+    }
   }
 });
 
-test('validação de telefone impede rascunho inválido para ensaios mecânicos', async ({ page }) => {
-  await page.goto('/ensaios-mecanicos/');
+test('validação de telefone protege o formulário geral de Contato', async ({ page }) => {
+  await page.goto('/contato/');
   const form = page.getByRole('main').locator('form');
   await form.locator('input[name="name"]').fill('Maria Exemplo');
   await form.locator('input[name="email"]').fill('maria@example.com');
@@ -1093,18 +1108,14 @@ test('validação de telefone impede rascunho inválido para ensaios mecânicos'
   ).toHaveCount(0);
 });
 
-test('rascunho técnico contém os campos preenchidos e permite copiar sem envio', async ({
-  page,
-}) => {
-  await page.goto('/ensaios-nao-destrutivos/');
+test('rascunho de Contato permite copiar a mensagem sem envio automático', async ({ page }) => {
+  await page.goto('/contato/');
   const form = page.getByRole('main').locator('form');
   await form.locator('input[name="name"]').fill('Maria Exemplo');
   await form.locator('input[name="email"]').fill('maria@example.com');
   await form.locator('input[name="phone"]').fill('(35) 99999-9999');
-  await form.locator('input[name="testType"]').fill('Ultrassom');
-  await form.locator('input[name="samples"]').fill('10 amostras');
-  await form.locator('textarea[name="conditions"]').fill('Temperatura ambiente');
-  await form.locator('textarea[name="message"]').fill('Gostaria de solicitar um orçamento.');
+  await form.locator('input[name="subject"]').fill('Consulta institucional');
+  await form.locator('textarea[name="message"]').fill('Gostaria de conversar com a equipe.');
   await form.getByRole('button', { name: 'Preparar e-mail' }).click();
   await expect(
     page.getByRole('heading', { name: 'Mensagem preparada — ainda não enviada' }),
@@ -1114,10 +1125,8 @@ test('rascunho técnico contém os campos preenchidos e permite copiar sem envio
     .getAttribute('href');
   expect(href?.startsWith('mailto:ntc@ntc.eng.br?')).toBe(true);
   const parsed = new URL(href!);
-  expect(parsed.searchParams.get('subject')).toContain('Ensaios Não Destrutivos');
-  expect(parsed.searchParams.get('body')).toContain('Amostras: 10 amostras');
-  expect(parsed.searchParams.get('body')).toContain('Tipo de ensaio: Ultrassom');
-  expect(parsed.searchParams.get('body')).toContain('Condições particulares: Temperatura ambiente');
+  expect(parsed.searchParams.get('subject')).toContain('Consulta institucional');
+  expect(parsed.searchParams.get('body')).toContain('Gostaria de conversar com a equipe.');
   await expect(page.getByLabel('Mensagem para copiar')).toHaveValue(/Maria Exemplo/);
   await expect(page.getByRole('button', { name: 'Copiar mensagem' })).toBeVisible();
   await page.evaluate(() => {
@@ -1135,7 +1144,7 @@ test('rascunho técnico contém os campos preenchidos e permite copiar sem envio
   const copied = await page.evaluate(
     () => (window as Window & { copiedDraft?: string }).copiedDraft,
   );
-  expect(copied).toContain('Amostras: 10 amostras');
+  expect(copied).toContain('Gostaria de conversar com a equipe.');
   expect(copied).toContain('Para: ntc@ntc.eng.br');
 
   await page.evaluate(() => {
@@ -1670,7 +1679,7 @@ test('cards de notícias têm resumo legível, imagem inteira e nenhuma legenda 
 
 test('páginas técnicas, institucionais e editoriais usam modelos adequados', async ({ page }) => {
   await page.goto('/ensaios-mecanicos/');
-  await expect(page.locator('article[class*="technicalContent"]')).toHaveCount(1);
+  await expect(page.locator('[data-presentation="laboratory"]')).toHaveCount(1);
   await page.goto('/como-solicitar-servicos/');
   await expect(
     page.locator('div[data-presentation="steps"] > section:has(> span[aria-hidden="true"])'),
