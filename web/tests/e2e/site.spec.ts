@@ -1102,9 +1102,7 @@ test('validação de telefone protege o formulário geral de Contato', async ({ 
   ).toHaveCount(0);
 });
 
-test('rascunho de Contato permite copiar a mensagem sem envio automático', async ({
-  page,
-}) => {
+test('rascunho de Contato permite copiar a mensagem sem envio automático', async ({ page }) => {
   await page.goto('/contato/');
   const form = page.getByRole('main').locator('form');
   await form.locator('input[name="name"]').fill('Maria Exemplo');
