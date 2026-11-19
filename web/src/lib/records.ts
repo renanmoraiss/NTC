@@ -187,6 +187,6 @@ export const galleryImages = [
   { src: '/images/content/69ca5d66dbbda3fb97e1.jpg', alt: 'Equipe envolvida em atividades no NTC' },
   {
     src: '/images/content/07cfc1954448325f99d7.jpg',
-    alt: 'Registro fotográfico da coordenação do NTC',
+    alt: 'Foto da coordenação do NTC',
   },
 ];
