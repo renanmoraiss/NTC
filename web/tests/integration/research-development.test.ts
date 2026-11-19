@@ -39,7 +39,8 @@ describe('apresentação de Pesquisa e Desenvolvimento', () => {
     for (const area of researchDevelopmentAreas) {
       expect(source).toContain(area.title);
       for (const topic of area.topics) {
-        const original = topic === 'Serviços de Apoio Técnico' ? 'Serviçoes de Apoio Técnico' : topic;
+        const original =
+          topic === 'Serviços de Apoio Técnico' ? 'Serviçoes de Apoio Técnico' : topic;
         expect(source).toContain(original);
       }
     }
