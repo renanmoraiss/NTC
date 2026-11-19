@@ -29,3 +29,28 @@ export const NEWS_ARCHIVE_PAGE_SIZE = 10;
 export function newsArchivePosts(): LocalContentPage[] {
   return archivePosts().filter((post) => !eventOnlyArchiveSlugs.has(post.slug));
 }
+
+export type ArchiveYearGroup = Readonly<{
+  year: string;
+  posts: LocalContentPage[];
+}>;
+
+/** Organiza os registros efetivamente publicados, sem criar anos ou notícias artificiais. */
+export function groupPostsByYear(posts: readonly LocalContentPage[]): ArchiveYearGroup[] {
+  const grouped = new Map<string, LocalContentPage[]>();
+  for (const post of posts) {
+    const year = post.date.slice(0, 4);
+    const group = grouped.get(year) ?? [];
+    group.push(post);
+    grouped.set(year, group);
+  }
+
+  return [...grouped.entries()]
+    .sort(([first], [second]) => second.localeCompare(first))
+    .map(([year, entries]) => ({
+      year,
+      posts: [...entries].sort(
+        (first, second) => second.date.localeCompare(first.date) || first.slug.localeCompare(second.slug),
+      ),
+    }));
+}
