@@ -10,14 +10,13 @@ export default function ResearchDevelopmentContent() {
           <span className={styles.eyebrow}>Pesquisa &amp; Desenvolvimento</span>
           <h2 id="ped-introduction">Projetos de Inovação Tecnológica</h2>
           <p>
-            O NTC desenvolve projetos de pesquisa e desenvolvimento que conectam ciência,
-            tecnologia e desafios da engenharia, com foco na inovação e na aplicação de
-            conhecimentos técnicos.
+            O NTC desenvolve projetos de pesquisa e desenvolvimento que conectam ciência, tecnologia
+            e desafios da engenharia, com foco na inovação e na aplicação de conhecimentos técnicos.
           </p>
           <p>
             A atuação do núcleo contempla os setores de petróleo e gás, indústria aeronáutica,
-            energia e próteses ortopédicas, incluindo iniciativas de desenvolvimento experimental
-            e transferência de tecnologia.
+            energia e próteses ortopédicas, incluindo iniciativas de desenvolvimento experimental e
+            transferência de tecnologia.
           </p>
         </div>
         <figure className={styles.overviewFigure}>
