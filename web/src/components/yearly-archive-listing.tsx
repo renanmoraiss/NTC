@@ -12,6 +12,7 @@ export default function YearlyArchiveListing({ kind }: { kind: ArchiveKind }) {
   const posts = kind === 'noticias' ? newsArchivePosts() : archivePosts('eventos');
   const groups = groupPostsByYear(posts);
   const label = kind === 'noticias' ? 'notícias' : 'eventos';
+  const yearRange = `${groups[groups.length - 1]?.year}–${groups[0]?.year}`;
 
   if (!posts.length) return <p>Nenhum registro disponível nesta categoria.</p>;
 
@@ -23,7 +24,7 @@ export default function YearlyArchiveListing({ kind }: { kind: ArchiveKind }) {
     >
       <div className={styles.archiveSummary}>
         <strong>{recordCountLabel(posts.length)}</strong>
-        <span>{groups[groups.length - 1]?.year}–{groups[0]?.year}</span>
+        <span>{yearRange}</span>
       </div>
 
       <nav className={styles.archiveYearNav} aria-label={`Navegar por ano de ${label}`}>
