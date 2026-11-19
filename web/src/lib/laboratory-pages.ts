@@ -348,11 +348,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
       'Os ensaios não destrutivos reúnem métodos de inspeção que auxiliam a identificar descontinuidades e avaliar aspectos da integridade de laminados, perfis, tubos e componentes.',
     context:
       'As técnicas descritas envolvem inspeção de regiões internas, avaliação de superfícies e observação microscópica de materiais compósitos.',
-    focus: [
-      'Detecção de descontinuidades',
-      'Inspeção superficial',
-      'Análise microscópica',
-    ],
+    focus: ['Detecção de descontinuidades', 'Inspeção superficial', 'Análise microscópica'],
     methodsTitle: 'Métodos de inspeção',
     methodsDescription:
       'Recursos e aplicações de inspeção apresentados nos registros do laboratório.',
