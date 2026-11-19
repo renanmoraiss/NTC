@@ -169,43 +169,165 @@
 .editorialBlock p {
   margin-bottom: 14px;
 }
+/* Arquivos de Notícias e Eventos: mesma navegação anual de Publicações. */
+.yearlyArchive {
+  max-width: 1160px;
+  margin: 0 auto;
+}
+
+.archiveSummary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.archiveSummary strong {
+  color: var(--navy);
+  font-size: 1rem;
+}
+
+.archiveYearNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: clamp(38px, 5vw, 58px);
+}
+
+.archiveYearNav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--navy);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+.archiveYearNav a:hover,
+.archiveYearNav a:focus-visible {
+  border-color: var(--teal);
+  background: #f0f7f8;
+}
+
+.archiveYearNav small {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #e5f0f2;
+  color: var(--teal);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.archiveYearGroups {
+  display: grid;
+  gap: clamp(44px, 6vw, 66px);
+}
+
+.archiveYearGroup {
+  min-width: 0;
+  scroll-margin-top: 28px;
+}
+
+.archiveYearHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 22px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--line);
+}
+
+.archiveYearHeading h2 {
+  margin: 0;
+  color: var(--navy);
+  font-size: clamp(1.55rem, 2.5vw, 2rem);
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+
+.archiveYearHeading span {
+  color: var(--muted);
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+
+.archiveYearGroup .archive {
+  margin-top: 0;
+}
+
+.archiveFooter {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: clamp(28px, 5vw, 48px);
+}
+
 .newsCards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
-  gap: clamp(18px, 2.5vw, 30px);
+  gap: clamp(18px, 2.4vw, 26px);
 }
+
 .newsCard {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 5px 20px #0b1c2c0b;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgb(11 28 44 / 6%);
   transition:
-    transform 200ms ease,
-    box-shadow 200ms ease,
-    border-color 200ms ease;
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
 }
+
 .newsCard:hover,
 .newsCard:focus-within {
-  transform: translateY(-3px);
-  border-color: #a3bac3;
-  box-shadow: 0 14px 35px #0b1c2c1c;
+  transform: translateY(-2px);
+  border-color: #a5c2c8;
+  box-shadow: 0 14px 32px rgb(11 28 44 / 11%);
 }
+
 .newsCardFigure {
   margin: 0;
-  background: #f0f4f7;
+  border-bottom: 1px solid #e7edf0;
+  background: #f3f7f9;
 }
+
 .newsCardImage {
   display: grid;
   place-items: center;
-  aspect-ratio: 2 / 1;
-  background: #e8eef2;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
+  padding: 12px;
+  background: linear-gradient(145deg, #f7f9fa, #edf3f6);
 }
+
+.newsCardImage:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: -3px;
+}
+
 .newsCardImage img {
   display: block;
   width: 100%;
@@ -213,88 +335,125 @@
   object-fit: contain;
   object-position: center;
 }
-.newsCardFigure figcaption {
-  padding: 8px 18px;
-  font-size: 0.72rem;
-  letter-spacing: 0.02em;
-  line-height: 1.4;
-  color: var(--muted);
-  border-bottom: 1px solid var(--line);
-}
+
 .newsCardBody {
   display: flex;
   flex: 1;
   flex-direction: column;
   align-items: flex-start;
-  padding: clamp(22px, 2.2vw, 30px);
+  min-width: 0;
+  padding: clamp(20px, 2.5vw, 28px);
 }
+
 .newsCardMeta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 13px;
-  margin-bottom: 17px;
+  gap: 8px 12px;
+  margin-bottom: 15px;
 }
+
 .newsCardMeta span {
-  padding: 4px 9px;
-  border-radius: 4px;
+  padding: 5px 9px;
+  border-radius: 5px;
+  background: #e8f3f4;
   color: var(--teal);
-  background: #e3f4f3;
-  font-size: 0.69rem;
+  font-size: 0.7rem;
   font-weight: 700;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
+
 .newsCardMeta time {
   color: var(--muted);
-  font-size: 0.77rem;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
 }
+
 .newsCardBody h3 {
-  margin: 0 0 14px;
-  font-size: clamp(1.16rem, 1.55vw, 1.38rem);
-  line-height: 1.35;
-  letter-spacing: -0.025em;
+  max-width: 100%;
+  margin: 0 0 13px;
   color: var(--navy);
+  font-size: clamp(1.07rem, 1.4vw, 1.24rem);
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
 }
+
 .newsCardBody h3 a {
   color: inherit;
   text-decoration: none;
 }
-.newsCardBody h3 a:hover {
+
+.newsCardBody h3 a:hover,
+.newsCardBody h3 a:focus-visible {
   color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
+
 .newsCardExcerpt {
   margin: 0;
   color: var(--muted);
-  font-size: 0.91rem;
-  line-height: 1.75;
+  font-size: 0.9rem;
+  line-height: 1.7;
   overflow-wrap: anywhere;
 }
+
 .newsCardAction {
   display: inline-flex;
   align-items: center;
   gap: 9px;
   min-height: 44px;
   margin-top: auto;
-  padding-top: 26px;
+  padding-top: 23px;
   color: var(--teal);
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   font-weight: 700;
   text-decoration: none;
 }
-.newsCardAction:hover {
+
+.newsCardAction:hover,
+.newsCardAction:focus-visible {
+  color: var(--navy);
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
+
 @media (max-width: 1060px) {
   .newsCards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
 @media (max-width: 660px) {
+  .archiveYearNav {
+    gap: 8px;
+  }
+
+  .archiveYearNav a {
+    padding-inline: 12px;
+  }
+
+  .archiveYearHeading {
+    align-items: center;
+  }
+
+  .archiveYearHeading span {
+    font-size: 0.79rem;
+  }
+
   .newsCards {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .newsCardBody {
+    padding: 22px;
   }
 }
+
 /* Páginas institucionais com conteúdo histórico:
    cards e bibliografia independentes do HTML histórico aninhado. */
 .sectionLead {
