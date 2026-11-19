@@ -42,7 +42,7 @@ export type LaboratoryDefinition = Readonly<{
 }>;
 
 /**
- * Apresentação das técnicas descritas no acervo institucional do NTC.
+ * Descrição técnica das áreas laboratoriais do NTC.
  * Não pressupõe que um processo ou equipamento esteja disponível no presente.
  */
 export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefinition>> = {
