@@ -504,7 +504,7 @@ test('Projetos organiza imagens e Apoio Técnico em cards proporcionais no deskt
   await page.goto('/projetos/');
 
   const intro = page.locator('main p[class*="sectionLead"]');
-  await expect(intro).toContainText('pesquisa em materiais compósitos');
+  await expect(intro).toContainText('Desenvolvemos e avaliamos materiais, processos e componentes');
   await expect(intro).not.toContainText('acervo histórico');
 
   const projects = page.getByRole('region', { name: 'Áreas de aplicação dos projetos do NTC' });
