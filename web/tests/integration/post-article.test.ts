@@ -68,6 +68,15 @@ describe('apresentação editorial das publicações históricas', () => {
     expect(postExcerpt(article!)).toMatch(/^Alunos do NTC apresentam trabalhos no 22° Congresso/);
   });
 
+  it('usa Alunos do Ensino Médio no registro de visita técnica', () => {
+    const article = localContentPages.find((page) => page.slug === 'lorem-04');
+    expect(article).toBeDefined();
+    expect(readableText(extractPostArticle(article!)!.body)).toMatch(
+      /^Alunos do Ensino Médio fazem uma visita técnica no NTC/,
+    );
+    expect(postExcerpt(article!)).toMatch(/^Alunos do Ensino Médio fazem uma visita técnica/);
+  });
+
   it('não aplica o extrator a páginas institucionais', () => {
     const page = localContentPages.find((item) => item.kind === 'page');
     expect(page).toBeDefined();
