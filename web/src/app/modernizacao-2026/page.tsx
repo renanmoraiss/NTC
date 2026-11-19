@@ -32,7 +32,7 @@ export default function ModernizationPage() {
           {
             title: 'Status e disponibilidade',
             paragraphs: [
-              'As informações apresentadas referem-se às atividades de 2025–2026. Para dados atualizados sobre funcionamento, equipamentos e serviços, consulte a equipe do NTC.',
+              'Para confirmar o andamento das atividades e a disponibilidade de equipamentos e serviços, entre em contato com nossa equipe.',
             ],
           },
         ],
