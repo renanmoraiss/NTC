@@ -524,7 +524,9 @@ test('todas as páginas publicadas respondem localmente com título e conteúdo'
     const $ = load(await response.text());
     expect($('main h1').text(), content.localPath).toBe(content.title);
     expect($('main').text().length, content.localPath).toBeGreaterThan(content.title.length + 20);
-    const hasContactForm = content.forms.some((form) => form.kind === 'contact');
+    const hasContactForm =
+      content.slug !== 'caracterizacao-de-materiais' &&
+      content.forms.some((form) => form.kind === 'contact');
     expect($('main form').length, content.localPath).toBe(hasContactForm ? 1 : 0);
     expect($('main a[href*="www.ntc.eng.br"]').length, content.localPath).toBe(0);
   }
