@@ -6,6 +6,7 @@ import styles from './institutional-page.module.css';
 import TechnicalVisual from './technical-visual';
 import ContactRequestForm from './contact-request-form';
 import MaterialCharacterizationContent from './material-characterization-content';
+import ResearchDevelopmentContent from './research-development-content';
 import { PartnerDirectory } from './records-directory';
 import AboutPage from './about-page';
 import ArchiveListing from './archive-listing';
@@ -276,8 +277,10 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
   const isPartners = page.slug === 'parceiros';
   const isCourses = page.slug === 'cursos';
   const isMaterialCharacterization = page.slug === 'caracterizacao-de-materiais';
+  const isResearchDevelopment = page.slug === 'projeto-de-p-e-d';
+  const hidesContactForm = isMaterialCharacterization || isResearchDevelopment;
   const showContactForm =
-    isPage && !isMaterialCharacterization && page.forms.some((form) => form.kind === 'contact');
+    isPage && !hidesContactForm && page.forms.some((form) => form.kind === 'contact');
   const projects = page.slug === 'projetos' ? projectContent(page.nodes) : null;
   const publications = page.slug === 'publicacoes' ? getPublicationRecords(page.nodes) : [];
   const publicationYears = [...new Set(publications.map((item) => item.year))].sort(
@@ -367,6 +370,8 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
           </section>
         ) : isMaterialCharacterization ? (
           <MaterialCharacterizationContent />
+        ) : isResearchDevelopment ? (
+          <ResearchDevelopmentContent />
         ) : projects ? (
           <div className={styles.projectsContent}>
             <p className={styles.sectionLead}>
