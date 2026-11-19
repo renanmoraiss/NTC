@@ -14,12 +14,12 @@ export default function HowToPage() {
         title: 'Como Solicitar Serviços',
         eyebrow: 'Atendimento a empresas, instituições e pesquisadores',
         introduction:
-          'O NTC atende empresas, instituições e pesquisadores. O processo começa com a avaliação da demanda e a elaboração de uma proposta. Após a aprovação, o núcleo formaliza o serviço, realiza as atividades técnicas, entrega o relatório de resultados e conclui o faturamento.',
+          'Atendemos empresas, instituições e pesquisadores. Primeiro avaliamos a demanda e elaboramos uma proposta. Após a aprovação, formalizamos o serviço, executamos as atividades técnicas, entregamos o relatório de resultados e concluímos o faturamento.',
         sections: [
           {
             title: '1. Contato e avaliação',
             paragraphs: [
-              'Descreva o material, o objetivo do serviço e, se houver, o método desejado. O NTC analisa a viabilidade da demanda e prepara uma proposta para avaliação.',
+              'Descreva o material, o objetivo do serviço e, se houver, o método desejado. Analisamos a viabilidade da demanda e preparamos uma proposta para avaliação.',
             ],
             items: [
               'Material ou componente a ser avaliado.',
@@ -31,13 +31,13 @@ export default function HowToPage() {
           {
             title: '2. Formalização',
             paragraphs: [
-              'Com a proposta aprovada, a contratação pode incluir um Pedido de Compra direcionado à FUPAI. O NTC orienta a documentação necessária e o encaminhamento das amostras, quando aplicável.',
+              'Com a proposta aprovada, a contratação pode incluir um Pedido de Compra direcionado à FUPAI. Orientamos a documentação necessária e o encaminhamento das amostras, quando aplicável.',
             ],
           },
           {
             title: '3. Execução e resultados',
             paragraphs: [
-              'A equipe executa as atividades acordadas, identifica as amostras e registra os resultados em relatório técnico. O NTC emite relatórios de resultados, não laudos.',
+              'Executamos as atividades acordadas, identificamos as amostras e documentamos os resultados em relatório técnico. Emitimos relatórios de resultados, não laudos.',
             ],
           },
           {
