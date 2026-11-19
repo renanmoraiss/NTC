@@ -56,10 +56,8 @@ describe('apresentações institucionais dos quatro laboratórios', () => {
       for (const photo of page.photos) {
         expect(photo.src).toMatch(/^\/images\/content\/[a-z0-9]+\.(?:png|jpe?g)$/);
         expect(photo.alt.length).toBeGreaterThan(30);
-        expect(
-          existsSync(new URL('../../public' + photo.src, import.meta.url)),
-          photo.src,
-        ).toBe(true);
+        const imagePath = new URL('../../public' + photo.src, import.meta.url);
+        expect(existsSync(imagePath), photo.src).toBe(true);
       }
     }
   });
