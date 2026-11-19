@@ -93,6 +93,7 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
               ← Quem Somos
             </Link>
             <h1>Galeria do NTC</h1>
+            <p>Registros fotográficos das instalações e atividades do NTC.</p>
           </div>
         </div>
         <div className="container content-section">
