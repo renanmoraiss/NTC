@@ -26,9 +26,7 @@ function findBibliographyEntries(nodes: ContentNode[]): ContentNode[] {
     if (node.type !== 'element') continue;
     const entries = node.children.filter(
       (child) =>
-        child.type === 'element' &&
-        child.tag === 'div' &&
-        /^\s*\d{1,3}\.\s/.test(textOf(child)),
+        child.type === 'element' && child.tag === 'div' && /^\s*\d{1,3}\.\s/.test(textOf(child)),
     );
     if (entries.length >= 10) return entries;
 
@@ -51,11 +49,7 @@ function findFirstParagraph(node: ContentNode): ContentNode | undefined {
 function collectAuthorLinks(node: ContentNode, links: Map<string, string>): void {
   if (node.type !== 'element') return;
   const href = node.attrs.href;
-  if (
-    node.tag === 'a' &&
-    href &&
-    /^https?:\/\/lattes\.cnpq\.br\/\d+\/?$/.test(href)
-  ) {
+  if (node.tag === 'a' && href && /^https?:\/\/lattes\.cnpq\.br\/\d+\/?$/.test(href)) {
     links.set(normalize(textOf(node)), href);
   }
   for (const child of node.children) collectAuthorLinks(child, links);

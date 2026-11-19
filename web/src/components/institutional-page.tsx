@@ -276,7 +276,9 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
   const isCourses = page.slug === 'cursos';
   const projects = page.slug === 'projetos' ? projectContent(page.nodes) : null;
   const publications = page.slug === 'publicacoes' ? getPublicationRecords(page.nodes) : [];
-  const publicationYears = [...new Set(publications.map((item) => item.year))].sort((a, b) => b - a);
+  const publicationYears = [...new Set(publications.map((item) => item.year))].sort(
+    (a, b) => b - a,
+  );
   let contentClassName = styles.content;
   if (page.slug === 'equipamentos') contentClassName += ` ${styles.equipmentContent}`;
   const technicalPages = new Set([
@@ -379,12 +381,15 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
             )}
           </div>
         ) : publications.length > 0 ? (
-          <section className={styles.publicationsContent} aria-label="Publicações científicas do NTC">
+          <section
+            className={styles.publicationsContent}
+            aria-label="Publicações científicas do NTC"
+          >
             <p className={styles.sectionLead}>
               A produção científica relacionada às pesquisas do NTC reúne estudos sobre materiais
               compósitos, processos de fabricação, caracterização e aplicações em engenharia.
-              Consulte os trabalhos organizados por ano, com seus autores, títulos e informações
-              de publicação.
+              Consulte os trabalhos organizados por ano, com seus autores, títulos e informações de
+              publicação.
             </p>
             <div className={styles.publicationsSummary}>
               <strong>{publications.length} publicações</strong>

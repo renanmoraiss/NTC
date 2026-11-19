@@ -387,9 +387,7 @@ test('Publicações apresenta 44 referências uniformes, navegação por ano e r
   await expect(backToTop).toHaveAttribute('href', '#inicio-publicacoes');
   await backToTop.click();
   await expect(page).toHaveURL(/#inicio-publicacoes$/);
-  await expect
-    .poll(() => page.evaluate(() => window.scrollY))
-    .toBeLessThan(beforeTop / 4);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(beforeTop / 4);
 
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
