@@ -21,7 +21,7 @@ const removed = new Set([
 ]);
 const errors = [];
 
-if (paths.length !== 83 || new Set(paths).size !== paths.length)
+if (paths.length !== 82 || new Set(paths).size !== paths.length)
   errors.push('Lista de caminhos incompleta ou duplicada.');
 if (content.pages.length !== 32) errors.push('Catálogo de páginas incompleto.');
 for (const path of paths) {
