@@ -1,4 +1,4 @@
-/** Fotografias e imagens próprias capturadas da apresentação pública do NTC.
+/** Fotografias locais do NTC.
  * Não associa equipamentos de 2016-2019 à condição operacional atual. */
 export type TechnicalVisual = Readonly<{ src: string; alt: string; caption: string }>;
 
@@ -65,7 +65,7 @@ export const technicalVisuals: Record<string, TechnicalVisual> = {
   },
   eventos: {
     src: '/images/content/a2f7ba5da69d97e2c9ab.jpg',
-    alt: 'Registro histórico de premiação em congresso de materiais compósitos',
+    alt: 'Premiação em congresso de materiais compósitos',
     caption: 'Participação em congressos e divulgação científica',
   },
   'ultimas-noticias': {
