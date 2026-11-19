@@ -147,10 +147,9 @@ export default function HomePage() {
           <span className="eyebrow">Infraestrutura e qualidade · 2026</span>
           <h2 id="titulo-modernizacao">Infraestrutura e gestão em atualização</h2>
           <p>
-            O projeto de estruturação e consolidação do NTC, com apoio da FAPEMIG, inclui
-            modernização de equipamentos e ações de qualidade laboratorial. A preparação para os
-            requisitos da ABNT NBR ISO/IEC 17025:2017 está em andamento, sem declaração de
-            acreditação concluída.
+            Com apoio da FAPEMIG, avançamos na modernização de equipamentos e no aprimoramento
+            da qualidade laboratorial. A preparação para os requisitos da ABNT NBR ISO/IEC
+            17025:2017 está em andamento, sem acreditação concluída.
           </p>
         </div>
         <nav aria-label="Atualizações institucionais de 2026">
