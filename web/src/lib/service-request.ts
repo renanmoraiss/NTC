@@ -19,7 +19,7 @@ export const serviceOptions = [
 ] as const;
 
 function singleLine(value: string): string {
-  return value.replace(/[\r\n\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return value.replace(/\s+/g, ' ').trim();
 }
 
 /** Somente formata uma mensagem no navegador; não envia dados nem cria registros. */
@@ -38,10 +38,9 @@ export function buildServiceRequestMessage(input: ServiceRequestInput): string {
 }
 
 /** Um número institucional aprovado é obrigatório para endereçar o WhatsApp do NTC. */
-export function buildServiceWhatsAppHref(
-  contact: VerifiedWhatsApp | null,
-  input: ServiceRequestInput,
-): string | null {
+type ServiceWhatsAppContact = VerifiedWhatsApp | null;
+
+export function buildServiceWhatsAppHref(contact: ServiceWhatsAppContact, input: ServiceRequestInput) {
   const target = whatsappHref(contact);
   if (!target) return null;
   return target + '?text=' + encodeURIComponent(buildServiceRequestMessage(input));
