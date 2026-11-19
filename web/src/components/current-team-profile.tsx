@@ -17,7 +17,7 @@ export default function CurrentTeamProfile({ member }: { member: CurrentTeamMemb
             ← Equipe Atual
           </Link>
           <h1>{member.name}</h1>
-          <p>{isCoordinator ? 'Coordenação do NTC' : 'Integrante da equipe atual do NTC'}</p>
+          <p>{isCoordinator ? 'Coordenação do NTC' : 'Nossa equipe de pesquisa'}</p>
         </div>
       </header>
       <div className="container content-section">
