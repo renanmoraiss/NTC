@@ -7,6 +7,8 @@ import TechnicalVisual from './technical-visual';
 import ContactRequestForm from './contact-request-form';
 import MaterialCharacterizationContent from './material-characterization-content';
 import ResearchDevelopmentContent from './research-development-content';
+import LaboratoryContent from './laboratory-content';
+import { isLaboratorySlug } from '@/lib/laboratory-pages';
 import { PartnerDirectory } from './records-directory';
 import AboutPage from './about-page';
 import YearlyArchiveListing from './yearly-archive-listing';
@@ -276,7 +278,8 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
   const isCourses = page.slug === 'cursos';
   const isMaterialCharacterization = page.slug === 'caracterizacao-de-materiais';
   const isResearchDevelopment = page.slug === 'projeto-de-p-e-d';
-  const hidesContactForm = isMaterialCharacterization || isResearchDevelopment;
+  const isLaboratory = isLaboratorySlug(page.slug);
+  const hidesContactForm = isMaterialCharacterization || isResearchDevelopment || isLaboratory;
   const showContactForm =
     isPage && !hidesContactForm && page.forms.some((form) => form.kind === 'contact');
   const projects = page.slug === 'projetos' ? projectContent(page.nodes) : null;
@@ -314,7 +317,9 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
         className={`container ${styles.body}`}
         data-kind={page.kind}
         data-template={
-          technicalPages.has(page.slug)
+          isLaboratory
+            ? 'laboratory'
+            : technicalPages.has(page.slug)
             ? 'technical'
             : page.slug === 'equipamentos'
               ? 'equipment'
@@ -365,6 +370,8 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
           <MaterialCharacterizationContent />
         ) : isResearchDevelopment ? (
           <ResearchDevelopmentContent />
+        ) : isLaboratory ? (
+          <LaboratoryContent slug={page.slug} />
         ) : projects ? (
           <div className={styles.projectsContent}>
             <p className={styles.sectionLead}>
