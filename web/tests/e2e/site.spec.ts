@@ -542,7 +542,7 @@ test('todas as páginas publicadas respondem localmente com título e conteúdo'
     expect($('main h1').text(), content.localPath).toBe(content.title);
     expect($('main').text().length, content.localPath).toBeGreaterThan(content.title.length + 20);
     const hasContactForm =
-      content.slug !== 'caracterizacao-de-materiais' &&
+      !['caracterizacao-de-materiais', 'projeto-de-p-e-d'].includes(content.slug) &&
       content.forms.some((form) => form.kind === 'contact');
     expect($('main form').length, content.localPath).toBe(hasContactForm ? 1 : 0);
     expect($('main a[href*="www.ntc.eng.br"]').length, content.localPath).toBe(0);
@@ -821,7 +821,53 @@ test('Caracterização de Materiais organiza técnicas sem atendimento e orçame
   }
 });
 
-test('os seis formulários restantes preservam obrigatoriedade e instruções técnicas', async ({
+test('P&D apresenta quatro eixos temáticos sem novos projetos e atendimento técnico', async ({
+  page,
+}) => {
+  await page.goto('/projeto-de-p-e-d/');
+  const main = page.getByRole('main');
+  const content = main.locator('[data-presentation="research-development"]');
+  await expect(content).toHaveCount(1);
+  await expect(
+    content.getByRole('heading', { name: 'Projetos de Inovação Tecnológica' }),
+  ).toBeVisible();
+
+  const cards = content.getByRole('article');
+  await expect(cards).toHaveCount(4);
+  for (const [heading, count] of [
+    ['Atividades de P&D', 4],
+    ['Aplicação', 4],
+    ['Mercado Competitivo', 4],
+    ['Resultados', 7],
+  ] as const) {
+    const card = cards.filter({
+      has: page.getByRole('heading', { name: heading, exact: true }),
+    });
+    await expect(card).toHaveCount(1);
+    await expect(card.getByRole('listitem')).toHaveCount(count);
+  }
+
+  await expect(main.getByRole('heading', { name: 'Novos Projetos de P&D' })).toHaveCount(0);
+  await expect(main.getByRole('heading', { name: 'Fale com o NTC' })).toHaveCount(0);
+  await expect(main.locator('form')).toHaveCount(0);
+  await expect(content.getByRole('link')).toHaveCount(0);
+  await expect(
+    content.getByRole('img', {
+      name: 'Imagem do acervo institucional relacionada a pesquisa e desenvolvimento no NTC',
+    }),
+  ).toHaveCount(1);
+
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const sizes = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(sizes.content, `overflow em ${width}px`).toBeLessThanOrEqual(sizes.viewport + 1);
+  }
+});
+
+test('os cinco formulários restantes preservam obrigatoriedade e instruções técnicas', async ({
   page,
 }) => {
   test.setTimeout(90000);
@@ -831,7 +877,6 @@ test('os seis formulários restantes preservam obrigatoriedade e instruções t�
     'processamento-e-fabricacao',
     'ensaios-mecanicos',
     'ensaios-nao-destrutivos',
-    'projeto-de-p-e-d',
   ]) {
     await page.goto('/' + slug + '/');
     const form = page.getByRole('main').locator('form').first();
