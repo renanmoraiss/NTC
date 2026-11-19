@@ -248,7 +248,7 @@ test('Parceiros mantém fotografia original, Altair menor e logos sem links ou p
   }
 });
 
-test('Notícias reúne os 15 registros por ano e preserva o endereço da página antiga', async ({
+test('Notícias reúne 14 registros sem eventos e preserva a página antiga', async ({
   page,
   request,
   baseURL,
@@ -256,12 +256,12 @@ test('Notícias reúne os 15 registros por ano e preserva o endereço da página
   await page.goto('/ultimas-noticias/');
   const archive = page.getByRole('region', { name: 'Arquivo de notícias por ano' });
   const cards = archive.getByRole('article');
-  await expect(cards).toHaveCount(15);
+  await expect(cards).toHaveCount(14);
 
   const mainLinks = await cards
     .locator('h3 a[href]')
     .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
-  expect(new Set(mainLinks).size).toBe(15);
+  expect(new Set(mainLinks).size).toBe(14);
 
   const years = archive.getByRole('navigation', { name: 'Navegar por ano de notícias' });
   const yearLinks = years.getByRole('link');
@@ -274,7 +274,7 @@ test('Notícias reúne os 15 registros por ano e preserva o endereço da página
 
   await page.goto('/ultimas-noticias/page/2/');
   const oldPageCards = page.getByRole('main').getByRole('article');
-  await expect(oldPageCards).toHaveCount(5);
+  await expect(oldPageCards).toHaveCount(4);
   const oldLinks = await oldPageCards
     .locator('h3 a[href]')
     .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
@@ -291,12 +291,16 @@ test('Notícias e Eventos permitem consultar os anos sem legenda genérica ou ro
   page,
 }) => {
   for (const [slug, kind, label, count] of [
-    ['ultimas-noticias', 'noticias', 'notícias', 15],
+    ['ultimas-noticias', 'noticias', 'notícias', 14],
     ['eventos', 'eventos', 'eventos', 4],
   ] as const) {
     await page.goto('/' + slug + '/');
     const archive = page.getByRole('region', { name: 'Arquivo de ' + label + ' por ano' });
     await expect(archive.getByRole('article')).toHaveCount(count);
+    const categories = await archive.locator('div[class*="newsCardMeta"] > span').allTextContents();
+    expect(categories.map((category) => category.trim())).toEqual(
+      Array(count).fill(kind === 'noticias' ? 'Notícia' : 'Evento'),
+    );
     await expect(archive.locator('article img')).toHaveCount(count);
     await expect(archive.locator('article img').first()).toHaveCSS('object-fit', 'contain');
     await expect(archive.locator('figcaption')).toHaveCount(0);
@@ -1611,7 +1615,7 @@ test('cards de notícias têm resumo legível, imagem inteira e nenhuma legenda 
 }) => {
   await page.goto('/ultimas-noticias/');
   const cards = page.locator('article[class*="newsCard"]');
-  await expect(cards).toHaveCount(15);
+  await expect(cards).toHaveCount(14);
   const target = cards.filter({
     hasText: 'O Coordenador do NTC apresenta trabalho em Congresso nos EUA',
   });
