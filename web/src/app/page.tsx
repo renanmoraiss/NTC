@@ -27,7 +27,7 @@ export default function HomePage() {
           <figure className={styles.heroFigure}>
             <Image
               src="/images/ntc-laboratory-3133.jpg"
-              alt="Amostras de tecidos escuros dispostas sobre uma bancada clara, em fotografia do acervo do NTC."
+              alt="Amostras de tecidos de materiais compósitos sobre bancada de laboratório."
               width={3264}
               height={2448}
               sizes="(max-width: 800px) 100vw, 50vw"
@@ -35,7 +35,7 @@ export default function HomePage() {
             />
             <figcaption>
               <span>NTC / UNIFEI</span>
-              <span>Acervo institucional</span>
+              <span>Pesquisa em materiais compósitos</span>
             </figcaption>
           </figure>
         </div>
@@ -68,7 +68,7 @@ export default function HomePage() {
           <figure className={styles.detailImage}>
             <Image
               src="/images/ntc-equipment-9566.jpg"
-              alt="Detalhe de uma amostra curva entre os apoios de um equipamento de ensaio do acervo do NTC."
+              alt="Amostra curva posicionada entre os apoios de um equipamento de ensaio mecânico."
               width={3264}
               height={2448}
               sizes="(max-width: 800px) 100vw, 45vw"
@@ -147,10 +147,9 @@ export default function HomePage() {
           <span className="eyebrow">NTC · informações documentadas em 2026</span>
           <h2 id="titulo-modernizacao">Infraestrutura e gestão em atualização</h2>
           <p>
-            O projeto de estruturação e consolidação do NTC, com apoio da FAPEMIG, inclui
-            modernização de equipamentos e ações de qualidade laboratorial. A preparação para os
-            requisitos da ABNT NBR ISO/IEC 17025:2017 está em andamento, sem declaração de
-            acreditação concluída.
+            Com apoio da FAPEMIG, avançamos na modernização de equipamentos e na gestão da
+            qualidade laboratorial. Em 2026, a preparação para os requisitos da ABNT NBR ISO/IEC
+            17025:2017 permanecia em andamento, sem acreditação concluída.
           </p>
         </div>
         <nav aria-label="Atualizações institucionais de 2026">
@@ -187,7 +186,7 @@ export default function HomePage() {
         <div className="container">
           <div className={styles.newsHeading}>
             <div>
-              <span className="eyebrow">Acervo institucional</span>
+              <span className="eyebrow">Notícias e atividades</span>
               <h2 id="titulo-noticias">Notícias</h2>
             </div>
             <Link className="text-link" href="/ultimas-noticias/">
