@@ -4,6 +4,10 @@ import styles from './institutional-page.module.css';
 
 type ArchiveKind = 'noticias' | 'eventos';
 
+function recordCountLabel(count: number): string {
+  return `${count} ${count === 1 ? 'registro' : 'registros'}`;
+}
+
 export default function YearlyArchiveListing({ kind }: { kind: ArchiveKind }) {
   const posts = kind === 'noticias' ? newsArchivePosts() : archivePosts('eventos');
   const groups = groupPostsByYear(posts);
@@ -18,7 +22,7 @@ export default function YearlyArchiveListing({ kind }: { kind: ArchiveKind }) {
       aria-label={`Arquivo de ${label} por ano`}
     >
       <div className={styles.archiveSummary}>
-        <strong>{posts.length} {posts.length === 1 ? 'registro' : 'registros'}</strong>
+        <strong>{recordCountLabel(posts.length)}</strong>
         <span>{groups[groups.length - 1]?.year}–{groups[0]?.year}</span>
       </div>
 
@@ -41,7 +45,7 @@ export default function YearlyArchiveListing({ kind }: { kind: ArchiveKind }) {
           >
             <div className={styles.archiveYearHeading}>
               <h2 id={`titulo-${kind}-${year}`}>{year}</h2>
-              <span>{entries.length} {entries.length === 1 ? 'registro' : 'registros'}</span>
+              <span>{recordCountLabel(entries.length)}</span>
             </div>
             <ArchiveListing selectedPosts={entries} />
           </section>
