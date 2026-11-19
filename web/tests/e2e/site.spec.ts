@@ -302,6 +302,9 @@ test('Notícias e Eventos permitem consultar os anos sem legenda genérica ou ro
     await page.goto('/' + slug + '/');
     const archive = page.getByRole('region', { name: 'Arquivo de ' + label + ' por ano' });
     await expect(archive.getByRole('article')).toHaveCount(count);
+    await expect(archive.locator('[class*="archiveSummary"] strong')).toHaveText(
+      count + ' ' + (kind === 'noticias' ? 'notícias' : 'eventos'),
+    );
     const categories = await archive.locator('div[class*="newsCardMeta"] > span').allTextContents();
     expect(categories.map((category) => category.trim())).toEqual(
       Array(count).fill(kind === 'noticias' ? 'Notícia' : 'Evento'),
