@@ -368,7 +368,7 @@ test('Publicações apresenta 44 referências uniformes, navegação por ano e r
     await expect(record.locator('h3')).not.toBeEmpty();
     await expect(record.locator('p[class*="publicationAuthors"]')).not.toBeEmpty();
     await expect(record.locator('p[class*="publicationSource"]')).not.toBeEmpty();
-    await expect(record.locator('[class*="publicationNumber"]')).toContainText(/Publicação \d{2}/);
+    await expect(record.locator('[class*="publicationNumber"]')).toHaveCount(0);
   }
 
   await expect(records.first()).toContainText(
