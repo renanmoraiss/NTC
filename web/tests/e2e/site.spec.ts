@@ -753,7 +753,48 @@ test('CSP permite hidratação, bloqueia indexação e troca nonce por resposta'
   expect(errors).toEqual([]);
 });
 
-test('os sete formulários preservam regras de obrigatoriedade e instruções técnicas', async ({
+test('Caracterização de Materiais organiza técnicas sem atendimento e orçamento', async ({
+  page,
+}) => {
+  await page.goto('/caracterizacao-de-materiais/');
+  const main = page.getByRole('main');
+  const content = main.locator('[data-presentation="material-characterization"]');
+  await expect(content).toHaveCount(1);
+  await expect(
+    content.getByRole('heading', {
+      name: 'Técnicas de Caracterização de Materiais Compósitos',
+    }),
+  ).toBeVisible();
+
+  const cards = content.getByRole('article');
+  await expect(cards).toHaveCount(4);
+  for (const [heading, count] of [
+    ['Análise Físico-Química', 7],
+    ['Análise Térmica', 5],
+    ['Análise Mecânica', 7],
+    ['Qualidade e Especificação', 3],
+  ] as const) {
+    const card = cards.filter({ has: page.getByRole('heading', { name: heading, exact: true }) });
+    await expect(card).toHaveCount(1);
+    await expect(card.getByRole('listitem')).toHaveCount(count);
+  }
+
+  await expect(main.getByRole('heading', { name: /solicite um orçamento|fale com o ntc/i })).toHaveCount(0);
+  await expect(main.locator('form')).toHaveCount(0);
+  await expect(content.getByRole('link')).toHaveCount(0);
+  await expect(content.locator('img[src*="/images/content/"]')).toHaveCount(1);
+
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const sizes = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(sizes.content, `overflow em ${width}px`).toBeLessThanOrEqual(sizes.viewport + 1);
+  }
+});
+
+test('os seis formulários restantes preservam obrigatoriedade e instruções técnicas', async ({
   page,
 }) => {
   test.setTimeout(90000);
@@ -763,7 +804,6 @@ test('os sete formulários preservam regras de obrigatoriedade e instruções t�
     'processamento-e-fabricacao',
     'ensaios-mecanicos',
     'ensaios-nao-destrutivos',
-    'caracterizacao-de-materiais',
     'projeto-de-p-e-d',
   ]) {
     await page.goto('/' + slug + '/');
