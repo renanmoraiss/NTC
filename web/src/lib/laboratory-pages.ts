@@ -167,7 +167,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
     introduction:
       'O processamento de materiais compósitos envolve técnicas de conformação, impregnação e consolidação para o desenvolvimento de peças, dispositivos e protótipos.',
     context:
-      'Trabalhamos com processos para materiais termorrígidos e termoplásticos, considerando diferentes geometrias, fibras de reforço e sistemas de resina.',
+      'Entre as técnicas de fabricação de compósitos estão processos para matrizes termorrígidas e termoplásticas, com diferentes geometrias, fibras de reforço e sistemas de resina.',
     focus: [
       'Moldagem e infusão de resinas',
       'Laminação e consolidação',
@@ -279,7 +279,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
     introduction:
       'A caracterização mecânica permite avaliar a resposta de materiais compósitos e componentes submetidos a diferentes solicitações e condições de carregamento.',
     context:
-      'Nossa estrutura de caracterização mecânica contempla ensaios estáticos, de fadiga, impacto e carregamento dinâmico, além de ferramentas de aquisição e análise de deformações.',
+      'As modalidades de caracterização mecânica incluem ensaios estáticos, de fadiga, impacto e carregamento dinâmico, além de ferramentas de aquisição e análise de deformações.',
     focus: [
       'Carregamentos estáticos',
       'Fadiga e solicitações dinâmicas',
@@ -391,7 +391,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
       {
         title: 'Outras técnicas de inspeção',
         description:
-          'A termografia e a emissão acústica também integram as técnicas de inspeção e avaliação não destrutiva.',
+          'A termografia e a emissão acústica também são técnicas de inspeção e avaliação não destrutiva.',
         groups: [
           {
             label: 'Métodos',
