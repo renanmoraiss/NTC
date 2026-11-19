@@ -1523,7 +1523,9 @@ test('páginas técnicas, institucionais e editoriais usam modelos adequados', a
   await page.goto('/ensaios-mecanicos/');
   await expect(page.locator('article[class*="technicalContent"]')).toHaveCount(1);
   await page.goto('/como-solicitar-servicos/');
-  await expect(page.locator('[data-presentation="steps"] > section')).toHaveCount(4);
+  await expect(
+    page.locator('div[data-presentation="steps"] > section:has(> span[aria-hidden="true"])'),
+  ).toHaveCount(4);
   await page.goto('/gestao-da-qualidade/');
   await expect(page.locator('[data-presentation="principles"] > section')).toHaveCount(4);
   await page.goto('/modernizacao-2026/');
