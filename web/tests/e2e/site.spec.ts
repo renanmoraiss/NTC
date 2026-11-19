@@ -297,6 +297,8 @@ test('Notícias e Eventos permitem consultar os anos sem legenda genérica ou ro
     await page.goto('/' + slug + '/');
     const archive = page.getByRole('region', { name: 'Arquivo de ' + label + ' por ano' });
     await expect(archive.getByRole('article')).toHaveCount(count);
+    await expect(archive.locator('article img')).toHaveCount(count);
+    await expect(archive.locator('article img').first()).toHaveCSS('object-fit', 'contain');
     await expect(archive.locator('figcaption')).toHaveCount(0);
     await expect(archive.getByText('Imagem do acervo do NTC')).toHaveCount(0);
 
@@ -1556,6 +1558,7 @@ test('todas as notícias históricas exibem artigo limpo, sem comentários ou au
     expect(main.find('h1').first().text().trim(), post.slug).toBe(post.title);
     expect(article.length, post.slug).toBe(1);
     expect(article.find('figure img').first().attr('src'), post.slug).toBeTruthy();
+    expect(article.find('figure[class*="postFigure"] figcaption').length, post.slug).toBe(0);
     expect(article.text().trim().length, post.slug).toBeGreaterThan(50);
     expect(main.find('header time').length, post.slug).toBe(1);
     expect(main.text(), post.slug).not.toMatch(
