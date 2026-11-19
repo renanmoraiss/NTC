@@ -603,6 +603,48 @@ test('páginas institucionais não exibem referências a documentos internos', a
   }
 });
 
+test('textos públicos evitam linguagem de catálogo e mantêm conteúdo direto', async ({
+  request,
+}) => {
+  test.setTimeout(90000);
+  const pages = [
+    '/',
+    '/quem-somos/',
+    '/analise-termica/',
+    '/processamento-e-fabricacao/',
+    '/ensaios-mecanicos/',
+    '/ensaios-nao-destrutivos/',
+    '/caracterizacao-de-materiais/',
+    '/projeto-de-p-e-d/',
+    '/ultimas-noticias/',
+    '/eventos/',
+    '/acervo-historico/',
+    '/author/ntc-adm/',
+    '/dt_team/rubens-augusto-carvalho-rafanhim/',
+    '/dt_gallery_category/geral/',
+    '/como-solicitar-servicos/',
+    '/gestao-da-qualidade/',
+    '/modernizacao-2026/',
+  ];
+  const catalogPhrases =
+    /que integram? o acervo|o perfil registra|a apresentação registra|os registros do (?:ntc|laboratório)|imagem do acervo|registro fotográfico preservado|informações apresentadas referem-se|esta página reúne referências editoriais/i;
+
+  for (const path of pages) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(200);
+    const $ = load(await response.text());
+    const text = $('main').text();
+    expect(text.trim().length, path).toBeGreaterThan(20);
+    const imageDescriptions = $('main img')
+      .toArray()
+      .map((img) => $(img).attr('alt') ?? '')
+      .join(' ');
+    expect((text + ' ' + imageDescriptions).replace(/\s+/g, ' '), path).not.toMatch(
+      catalogPhrases,
+    );
+  }
+});
+
 test('todas as páginas publicadas respondem localmente com título e conteúdo', async ({
   request,
 }) => {
