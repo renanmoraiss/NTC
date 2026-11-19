@@ -47,7 +47,9 @@ export default function LaboratoryContent({ slug }: { slug: LaboratorySlug }) {
                 </span>
                 <h3>{method.title}</h3>
               </div>
-              {method.description && <p className={styles.methodDescription}>{method.description}</p>}
+              {method.description && (
+                <p className={styles.methodDescription}>{method.description}</p>
+              )}
               {method.groups?.map((group) => (
                 <div className={styles.methodGroup} key={group.label}>
                   <h4>{group.label}</h4>
