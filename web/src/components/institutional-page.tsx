@@ -320,10 +320,10 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
           isLaboratory
             ? 'laboratory'
             : technicalPages.has(page.slug)
-            ? 'technical'
-            : page.slug === 'equipamentos'
-              ? 'equipment'
-              : 'institutional'
+              ? 'technical'
+              : page.slug === 'equipamentos'
+                ? 'equipment'
+                : 'institutional'
         }
       >
         {isNews ? (
@@ -370,7 +370,7 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
           <MaterialCharacterizationContent />
         ) : isResearchDevelopment ? (
           <ResearchDevelopmentContent />
-        ) : isLaboratory ? (
+        ) : isLaboratorySlug(page.slug) ? (
           <LaboratoryContent slug={page.slug} />
         ) : projects ? (
           <div className={styles.projectsContent}>
