@@ -38,7 +38,9 @@ export default function ServiceRequestForm() {
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!name.trim() || !service.trim() || details.trim().length < 10) {
-      setError('Informe seu nome, o serviço desejado e uma descrição com pelo menos 10 caracteres.');
+      setError(
+        'Informe seu nome, o serviço desejado e uma descrição com pelo menos 10 caracteres.',
+      );
       return;
     }
 
