@@ -38,9 +38,9 @@ export function buildServiceRequestMessage(input: ServiceRequestInput): string {
 }
 
 /** Um número institucional aprovado é obrigatório para endereçar o WhatsApp do NTC. */
-type ServiceWhatsAppContact = VerifiedWhatsApp | null;
+type WhatsAppContact = VerifiedWhatsApp | null;
 
-export function buildServiceWhatsAppHref(contact: ServiceWhatsAppContact, input: ServiceRequestInput) {
+export function buildServiceWhatsAppHref(contact: WhatsAppContact, input: ServiceRequestInput) {
   const target = whatsappHref(contact);
   if (!target) return null;
   return target + '?text=' + encodeURIComponent(buildServiceRequestMessage(input));
