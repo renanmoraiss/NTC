@@ -145,7 +145,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         title: 'Condições de atendimento',
         paragraphs: [
           confirmAvailability,
-          'Resultados são documentados por relatórios técnicos, observando o método de ensaio aplicável e as condições efetivamente executadas.',
+          'Os resultados são apresentados em relatórios técnicos, conforme o método e as condições do ensaio.',
         ],
       },
     ],
