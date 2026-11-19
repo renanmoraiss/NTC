@@ -78,8 +78,7 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
             <span className="eyebrow">Pessoas do NTC</span>
             <h2 id="titulo-equipe-atual">Equipe Atual</h2>
             <p>
-              Conheça os integrantes e os canais de contato da equipe do Núcleo de Tecnologia em
-              Compósitos.
+              Conheça nossa equipe e seus canais de contato.
             </p>
           </div>
           <div className={styles.currentTeamGrid}>
@@ -103,7 +102,7 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
                 : 'Pesquisadores'
               : 'Membros Anteriores'}
           </h2>
-          <p>Pessoas que contribuíram para a pesquisa e as atividades do NTC.</p>
+          <p>Profissionais e estudantes que fizeram parte da nossa equipe.</p>
         </div>
         <div className={styles.formerGroups}>
           {formerTeamGroups.map((group) => {
