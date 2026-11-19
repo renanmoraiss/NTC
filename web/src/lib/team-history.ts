@@ -62,6 +62,7 @@ const historicalRoster: readonly FormerTeamMember[] = [
   { name: 'Gustavo Ferraro', group: 'mestrado' },
   { name: 'Cristian Ialen Estevão', group: 'mestrado' },
   { name: 'Juliana Alves', group: 'doutorado' },
+  { name: 'Daniel Consoli Silveira', slug: 'daniel-consoli-silveira', group: 'doutorado' },
   { name: 'Lorena Miranda', slug: 'lorena-cristina-miranda-barbosa', group: 'doutorado' },
   { name: 'Daniel Brighenti', slug: 'daniel-brighenti-bortoluzzi', group: 'doutorado' },
   { name: 'Olívia Raponi', slug: 'olivia-raponi', group: 'doutorado' },
@@ -89,7 +90,7 @@ export const formerTeamSummaries: Readonly<Record<string, string>> = {
   'olivia-raponi':
     'Graduação e mestrado em Engenharia de Materiais pela UNIFEI. Pesquisa em polímeros, materiais compósitos e caracterização térmica no NTC.',
   'daniel-consoli-silveira':
-    'Formação em Engenharia Mecânica pela UNIFEI. Pesquisa em compósitos avançados, análises térmicas, ensaios e otimização de processos.',
+    'Engenheiro Mecânico pela UNIFEI e doutor em Engenharia Mecânica (Materiais) pela UNESP. Pesquisa em compósitos avançados, análises térmicas e otimização de processos.',
   ricardo:
     'Formação em Engenharia de Materiais e pesquisa de doutorado em compósitos termoplásticos, com período no Center for Composite Materials da University of Delaware.',
   'denise-hirayama':

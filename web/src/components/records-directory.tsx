@@ -7,7 +7,6 @@ import { formerTeam, formerTeamGroups, formerTeamSummaries } from '@/lib/team-hi
 import {
   teamRecords,
   partnerRecords,
-  galleryImages,
   partnerCategoryNames,
   partnerCategoryDescriptions,
   type PartnerRecord,
@@ -104,10 +103,7 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
                 : 'Pesquisadores'
               : 'Membros Anteriores'}
           </h2>
-          <p>
-            Pessoas que contribuíram para a pesquisa e as atividades do NTC. A organização abaixo
-            acompanha as categorias de participação registradas pelo núcleo à época.
-          </p>
+          <p>Pessoas que contribuíram para a pesquisa e as atividades do NTC.</p>
         </div>
         <div className={styles.formerGroups}>
           {formerTeamGroups.map((group) => {
@@ -203,34 +199,6 @@ export function PartnerDirectory() {
           </div>
         </div>
       ))}
-    </section>
-  );
-}
-
-export function PhotoGallery() {
-  return (
-    <section className={styles.directory} aria-label="Galeria de imagens do NTC">
-      <div className={styles.sectionTitle}>
-        <h2>Imagens do laboratório</h2>
-        <p>
-          Registros fotográficos da estrutura e das atividades do Núcleo de Tecnologia em
-          Compósitos.
-        </p>
-      </div>
-      <div className={styles.gallery}>
-        {galleryImages.map((item) => (
-          <figure key={item.src}>
-            <Image
-              src={item.src}
-              alt={item.alt}
-              width={900}
-              height={650}
-              sizes="(max-width: 700px) 100vw, 50vw"
-            />
-            <figcaption>{item.alt}</figcaption>
-          </figure>
-        ))}
-      </div>
     </section>
   );
 }

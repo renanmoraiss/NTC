@@ -1,10 +1,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { legacyItemExists, legacyLabel } from '@/lib/legacy-taxonomies';
+import { legacyItemExists } from '@/lib/legacy-taxonomies';
 import { teamRecords, galleryImages } from '@/lib/records';
 import { currentTeam, isCurrentTeamMember } from '@/lib/current-team';
-import { TeamDirectory, PhotoGallery } from '@/components/records-directory';
+import { TeamDirectory } from '@/components/records-directory';
 import styles from './records-directory.module.css';
 
 export default function LegacyRecord({ kind, slug }: { kind: string; slug: string }) {
@@ -66,23 +66,6 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
       </>
     );
   }
-  if (kind === 'dt_gallery') {
-    return (
-      <>
-        <div className="page-heading">
-          <div className="container">
-            <Link className="text-link" href="/quem-somos/">
-              ← Quem Somos
-            </Link>
-            <h1>Galeria · {legacyLabel(slug)}</h1>
-          </div>
-        </div>
-        <div className="container">
-          <PhotoGallery />
-        </div>
-      </>
-    );
-  }
   if (kind === 'dt_team_category') {
     const category = slug === 'aluno' ? 'aluno' : 'pesquisador';
     return (
@@ -110,12 +93,10 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
               ← Quem Somos
             </Link>
             <h1>Galeria do NTC</h1>
+            <p>Registros fotográficos das instalações e atividades do NTC.</p>
           </div>
         </div>
         <div className="container content-section">
-          <Link href="/dt_gallery/quem-somos/" className="text-link">
-            Ver imagens do NTC →
-          </Link>
           <div className={styles.gallery} style={{ marginTop: 24 }}>
             {galleryImages.slice(0, 2).map((item) => (
               <Image

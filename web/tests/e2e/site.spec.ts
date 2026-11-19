@@ -124,12 +124,12 @@ for (const destination of navigationDestinations.filter(
   });
 }
 
-test('todos os 83 caminhos da aplicação respondem corretamente sem sistemas externos', async ({
+test('todos os 82 caminhos da aplicação respondem corretamente sem sistemas externos', async ({
   request,
   baseURL,
 }) => {
   test.setTimeout(180000);
-  expect(siteRoutePaths).toHaveLength(83);
+  expect(siteRoutePaths).toHaveLength(82);
   expect(new Set(siteRoutePaths).size).toBe(siteRoutePaths.length);
 
   for (const originalPath of siteRoutePaths) {
@@ -279,7 +279,11 @@ test('Notícias reúne 14 registros sem eventos e preserva a página antiga', as
     .locator('h3 a[href]')
     .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
   expect(oldLinks.every((link) => mainLinks.includes(link))).toBe(true);
-  await page.getByRole('link', { name: 'Notícias mais recentes' }).click();
+  await waitForInteractiveNavigation(page);
+  const pagination = page.getByRole('navigation', { name: 'Paginação das notícias' });
+  const returnToNews = pagination.getByRole('link', { name: 'Notícias mais recentes' });
+  await expect(returnToNews).toHaveAttribute('href', '/ultimas-noticias/');
+  await returnToNews.click();
   await expect(page).toHaveURL(new URL('/ultimas-noticias/', baseURL!).href);
 
   for (const path of ['/ultimas-noticias/page/3/', '/eventos/page/2/', '/cursos/page/2/']) {
@@ -1484,6 +1488,19 @@ test('cartões de integrantes anteriores usam apresentação direta e link ao fi
   expect(positions?.gap).toBeGreaterThanOrEqual(0);
 });
 
+test('Quem Somos não mantém galeria excluída nem link quebrado', async ({ page, request }) => {
+  await page.goto('/quem-somos/');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('link', { name: 'Conheça nossas instalações' })).toHaveCount(0);
+  await expect(main.locator('a[href="/dt_gallery/quem-somos/"]')).toHaveCount(0);
+
+  const removed = await request.get('/dt_gallery/quem-somos/', { maxRedirects: 0 });
+  expect(removed.status()).toBe(404);
+
+  await page.goto('/dt_gallery_category/geral/');
+  await expect(page.getByRole('main').locator('a[href="/dt_gallery/quem-somos/"]')).toHaveCount(0);
+});
+
 test('equipe atual e membros anteriores permanecem separados e com contatos acessíveis', async ({
   page,
 }) => {
@@ -1509,9 +1526,8 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   for (const [label, count] of [
     ['Graduação', 9],
     ['Mestrado', 3],
-    ['Doutorado', 10],
+    ['Doutorado', 11],
     ['Pós-doutorado', 3],
-    ['Outros integrantes', 1],
   ] as const) {
     const group = former.getByRole('group', { name: label, exact: true });
     await expect(group).toBeVisible();
@@ -1520,6 +1536,16 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
 
   await expect(current).toContainText('Diego Morais Junqueira');
   await expect(former).not.toContainText('Diego Morais Junqueira');
+  await expect(former).toContainText(
+    'Pessoas que contribuíram para a pesquisa e as atividades do NTC.',
+  );
+  await expect(former).not.toContainText('A organização abaixo acompanha as categorias');
+  await expect(former.getByRole('heading', { name: 'Outros integrantes' })).toHaveCount(0);
+  await expect(
+    former.getByRole('group', { name: 'Doutorado' }).getByRole('link', {
+      name: /Daniel Consoli Silveira/,
+    }),
+  ).toHaveCount(1);
   await expect(current.locator('a[href^="/equipe/"]')).toHaveCount(11);
   await expect(current.locator('img[alt^="Foto de "]')).toHaveCount(11);
   await expect(current.locator('a[href="/equipe/diego-morais-junqueira/"]')).toHaveCount(1);
