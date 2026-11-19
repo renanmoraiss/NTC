@@ -246,7 +246,6 @@ function EditorialPost({ page }: { page: LocalContentPage }) {
                 sizes="(max-width: 960px) 100vw, 960px"
                 className={styles.postImage}
               />
-              <figcaption>Imagem do acervo institucional do NTC</figcaption>
             </figure>
           )}
           <div className={`${styles.content} ${styles.postContent}`}>
