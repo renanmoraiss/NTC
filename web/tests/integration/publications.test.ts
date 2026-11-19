@@ -42,19 +42,19 @@ describe('normalização das publicações institucionais', () => {
     });
   });
 
-  it('mantém os dados originais dos trabalhos e links Lattes dos autores', () => {
+  it('mantém títulos e autores sem dados de links externos nos nomes', () => {
     expect(publications.at(0)?.title).toBe(
       'Heat Treatment and Lubrication Analysis of the Surface Integrity of Cold Extruded Metals',
     );
     expect(publications.at(0)?.year).toBe(2019);
     expect(publications.at(-1)?.year).toBe(2007);
     expect(publications.at(-1)?.title).toContain('Redes neurais artificiais aplicadas');
-    const profiles = publications.flatMap((item) =>
-      item.authors.flatMap((author) => (author.lattes ? [author.lattes] : [])),
-    );
-    expect(profiles.length).toBeGreaterThan(20);
-    for (const href of profiles) {
-      expect(href).toMatch(/^https?:\/\/lattes\.cnpq\.br\/\d+\/?$/);
+
+    const authors = publications.flatMap((item) => item.authors);
+    expect(authors.length).toBeGreaterThan(44);
+    for (const author of authors) {
+      expect(Object.keys(author)).toEqual(['name']);
+      expect(author.name.trim()).not.toBe('');
     }
   });
 });
