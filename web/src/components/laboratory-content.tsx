@@ -85,8 +85,8 @@ export default function LaboratoryContent({ slug }: { slug: LaboratorySlug }) {
       <section className={styles.gallery} aria-labelledby={photosId}>
         <div className={styles.sectionHeading}>
           <span className={styles.eyebrow}>Infraestrutura</span>
-          <h2 id={photosId}>Registros fotográficos</h2>
-          <p>Imagens das atividades e dos equipamentos que integram o acervo do NTC.</p>
+          <h2 id={photosId}>Laboratórios em imagens</h2>
+          <p>Fotografias das instalações, dos equipamentos e das atividades de pesquisa.</p>
         </div>
         <div className={styles.photoGrid}>
           {laboratory.photos.map((photo) => (
