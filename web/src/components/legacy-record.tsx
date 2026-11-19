@@ -48,16 +48,16 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
               <h2>Apresentação</h2>
               <p>
                 {person.text ??
-                  'Integrante registrado na relação de equipe e pesquisa do Núcleo de Tecnologia em Compósitos da UNIFEI.'}
+                  'Participação em atividades de pesquisa e formação do NTC.'}
               </p>
               <p>
                 {isCurrentTeamMember(person.name) ? (
                   <>
-                    Este integrante também faz parte da{' '}
+                    Este profissional também faz parte da{' '}
                     <Link href="/quem-somos/#equipe-atual">equipe atual</Link>.
                   </>
                 ) : (
-                  'As informações biográficas correspondem ao período de participação no NTC.'
+                  'Informações referentes ao período de participação em nossa equipe.'
                 )}
               </p>
             </div>
@@ -93,7 +93,7 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
               ← Quem Somos
             </Link>
             <h1>Galeria do NTC</h1>
-            <p>Registros fotográficos das instalações e atividades do NTC.</p>
+            <p>Instalações e atividades de pesquisa em imagens.</p>
           </div>
         </div>
         <div className="container content-section">
