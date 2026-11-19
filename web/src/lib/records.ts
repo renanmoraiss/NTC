@@ -10,19 +10,19 @@ export const teamRecords: TeamRecord[] = [
     slug: 'rubens-augusto-carvalho-rafanhim',
     name: 'Rubens Augusto Carvalho Rafanhim',
     category: 'aluno',
-    text: 'A apresentação registra formação em Matemática, estudo de Engenharia Mecânica na UNIFEI e participação no projeto Coyotes Moto Racing, além de iniciação científica no NTC a partir de 2016.',
+    text: 'Formação em Matemática, estudos em Engenharia Mecânica na UNIFEI e participação no projeto Coyotes Moto Racing. Iniciação científica no NTC a partir de 2016.',
   },
   {
     slug: 'gabriel-barban',
     name: 'Gabriel Bissaro Barban',
     category: 'aluno',
-    text: 'O perfil registra graduação em Engenharia de Materiais e mestrado em Materiais para Engenharia na UNIFEI, com atuação em processos de fabricação e caracterização de materiais compósitos.',
+    text: 'Graduação em Engenharia de Materiais e mestrado em Materiais para Engenharia na UNIFEI. Atuação em fabricação e caracterização de materiais compósitos.',
   },
   {
     slug: 'olivia-raponi',
     name: 'Olivia de Andrade Raponi',
     category: 'pesquisador',
-    text: 'O perfil descreve graduação e mestrado em Engenharia de Materiais pela UNIFEI e pesquisa em polímeros, compósitos e caracterização térmica desenvolvida no NTC a partir de 2015.',
+    text: 'Graduação e mestrado em Engenharia de Materiais pela UNIFEI. Pesquisa em polímeros, compósitos e caracterização térmica no NTC a partir de 2015.',
   },
   {
     slug: 'daniel-consoli-silveira',
@@ -34,7 +34,7 @@ export const teamRecords: TeamRecord[] = [
     slug: 'ricardo',
     name: 'Ricardo Mello Di Benedetto',
     category: 'pesquisador',
-    text: 'O currículo apresentado destaca formação em Engenharia de Materiais, pesquisa de doutorado em compósitos termoplásticos e período de pesquisa no Center for Composite Materials, na University of Delaware.',
+    text: 'Formação em Engenharia de Materiais e pesquisa de doutorado em compósitos termoplásticos, com período de pesquisa no Center for Composite Materials da University of Delaware.',
   },
   {
     slug: 'lorena-cristina-miranda-barbosa',
@@ -45,33 +45,33 @@ export const teamRecords: TeamRecord[] = [
     slug: 'denise-hirayama',
     name: 'Denise Hirayama',
     category: 'pesquisador',
-    text: 'As notícias do NTC registram a participação da pesquisadora em estudos de compósitos e na orientação de trabalhos de pós-graduação.',
+    text: 'Participação em pesquisas sobre materiais compósitos e na orientação de trabalhos de pós-graduação no NTC.',
   },
   {
     slug: 'diego-morais-junqueira',
     name: 'Diego Morais Junqueira',
     category: 'aluno',
-    text: 'A notícia de fevereiro de 2018 registra a defesa de mestrado em Engenharia Mecânica na UNIFEI, com trabalho relacionado a tubos para próteses de membro inferior.',
+    text: 'Defesa de mestrado em Engenharia Mecânica na UNIFEI, em fevereiro de 2018, com pesquisa sobre tubos para próteses de membro inferior.',
   },
   {
     slug: 'davi-megda-marinho',
     name: 'Davi Megda Marinho',
     category: 'aluno',
-    text: 'O perfil de arquivo registra participação como estudante de Engenharia Mecânica da UNIFEI e em projeto universitário de motovelocidade Coyotes Moto Racing.',
+    text: 'Estudos em Engenharia Mecânica na UNIFEI e participação no projeto universitário de motovelocidade Coyotes Moto Racing.',
   },
   { slug: 'paloma-de-souza-leite', name: 'Paloma de Souza Leite', category: 'aluno' },
   {
     slug: 'barbara-righetti-de-souza',
     name: 'Bárbara Righetti de Souza',
     category: 'aluno',
-    text: 'Uma publicação de 2017 registra a atuação como aluna de iniciação científica em Engenharia de Materiais da UNIFEI e coautoria de artigo sobre compósitos termoplásticos de juta/polipropileno.',
+    text: 'Iniciação científica em Engenharia de Materiais na UNIFEI e coautoria de artigo de 2017 sobre compósitos termoplásticos de juta e polipropileno.',
   },
   { slug: 'estefania-zielinski', name: 'Estefânia Zielinski', category: 'aluno' },
   {
     slug: 'daniel-brighenti-bortoluzzi',
     name: 'Daniel Brighenti Bortoluzzi',
     category: 'pesquisador',
-    text: 'A apresentação registra formação em Engenharia de Materiais pela UFSC e mestrado pela UNIFEI, com atuação em pesquisa de doutorado em Materiais para Engenharia.',
+    text: 'Formação em Engenharia de Materiais pela UFSC e mestrado pela UNIFEI, com pesquisa de doutorado em Materiais para Engenharia.',
   },
   { slug: 'thiago-luiz-lara-oliveira', name: 'Thiago Luiz Lara Oliveira', category: 'pesquisador' },
 ];
@@ -178,7 +178,7 @@ export const partnerCategoryDescriptions = {
   academico:
     'Universidades e centros de pesquisa ligados à produção científica, à formação acadêmica e ao intercâmbio de conhecimento.',
   instituicoes:
-    'Entidades e organizações de apoio científico e tecnológico presentes na trajetória institucional do NTC.',
+    'Entidades ligadas ao apoio científico e tecnológico às atividades de pesquisa.',
 } as const;
 
 export const galleryImages = [
