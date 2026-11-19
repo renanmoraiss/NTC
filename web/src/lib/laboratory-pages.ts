@@ -255,7 +255,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
       {
         title: 'Laminação por Prepreg',
         description:
-          'Laminação com reforços pré-impregnados, mencionada entre os processos de fabricação do NTC.',
+          'Laminação de reforços pré-impregnados com resina para fabricação de componentes compósitos.',
       },
     ],
     photos: [
