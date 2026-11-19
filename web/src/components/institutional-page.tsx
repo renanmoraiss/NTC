@@ -356,13 +356,13 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
           <section className={styles.editorialBlock} aria-label="Cursos e capacitação">
             <h2>Formação e capacitação técnica</h2>
             <p>
-              A formação técnica em engenharia e materiais compósitos faz parte do compromisso do
-              NTC com a pesquisa, os ensaios e o desenvolvimento tecnológico.
+              A formação técnica integra a atuação do NTC em engenharia e materiais compósitos,
+              em conexão com a pesquisa, os ensaios e o desenvolvimento tecnológico.
             </p>
             <p>
-              O núcleo também promove a capacitação contínua como compromisso institucional,
-              voltado ao desenvolvimento das competências de docentes, pesquisadores, técnicos,
-              servidores, bolsistas e estudantes envolvidos em suas atividades.
+              O núcleo tem como compromisso promover a capacitação contínua de docentes,
+              pesquisadores, técnicos, servidores, bolsistas e estudantes envolvidos nas
+              atividades laboratoriais.
             </p>
           </section>
         ) : isMaterialCharacterization ? (
