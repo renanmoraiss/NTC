@@ -792,7 +792,7 @@ test('Como Solicitar Serviços exibe triagem simples e quatro etapas responsivas
   await expect(form.getByRole('button', { name: 'Preparar e-mail de solicitação' })).toBeVisible();
   await expect(main.getByText(/de acordo com as etapas de atendimento do NTC/)).toHaveCount(0);
 
-  const cards = main.locator('[data-presentation="steps"] .card');
+  const cards = main.locator('div[data-presentation="steps"] > section:has(> span)');
   await expect(cards).toHaveCount(4);
   for (const title of [
     'Contato e avaliação',
