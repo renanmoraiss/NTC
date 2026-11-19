@@ -174,8 +174,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
       'Fabricação de perfis e protótipos',
     ],
     methodsTitle: 'Processos de fabricação',
-    methodsDescription:
-      'Principais métodos de processamento e suas aplicações.',
+    methodsDescription: 'Principais métodos de processamento e suas aplicações.',
     methods: [
       {
         title: 'RTM — Moldagem por Transferência de Resina',
@@ -350,8 +349,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
       'A inspeção abrange a avaliação de regiões internas, superfícies e aspectos microscópicos de materiais compósitos.',
     focus: ['Detecção de descontinuidades', 'Inspeção superficial', 'Análise microscópica'],
     methodsTitle: 'Métodos de inspeção',
-    methodsDescription:
-      'Técnicas de inspeção e avaliação de materiais e componentes.',
+    methodsDescription: 'Técnicas de inspeção e avaliação de materiais e componentes.',
     methods: [
       {
         title: 'Ultrassom',
