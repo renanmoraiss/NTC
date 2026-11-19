@@ -279,7 +279,8 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
   const isMaterialCharacterization = page.slug === 'caracterizacao-de-materiais';
   const isResearchDevelopment = page.slug === 'projeto-de-p-e-d';
   const isLaboratory = isLaboratorySlug(page.slug);
-  const hidesContactForm = isMaterialCharacterization || isResearchDevelopment || isLaboratory;
+  const hidesContactForm =
+    isMaterialCharacterization || isResearchDevelopment || isLaboratory;
   const showContactForm =
     isPage && !hidesContactForm && page.forms.some((form) => form.kind === 'contact');
   const projects = page.slug === 'projetos' ? projectContent(page.nodes) : null;
