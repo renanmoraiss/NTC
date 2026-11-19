@@ -23,7 +23,7 @@ export default function MaterialCharacterizationContent() {
         <figure className={styles.overviewFigure}>
           <Image
             src="/images/content/7b3956b45d027332b991.jpg"
-            alt="Imagem de compósitos estruturais utilizada na apresentação técnica do NTC"
+            alt="Materiais compósitos estruturais utilizados em atividades de caracterização"
             width={640}
             height={480}
             sizes="(max-width: 780px) 100vw, 420px"
