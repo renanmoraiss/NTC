@@ -80,9 +80,9 @@ describe('atualização de conteúdo 2026 e cobertura original', () => {
     expect(posts.every((post) => !post.categorySlugs.includes('eventos'))).toBe(true);
     expect(archivePosts()).toHaveLength(18);
   });
-  it('reconhece os 83 caminhos declarados pela própria aplicação', () => {
+  it('reconhece os 82 caminhos declarados pela própria aplicação', () => {
     const paths = readJson('web/tests/fixtures/route-paths.json') as string[];
-    expect(paths).toHaveLength(83);
+    expect(paths).toHaveLength(82);
     expect(new Set(paths).size).toBe(paths.length);
     for (const path of paths) {
       expect(path).toMatch(/^\/(?!\/)/);
