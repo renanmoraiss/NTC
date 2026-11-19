@@ -90,8 +90,8 @@ export default function ServiceRequestForm() {
         <span className={styles.eyebrow}>Solicitação inicial</span>
         <h2 id="service-request-heading">Conte o que você precisa</h2>
         <p>
-          Preencha os dados abaixo para apresentar sua demanda à equipe do NTC. A viabilidade, os
-          prazos e o orçamento serão avaliados antes da contratação.
+          Preencha os dados abaixo para apresentar sua demanda. Nossa equipe avaliará a
+          viabilidade, os prazos e o orçamento antes da contratação.
         </p>
       </div>
       <form className={styles.form} onSubmit={onSubmit}>
