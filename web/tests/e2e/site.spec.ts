@@ -324,9 +324,7 @@ test('Notícias e Eventos permitem consultar os anos sem legenda genérica ou ro
         viewport: document.documentElement.clientWidth,
         content: document.documentElement.scrollWidth,
       }));
-      expect(sizes.content, slug + ' em ' + width + 'px').toBeLessThanOrEqual(
-        sizes.viewport + 1,
-      );
+      expect(sizes.content, slug + ' em ' + width + 'px').toBeLessThanOrEqual(sizes.viewport + 1);
     }
 
     await yearLinks.first().click();
