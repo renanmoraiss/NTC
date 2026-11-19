@@ -280,10 +280,8 @@ test('Notícias reúne 14 registros sem eventos e preserva a página antiga', as
     .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
   expect(oldLinks.every((link) => mainLinks.includes(link))).toBe(true);
   await waitForInteractiveNavigation(page);
-  const returnToNews = page.getByRole('navigation', { name: 'Paginação das notícias' }).getByRole(
-    'link',
-    { name: 'Notícias mais recentes' },
-  );
+  const pagination = page.getByRole('navigation', { name: 'Paginação das notícias' });
+  const returnToNews = pagination.getByRole('link', { name: 'Notícias mais recentes' });
   await expect(returnToNews).toHaveAttribute('href', '/ultimas-noticias/');
   await returnToNews.click();
   await expect(page).toHaveURL(new URL('/ultimas-noticias/', baseURL!).href);
