@@ -18,12 +18,8 @@ export default function YearlyArchiveListing({ kind }: { kind: ArchiveKind }) {
       aria-label={`Arquivo de ${label} por ano`}
     >
       <div className={styles.archiveSummary}>
-        <strong>
-          {posts.length} {posts.length === 1 ? 'registro' : 'registros'}
-        </strong>
-        <span>
-          {groups[groups.length - 1]?.year}–{groups[0]?.year}
-        </span>
+        <strong>{posts.length} {posts.length === 1 ? 'registro' : 'registros'}</strong>
+        <span>{groups[groups.length - 1]?.year}–{groups[0]?.year}</span>
       </div>
 
       <nav className={styles.archiveYearNav} aria-label={`Navegar por ano de ${label}`}>
@@ -45,9 +41,7 @@ export default function YearlyArchiveListing({ kind }: { kind: ArchiveKind }) {
           >
             <div className={styles.archiveYearHeading}>
               <h2 id={`titulo-${kind}-${year}`}>{year}</h2>
-              <span>
-                {entries.length} {entries.length === 1 ? 'registro' : 'registros'}
-              </span>
+              <span>{entries.length} {entries.length === 1 ? 'registro' : 'registros'}</span>
             </div>
             <ArchiveListing selectedPosts={entries} />
           </section>
