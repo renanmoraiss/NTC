@@ -19,7 +19,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
       <div className="container content-section">
         <div className="institutional-panel">
           <h2>Publicações da categoria</h2>
-          <p>Publicações classificadas como {title.toLowerCase()}.</p>
+          <p>Consulte nossas publicações sobre {title.toLowerCase()}.</p>
         </div>
         <ArchiveListing category={slug} />
       </div>
