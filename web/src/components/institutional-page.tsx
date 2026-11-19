@@ -326,8 +326,8 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
             <section className={styles.editorialBlock}>
               <h2>Notícias e atividades do NTC</h2>
               <p>
-                Publicações sobre pesquisas, atividades e participações do NTC em diferentes
-                períodos. Selecione um ano para consultar os registros e acessar cada notícia.
+                Notícias sobre pesquisas, resultados e atividades institucionais do NTC em
+                diferentes períodos.
               </p>
             </section>
             <YearlyArchiveListing kind="noticias" />
@@ -343,8 +343,7 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
               <h2>Participação em eventos</h2>
               <p>
                 Congressos, encontros técnicos e atividades acadêmicas com participação de
-                integrantes do NTC. Consulte os registros por ano e acesse os detalhes de cada
-                evento.
+                integrantes do NTC.
               </p>
             </section>
             <YearlyArchiveListing kind="eventos" />
