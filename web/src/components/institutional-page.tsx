@@ -134,7 +134,7 @@ function renderNode(node: ContentNode, key: string): ReactNode {
     )
       return null;
     props.src = attrs.src;
-    props.alt = attrs.alt && attrs.alt !== 'null' ? attrs.alt : 'Registro fotográfico do NTC';
+    props.alt = attrs.alt && attrs.alt !== 'null' ? attrs.alt : 'Fotografia das atividades do NTC';
     props.loading = 'lazy';
     props.decoding = 'async';
     for (const name of ['width', 'height'] as const) {
@@ -226,7 +226,7 @@ function EditorialPost({ page }: { page: LocalContentPage }) {
           <Link href={backPath} className={styles.postBack}>
             <span aria-hidden="true">←</span> {backLabel}
           </Link>
-          <p className={styles.postCategory}>Acervo institucional · {category}</p>
+          <p className={styles.postCategory}>NTC · {category}</p>
           <h1>{page.title}</h1>
           <time className={styles.postDate} dateTime={page.date.slice(0, 10)}>
             {publishedDate(page.date)}
@@ -241,7 +241,7 @@ function EditorialPost({ page }: { page: LocalContentPage }) {
                 src={imageSrc}
                 alt={
                   image.attrs.alt?.trim() ||
-                  `Imagem de arquivo relacionada à publicação: ${page.title}`
+                  `Imagem da publicação: ${page.title}`
                 }
                 width={image.attrs.width && image.attrs.width > 0 ? image.attrs.width : 1200}
                 height={image.attrs.height && image.attrs.height > 0 ? image.attrs.height : 600}
@@ -256,8 +256,7 @@ function EditorialPost({ page }: { page: LocalContentPage }) {
               content.body.map((node, index) => renderNode(node, `post-${index}`))
             ) : (
               <p className={styles.postArchiveNote}>
-                Este registro do acervo histórico contém somente a imagem original, sem texto
-                complementar publicado na fonte.
+                Confira a fotografia desta publicação.
               </p>
             )}
           </div>
@@ -331,8 +330,7 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
             <section className={styles.editorialBlock}>
               <h2>Notícias e atividades do NTC</h2>
               <p>
-                Notícias sobre pesquisas, resultados e atividades institucionais do NTC em
-                diferentes períodos.
+                Confira notícias sobre pesquisas, resultados e atividades do NTC.
               </p>
             </section>
             <YearlyArchiveListing kind="noticias" />
@@ -347,8 +345,7 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
             >
               <h2>Participação em eventos</h2>
               <p>
-                Congressos, encontros técnicos e atividades acadêmicas com participação de
-                integrantes do NTC.
+                Congressos, encontros técnicos e atividades acadêmicas com participação da nossa equipe.
               </p>
             </section>
             <YearlyArchiveListing kind="eventos" />
@@ -357,13 +354,12 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
           <section className={styles.editorialBlock} aria-label="Cursos e capacitação">
             <h2>Formação e capacitação técnica</h2>
             <p>
-              A formação técnica integra a atuação do NTC em engenharia e materiais compósitos, em
-              conexão com a pesquisa, os ensaios e o desenvolvimento tecnológico.
+              A formação técnica acompanha nossas atividades de pesquisa, ensaios e desenvolvimento
+              tecnológico em engenharia e materiais compósitos.
             </p>
             <p>
-              O núcleo tem como compromisso promover a capacitação contínua de docentes,
-              pesquisadores, técnicos, servidores, bolsistas e estudantes envolvidos nas atividades
-              laboratoriais.
+              Valorizamos a capacitação contínua de docentes, pesquisadores, técnicos, servidores,
+              bolsistas e estudantes envolvidos nas atividades laboratoriais.
             </p>
           </section>
         ) : isMaterialCharacterization ? (
@@ -375,10 +371,9 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
         ) : projects ? (
           <div className={styles.projectsContent}>
             <p className={styles.sectionLead}>
-              De aplicações em petróleo e gás a soluções para a aeronáutica, os projetos
-              apresentados mostram como a pesquisa em materiais compósitos se relaciona com desafios
-              de diferentes áreas da engenharia. O trabalho do NTC envolve desenvolvimento e
-              avaliação de materiais, processos e componentes.
+              Nossos projetos de pesquisa em materiais compósitos contemplam aplicações em petróleo
+              e gás, aeronáutica e outras áreas da engenharia, com desenvolvimento e avaliação de
+              materiais, processos e componentes.
             </p>
             <section aria-label="Áreas de aplicação dos projetos do NTC">
               <div className={styles.projectsGrid}>
@@ -401,10 +396,9 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
             aria-label="Publicações científicas do NTC"
           >
             <p className={styles.sectionLead}>
-              A produção científica relacionada às pesquisas do NTC reúne estudos sobre materiais
-              compósitos, processos de fabricação, caracterização e aplicações em engenharia.
-              Consulte os trabalhos organizados por ano, com seus autores, títulos e informações de
-              publicação.
+              Consulte nossas publicações sobre materiais compósitos, processos de fabricação,
+              caracterização e aplicações em engenharia, organizadas por ano, com autores, títulos
+              e informações bibliográficas.
             </p>
             <div className={styles.publicationsSummary}>
               <strong>{publications.length} publicações</strong>
