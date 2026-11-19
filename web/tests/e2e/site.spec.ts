@@ -305,6 +305,13 @@ test('Notícias e Eventos permitem consultar os anos sem legenda genérica ou ro
     await expect(archive.locator('article img').first()).toHaveCSS('object-fit', 'contain');
     await expect(archive.locator('figcaption')).toHaveCount(0);
     await expect(archive.getByText('Imagem do acervo do NTC')).toHaveCount(0);
+    await expect(page.getByRole('main')).not.toContainText(
+      /Selecione um ano para consultar os registros|Consulte os registros por ano e acesse/,
+    );
+    if (kind === 'eventos') {
+      const cbecimat = archive.getByRole('article').filter({ hasText: '22° CBECIMAT' });
+      await expect(cbecimat).toContainText('Alunos do NTC apresentam trabalhos');
+    }
 
     const years = archive.getByRole('navigation', { name: 'Navegar por ano de ' + label });
     const yearLinks = years.getByRole('link');
