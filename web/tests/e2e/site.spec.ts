@@ -1509,9 +1509,8 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   for (const [label, count] of [
     ['Graduação', 9],
     ['Mestrado', 3],
-    ['Doutorado', 10],
+    ['Doutorado', 11],
     ['Pós-doutorado', 3],
-    ['Outros integrantes', 1],
   ] as const) {
     const group = former.getByRole('group', { name: label, exact: true });
     await expect(group).toBeVisible();
@@ -1520,6 +1519,16 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
 
   await expect(current).toContainText('Diego Morais Junqueira');
   await expect(former).not.toContainText('Diego Morais Junqueira');
+  await expect(former).toContainText(
+    'Pessoas que contribuíram para a pesquisa e as atividades do NTC.',
+  );
+  await expect(former).not.toContainText('A organização abaixo acompanha as categorias');
+  await expect(former.getByRole('heading', { name: 'Outros integrantes' })).toHaveCount(0);
+  await expect(
+    former.getByRole('group', { name: 'Doutorado' }).getByRole('link', {
+      name: /Daniel Consoli Silveira/,
+    }),
+  ).toHaveCount(1);
   await expect(current.locator('a[href^="/equipe/"]')).toHaveCount(11);
   await expect(current.locator('img[alt^="Foto de "]')).toHaveCount(11);
   await expect(current.locator('a[href="/equipe/diego-morais-junqueira/"]')).toHaveCount(1);
