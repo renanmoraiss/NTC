@@ -810,9 +810,7 @@ test('Como Solicitar Serviços exibe triagem simples e quatro etapas responsivas
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth,
     }));
-    expect(sizes.content, 'overflow em ' + width + 'px').toBeLessThanOrEqual(
-      sizes.viewport + 1,
-    );
+    expect(sizes.content, 'overflow em ' + width + 'px').toBeLessThanOrEqual(sizes.viewport + 1);
   }
 });
 
