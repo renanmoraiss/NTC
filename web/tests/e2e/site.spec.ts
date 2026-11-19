@@ -1498,9 +1498,7 @@ test('Quem Somos não mantém galeria excluída nem link quebrado', async ({ pag
   expect(removed.status()).toBe(404);
 
   await page.goto('/dt_gallery_category/geral/');
-  await expect(page.getByRole('main').locator('a[href="/dt_gallery/quem-somos/"]')).toHaveCount(
-    0,
-  );
+  await expect(page.getByRole('main').locator('a[href="/dt_gallery/quem-somos/"]')).toHaveCount(0);
 });
 
 test('equipe atual e membros anteriores permanecem separados e com contatos acessíveis', async ({
