@@ -28,7 +28,7 @@ export const teamRecords: TeamRecord[] = [
     slug: 'daniel-consoli-silveira',
     name: 'Daniel Consoli Silveira',
     category: 'pesquisador',
-    text: 'A apresentação registra formação em Engenharia Mecânica pela UNIFEI, pesquisa em compósitos avançados e atividades de análise térmica, ensaios e otimização de processos.',
+    text: 'Engenheiro Mecânico pela UNIFEI, mestre e doutor em Engenharia Mecânica (área de Materiais) pela UNESP. Pesquisa em compósitos avançados, com atuação em análises térmicas, ensaios e otimização de processos.',
   },
   {
     slug: 'ricardo',
