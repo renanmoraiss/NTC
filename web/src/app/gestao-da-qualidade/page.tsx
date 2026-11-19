@@ -11,12 +11,12 @@ export default function QualityPage() {
         title: 'Gestão da Qualidade e Imparcialidade',
         eyebrow: 'Compromissos institucionais e imparcialidade',
         introduction:
-          'O NTC adota práticas de gestão voltadas à competência técnica, à confiabilidade dos resultados e à melhoria contínua. A imparcialidade, a ética e a confidencialidade orientam o atendimento e a execução dos serviços laboratoriais.',
+          'Nossa gestão prioriza a competência técnica, a confiabilidade dos resultados e a melhoria contínua. A imparcialidade, a ética e a confidencialidade orientam o atendimento e os serviços laboratoriais.',
         sections: [
           {
             title: 'Política da Qualidade',
             paragraphs: [
-              'Os compromissos de qualidade do NTC abrangem métodos adequados, equipamentos controlados, pessoal qualificado, rastreabilidade metrológica e melhoria contínua.',
+              'Nossa política de qualidade abrange métodos adequados, controle de equipamentos, qualificação profissional, rastreabilidade metrológica e melhoria contínua.',
             ],
             items: [
               'Confiabilidade e validade dos resultados.',
@@ -42,8 +42,8 @@ export default function QualityPage() {
           {
             title: 'Adequação normativa e acreditação',
             paragraphs: [
-              'Em 2026, o NTC realizou ações de adequação do sistema de gestão aos requisitos da ABNT NBR ISO/IEC 17025:2017 e de preparação para a acreditação.',
-              'Essa preparação não significa que o processo esteja concluído ou que o NTC já seja um laboratório acreditado.',
+              'Em 2026, desenvolvemos ações de adequação do sistema de gestão aos requisitos da ABNT NBR ISO/IEC 17025:2017 e de preparação para a acreditação.',
+              'A preparação não representa conclusão do processo nem acreditação concedida.',
             ],
           },
         ],
