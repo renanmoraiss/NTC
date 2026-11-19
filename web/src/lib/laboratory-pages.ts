@@ -52,7 +52,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
     introduction:
       'As análises térmicas e termomecânicas ajudam a compreender o comportamento de polímeros, matérias-primas e materiais compósitos em diferentes condições de temperatura e solicitação.',
     context:
-      'As técnicas apresentadas abrangem transições térmicas, estabilidade, comportamento viscoelástico e processabilidade de materiais.',
+      'Investigamos transições térmicas, estabilidade, comportamento viscoelástico e processabilidade de materiais.',
     focus: [
       'Transições e estabilidade térmica',
       'Propriedades dinâmico-mecânicas',
@@ -157,7 +157,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
     photos: [
       {
         src: '/images/content/cb046f3d5ad53e16021e.png',
-        alt: 'Registro de equipamento relacionado à análise térmica no acervo do NTC',
+        alt: 'Equipamento de análise térmica',
       },
     ],
   },
@@ -167,7 +167,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
     introduction:
       'O processamento de materiais compósitos envolve técnicas de conformação, impregnação e consolidação para o desenvolvimento de peças, dispositivos e protótipos.',
     context:
-      'Os registros do NTC reúnem processos aplicados a materiais termorrígidos e termoplásticos, com diferentes geometrias, fibras de reforço e sistemas de resina.',
+      'Trabalhamos com processos para materiais termorrígidos e termoplásticos, considerando diferentes geometrias, fibras de reforço e sistemas de resina.',
     focus: [
       'Moldagem e infusão de resinas',
       'Laminação e consolidação',
@@ -175,7 +175,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
     ],
     methodsTitle: 'Processos de fabricação',
     methodsDescription:
-      'Técnicas apresentadas na trajetória laboratorial do núcleo e suas principais aplicações.',
+      'Conheça os processos de fabricação e suas principais aplicações.',
     methods: [
       {
         title: 'RTM — Moldagem por Transferência de Resina',
@@ -183,7 +183,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
           'Injeção de resina líquida em um molde com reforço fibroso, seguida de solidificação na geometria da peça.',
         groups: [
           {
-            label: 'Etapas descritas',
+            label: 'Etapas do processo',
             items: [
               'Projeto e simulação da peça',
               'Desenvolvimento do molde metálico',
@@ -198,7 +198,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
           'Processo de infusão de resina utilizado no desenvolvimento de componentes estruturais em materiais compósitos.',
         groups: [
           {
-            label: 'Aplicações apresentadas',
+            label: 'Aplicações',
             items: [
               'Componentes aeronáuticos e automotivos',
               'Peças para telescópios',
@@ -228,7 +228,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
           'Conformação de compósitos termoplásticos em prensa hidráulica, após definição dos moldes e do ciclo de processamento.',
         groups: [
           {
-            label: 'Materiais citados',
+            label: 'Exemplos de materiais',
             items: [
               'Fibra de carbono com PEEK, PET ou PA',
               'Fibra de vidro com PET',
@@ -243,7 +243,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
           'Fabricação de perfis fechados, como cilindros, cones e tubos, mediante deposição de reforços sobre um mandril rotativo.',
         groups: [
           {
-            label: 'Materiais citados',
+            label: 'Exemplos de materiais',
             items: [
               'Fibras de vidro ou carbono com resinas poliéster ou epóxi',
               'Fibras naturais com resinas termorrígidas',
@@ -261,15 +261,15 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
     photos: [
       {
         src: '/images/content/37b7243e1507ec85b263.png',
-        alt: 'Primeiro registro fotográfico de processamento de compósitos no NTC',
+        alt: 'Processamento de materiais compósitos — fotografia 1',
       },
       {
         src: '/images/content/7e52c331c63e72e69266.png',
-        alt: 'Segundo registro fotográfico de processamento de compósitos no NTC',
+        alt: 'Processamento de materiais compósitos — fotografia 2',
       },
       {
         src: '/images/content/e0f357b6b1fe694a49f7.png',
-        alt: 'Terceiro registro fotográfico de processamento de compósitos no NTC',
+        alt: 'Processamento de materiais compósitos — fotografia 3',
       },
     ],
   },
@@ -279,7 +279,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
     introduction:
       'A caracterização mecânica permite avaliar a resposta de materiais compósitos e componentes submetidos a diferentes solicitações e condições de carregamento.',
     context:
-      'Os registros do laboratório abrangem ensaios estáticos, de fadiga, impacto e carregamento dinâmico, associados a ferramentas de aquisição e análise de deformações.',
+      'Nossa estrutura de caracterização mecânica contempla ensaios estáticos, de fadiga, impacto e carregamento dinâmico, além de ferramentas de aquisição e análise de deformações.',
     focus: [
       'Carregamentos estáticos',
       'Fadiga e solicitações dinâmicas',
@@ -287,7 +287,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
     ],
     methodsTitle: 'Modalidades de ensaio',
     methodsDescription:
-      'Principais modalidades de avaliação mecânica presentes no acervo técnico do NTC.',
+      'Principais modalidades de avaliação mecânica.',
     methods: [
       {
         title: 'Ensaios Estáticos',
@@ -307,7 +307,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
       {
         title: 'Ensaios Dinâmicos e Fluência',
         description:
-          'Métodos apresentados na infraestrutura do NTC para estudar a resposta mecânica dependente da solicitação e do tempo.',
+          'Avaliação da resposta mecânica dos materiais em função da solicitação e do tempo.',
       },
     ],
     details: [
@@ -325,19 +325,19 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
     photos: [
       {
         src: '/images/content/e703e918df711b783b1d.jpg',
-        alt: 'Primeiro registro do laboratório de ensaios mecânicos do NTC',
+        alt: 'Ensaios mecânicos — fotografia 1',
       },
       {
         src: '/images/content/997a03f4d11aaf747c3f.jpg',
-        alt: 'Segundo registro do laboratório de ensaios mecânicos do NTC',
+        alt: 'Ensaios mecânicos — fotografia 2',
       },
       {
         src: '/images/content/e475773b77d3f8200ce4.jpg',
-        alt: 'Terceiro registro do laboratório de ensaios mecânicos do NTC',
+        alt: 'Ensaios mecânicos — fotografia 3',
       },
       {
         src: '/images/content/3d3dd598e01bcefedfb8.jpg',
-        alt: 'Quarto registro do laboratório de ensaios mecânicos do NTC',
+        alt: 'Ensaios mecânicos — fotografia 4',
       },
     ],
   },
@@ -351,7 +351,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
     focus: ['Detecção de descontinuidades', 'Inspeção superficial', 'Análise microscópica'],
     methodsTitle: 'Métodos de inspeção',
     methodsDescription:
-      'Recursos e aplicações de inspeção apresentados nos registros do laboratório.',
+      'Métodos de inspeção e suas aplicações.',
     methods: [
       {
         title: 'Ultrassom',
@@ -379,7 +379,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
           'Observação de superfícies e fraturas para identificação de aspectos microscópicos relacionados ao material.',
         groups: [
           {
-            label: 'Recursos citados',
+            label: 'Recursos de microscopia',
             items: [
               'Microscópio Eletrônico de Varredura (MEV)',
               'Microscópio óptico',
@@ -391,10 +391,10 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
       {
         title: 'Outras técnicas de inspeção',
         description:
-          'O acervo de caracterização do núcleo também apresenta termografia e emissão acústica entre os métodos de avaliação não destrutiva.',
+          'A termografia e a emissão acústica também integram as técnicas de inspeção e avaliação não destrutiva.',
         groups: [
           {
-            label: 'Métodos apresentados',
+            label: 'Métodos',
             items: ['Termografia', 'Emissão acústica'],
           },
         ],
@@ -403,15 +403,15 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
     photos: [
       {
         src: '/images/content/48f5f85473ea691e3df9.jpg',
-        alt: 'Primeiro registro de equipamentos de inspeção do NTC',
+        alt: 'Equipamentos de inspeção — fotografia 1',
       },
       {
         src: '/images/content/34f2f05c960cd4df4326.jpg',
-        alt: 'Segundo registro de equipamentos de inspeção do NTC',
+        alt: 'Equipamentos de inspeção — fotografia 2',
       },
       {
         src: '/images/content/6d1a0588d111334e3bf4.jpg',
-        alt: 'Terceiro registro de equipamentos de inspeção do NTC',
+        alt: 'Equipamentos de inspeção — fotografia 3',
       },
     ],
   },
