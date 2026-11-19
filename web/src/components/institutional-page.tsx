@@ -331,8 +331,7 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
             <section className={styles.editorialBlock}>
               <h2>Notícias e atividades do NTC</h2>
               <p>
-                Notícias sobre pesquisas, resultados e atividades institucionais do NTC em
-                diferentes períodos.
+                Acompanhe nossas pesquisas, resultados e atividades institucionais ao longo dos anos.
               </p>
             </section>
             <YearlyArchiveListing kind="noticias" />
@@ -347,8 +346,7 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
             >
               <h2>Participação em eventos</h2>
               <p>
-                Congressos, encontros técnicos e atividades acadêmicas com participação de
-                integrantes do NTC.
+                Congressos, encontros técnicos e atividades acadêmicas de que participamos.
               </p>
             </section>
             <YearlyArchiveListing kind="eventos" />
@@ -357,13 +355,12 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
           <section className={styles.editorialBlock} aria-label="Cursos e capacitação">
             <h2>Formação e capacitação técnica</h2>
             <p>
-              A formação técnica integra a atuação do NTC em engenharia e materiais compósitos, em
-              conexão com a pesquisa, os ensaios e o desenvolvimento tecnológico.
+              Unimos formação técnica, pesquisa, ensaios e desenvolvimento tecnológico em engenharia
+              e materiais compósitos.
             </p>
             <p>
-              O núcleo tem como compromisso promover a capacitação contínua de docentes,
-              pesquisadores, técnicos, servidores, bolsistas e estudantes envolvidos nas atividades
-              laboratoriais.
+              Promovemos a capacitação contínua de docentes, pesquisadores, técnicos, servidores,
+              bolsistas e estudantes envolvidos nas atividades laboratoriais.
             </p>
           </section>
         ) : isMaterialCharacterization ? (
@@ -375,10 +372,8 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
         ) : projects ? (
           <div className={styles.projectsContent}>
             <p className={styles.sectionLead}>
-              De aplicações em petróleo e gás a soluções para a aeronáutica, os projetos
-              apresentados mostram como a pesquisa em materiais compósitos se relaciona com desafios
-              de diferentes áreas da engenharia. O trabalho do NTC envolve desenvolvimento e
-              avaliação de materiais, processos e componentes.
+              Desenvolvemos e avaliamos materiais, processos e componentes para diferentes áreas da
+              engenharia, incluindo aplicações em petróleo e gás e na indústria aeronáutica.
             </p>
             <section aria-label="Áreas de aplicação dos projetos do NTC">
               <div className={styles.projectsGrid}>
@@ -401,10 +396,9 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
             aria-label="Publicações científicas do NTC"
           >
             <p className={styles.sectionLead}>
-              A produção científica relacionada às pesquisas do NTC reúne estudos sobre materiais
-              compósitos, processos de fabricação, caracterização e aplicações em engenharia.
-              Consulte os trabalhos organizados por ano, com seus autores, títulos e informações de
-              publicação.
+              Nossa produção científica reúne estudos sobre materiais compósitos, processos de
+              fabricação, caracterização e aplicações em engenharia. Consulte as publicações
+              organizadas por ano, com autores, títulos e informações bibliográficas.
             </p>
             <div className={styles.publicationsSummary}>
               <strong>{publications.length} publicações</strong>
