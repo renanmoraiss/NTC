@@ -5,6 +5,7 @@ import { type ContentNode, type LocalContentPage } from '@/data/local-content';
 import styles from './institutional-page.module.css';
 import TechnicalVisual from './technical-visual';
 import ContactRequestForm from './contact-request-form';
+import MaterialCharacterizationContent from './material-characterization-content';
 import { PartnerDirectory } from './records-directory';
 import AboutPage from './about-page';
 import ArchiveListing from './archive-listing';
@@ -274,6 +275,7 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
   const isEvents = page.slug === 'eventos';
   const isPartners = page.slug === 'parceiros';
   const isCourses = page.slug === 'cursos';
+  const isMaterialCharacterization = page.slug === 'caracterizacao-de-materiais';
   const projects = page.slug === 'projetos' ? projectContent(page.nodes) : null;
   const publications = page.slug === 'publicacoes' ? getPublicationRecords(page.nodes) : [];
   const publicationYears = [...new Set(publications.map((item) => item.year))].sort(
@@ -357,6 +359,8 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
               oportunidades de formação.
             </p>
           </section>
+        ) : isMaterialCharacterization ? (
+          <MaterialCharacterizationContent />
         ) : projects ? (
           <div className={styles.projectsContent}>
             <p className={styles.sectionLead}>
@@ -454,7 +458,9 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
           </article>
         )}
         {isEvents && <ArchiveListing category="eventos" />}
-        {isPage && page.forms.some((form) => form.kind === 'contact') && (
+        {isPage &&
+          !isMaterialCharacterization &&
+          page.forms.some((form) => form.kind === 'contact') && (
           <ContactRequestForm sourceSlug={page.slug} />
         )}
       </div>
