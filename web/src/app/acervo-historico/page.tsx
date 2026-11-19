@@ -32,11 +32,10 @@ export default async function HistoricalArchivePage({ searchParams }: Props) {
       </div>
       <div className="container content-section">
         <div className="institutional-panel">
-          <h2>Acervo institucional</h2>
+          <h2>Publicações por ano e categoria</h2>
           <p>
-            Notícias, eventos, cursos e atividades do NTC organizados por categoria e data. As
-            referências a integrantes, equipamentos e projetos correspondem ao período de cada
-            publicação.
+            Consulte notícias, eventos, cursos e atividades por categoria e data. Informações
+            sobre pessoas, equipamentos e projetos refletem a época de cada publicação.
           </p>
           <p>
             Para encontrar uma palavra específica, utilize a{' '}
