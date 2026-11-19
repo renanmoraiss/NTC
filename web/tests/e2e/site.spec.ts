@@ -248,28 +248,92 @@ test('Parceiros mantém fotografia original, Altair menor e logos sem links ou p
   }
 });
 
-test('notícias possuem duas páginas distintas e arquivos inválidos retornam 404', async ({
+test('Notícias reúne os 15 registros por ano e preserva o endereço da página antiga', async ({
   page,
   request,
   baseURL,
 }) => {
   await page.goto('/ultimas-noticias/');
-  const cards = page.getByRole('main').getByRole('article');
-  await expect(cards).toHaveCount(10);
-  const firstPageLinks = await cards
+  const archive = page.getByRole('region', { name: 'Arquivo de notícias por ano' });
+  const cards = archive.getByRole('article');
+  await expect(cards).toHaveCount(15);
+
+  const mainLinks = await cards
     .locator('h3 a[href]')
     .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
-  await page.getByRole('link', { name: 'Notícias anteriores' }).click();
-  await expect(page).toHaveURL(new URL('/ultimas-noticias/page/2/', baseURL!).href);
-  await expect(cards).toHaveCount(5);
-  const secondPageLinks = await cards
+  expect(new Set(mainLinks).size).toBe(15);
+
+  const years = archive.getByRole('navigation', { name: 'Navegar por ano de notícias' });
+  const yearLinks = years.getByRole('link');
+  expect(await yearLinks.count()).toBeGreaterThan(0);
+  const href = await yearLinks.first().getAttribute('href');
+  expect(href).toMatch(/^#noticias-\d{4}$/);
+  await yearLinks.first().click();
+  await expect(page).toHaveURL(new URL('/ultimas-noticias/' + href, baseURL!).href);
+  await expect(page.locator(href!)).toBeVisible();
+
+  await page.goto('/ultimas-noticias/page/2/');
+  const oldPageCards = page.getByRole('main').getByRole('article');
+  await expect(oldPageCards).toHaveCount(5);
+  const oldLinks = await oldPageCards
     .locator('h3 a[href]')
     .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
-  expect(new Set([...firstPageLinks, ...secondPageLinks]).size).toBe(15);
+  expect(oldLinks.every((link) => mainLinks.includes(link))).toBe(true);
   await page.getByRole('link', { name: 'Notícias mais recentes' }).click();
   await expect(page).toHaveURL(new URL('/ultimas-noticias/', baseURL!).href);
+
   for (const path of ['/ultimas-noticias/page/3/', '/eventos/page/2/', '/cursos/page/2/']) {
     expect((await request.get(path)).status(), path).toBe(404);
+  }
+});
+
+test('Notícias e Eventos permitem consultar os anos sem legenda genérica ou rolagem lateral', async ({
+  page,
+}) => {
+  for (const [slug, kind, label, count] of [
+    ['ultimas-noticias', 'noticias', 'notícias', 15],
+    ['eventos', 'eventos', 'eventos', 4],
+  ] as const) {
+    await page.goto('/' + slug + '/');
+    const archive = page.getByRole('region', { name: 'Arquivo de ' + label + ' por ano' });
+    await expect(archive.getByRole('article')).toHaveCount(count);
+    await expect(archive.locator('figcaption')).toHaveCount(0);
+    await expect(archive.getByText('Imagem do acervo do NTC')).toHaveCount(0);
+
+    const years = archive.getByRole('navigation', { name: 'Navegar por ano de ' + label });
+    const yearLinks = years.getByRole('link');
+    const yearsCount = await yearLinks.count();
+    expect(yearsCount).toBeGreaterThan(0);
+
+    for (let index = 0; index < yearsCount; index++) {
+      const yearLink = yearLinks.nth(index);
+      const year = (await yearLink.locator('span').innerText()).trim();
+      const group = archive.locator('#' + kind + '-' + year);
+      const records = await group.getByRole('article').count();
+      expect(records).toBeGreaterThan(0);
+      await expect(yearLink.locator('small')).toHaveText(String(records));
+      await expect(group.getByRole('heading', { name: year, exact: true })).toBeVisible();
+      for (const date of await group.locator('time[datetime]').all()) {
+        await expect(date).toHaveAttribute('datetime', new RegExp('^' + year));
+      }
+    }
+
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const sizes = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        content: document.documentElement.scrollWidth,
+      }));
+      expect(sizes.content, slug + ' em ' + width + 'px').toBeLessThanOrEqual(
+        sizes.viewport + 1,
+      );
+    }
+
+    await yearLinks.first().click();
+    const firstYear = (await yearLinks.first().locator('span').innerText()).trim();
+    await expect(page).toHaveURL(
+      new RegExp('/' + slug + '/#' + kind + '-' + firstYear + '$'),
+    );
   }
 });
 
@@ -1544,17 +1608,17 @@ test('páginas internas não exibem barras de atalhos redundantes no encerrament
   }
 });
 
-test('cards de notícias apresentam resumo, legenda e imagem inteira sem corte', async ({
+test('cards de notícias têm resumo legível, imagem inteira e nenhuma legenda genérica', async ({
   page,
 }) => {
   await page.goto('/ultimas-noticias/');
   const cards = page.locator('article[class*="newsCard"]');
-  await expect(cards).toHaveCount(10);
+  await expect(cards).toHaveCount(15);
   const target = cards.filter({
     hasText: 'O Coordenador do NTC apresenta trabalho em Congresso nos EUA',
   });
   await expect(target).toHaveCount(1);
-  await expect(target.locator('figcaption')).toContainText('Imagem do acervo do NTC');
+  await expect(target.locator('figcaption')).toHaveCount(0);
   await expect(target.locator('p[class*="newsCardExcerpt"]')).not.toBeEmpty();
   const img = target.locator('img');
   await expect(img).toHaveCSS('object-fit', 'contain');
