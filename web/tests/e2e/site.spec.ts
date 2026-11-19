@@ -772,6 +772,52 @@ test('CSP permite hidratação, bloqueia indexação e troca nonce por resposta'
   expect(errors).toEqual([]);
 });
 
+test('Gestão da Qualidade apresenta compromissos com leitura proporcional e sem alegar acreditação', async ({
+  page,
+}) => {
+  await page.goto('/gestao-da-qualidade/');
+  const main = page.getByRole('main');
+  const introduction = main.locator('div[class*="introPanel"]');
+  await expect(introduction).toContainText('O NTC adota práticas de gestão');
+  await expect(introduction).toContainText('imparcialidade, a ética e a confidencialidade');
+  const eyebrow = introduction.locator('span');
+  await expect(eyebrow).toHaveText('Compromissos institucionais e imparcialidade');
+  const eyebrowSize = await eyebrow.evaluate((element) =>
+    parseFloat(getComputedStyle(element).fontSize),
+  );
+  expect(eyebrowSize).toBeLessThanOrEqual(14);
+
+  const cards = main.locator('div[data-presentation="principles"] > section');
+  await expect(cards).toHaveCount(4);
+  for (const title of [
+    'Política da Qualidade',
+    'Imparcialidade',
+    'Confidencialidade',
+    'Adequação normativa e acreditação',
+  ]) {
+    await expect(cards.getByRole('heading', { name: title, exact: true })).toHaveCount(1);
+  }
+  const accreditation = cards.filter({
+    has: page.getByRole('heading', { name: 'Adequação normativa e acreditação' }),
+  });
+  await expect(accreditation).toContainText('ABNT NBR ISO/IEC 17025:2017');
+  await expect(accreditation).toContainText('não significa que o processo esteja concluído');
+
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const sizes = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(sizes.content, 'overflow em ' + width + 'px').toBeLessThanOrEqual(sizes.viewport + 1);
+    const titleSize = await cards
+      .first()
+      .getByRole('heading')
+      .evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+    expect(titleSize).toBeLessThan(24);
+  }
+});
+
 test('Como Solicitar Serviços exibe triagem simples e quatro etapas responsivas', async ({
   page,
 }) => {

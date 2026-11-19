@@ -189,3 +189,98 @@
     padding: 23px;
   }
 }
+
+/* Gestão da Qualidade: tipografia e leitura próprias, sem alterar outras páginas. */
+.main[data-presentation='principles'] .introPanel {
+  max-width: 1140px;
+  gap: 14px;
+  margin: 0 auto clamp(30px, 4.5vw, 46px);
+  padding: clamp(24px, 3.6vw, 40px);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--teal);
+  border-radius: 12px;
+  background: #f4f8fa;
+}
+.main[data-presentation='principles'] .introPanel :global(.eyebrow) {
+  max-width: 100%;
+  margin: 0;
+  color: var(--teal);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.075em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.main[data-presentation='principles'] .lede {
+  max-width: 80ch;
+  color: var(--navy);
+  font-size: clamp(1rem, 1.35vw, 1.12rem);
+  line-height: 1.78;
+}
+.grid[data-presentation='principles'] {
+  max-width: 1140px;
+  gap: clamp(18px, 2.5vw, 26px);
+  margin-inline: auto;
+  align-items: stretch;
+}
+.grid[data-presentation='principles'] .card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: clamp(23px, 2.8vw, 32px);
+  border-top: 4px solid var(--teal);
+  border-radius: 13px;
+  box-shadow: 0 8px 26px rgb(11 28 44 / 6%);
+}
+.grid[data-presentation='principles'] .cardNumber {
+  min-width: 40px;
+  height: 33px;
+  margin-bottom: 18px;
+  border-radius: 6px;
+  background: #e8f3f4;
+  font-size: 0.78rem;
+}
+.grid[data-presentation='principles'] .card h2 {
+  max-width: 100%;
+  margin: 0 0 14px;
+  color: var(--navy);
+  font-size: clamp(1.12rem, 1.55vw, 1.3rem);
+  line-height: 1.35;
+}
+.grid[data-presentation='principles'] .card p {
+  max-width: 66ch;
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.73;
+}
+.grid[data-presentation='principles'] .card p:last-child {
+  margin-bottom: 0;
+}
+.grid[data-presentation='principles'] .card ul {
+  width: 100%;
+  margin: 12px 0 0;
+}
+.grid[data-presentation='principles'] .card li {
+  padding: 11px 8px 11px 23px;
+  border-top: 1px solid #e2ebef;
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.grid[data-presentation='principles'] .card li::before {
+  top: 20px;
+  left: 3px;
+  width: 6px;
+  height: 6px;
+}
+@media (max-width: 780px) {
+  .main[data-presentation='principles'] .introPanel {
+    padding: 24px;
+  }
+  .grid[data-presentation='principles'] .card {
+    padding: 24px;
+  }
+}
