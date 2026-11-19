@@ -2,7 +2,6 @@ import type { ContentNode } from '@/data/local-content';
 
 export type PublicationAuthor = {
   name: string;
-  lattes?: string;
 };
 
 export type PublicationRecord = {
@@ -46,15 +45,6 @@ function findFirstParagraph(node: ContentNode): ContentNode | undefined {
   return undefined;
 }
 
-function collectAuthorLinks(node: ContentNode, links: Map<string, string>): void {
-  if (node.type !== 'element') return;
-  const href = node.attrs.href;
-  if (node.tag === 'a' && href && /^https?:\/\/lattes\.cnpq\.br\/\d+\/?$/.test(href)) {
-    links.set(normalize(textOf(node)), href);
-  }
-  for (const child of node.children) collectAuthorLinks(child, links);
-}
-
 function parsePublication(entry: ContentNode): PublicationRecord {
   const label = /^\s*(\d{1,3})\.\s/.exec(textOf(entry));
   if (!label) throw new Error('Numeração bibliográfica ausente.');
@@ -80,16 +70,11 @@ function parsePublication(entry: ContentNode): PublicationRecord {
     throw new Error(`Título ou ano de publicação não identificado: ${label[1]}.`);
   }
 
-  const links = new Map<string, string>();
-  collectAuthorLinks(citation, links);
   const authors = authorsText
     .split(/\s*;\s*/)
     .map(normalize)
     .filter(Boolean)
-    .map((name) => ({
-      name,
-      ...(links.has(name) ? { lattes: links.get(name) } : {}),
-    }));
+    .map((name) => ({ name }));
 
   const source = publicationInfo
     .replace(/,\s*(?:19|20)\d{2}\.?$/, '')
