@@ -125,7 +125,11 @@ if (imageReferences === 0) errors.push('Catálogo editorial sem imagens para con
 const routes = JSON.parse(
   readFileSync(resolve(root, 'web/tests/fixtures/route-paths.json'), 'utf8'),
 );
-if (routes.length !== 83 || routes.some((path) => !/^\/(?!\/)/.test(path))) {
+if (
+  routes.length !== 82 ||
+  new Set(routes).size !== routes.length ||
+  routes.some((path) => typeof path !== 'string' || !/^\/(?!\/)/.test(path))
+) {
   errors.push('Inventário de rotas não pertence integralmente à aplicação.');
 }
 const assets = JSON.parse(
