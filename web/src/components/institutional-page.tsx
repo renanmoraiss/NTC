@@ -432,18 +432,7 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
                             {entry.authors.map((author, index) => (
                               <span key={`${entry.number}-${index}`}>
                                 {index > 0 ? '; ' : ''}
-                                {author.lattes ? (
-                                  <a
-                                    href={author.lattes}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    aria-label={`Currículo Lattes de ${author.name} — abre em nova aba`}
-                                  >
-                                    {author.name}
-                                  </a>
-                                ) : (
-                                  author.name
-                                )}
+                                {author.name}
                               </span>
                             ))}
                           </p>
