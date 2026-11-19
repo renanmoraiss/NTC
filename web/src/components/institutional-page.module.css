@@ -637,16 +637,6 @@
   line-height: 1.6;
 }
 
-.publicationAuthors a {
-  color: var(--teal);
-  text-decoration-thickness: 1px;
-}
-
-.publicationAuthors a:hover,
-.publicationAuthors a:focus-visible {
-  text-decoration-thickness: 2px;
-}
-
 .publicationsFooter {
   display: flex;
   justify-content: flex-end;
