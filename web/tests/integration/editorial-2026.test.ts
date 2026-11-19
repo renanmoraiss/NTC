@@ -55,11 +55,10 @@ describe('atualização de conteúdo 2026 e cobertura original', () => {
     expect(archivePosts('cursos')).toHaveLength(0);
     expect(archivePosts().some((post) => post.title === 'Em breve!')).toBe(false);
   });
-  it('respeita as duas páginas originais de notícias sem duplicar publicações', () => {
+  it('preserva a paginação antiga sem misturar eventos às notícias', () => {
     const posts = newsArchivePosts();
     expect(NEWS_ARCHIVE_PAGE_SIZE).toBe(10);
     expect(posts.map((post) => post.slug)).toEqual([
-      'mencao-honrosa-8-congresso-brasileiro-de-carbono-2019',
       'defesa-de-mestrado-realizada-com-sucesso',
       'artigo-publicado',
       'mais-um-artigo-internacional-publicado-pelo-ntc',
@@ -76,8 +75,9 @@ describe('atualização de conteúdo 2026 e cobertura original', () => {
       'lorem-04',
     ]);
     expect(posts.slice(0, NEWS_ARCHIVE_PAGE_SIZE)).toHaveLength(10);
-    expect(posts.slice(NEWS_ARCHIVE_PAGE_SIZE)).toHaveLength(5);
-    expect(new Set(posts.map((post) => post.slug)).size).toBe(15);
+    expect(posts.slice(NEWS_ARCHIVE_PAGE_SIZE)).toHaveLength(4);
+    expect(new Set(posts.map((post) => post.slug)).size).toBe(14);
+    expect(posts.every((post) => !post.categorySlugs.includes('eventos'))).toBe(true);
     expect(archivePosts()).toHaveLength(18);
   });
   it('reconhece os 83 caminhos declarados pela própria aplicação', () => {

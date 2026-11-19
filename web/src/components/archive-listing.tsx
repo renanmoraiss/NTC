@@ -39,13 +39,14 @@ export default function ArchiveListing({
                   >
                     <Image
                       src={src}
-                      alt={image?.attrs.alt?.trim() || `Imagem do acervo: ${post.title}`}
+                      alt={
+                        image?.attrs.alt?.trim() || `Imagem relacionada à publicação: ${post.title}`
+                      }
                       width={image?.attrs.width || 1002}
                       height={image?.attrs.height || 501}
                       sizes="(max-width: 660px) 100vw, (max-width: 1024px) 50vw, 360px"
                     />
                   </Link>
-                  <figcaption>Imagem do acervo do NTC</figcaption>
                 </figure>
               )}
               <div className={styles.newsCardBody}>

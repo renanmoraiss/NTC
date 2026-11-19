@@ -57,6 +57,26 @@ describe('apresentação editorial das publicações históricas', () => {
     expect(postExcerpt(photoOnly!)).toContain('Registro fotográfico preservado');
   });
 
+  it('apresenta corretamente o início do relato do 22º CBECIMAT', () => {
+    const article = localContentPages.find(
+      (page) => page.slug === 'alunos-participam-do-22-cbecimat',
+    );
+    expect(article).toBeDefined();
+    expect(readableText(extractPostArticle(article!)!.body)).toMatch(
+      /^Alunos do NTC apresentam trabalhos no 22° Congresso/,
+    );
+    expect(postExcerpt(article!)).toMatch(/^Alunos do NTC apresentam trabalhos no 22° Congresso/);
+  });
+
+  it('usa Alunos do Ensino Médio no registro de visita técnica', () => {
+    const article = localContentPages.find((page) => page.slug === 'lorem-04');
+    expect(article).toBeDefined();
+    expect(readableText(extractPostArticle(article!)!.body)).toMatch(
+      /^Alunos do Ensino Médio fazem uma visita técnica no NTC/,
+    );
+    expect(postExcerpt(article!)).toMatch(/^Alunos do Ensino Médio fazem uma visita técnica/);
+  });
+
   it('não aplica o extrator a páginas institucionais', () => {
     const page = localContentPages.find((item) => item.kind === 'page');
     expect(page).toBeDefined();
