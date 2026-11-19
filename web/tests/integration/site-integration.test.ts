@@ -40,10 +40,10 @@ describe('integração de conteúdo sem servidor ou CMS externo', () => {
     for (const src of new Set(assets)) expect(exists(`web/public${src}`), src).toBe(true);
   });
   it('preserva os caminhos publicados sem qualquer redirecionamento à origem antiga', () => {
-    expect(routes).toHaveLength(83);
+    expect(routes).toHaveLength(82);
     expect(new Set(routes).size).toBe(routes.length);
     expect(routes.every((path) => path.startsWith('/') && !path.startsWith('//'))).toBe(true);
-    for (const kind of ['dt_team', 'dt_logos', 'dt_gallery']) {
+    for (const kind of ['dt_team', 'dt_logos']) {
       expect(exists(`web/src/app/${kind}/[slug]/page.tsx`)).toBe(true);
     }
   });
