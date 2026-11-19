@@ -55,15 +55,15 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
       {
         title: 'Ampliação recente',
         items: [
-          'Centro de usinagem CNC de quatro eixos adquirido e colocado em operação em 2026, segundo relatório de acompanhamento.',
+          'Centro de usinagem CNC de quatro eixos adquirido e colocado em operação em 2026.',
           'Scanner 3D incluído nas aquisições do projeto, destinado ao escaneamento e à modelagem de peças.',
-          'Máquina de medição por coordenadas CNC Mitutoyo recebida e submetida à manutenção e calibração; serviços metrológicos ainda dependiam de capacitação operacional na data do relatório.',
+          'Máquina de medição por coordenadas CNC Mitutoyo recebida para manutenção e calibração; a operação dos serviços metrológicos dependia de capacitação naquele período.',
         ],
       },
       {
         title: 'Consulta de disponibilidade',
         paragraphs: [
-          'Os equipamentos apresentados fazem parte da infraestrutura técnica do NTC. A disponibilidade, a calibração e o escopo dos ensaios podem ser confirmados diretamente com o laboratório.',
+          'Consulte nossa equipe para confirmar disponibilidade, calibração e escopo dos ensaios.',
         ],
       },
     ],
@@ -75,7 +75,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
       'A caracterização térmica e termomecânica auxilia a análise de matérias-primas, polímeros e materiais compósitos.',
     sections: [
       {
-        title: 'Técnicas descritas no acervo do NTC',
+        title: 'Técnicas de análise térmica',
         items: [
           'Calorimetria exploratória diferencial (DSC).',
           'Análises termogravimétrica (TGA) e termomecânica (TMA).',
@@ -94,10 +94,10 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
       {
         title: 'Capacidades e infraestrutura',
         paragraphs: [
-          'O acervo do laboratório apresenta técnicas como moldagem por transferência de resina (RTM), infusão assistida a vácuo (VARTM) e enrolamento filamentar.',
+          'Entre os processos de fabricação estão a moldagem por transferência de resina (RTM), a infusão assistida a vácuo (VARTM) e o enrolamento filamentar.',
         ],
         items: [
-          'Usinagem CNC de quatro eixos em operação, conforme relatório de 2026.',
+          'Usinagem CNC de quatro eixos colocada em operação em 2026.',
           'Emprego de recursos de modelagem e escaneamento 3D associado ao desenvolvimento de componentes.',
           'A disponibilidade de cada processo e os requisitos para fabricação são definidos após análise técnica da demanda.',
         ],
@@ -121,7 +121,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
       {
         title: 'Qualidade e documentação',
         paragraphs: [
-          'A documentação do NTC estabelece etapas de identificação e preparação de amostras, verificação de equipamentos, registros dos ensaios e emissão de relatório técnico. ' +
+          'Os procedimentos incluem identificação e preparação de amostras, verificação de equipamentos, acompanhamento dos ensaios e emissão de relatório técnico. ' +
             confirmAvailability,
         ],
       },
@@ -138,7 +138,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         items: [
           'Inspeção por ultrassom.',
           'Emissão acústica.',
-          'Termografia e outras técnicas de inspeção apresentadas na infraestrutura histórica.',
+          'Termografia e outras técnicas de inspeção não destrutiva.',
         ],
       },
       {
@@ -170,7 +170,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         paragraphs: [
           'O NTC avalia a demanda, a metodologia requerida e a viabilidade de execução antes de apresentar uma proposta. ' +
             confirmAvailability,
-          'Conforme o procedimento interno, o produto técnico da atividade é um relatório de resultados; a documentação ressalta que o NTC não emite laudos.',
+          'Os resultados são entregues em relatório técnico, não em laudo.',
         ],
       },
     ],
@@ -202,10 +202,10 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
   projetos: {
     kicker: 'Projetos de pesquisa e tecnologia',
     intro:
-      'O NTC reúne experiências em projetos de materiais compósitos e aplicações industriais. Para informações sobre projetos em andamento, consulte a equipe do núcleo.',
+      'Conheça nossos projetos de materiais compósitos e aplicações industriais. Para informações sobre projetos em andamento, entre em contato com nossa equipe.',
     sections: [
       {
-        title: 'Projeto documentado em 2025–2026',
+        title: 'Projeto de estruturação (2025–2026)',
         paragraphs: [
           'Estruturação e consolidação do NTC – Núcleo de Tecnologia em Compósitos da UNIFEI como laboratório tecnológico para o setor de Materiais e Estruturas (APQ00853-25), com apoio da FAPEMIG.',
           'As iniciativas incluem modernização de infraestrutura, melhoria da gestão laboratorial, documentação técnica e preparação para requisitos da ABNT NBR ISO/IEC 17025:2017.',
@@ -232,14 +232,14 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         ],
         items: [
           'Universidade Federal de Itajubá (UNIFEI): vínculo institucional do laboratório.',
-          'FAPEMIG: apoio ao projeto de estruturação e consolidação documentado em 2025–2026.',
+          'FAPEMIG: apoio ao projeto de estruturação e consolidação do NTC em 2025–2026.',
         ],
       },
     ],
     action: { label: 'Conhecer os projetos', href: '/projetos/' },
   },
   publicacoes: {
-    kicker: 'Produção científica e acervo bibliográfico',
+    kicker: 'Produção científica e publicações',
     intro:
       'O catálogo bibliográfico do NTC reúne publicações científicas cadastradas até 2019 e organizadas para consulta.',
     sections: [
@@ -263,7 +263,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
   cursos: {
     kicker: 'Capacitação',
     intro:
-      'O NTC tem histórico de atividades de formação e capacitação técnica. A programação atual de cursos e treinamentos deve ser consultada diretamente com o laboratório.',
+      'As atividades de formação e capacitação técnica fazem parte da nossa atuação. Consulte a equipe para saber sobre cursos e treinamentos.',
     sections: [
       {
         title: 'Cursos e treinamentos',
@@ -272,7 +272,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         ],
         items: [
           'Informações sobre novas turmas, conteúdo e inscrições dependem de divulgação oficial.',
-          'Os registros de atividades anteriores permanecem disponíveis no acervo histórico.',
+          'Consulte as atividades anteriores no Acervo histórico.',
         ],
       },
     ],
@@ -281,7 +281,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
   eventos: {
     kicker: 'Eventos e participação acadêmica',
     intro:
-      'Confira o registro histórico de congressos, eventos científicos e atividades do NTC. As notícias anteriores permanecem datadas e não devem ser confundidas com uma agenda de eventos futuros.',
+      'Consulte congressos, eventos científicos e outras atividades do NTC por data. A programação futura depende de divulgação oficial.',
     sections: [
       {
         title: 'Programação atual',
@@ -298,7 +298,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
       'As notícias do NTC estão organizadas cronologicamente, com publicações de 2016 a 2019 e informações sobre atividades recentes do núcleo.',
     sections: [
       {
-        title: 'Informações documentadas em 2026',
+        title: 'Atualizações de 2026',
         paragraphs: [
           'O projeto de estruturação e consolidação do NTC, apoiado pela FAPEMIG, inclui modernização da infraestrutura e ações de organização da gestão da qualidade para aprimoramento dos serviços laboratoriais.',
         ],
