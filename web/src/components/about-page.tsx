@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import { TeamDirectory } from './records-directory';
 import { currentTeam } from '@/lib/current-team';
 import ContactIcon from './contact-icon';
@@ -89,9 +88,6 @@ export default function AboutPage() {
             de materiais, ensaios mecânicos, ensaios termomecânicos, análises térmicas, usinagem e
             fabricação de protótipos em pequena escala.
           </p>
-          <Link href="/dt_gallery/quem-somos/" className={styles.galleryLink}>
-            Conheça nossas instalações <span aria-hidden="true">→</span>
-          </Link>
         </div>
         <div className={styles.principles}>
           {principles.map((item, index) => (
