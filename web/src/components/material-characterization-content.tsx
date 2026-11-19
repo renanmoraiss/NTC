@@ -12,18 +12,18 @@ export default function MaterialCharacterizationContent() {
             Técnicas de Caracterização de Materiais Compósitos
           </h2>
           <p>
-            O NTC oferece serviços de caracterização de materiais compósitos, fibras de reforço e
-            resinas poliméricas, com análises de matérias-primas e produtos.
+            Realizamos a caracterização de materiais compósitos, fibras de reforço e resinas
+            poliméricas, com análises de matérias-primas e produtos.
           </p>
           <p>
-            Essas atividades apoiam pesquisas e avaliações técnicas para empresas e indústrias,
+            Nossas análises apoiam pesquisas e avaliações técnicas para empresas e indústrias,
             abrangendo propriedades físico-químicas, mecânicas, térmicas e termomecânicas.
           </p>
         </div>
         <figure className={styles.overviewFigure}>
           <Image
             src="/images/content/7b3956b45d027332b991.jpg"
-            alt="Imagem de compósitos estruturais utilizada na apresentação técnica do NTC"
+            alt="Amostras de materiais compósitos estruturais"
             width={640}
             height={480}
             sizes="(max-width: 780px) 100vw, 420px"
