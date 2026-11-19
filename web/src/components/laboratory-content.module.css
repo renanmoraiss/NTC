@@ -1,0 +1,361 @@
+.page {
+  width: 100%;
+  max-width: 1160px;
+  margin-inline: auto;
+}
+
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(245px, 0.7fr);
+  gap: clamp(22px, 3.2vw, 42px);
+  align-items: stretch;
+  padding: clamp(26px, 4vw, 48px);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--teal);
+  border-radius: 14px;
+  background: #f4f8fa;
+}
+
+.overviewText {
+  min-width: 0;
+}
+
+.eyebrow,
+.focusLabel {
+  display: block;
+  margin-bottom: 15px;
+  color: var(--teal);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.overview h2 {
+  max-width: 24ch;
+  margin: 0 0 22px;
+  color: var(--navy);
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.lead {
+  max-width: 66ch;
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1rem, 1.25vw, 1.1rem);
+  line-height: 1.8;
+}
+
+.context {
+  max-width: 70ch;
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.8;
+}
+
+.focusPanel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: clamp(20px, 2.5vw, 30px);
+  border: 1px solid #dce9ed;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.focusLabel {
+  margin-bottom: 8px;
+}
+
+.focusList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.focusList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-block: 15px;
+  border-bottom: 1px solid #e7eef0;
+  color: var(--navy);
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.focusList li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.focusIndex {
+  flex: 0 0 auto;
+  color: var(--teal);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.methods,
+.details,
+.gallery {
+  margin-top: clamp(48px, 6vw, 76px);
+}
+
+.sectionHeading {
+  max-width: 760px;
+  margin-bottom: clamp(24px, 3vw, 34px);
+}
+
+.sectionHeading h2 {
+  margin: 0;
+  color: var(--navy);
+  font-size: clamp(1.6rem, 2.7vw, 2.2rem);
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+
+.sectionHeading p {
+  max-width: 72ch;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.8;
+}
+
+.methodsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 2.5vw, 28px);
+  align-items: stretch;
+}
+
+.methodCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(24px, 3vw, 34px);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--teal);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgb(11 28 44 / 6%);
+  overflow-wrap: anywhere;
+}
+
+.methodHeading {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  margin-bottom: 17px;
+}
+
+.methodNumber {
+  display: grid;
+  place-items: center;
+  flex: 0 0 37px;
+  width: 37px;
+  height: 34px;
+  border-radius: 7px;
+  background: #e9f4f5;
+  color: var(--teal);
+  font-size: 0.79rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.methodCard h3 {
+  min-width: 0;
+  margin: 0;
+  color: var(--navy);
+  font-size: clamp(1.13rem, 1.6vw, 1.35rem);
+  letter-spacing: -0.018em;
+  line-height: 1.38;
+}
+
+.methodDescription {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.76;
+}
+
+.methodGroup {
+  min-width: 0;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid #e7eef0;
+}
+
+.methodGroup h4 {
+  margin: 0 0 14px;
+  color: var(--navy);
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.methodGroup ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.methodGroup li {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px 10px 28px;
+  border-radius: 7px;
+  background: #f3f7f9;
+  color: var(--ink);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.methodGroup li::before {
+  content: '';
+  position: absolute;
+  top: 19px;
+  left: 12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+
+.details {
+  padding: clamp(24px, 3vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #f4f8fa;
+}
+
+.details .sectionHeading {
+  margin-bottom: 22px;
+}
+
+.detailsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.detailCard {
+  min-width: 0;
+  padding: clamp(20px, 2.5vw, 28px);
+  border: 1px solid #dae6e9;
+  border-radius: 10px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.detailCard h3 {
+  margin: 0 0 12px;
+  color: var(--navy);
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+
+.detailCard p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.75;
+}
+
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: clamp(14px, 2vw, 22px);
+  align-items: stretch;
+}
+
+.photoFrame {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: clamp(10px, 1.3vw, 14px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgb(11 28 44 / 6%);
+}
+
+.photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #f1f5f7;
+}
+
+.photoImage {
+  object-fit: contain;
+  object-position: center;
+}
+
+@media (max-width: 900px) {
+  .overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .focusList {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .focusList li {
+    border: 0;
+    padding: 10px 0 0;
+  }
+}
+
+@media (max-width: 680px) {
+  .methodsGrid,
+  .detailsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .focusList {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .focusList li {
+    padding: 12px 0;
+    border-bottom: 1px solid #e7eef0;
+  }
+
+  .focusList li:last-child {
+    border-bottom: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .overview {
+    padding: 22px;
+  }
+
+  .methodCard {
+    padding: 22px;
+  }
+
+  .methodHeading {
+    gap: 10px;
+  }
+}
