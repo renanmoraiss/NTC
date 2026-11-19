@@ -78,8 +78,7 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
             <span className="eyebrow">Pessoas do NTC</span>
             <h2 id="titulo-equipe-atual">Equipe Atual</h2>
             <p>
-              Conheça os integrantes e os canais de contato da equipe do Núcleo de Tecnologia em
-              Compósitos.
+              Conheça nossa equipe e encontre os contatos profissionais de cada integrante.
             </p>
           </div>
           <div className={styles.currentTeamGrid}>
