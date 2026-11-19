@@ -22,7 +22,7 @@ export default function ResearchDevelopmentContent() {
         <figure className={styles.overviewFigure}>
           <Image
             src="/images/content/ef74d7b74a2ffefd3de6.jpg"
-            alt="Imagem do acervo institucional relacionada a pesquisa e desenvolvimento no NTC"
+            alt="Pesquisa e desenvolvimento de materiais compósitos"
             width={640}
             height={480}
             sizes="(max-width: 860px) 100vw, 430px"
