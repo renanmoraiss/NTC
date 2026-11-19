@@ -356,9 +356,13 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
           <section className={styles.editorialBlock} aria-label="Cursos e capacitação">
             <h2>Formação e capacitação técnica</h2>
             <p>
-              O NTC possui histórico de cursos e atividades de capacitação em engenharia e materiais
-              compósitos. Consulte o núcleo para obter informações atualizadas sobre atividades e
-              oportunidades de formação.
+              A formação técnica integra a atuação do NTC em engenharia e materiais compósitos, em
+              conexão com a pesquisa, os ensaios e o desenvolvimento tecnológico.
+            </p>
+            <p>
+              O núcleo tem como compromisso promover a capacitação contínua de docentes,
+              pesquisadores, técnicos, servidores, bolsistas e estudantes envolvidos nas atividades
+              laboratoriais.
             </p>
           </section>
         ) : isMaterialCharacterization ? (
