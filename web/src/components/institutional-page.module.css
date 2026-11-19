@@ -971,12 +971,6 @@
   border: 1px solid var(--line);
   border-radius: 6px;
 }
-.postFigure figcaption {
-  margin-top: 11px;
-  color: var(--muted);
-  font-size: 0.79rem;
-  text-align: right;
-}
 .postContent {
   max-width: 76ch;
   margin-inline: auto;
@@ -1001,9 +995,6 @@
   }
   .postCategory {
     letter-spacing: 0.08em;
-  }
-  .postFigure figcaption {
-    text-align: left;
   }
 }
 
@@ -1041,10 +1032,6 @@
 .postImage {
   border: 0;
   border-radius: 9px;
-}
-.postFigure figcaption {
-  padding: 9px 4px 1px;
-  text-align: left;
 }
 .postContent {
   max-width: 84ch;
