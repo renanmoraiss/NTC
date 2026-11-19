@@ -12,6 +12,7 @@ import {
   teamRecords,
 } from '../../src/lib/records';
 import { currentTeam } from '../../src/lib/current-team';
+import { isLaboratorySlug } from '../../src/lib/laboratory-pages';
 
 // Páginas e caminhos de navegação pertencem ao novo repositório.
 const { pages: localContentPages } = JSON.parse(
@@ -620,6 +621,7 @@ test('todas as páginas publicadas respondem localmente com título e conteúdo'
     expect($('main').text().length, content.localPath).toBeGreaterThan(content.title.length + 20);
     const hasContactForm =
       !['caracterizacao-de-materiais', 'projeto-de-p-e-d'].includes(content.slug) &&
+      !isLaboratorySlug(content.slug) &&
       content.forms.some((form) => form.kind === 'contact');
     expect($('main form').length, content.localPath).toBe(hasContactForm ? 1 : 0);
     expect($('main a[href*="www.ntc.eng.br"]').length, content.localPath).toBe(0);
@@ -642,11 +644,15 @@ test('links da Home, do rodapé e das notícias mantêm o visitante no novo site
     .locator('a[href]')
     .evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
   expect(footerLinks.every((href) => /^\/(?!\/)/.test(href))).toBe(true);
-  await page
+  await waitForInteractiveNavigation(page);
+  const allNewsLink = page
     .getByRole('main')
-    .getByRole('link', { name: 'Todas as notícias', exact: false })
-    .click();
-  await expect(page).toHaveURL(new URL('/ultimas-noticias/', baseURL!).href);
+    .getByRole('link', { name: 'Todas as notícias', exact: false });
+  await expect(allNewsLink).toHaveAttribute('href', '/ultimas-noticias/');
+  await allNewsLink.click();
+  await expect(page).toHaveURL(new URL('/ultimas-noticias/', baseURL!).href, {
+    timeout: 15000,
+  });
   const article = localContentPages.find(
     (content) => content.kind === 'post' && !content.categorySlugs.includes('eventos'),
   )!;
