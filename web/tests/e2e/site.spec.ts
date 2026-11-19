@@ -311,10 +311,14 @@ test('Cursos apresenta formação institucional sem anunciar turmas não confirm
 }) => {
   await page.goto('/cursos/');
   const section = page.getByRole('region', { name: 'Cursos e capacitação' });
-  await expect(section.getByRole('heading', { name: 'Formação e capacitação técnica' })).toBeVisible();
+  await expect(
+    section.getByRole('heading', { name: 'Formação e capacitação técnica' }),
+  ).toBeVisible();
   await expect(section.locator('p')).toHaveCount(2);
   await expect(section).toContainText('capacitação contínua');
-  await expect(section).toContainText('docentes, pesquisadores, técnicos, servidores, bolsistas e estudantes');
+  await expect(section).toContainText(
+    'docentes, pesquisadores, técnicos, servidores, bolsistas e estudantes',
+  );
   await expect(section).not.toContainText(/consulte|em breve|inscrições abertas|próximas turmas/i);
   await expect(section.getByRole('link')).toHaveCount(0);
 });
