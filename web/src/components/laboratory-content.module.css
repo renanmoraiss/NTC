@@ -294,6 +294,12 @@
   box-shadow: 0 8px 26px rgb(11 28 44 / 6%);
 }
 
+.photoFrame:only-child {
+  width: 100%;
+  max-width: 560px;
+  justify-self: center;
+}
+
 .photo {
   position: relative;
   width: 100%;
