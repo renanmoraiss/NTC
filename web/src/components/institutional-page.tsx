@@ -276,6 +276,8 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
   const isPartners = page.slug === 'parceiros';
   const isCourses = page.slug === 'cursos';
   const isMaterialCharacterization = page.slug === 'caracterizacao-de-materiais';
+  const showContactForm =
+    isPage && !isMaterialCharacterization && page.forms.some((form) => form.kind === 'contact');
   const projects = page.slug === 'projetos' ? projectContent(page.nodes) : null;
   const publications = page.slug === 'publicacoes' ? getPublicationRecords(page.nodes) : [];
   const publicationYears = [...new Set(publications.map((item) => item.year))].sort(
@@ -458,11 +460,7 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
           </article>
         )}
         {isEvents && <ArchiveListing category="eventos" />}
-        {isPage &&
-          !isMaterialCharacterization &&
-          page.forms.some((form) => form.kind === 'contact') && (
-          <ContactRequestForm sourceSlug={page.slug} />
-        )}
+        {showContactForm && <ContactRequestForm sourceSlug={page.slug} />}
       </div>
     </>
   );
