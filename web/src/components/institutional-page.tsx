@@ -345,7 +345,8 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
             >
               <h2>Participação em eventos</h2>
               <p>
-                Congressos, encontros técnicos e atividades acadêmicas com participação da nossa equipe.
+                Congressos, encontros técnicos e atividades acadêmicas com participação da nossa
+                equipe.
               </p>
             </section>
             <YearlyArchiveListing kind="eventos" />
