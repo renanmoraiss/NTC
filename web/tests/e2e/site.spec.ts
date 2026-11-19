@@ -1028,7 +1028,7 @@ test('P&D apresenta quatro eixos temáticos sem novos projetos e atendimento té
   await expect(content.getByRole('link')).toHaveCount(0);
   await expect(
     content.getByRole('img', {
-      name: 'Imagem do acervo institucional relacionada a pesquisa e desenvolvimento no NTC',
+      name: 'Pesquisa e desenvolvimento de materiais compósitos',
     }),
   ).toHaveCount(1);
 
