@@ -47,10 +47,7 @@ describe('solicitação de serviços', () => {
   });
 
   it('preenche a mensagem em número sintético somente quando autorizado', () => {
-    const href = buildServiceWhatsAppHref(
-      { number: '5511999999999', approved: true },
-      request,
-    );
+    const href = buildServiceWhatsAppHref({ number: '5511999999999', approved: true }, request);
     expect(href).not.toBeNull();
     const url = new URL(href!);
     expect(url.origin + url.pathname).toBe('https://wa.me/5511999999999');
