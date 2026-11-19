@@ -772,6 +772,50 @@ test('CSP permite hidratação, bloqueia indexação e troca nonce por resposta'
   expect(errors).toEqual([]);
 });
 
+test('Como Solicitar Serviços exibe triagem simples e quatro etapas responsivas', async ({
+  page,
+}) => {
+  await page.goto('/como-solicitar-servicos/');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: 'Conte o que você precisa' })).toBeVisible();
+  await expect(main.getByRole('heading', { name: 'Etapas do atendimento' })).toBeVisible();
+
+  const form = main.locator('form');
+  await expect(form).toHaveCount(1);
+  await form.getByLabel(/Nome completo/).fill('Pessoa de Teste');
+  await form.getByLabel(/E-mail para contato/).fill('contato@example.test');
+  await form.getByLabel(/Empresa ou instituição/).fill('Instituição Exemplo');
+  await form.getByLabel(/Serviço desejado/).selectOption('Ensaios mecânicos');
+  await form
+    .getByLabel(/Descreva sua necessidade/)
+    .fill('Solicitação de ensaios para amostras de compósito.');
+  await expect(form.getByRole('button', { name: 'Preparar e-mail de solicitação' })).toBeVisible();
+  await expect(main.getByText(/de acordo com as etapas de atendimento do NTC/)).toHaveCount(0);
+
+  const cards = main.locator('[data-presentation="steps"] .card');
+  await expect(cards).toHaveCount(4);
+  for (const title of [
+    'Contato e avaliação',
+    'Formalização',
+    'Execução e resultados',
+    'Faturamento e conclusão',
+  ]) {
+    await expect(cards.getByRole('heading', { name: title, exact: true })).toHaveCount(1);
+  }
+  await expect(main.getByText(/O NTC emite relatórios de resultados, não laudos/)).toBeVisible();
+
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const sizes = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(sizes.content, 'overflow em ' + width + 'px').toBeLessThanOrEqual(
+      sizes.viewport + 1,
+    );
+  }
+});
+
 test('Caracterização de Materiais organiza técnicas sem atendimento e orçamento', async ({
   page,
 }) => {
