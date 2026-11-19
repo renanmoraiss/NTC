@@ -9,8 +9,7 @@ import MaterialCharacterizationContent from './material-characterization-content
 import ResearchDevelopmentContent from './research-development-content';
 import { PartnerDirectory } from './records-directory';
 import AboutPage from './about-page';
-import ArchiveListing from './archive-listing';
-import { NEWS_ARCHIVE_PAGE_SIZE, newsArchivePosts } from '@/lib/archive';
+import YearlyArchiveListing from './yearly-archive-listing';
 import { extractPostArticle } from '@/lib/post-article';
 import { getPublicationRecords } from '@/lib/publications';
 
@@ -328,33 +327,29 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
             <section className={styles.editorialBlock}>
               <h2>Notícias e atividades do NTC</h2>
               <p>
-                Reunimos publicações, pesquisas e participações em eventos com suas respectivas
-                datas. O material publicado permanece disponível para consulta.
-              </p>
-              <p>
-                <strong>Registro de 2019:</strong> o NTC anunciou uma parceria com a MATERIAL para
-                utilização do software CADWIND em processos de enrolamento filamentar.
+                Publicações sobre pesquisas, atividades e participações do NTC em diferentes
+                períodos. Selecione um ano para consultar os registros e acessar cada notícia.
               </p>
             </section>
-            <ArchiveListing selectedPosts={newsArchivePosts().slice(0, NEWS_ARCHIVE_PAGE_SIZE)} />
-            {newsArchivePosts().length > NEWS_ARCHIVE_PAGE_SIZE && (
-              <nav aria-label="Paginação das notícias">
-                <Link className="text-link" href="/ultimas-noticias/page/2/">
-                  Notícias anteriores →
-                </Link>
-              </nav>
-            )}
+            <YearlyArchiveListing kind="noticias" />
           </>
         ) : isPartners ? (
           <PartnerDirectory />
         ) : isEvents ? (
-          <section className={styles.editorialBlock} aria-label="Eventos e participação acadêmica">
-            <h2>Participação em eventos</h2>
-            <p>
-              Registros históricos de congressos, encontros técnicos e atividades acadêmicas com
-              participação de integrantes do NTC. Consulte as publicações e suas datas abaixo.
-            </p>
-          </section>
+          <>
+            <section
+              className={styles.editorialBlock}
+              aria-label="Eventos e participação acadêmica"
+            >
+              <h2>Participação em eventos</h2>
+              <p>
+                Congressos, encontros técnicos e atividades acadêmicas com participação de
+                integrantes do NTC. Consulte os registros por ano e acesse os detalhes de cada
+                evento.
+              </p>
+            </section>
+            <YearlyArchiveListing kind="eventos" />
+          </>
         ) : isCourses ? (
           <section className={styles.editorialBlock} aria-label="Cursos e capacitação">
             <h2>Formação e capacitação técnica</h2>
@@ -468,7 +463,6 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
             {page.nodes.map((node, index) => renderNode(node, `content-${index}`))}
           </article>
         )}
-        {isEvents && <ArchiveListing category="eventos" />}
         {showContactForm && <ContactRequestForm sourceSlug={page.slug} />}
       </div>
     </>
