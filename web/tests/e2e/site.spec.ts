@@ -865,8 +865,8 @@ test('Gestão da Qualidade apresenta compromissos com leitura proporcional e sem
   await page.goto('/gestao-da-qualidade/');
   const main = page.getByRole('main');
   const introduction = main.locator('div[class*="introPanel"]');
-  await expect(introduction).toContainText('O NTC adota práticas de gestão');
-  await expect(introduction).toContainText('imparcialidade, a ética e a confidencialidade');
+  await expect(introduction).toContainText('Adotamos práticas de gestão');
+  await expect(introduction).toContainText('Imparcialidade, ética e confidencialidade');
   const eyebrow = introduction.locator('span');
   await expect(eyebrow).toHaveText('Compromissos institucionais e imparcialidade');
   const eyebrowSize = await eyebrow.evaluate((element) =>
@@ -935,7 +935,7 @@ test('Como Solicitar Serviços exibe triagem simples e quatro etapas responsivas
   ]) {
     await expect(cards.getByRole('heading', { name: title, exact: true })).toHaveCount(1);
   }
-  await expect(main.getByText(/O NTC emite relatórios de resultados, não laudos/)).toBeVisible();
+  await expect(main.getByText(/Emitimos relatórios de resultados, não laudos/)).toBeVisible();
 
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -1028,7 +1028,7 @@ test('P&D apresenta quatro eixos temáticos sem novos projetos e atendimento té
   await expect(content.getByRole('link')).toHaveCount(0);
   await expect(
     content.getByRole('img', {
-      name: 'Imagem do acervo institucional relacionada a pesquisa e desenvolvimento no NTC',
+      name: 'Atividade laboratorial de pesquisa e desenvolvimento em materiais compósitos',
     }),
   ).toHaveCount(1);
 
@@ -1546,7 +1546,7 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   await expect(current).toContainText('Diego Morais Junqueira');
   await expect(former).not.toContainText('Diego Morais Junqueira');
   await expect(former).toContainText(
-    'Pessoas que contribuíram para a pesquisa e as atividades do NTC.',
+    'Profissionais e estudantes que fizeram parte da nossa equipe.',
   );
   await expect(former).not.toContainText('A organização abaixo acompanha as categorias');
   await expect(former.getByRole('heading', { name: 'Outros integrantes' })).toHaveCount(0);
