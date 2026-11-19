@@ -43,7 +43,7 @@ export const formerTeamGroups: readonly Readonly<{
   {
     id: 'outros',
     label: 'Outros integrantes',
-    description: 'Perfis individuais do NTC sem classificação nesta relação nominal.',
+    description: 'Outras participações nas pesquisas e atividades do NTC.',
   },
 ];
 
@@ -79,7 +79,7 @@ const historicalRoster: readonly FormerTeamMember[] = [
 
 /**
  * Textos curtos para os cartões, baseados exclusivamente nas informações
- * de teamRecords. A biografia de acervo permanece intacta na página individual.
+ * de teamRecords. A biografia detalhada permanece na página individual.
  * Nunca usar verbos que descrevam a fonte em vez da pessoa.
  */
 export const formerTeamSummaries: Readonly<Record<string, string>> = {
