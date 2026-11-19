@@ -124,12 +124,12 @@ for (const destination of navigationDestinations.filter(
   });
 }
 
-test('todos os 83 caminhos da aplicação respondem corretamente sem sistemas externos', async ({
+test('todos os 82 caminhos da aplicação respondem corretamente sem sistemas externos', async ({
   request,
   baseURL,
 }) => {
   test.setTimeout(180000);
-  expect(siteRoutePaths).toHaveLength(83);
+  expect(siteRoutePaths).toHaveLength(82);
   expect(new Set(siteRoutePaths).size).toBe(siteRoutePaths.length);
 
   for (const originalPath of siteRoutePaths) {
@@ -1486,6 +1486,21 @@ test('cartões de integrantes anteriores usam apresentação direta e link ao fi
   expect(positions?.bottom).toBeGreaterThanOrEqual(8);
   expect(positions?.paddingTop).toBeGreaterThanOrEqual(12);
   expect(positions?.gap).toBeGreaterThanOrEqual(0);
+});
+
+test('Quem Somos não mantém galeria excluída nem link quebrado', async ({ page, request }) => {
+  await page.goto('/quem-somos/');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('link', { name: 'Conheça nossas instalações' })).toHaveCount(0);
+  await expect(main.locator('a[href="/dt_gallery/quem-somos/"]')).toHaveCount(0);
+
+  const removed = await request.get('/dt_gallery/quem-somos/', { maxRedirects: 0 });
+  expect(removed.status()).toBe(404);
+
+  await page.goto('/dt_gallery_category/geral/');
+  await expect(page.getByRole('main').locator('a[href="/dt_gallery/quem-somos/"]')).toHaveCount(
+    0,
+  );
 });
 
 test('equipe atual e membros anteriores permanecem separados e com contatos acessíveis', async ({
