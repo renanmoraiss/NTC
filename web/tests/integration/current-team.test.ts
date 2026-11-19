@@ -117,7 +117,7 @@ describe('cadastro institucional da equipe atual', () => {
     const counts = formerTeamGroups.map(
       (group) => formerTeam.filter((member) => member.group === group.id).length,
     );
-    expect(counts).toEqual([9, 3, 10, 3, 1]);
+    expect(counts).toEqual([9, 3, 11, 3, 0]);
     expect(counts.reduce((total, count) => total + count, 0)).toBe(26);
     expect(formerTeam.find((member) => member.name === 'Gabriel Bissaro Barban')?.group).toBe(
       'mestrado',
@@ -126,7 +126,7 @@ describe('cadastro institucional da equipe atual', () => {
       'pos-doutorado',
     );
     expect(formerTeam.find((member) => member.name === 'Daniel Consoli Silveira')?.group).toBe(
-      'outros',
+      'doutorado',
     );
   });
 
@@ -156,6 +156,7 @@ describe('cadastro institucional da equipe atual', () => {
     expect(formerTeam.some((person) => person.name === 'Loïc R. Le Bourlegat')).toBe(true);
     expect(formerTeam.some((person) => person.name === 'Carlos Brito')).toBe(true);
     expect(formerTeam.some((person) => person.name === 'Daniel Consoli Silveira')).toBe(true);
+    expect(formerTeam.filter((person) => person.group === 'outros')).toHaveLength(0);
     expect(formerTeam.some((person) => person.name === 'Diego Morais Junqueira')).toBe(false);
     expect(isCurrentTeamMember('DIEGO MORAIS JUNQUEIRA')).toBe(true);
     expect(teamRecords).toHaveLength(14);
