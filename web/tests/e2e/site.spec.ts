@@ -1378,7 +1378,7 @@ test('páginas técnicas, institucionais e editoriais usam modelos adequados', a
   await expect(page.locator('[data-presentation="programme"] > section')).toHaveCount(4);
   await page.goto('/publicacoes/');
   await expect(
-    page.getByRole('region', { name: 'Acervo bibliográfico' }).getByRole('article'),
+    page.getByRole('region', { name: 'Publicações científicas do NTC' }).getByRole('article'),
   ).toHaveCount(44);
 });
 
