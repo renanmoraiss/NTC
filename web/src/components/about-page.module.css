@@ -70,16 +70,6 @@
   max-width: 86ch;
   margin-top: 26px;
 }
-.galleryLink {
-  display: inline-flex;
-  gap: 12px;
-  align-items: center;
-  min-height: 44px;
-  color: var(--teal);
-  font-weight: 700;
-  font-size: 0.88rem;
-  margin-top: 20px;
-}
 .principles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
