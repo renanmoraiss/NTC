@@ -339,9 +339,67 @@ test('Projetos e Publicações preservam os conteúdos', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Navegação da página' })).toHaveCount(0);
 
   await page.goto('/publicacoes/');
-  const bibliography = page.getByRole('region', { name: 'Acervo bibliográfico' });
+  const bibliography = page.getByRole('region', { name: 'Publicações científicas do NTC' });
   await expect(bibliography.getByRole('article')).toHaveCount(44);
   await expect(bibliography).toContainText('Heat Treatment and Lubrication');
+});
+
+test('Publicações apresenta 44 referências uniformes, navegação por ano e retorno suave ao topo', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/publicacoes/');
+
+  const bibliography = page.getByRole('region', { name: 'Publicações científicas do NTC' });
+  const intro = bibliography.locator('p[class*="sectionLead"]');
+  await expect(intro).toContainText('produção científica');
+  await expect(intro).not.toContainText(/acervo|histórico|site antigo/i);
+
+  const records = bibliography.getByRole('article');
+  await expect(records).toHaveCount(44);
+  const sections = bibliography.locator('section[id^="publicacoes-"]');
+  await expect(sections).toHaveCount(9);
+  const nav = bibliography.getByRole('navigation', { name: 'Navegar por ano de publicação' });
+  await expect(nav.getByRole('link')).toHaveCount(9);
+  await expect(bibliography).toContainText('44 publicações');
+
+  for (const record of await records.all()) {
+    await expect(record.locator('h3')).not.toBeEmpty();
+    await expect(record.locator('p[class*="publicationAuthors"]')).not.toBeEmpty();
+    await expect(record.locator('p[class*="publicationSource"]')).not.toBeEmpty();
+    await expect(record.locator('[class*="publicationNumber"]')).toHaveCount(0);
+  }
+
+  await expect(records.first()).toContainText(
+    'Heat Treatment and Lubrication Analysis of the Surface Integrity',
+  );
+  await expect(records.last()).toContainText('Redes neurais artificiais aplicadas');
+  await expect(records.getByRole('link')).toHaveCount(0);
+
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth');
+  await nav.getByRole('link', { name: /2007/ }).click();
+  await expect(page).toHaveURL(/#publicacoes-2007$/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
+
+  const beforeTop = await page.evaluate(() => window.scrollY);
+  const backToTop = bibliography.getByRole('link', { name: 'Voltar ao topo' });
+  await expect(backToTop).toHaveAttribute('href', '#inicio-publicacoes');
+  await backToTop.click();
+  await expect(page).toHaveURL(/#inicio-publicacoes$/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(beforeTop / 4);
+
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const sizes = await page.evaluate(() => ({
+      document: document.documentElement.scrollWidth,
+      viewport: document.documentElement.clientWidth,
+    }));
+    expect(sizes.document, `overflow em ${width}px`).toBeLessThanOrEqual(sizes.viewport);
+  }
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
 });
 
 test('Projetos organiza imagens e Apoio Técnico em cards proporcionais no desktop e celular', async ({
@@ -1318,7 +1376,7 @@ test('páginas técnicas, institucionais e editoriais usam modelos adequados', a
   await expect(page.locator('[data-presentation="programme"] > section')).toHaveCount(4);
   await page.goto('/publicacoes/');
   await expect(
-    page.getByRole('region', { name: 'Acervo bibliográfico' }).getByRole('article'),
+    page.getByRole('region', { name: 'Publicações científicas do NTC' }).getByRole('article'),
   ).toHaveCount(44);
 });
 
