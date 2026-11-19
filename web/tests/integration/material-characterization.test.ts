@@ -25,13 +25,13 @@ function imageSources(nodes: ContentNode[]): string[] {
 describe('apresentação de caracterização de materiais', () => {
   it('mantém quatro áreas e as 22 técnicas apresentadas ao público', () => {
     expect(characterizationServices).toHaveLength(4);
-    expect(characterizationServices.map((service) => service.techniques.length)).toEqual([
-      7, 5, 7, 3,
-    ]);
-    expect(new Set(characterizationServices.map((service) => service.title)).size).toBe(4);
-    expect(characterizationServices.every((service) => service.description.trim().length > 25)).toBe(
-      true,
-    );
+    const counts = characterizationServices.map((service) => service.techniques.length);
+    expect(counts).toEqual([7, 5, 7, 3]);
+    const titles = characterizationServices.map((service) => service.title);
+    expect(new Set(titles).size).toBe(4);
+    for (const service of characterizationServices) {
+      expect(service.description.trim().length).toBeGreaterThan(25);
+    }
   });
 
   it('preserva as modalidades técnicas e a fotografia presentes no conteúdo local', () => {
