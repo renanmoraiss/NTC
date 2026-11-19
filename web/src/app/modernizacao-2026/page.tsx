@@ -9,12 +9,12 @@ export default function ModernizationPage() {
         title: 'Modernização do NTC 2025–2026',
         eyebrow: 'Projeto de estruturação e consolidação',
         introduction:
-          'Com apoio da FAPEMIG, o Núcleo de Tecnologia em Compósitos da UNIFEI desenvolve ações para ampliar sua infraestrutura e aperfeiçoar a prestação de serviços tecnológicos em materiais e estruturas.',
+          'Com apoio da FAPEMIG, ampliamos a infraestrutura laboratorial e aprimoramos os serviços tecnológicos em materiais e estruturas.',
         sections: [
           {
             title: 'Infraestrutura',
             paragraphs: [
-              'As iniciativas de modernização incluem a aquisição de um centro de usinagem CNC de quatro eixos, já utilizado no laboratório, além de recursos de digitalização, modelagem e suporte ao desenvolvimento de peças e dispositivos.',
+              'A modernização inclui um centro de usinagem CNC de quatro eixos, já utilizado no laboratório, além de recursos de digitalização, modelagem e desenvolvimento de peças e dispositivos.',
             ],
           },
           {
