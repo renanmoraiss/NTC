@@ -1052,7 +1052,9 @@ test('o formulário geral de Contato permanece disponível e acessível', async 
   ).toBeVisible();
 });
 
-test('laboratórios apresentam conteúdo técnico sem orçamento ou atendimento', async ({ page }) => {
+test('laboratórios apresentam conteúdo técnico sem orçamento ou atendimento', async ({
+  page,
+}) => {
   test.setTimeout(120000);
   for (const [slug, methods, photos, heading] of [
     ['analise-termica', 4, 1, 'Técnicas de análise'],
@@ -1065,7 +1067,9 @@ test('laboratórios apresentam conteúdo técnico sem orçamento ou atendimento'
     const content = main.locator('[data-presentation="laboratory"]');
     await expect(content).toBeVisible();
     await expect(content).toHaveAttribute('data-laboratory', slug);
-    await expect(content.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+    await expect(
+      content.getByRole('heading', { name: heading, exact: true }),
+    ).toBeVisible();
     await expect(content.locator('article[class*="methodCard"]')).toHaveCount(methods);
     await expect(content.locator('figure')).toHaveCount(photos);
     await expect(main.locator('form')).toHaveCount(0);
