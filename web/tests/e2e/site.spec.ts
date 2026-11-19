@@ -774,15 +774,23 @@ test('Caracterização de Materiais organiza técnicas sem atendimento e orçame
     ['Análise Mecânica', 7],
     ['Qualidade e Especificação', 3],
   ] as const) {
-    const card = cards.filter({ has: page.getByRole('heading', { name: heading, exact: true }) });
+    const card = cards.filter({
+      has: page.getByRole('heading', { name: heading, exact: true }),
+    });
     await expect(card).toHaveCount(1);
     await expect(card.getByRole('listitem')).toHaveCount(count);
   }
 
-  await expect(main.getByRole('heading', { name: /solicite um orçamento|fale com o ntc/i })).toHaveCount(0);
+  await expect(
+    main.getByRole('heading', { name: /solicite um orçamento|fale com o ntc/i }),
+  ).toHaveCount(0);
   await expect(main.locator('form')).toHaveCount(0);
   await expect(content.getByRole('link')).toHaveCount(0);
-  await expect(content.locator('img[src*="/images/content/"]')).toHaveCount(1);
+  await expect(
+    content.getByRole('img', {
+      name: 'Imagem de compósitos estruturais utilizada na apresentação técnica do NTC',
+    }),
+  ).toHaveCount(1);
 
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
