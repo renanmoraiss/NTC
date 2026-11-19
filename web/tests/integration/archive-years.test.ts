@@ -2,17 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { archivePosts, groupPostsByYear, newsArchivePosts } from '@/lib/archive';
 
 describe('organização anual de notícias e eventos', () => {
-  it('inclui os 15 registros de notícias sem duplicação ou perda', () => {
+  it('inclui somente as 14 notícias, sem duplicação ou eventos', () => {
     const posts = newsArchivePosts();
     const groups = groupPostsByYear(posts);
     const grouped = groups.flatMap((group) => group.posts);
 
-    expect(posts).toHaveLength(15);
+    expect(posts).toHaveLength(14);
     expect(grouped).toHaveLength(posts.length);
     expect(new Set(grouped.map((post) => post.slug)).size).toBe(posts.length);
     expect(new Set(grouped.map((post) => post.slug))).toEqual(
       new Set(posts.map((post) => post.slug)),
     );
+    expect(posts.every((post) => !post.categorySlugs.includes('eventos'))).toBe(true);
+    expect(posts.every((post) => !archivePosts('eventos').includes(post))).toBe(true);
   });
 
   it('inclui somente os quatro eventos publicados', () => {
@@ -21,6 +23,10 @@ describe('organização anual de notícias e eventos', () => {
 
     expect(events).toHaveLength(4);
     expect(groups.flatMap((group) => group.posts)).toHaveLength(events.length);
+    const news = newsArchivePosts();
+    expect(new Set([...news, ...events].map((post) => post.slug))).toEqual(
+      new Set(archivePosts().map((post) => post.slug)),
+    );
     expect(
       groups.every((group) => group.posts.every((post) => post.categorySlugs.includes('eventos'))),
     ).toBe(true);
