@@ -1024,7 +1024,7 @@ test('Caracterização de Materiais organiza técnicas sem atendimento e orçame
   await expect(content.getByRole('link')).toHaveCount(0);
   await expect(
     content.getByRole('img', {
-      name: 'Imagem de compósitos estruturais utilizada na apresentação técnica do NTC',
+      name: 'Materiais compósitos estruturais utilizados em atividades de caracterização',
     }),
   ).toHaveCount(1);
 
