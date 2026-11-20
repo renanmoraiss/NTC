@@ -10,8 +10,8 @@ export default function ResearchDevelopmentContent() {
           <span className={styles.eyebrow}>Pesquisa &amp; Desenvolvimento</span>
           <h2 id="ped-introduction">Projetos de Inovação Tecnológica</h2>
           <p>
-            Desenvolvemos projetos de pesquisa e desenvolvimento que conectam ciência, tecnologia
-            e desafios da engenharia, com foco na inovação e na aplicação de conhecimentos técnicos.
+            Desenvolvemos projetos de pesquisa e desenvolvimento que conectam ciência, tecnologia e
+            desafios da engenharia, com foco na inovação e na aplicação de conhecimentos técnicos.
           </p>
           <p>
             Atuamos em áreas como petróleo e gás, indústria aeronáutica, energia e próteses

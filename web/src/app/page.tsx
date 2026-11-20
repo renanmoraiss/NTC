@@ -147,9 +147,9 @@ export default function HomePage() {
           <span className="eyebrow">NTC · informações documentadas em 2026</span>
           <h2 id="titulo-modernizacao">Infraestrutura e gestão em atualização</h2>
           <p>
-            Com apoio da FAPEMIG, avançamos na modernização de equipamentos e na gestão da
-            qualidade laboratorial. Em 2026, a preparação para os requisitos da ABNT NBR ISO/IEC
-            17025:2017 permanecia em andamento, sem acreditação concluída.
+            Com apoio da FAPEMIG, avançamos na modernização de equipamentos e na gestão da qualidade
+            laboratorial. Em 2026, a preparação para os requisitos da ABNT NBR ISO/IEC 17025:2017
+            permanecia em andamento, sem acreditação concluída.
           </p>
         </div>
         <nav aria-label="Atualizações institucionais de 2026">

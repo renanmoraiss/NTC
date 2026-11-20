@@ -177,8 +177,7 @@ export const partnerCategoryDescriptions = {
     'Empresas do setor produtivo relacionadas à pesquisa aplicada, ao desenvolvimento de materiais e à inovação tecnológica.',
   academico:
     'Universidades e centros de pesquisa ligados à produção científica, à formação acadêmica e ao intercâmbio de conhecimento.',
-  instituicoes:
-    'Entidades e organizações que apoiam iniciativas científicas e tecnológicas.',
+  instituicoes: 'Entidades e organizações que apoiam iniciativas científicas e tecnológicas.',
 } as const;
 
 export const galleryImages = [

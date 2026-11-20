@@ -331,7 +331,8 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
             <section className={styles.editorialBlock}>
               <h2>Notícias e atividades do NTC</h2>
               <p>
-                Acompanhe nossas pesquisas, resultados e atividades institucionais ao longo dos anos.
+                Acompanhe nossas pesquisas, resultados e atividades institucionais ao longo dos
+                anos.
               </p>
             </section>
             <YearlyArchiveListing kind="noticias" />
@@ -345,9 +346,7 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
               aria-label="Eventos e participação acadêmica"
             >
               <h2>Participação em eventos</h2>
-              <p>
-                Congressos, encontros técnicos e atividades acadêmicas de que participamos.
-              </p>
+              <p>Congressos, encontros técnicos e atividades acadêmicas de que participamos.</p>
             </section>
             <YearlyArchiveListing kind="eventos" />
           </>

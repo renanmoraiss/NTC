@@ -77,9 +77,7 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
           <div className={styles.sectionTitle}>
             <span className="eyebrow">Pessoas do NTC</span>
             <h2 id="titulo-equipe-atual">Equipe Atual</h2>
-            <p>
-              Conheça nossa equipe e seus canais de contato.
-            </p>
+            <p>Conheça nossa equipe e seus canais de contato.</p>
           </div>
           <div className={styles.currentTeamGrid}>
             {currentTeam.map((member) => (

@@ -174,8 +174,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
       'Fabricação de perfis e protótipos',
     ],
     methodsTitle: 'Processos de fabricação',
-    methodsDescription:
-      'Conheça os processos de fabricação e suas principais aplicações.',
+    methodsDescription: 'Conheça os processos de fabricação e suas principais aplicações.',
     methods: [
       {
         title: 'RTM — Moldagem por Transferência de Resina',
@@ -286,8 +285,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
       'Medição e análise de deformações',
     ],
     methodsTitle: 'Modalidades de ensaio',
-    methodsDescription:
-      'Principais modalidades de avaliação mecânica.',
+    methodsDescription: 'Principais modalidades de avaliação mecânica.',
     methods: [
       {
         title: 'Ensaios Estáticos',
@@ -350,8 +348,7 @@ export const laboratoryPages: Readonly<Record<LaboratorySlug, LaboratoryDefiniti
       'As técnicas descritas envolvem inspeção de regiões internas, avaliação de superfícies e observação microscópica de materiais compósitos.',
     focus: ['Detecção de descontinuidades', 'Inspeção superficial', 'Análise microscópica'],
     methodsTitle: 'Métodos de inspeção',
-    methodsDescription:
-      'Métodos de inspeção e suas aplicações.',
+    methodsDescription: 'Métodos de inspeção e suas aplicações.',
     methods: [
       {
         title: 'Ultrassom',

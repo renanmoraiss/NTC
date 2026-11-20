@@ -46,10 +46,7 @@ export default function LegacyRecord({ kind, slug }: { kind: string; slug: strin
             )}
             <div className={styles.profileDetailBody}>
               <h2>Apresentação</h2>
-              <p>
-                {person.text ??
-                  'Participação em atividades de pesquisa e formação do NTC.'}
-              </p>
+              <p>{person.text ?? 'Participação em atividades de pesquisa e formação do NTC.'}</p>
               <p>
                 {isCurrentTeamMember(person.name) ? (
                   <>

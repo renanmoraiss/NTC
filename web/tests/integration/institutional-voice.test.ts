@@ -11,7 +11,9 @@ describe('voz institucional nas apresentações do site', () => {
 
     for (const slug of laboratorySlugs) {
       const page = laboratoryPages[slug];
-      expect(page.context).not.toMatch(/os registros do NTC|acervo do NTC|registros do laboratório/i);
+      expect(page.context).not.toMatch(
+        /os registros do NTC|acervo do NTC|registros do laboratório/i,
+      );
       expect(page.methodsDescription).not.toMatch(/acervo|registros do laboratório/i);
       expect(page.photos.length).toBeGreaterThan(0);
       for (const photo of page.photos) {

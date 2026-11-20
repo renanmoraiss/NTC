@@ -82,11 +82,11 @@ export default function AboutPage() {
           <span className="eyebrow">O NTC</span>
           <h2 id="identidade-title">Ciência, tecnologia e desenvolvimento</h2>
           <p>
-            Fundado em 2012 com financiamento da FINEP, o NTC foi idealizado e coordenado pelo
-            Prof. Dr. Antonio Carlos Ancelotti Junior. Desenvolvemos pesquisas em materiais compósitos
-            de alto desempenho e contamos com infraestrutura para caracterização de materiais,
-            ensaios mecânicos e termomecânicos, análises térmicas, usinagem e fabricação de
-            protótipos em pequena escala.
+            Fundado em 2012 com financiamento da FINEP, o NTC foi idealizado e coordenado pelo Prof.
+            Dr. Antonio Carlos Ancelotti Junior. Desenvolvemos pesquisas em materiais compósitos de
+            alto desempenho e contamos com infraestrutura para caracterização de materiais, ensaios
+            mecânicos e termomecânicos, análises térmicas, usinagem e fabricação de protótipos em
+            pequena escala.
           </p>
         </div>
         <div className={styles.principles}>
