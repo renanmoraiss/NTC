@@ -46,20 +46,11 @@
   margin-block: 40px;
 }
 .heroFigure img {
+  display: block;
   width: 100%;
-  height: calc(100% - 38px);
+  height: 100%;
   object-fit: cover;
   object-position: center;
-}
-.heroFigure figcaption {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  color: #bacbd5;
-  padding-top: 10px;
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 .quickLinks {
   border-bottom: 1px solid var(--line);

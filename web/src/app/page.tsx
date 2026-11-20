@@ -33,10 +33,6 @@ export default function HomePage() {
               sizes="(max-width: 800px) 100vw, 50vw"
               preload
             />
-            <figcaption>
-              <span>NTC / UNIFEI</span>
-              <span>Pesquisa em materiais compósitos</span>
-            </figcaption>
           </figure>
         </div>
       </section>
