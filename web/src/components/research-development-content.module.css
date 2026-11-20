@@ -193,3 +193,15 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Leitura progressiva dos blocos técnicos sem efeitos de hover artificiais. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sectionHeading,
+    .areaCard {
+      animation: ntc-scroll-reveal 1s linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+  }
+}
