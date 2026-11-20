@@ -82,7 +82,7 @@
 .brand > span {
   border-left: 1px solid var(--line, #d7e0e6);
   padding-left: 15px;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   line-height: 1.55;
   font-weight: 600;
 }
@@ -118,7 +118,7 @@
   padding: 10px 5px;
   color: var(--ink, #142b3c);
   font-family: inherit;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.4;
   font-weight: 600;
   text-decoration: none;
@@ -425,7 +425,7 @@
 
   .brand > span {
     padding-left: 12px;
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
   }
 
   .main {
@@ -444,7 +444,7 @@
   .brand > span {
     max-width: 104px;
     padding-left: 9px;
-    font-size: 0.5625rem;
+    font-size: 0.625rem;
   }
 
   .brand {
