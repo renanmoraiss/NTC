@@ -268,3 +268,25 @@
 .heroFigure {
   border-radius: 11px;
 }
+
+/* Refinamento dos links reais do perfil, sem animação de retratos. */
+@media (prefers-reduced-motion: no-preference) {
+  .coordinatorLink,
+  .subtleLink {
+    transition:
+      background-color var(--motion-fast) ease,
+      border-color var(--motion-fast) ease,
+      color var(--motion-fast) ease;
+  }
+
+  @supports (animation-timeline: view()) {
+    .identityHeader,
+    .coordinationHeading,
+    .principle,
+    .coordinatorCard {
+      animation: ntc-scroll-reveal 1s linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+  }
+}
