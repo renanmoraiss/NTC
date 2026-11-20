@@ -38,7 +38,6 @@ export default async function HistoricalArchivePage({ searchParams }: Props) {
             <Link className="text-link" href="/busca/">
               busque por assunto →
             </Link>
-            .
           </p>
         </div>
         <form method="get" action="/acervo-historico/" className={styles.filterForm}>
