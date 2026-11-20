@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('movimento reduzido mantém a interface legível e sem deslocamentos no hover', async ({
-  page,
-}) => {
+test('movimento reduzido preserva legibilidade e elimina deslocamentos', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
 
@@ -17,18 +15,14 @@ test('movimento reduzido mantém a interface legível e sem deslocamentos no hov
   await expect(page.locator('main h1')).toBeVisible();
 });
 
-test('refinamentos visuais não introduzem rolagem horizontal em telas estreitas', async ({
-  page,
-}) => {
+test('refinamentos não introduzem overflow horizontal em telas estreitas', async ({ page }) => {
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 800 });
     for (const route of ['/', '/quem-somos/', '/projeto-de-p-e-d/', '/ultimas-noticias/']) {
       await page.goto(route);
       await expect(page.locator('main h1')).toBeVisible();
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-      expect(scrollWidth, `Overflow horizontal em ${route}, largura ${width}px`).toBeLessThanOrEqual(
-        width,
-      );
+      expect(scrollWidth).toBeLessThanOrEqual(width);
     }
   }
 });
