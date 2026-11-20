@@ -381,12 +381,13 @@
 }
 .currentProfile {
   transition:
-    transform 200ms ease,
-    box-shadow 200ms ease;
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-medium) ease;
 }
-.currentProfile:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 34px #0b1c2c14;
+.currentProfile:hover,
+.currentProfile:focus-within {
+  border-color: #a5c2c8;
+  box-shadow: 0 12px 30px #0b1c2c12;
 }
 .gallery figure {
   overflow: hidden;
@@ -402,4 +403,27 @@
 }
 .sectionTitle h2 {
   letter-spacing: -0.035em;
+}
+
+/* O card da equipe contém links individuais: não simular um clique no card inteiro. */
+@media (prefers-reduced-motion: no-preference) {
+  .memberSocial,
+  .memberProfileLink,
+  .profile[href] {
+    transition:
+      color var(--motion-fast) ease,
+      background-color var(--motion-fast) ease,
+      border-color var(--motion-fast) ease,
+      box-shadow var(--motion-medium) ease;
+  }
+
+  @supports (animation-timeline: view()) {
+    .sectionTitle,
+    .currentProfile,
+    .partner {
+      animation: var(--ntc-reveal-animation) 1s linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+  }
 }
