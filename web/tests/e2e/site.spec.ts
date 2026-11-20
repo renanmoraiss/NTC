@@ -98,11 +98,17 @@ test('Home apresenta foto principal sem legenda e cabeçalho com tipografia leg�
     '13px',
   );
 
+  await page.setViewportSize({ width: 430, height: 812 });
+  await expect(page.locator('header a[aria-label="NTC — página inicial"] > span')).toHaveCSS(
+    'font-size',
+    '11px',
+  );
+
   await page.setViewportSize({ width: 375, height: 812 });
   await expect(figure.locator('img')).toBeVisible();
   await expect(page.locator('header a[aria-label="NTC — página inicial"] > span')).toHaveCSS(
     'font-size',
-    '11px',
+    '10px',
   );
   const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(contentWidth).toBeLessThanOrEqual(375);
