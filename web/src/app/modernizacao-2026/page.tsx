@@ -9,30 +9,30 @@ export default function ModernizationPage() {
         title: 'Modernização do NTC 2025–2026',
         eyebrow: 'Projeto de estruturação e consolidação',
         introduction:
-          'Com apoio da FAPEMIG, o Núcleo de Tecnologia em Compósitos da UNIFEI desenvolve ações para ampliar sua infraestrutura e aperfeiçoar a prestação de serviços tecnológicos em materiais e estruturas.',
+          'Com apoio da FAPEMIG, trabalhamos na ampliação da infraestrutura e no aprimoramento dos serviços tecnológicos em materiais e estruturas.',
         sections: [
           {
             title: 'Infraestrutura',
             paragraphs: [
-              'As iniciativas de modernização incluem a aquisição de um centro de usinagem CNC de quatro eixos, já utilizado no laboratório, além de recursos de digitalização, modelagem e suporte ao desenvolvimento de peças e dispositivos.',
+              'A modernização inclui um centro de usinagem CNC de quatro eixos, já utilizado no laboratório, além de recursos de digitalização e modelagem para desenvolver peças e dispositivos.',
             ],
           },
           {
             title: 'Qualidade e processos',
             paragraphs: [
-              'A consolidação do laboratório inclui estruturação de políticas, procedimentos operacionais, gestão da qualidade e governança, com referência aos requisitos da ABNT NBR ISO/IEC 17025:2017. Em 2026, o processo de acreditação permanecia em preparação.',
+              'Trabalhamos na estruturação de políticas, procedimentos operacionais e práticas de gestão da qualidade, com referência à ABNT NBR ISO/IEC 17025:2017. Em 2026, a acreditação ainda estava em fase de preparação.',
             ],
           },
           {
             title: 'Atendimento tecnológico',
             paragraphs: [
-              'As iniciativas buscam aumentar a capacidade de resposta às demandas de ensaios e desenvolvimento tecnológico de empresas da região e de outros estados brasileiros.',
+              'Buscamos ampliar a capacidade de atendimento a demandas de ensaios e desenvolvimento tecnológico de empresas de Minas Gerais e de outros estados.',
             ],
           },
           {
             title: 'Status e disponibilidade',
             paragraphs: [
-              'As informações apresentadas referem-se às atividades de 2025–2026. Para dados atualizados sobre funcionamento, equipamentos e serviços, consulte a equipe do NTC.',
+              'Esta página apresenta o andamento do projeto em 2025–2026. Para confirmar o funcionamento de equipamentos e a disponibilidade de serviços, entre em contato com nossa equipe.',
             ],
           },
         ],

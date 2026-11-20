@@ -15,7 +15,7 @@ export const technicalVisuals: Record<string, TechnicalVisual> = {
   },
   'analise-termica': {
     src: '/images/ntc-laboratory-3133.jpg',
-    alt: 'Amostras de materiais compósitos do acervo institucional do NTC',
+    alt: 'Amostras de materiais compósitos sobre bancada de laboratório',
     caption: 'Materiais compósitos utilizados na pesquisa e caracterização',
   },
   'processamento-e-fabricacao': {
@@ -55,7 +55,7 @@ export const technicalVisuals: Record<string, TechnicalVisual> = {
   },
   publicacoes: {
     src: '/images/ntc-laboratory-3133.jpg',
-    alt: 'Amostras de tecidos de materiais compósitos do acervo do NTC',
+    alt: 'Amostras de tecidos de materiais compósitos sobre bancada',
     caption: 'Materiais compósitos em pesquisa e desenvolvimento',
   },
   cursos: {
@@ -80,12 +80,12 @@ export const technicalVisuals: Record<string, TechnicalVisual> = {
   },
   'como-solicitar-servicos': {
     src: '/images/ntc-equipment-9566.jpg',
-    alt: 'Amostra curva submetida a equipamento de ensaio mecânico do acervo NTC',
+    alt: 'Amostra curva posicionada em equipamento de ensaio mecânico',
     caption: 'Do preparo da amostra à documentação dos resultados',
   },
   'modernizacao-2026': {
     src: '/images/ntc-laboratory-4269.jpg',
     alt: 'Estrutura de laboratório de materiais compósitos',
-    caption: 'Estrutura física e capacidades técnicas do núcleo',
+    caption: 'Estrutura física e recursos de laboratório',
   },
 };

@@ -11,12 +11,12 @@ export default function QualityPage() {
         title: 'Gestão da Qualidade e Imparcialidade',
         eyebrow: 'Compromissos institucionais e imparcialidade',
         introduction:
-          'O NTC adota práticas de gestão voltadas à competência técnica, à confiabilidade dos resultados e à melhoria contínua. A imparcialidade, a ética e a confidencialidade orientam o atendimento e a execução dos serviços laboratoriais.',
+          'Adotamos práticas de gestão voltadas à competência técnica, à confiabilidade dos resultados e à melhoria contínua. Imparcialidade, ética e confidencialidade orientam nossos serviços laboratoriais.',
         sections: [
           {
             title: 'Política da Qualidade',
             paragraphs: [
-              'Os compromissos de qualidade do NTC abrangem métodos adequados, equipamentos controlados, pessoal qualificado, rastreabilidade metrológica e melhoria contínua.',
+              'Nossos compromissos de qualidade abrangem métodos adequados, controle de equipamentos, qualificação da equipe, rastreabilidade metrológica e melhoria contínua.',
             ],
             items: [
               'Confiabilidade e validade dos resultados.',
@@ -35,15 +35,15 @@ export default function QualityPage() {
           {
             title: 'Confidencialidade',
             paragraphs: [
-              'As informações técnicas, comerciais e científicas confiadas ao NTC são tratadas de forma restrita, observando autorizações e obrigações legais.',
+              'Tratamos as informações técnicas, comerciais e científicas recebidas com confidencialidade, respeitando as autorizações e obrigações legais.',
               'A divulgação de resultados e dados de clientes depende das condições aplicáveis e da autorização pertinente.',
             ],
           },
           {
             title: 'Adequação normativa e acreditação',
             paragraphs: [
-              'Em 2026, o NTC realizou ações de adequação do sistema de gestão aos requisitos da ABNT NBR ISO/IEC 17025:2017 e de preparação para a acreditação.',
-              'Essa preparação não significa que o processo esteja concluído ou que o NTC já seja um laboratório acreditado.',
+              'Em 2026, avançamos na adequação do sistema de gestão aos requisitos da ABNT NBR ISO/IEC 17025:2017 e na preparação para a acreditação.',
+              'A preparação não significa que o processo esteja concluído nem constitui declaração de acreditação.',
             ],
           },
         ],

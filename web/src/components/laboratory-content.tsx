@@ -86,7 +86,7 @@ export default function LaboratoryContent({ slug }: { slug: LaboratorySlug }) {
         <div className={styles.sectionHeading}>
           <span className={styles.eyebrow}>Infraestrutura</span>
           <h2 id={photosId}>Registros fotográficos</h2>
-          <p>Imagens das atividades e dos equipamentos que integram o acervo do NTC.</p>
+          <p>Fotografias dos laboratórios, equipamentos e atividades de pesquisa.</p>
         </div>
         <div className={styles.photoGrid}>
           {laboratory.photos.map((photo) => (

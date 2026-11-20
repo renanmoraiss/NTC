@@ -353,6 +353,11 @@ test('Notícias e Eventos permitem consultar os anos sem legenda genérica ou ro
 
 test('busca local por texto e tipo mantém resultados dentro do site', async ({ page, baseURL }) => {
   await page.goto('/busca/');
+  const main = page.getByRole('main');
+  await expect(main).toContainText('Digite uma palavra-chave para começar a busca.');
+  const olderNewsLink = main.getByRole('link', { name: 'Ver notícias anteriores' });
+  await expect(olderNewsLink).toHaveAttribute('href', '/acervo-historico/');
+  await expect(main).not.toContainText('explorar o acervo histórico');
   const form = page.getByRole('search');
   await form.getByRole('searchbox', { name: 'O que deseja encontrar?' }).fill('analise termica');
   await form.getByRole('combobox', { name: 'Tipo de conteúdo' }).selectOption('page');
@@ -403,6 +408,14 @@ test('Cursos apresenta formação institucional sem anunciar turmas não confirm
 
 test('acervo histórico filtra por ano e categoria sem apagar publicações', async ({ page }) => {
   await page.goto('/acervo-historico/');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: 'Publicações anteriores' })).toBeVisible();
+  await expect(main).toContainText('Confira nossas notícias, eventos, cursos e atividades.');
+  await expect(main.getByRole('link', { name: /busque por assunto/ })).toHaveAttribute(
+    'href',
+    '/busca/',
+  );
+  await expect(main).not.toContainText('As referências a integrantes');
   await expect(page.getByRole('heading', { name: '18 publicações encontradas' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Ano' }).selectOption('2019');
   await page.getByRole('button', { name: 'Filtrar' }).click();
@@ -504,7 +517,7 @@ test('Projetos organiza imagens e Apoio Técnico em cards proporcionais no deskt
   await page.goto('/projetos/');
 
   const intro = page.locator('main p[class*="sectionLead"]');
-  await expect(intro).toContainText('pesquisa em materiais compósitos');
+  await expect(intro).toContainText('Desenvolvemos e avaliamos materiais, processos e componentes');
   await expect(intro).not.toContainText('acervo histórico');
 
   const projects = page.getByRole('region', { name: 'Áreas de aplicação dos projetos do NTC' });
@@ -865,8 +878,8 @@ test('Gestão da Qualidade apresenta compromissos com leitura proporcional e sem
   await page.goto('/gestao-da-qualidade/');
   const main = page.getByRole('main');
   const introduction = main.locator('div[class*="introPanel"]');
-  await expect(introduction).toContainText('O NTC adota práticas de gestão');
-  await expect(introduction).toContainText('imparcialidade, a ética e a confidencialidade');
+  await expect(introduction).toContainText('Adotamos práticas de gestão');
+  await expect(introduction).toContainText('Imparcialidade, ética e confidencialidade');
   const eyebrow = introduction.locator('span');
   await expect(eyebrow).toHaveText('Compromissos institucionais e imparcialidade');
   const eyebrowSize = await eyebrow.evaluate((element) =>
@@ -935,7 +948,7 @@ test('Como Solicitar Serviços exibe triagem simples e quatro etapas responsivas
   ]) {
     await expect(cards.getByRole('heading', { name: title, exact: true })).toHaveCount(1);
   }
-  await expect(main.getByText(/O NTC emite relatórios de resultados, não laudos/)).toBeVisible();
+  await expect(main.getByText(/Emitimos relatórios de resultados, não laudos/)).toBeVisible();
 
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -982,7 +995,7 @@ test('Caracterização de Materiais organiza técnicas sem atendimento e orçame
   await expect(content.getByRole('link')).toHaveCount(0);
   await expect(
     content.getByRole('img', {
-      name: 'Imagem de compósitos estruturais utilizada na apresentação técnica do NTC',
+      name: 'Amostras de materiais compósitos estruturais',
     }),
   ).toHaveCount(1);
 
@@ -1028,7 +1041,7 @@ test('P&D apresenta quatro eixos temáticos sem novos projetos e atendimento té
   await expect(content.getByRole('link')).toHaveCount(0);
   await expect(
     content.getByRole('img', {
-      name: 'Imagem do acervo institucional relacionada a pesquisa e desenvolvimento no NTC',
+      name: 'Atividade laboratorial de pesquisa e desenvolvimento em materiais compósitos',
     }),
   ).toHaveCount(1);
 
@@ -1546,7 +1559,7 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   await expect(current).toContainText('Diego Morais Junqueira');
   await expect(former).not.toContainText('Diego Morais Junqueira');
   await expect(former).toContainText(
-    'Pessoas que contribuíram para a pesquisa e as atividades do NTC.',
+    'Profissionais e estudantes que fizeram parte da nossa equipe.',
   );
   await expect(former).not.toContainText('A organização abaixo acompanha as categorias');
   await expect(former.getByRole('heading', { name: 'Outros integrantes' })).toHaveCount(0);

@@ -3,7 +3,7 @@ export const institution = {
   name: 'Núcleo de Tecnologia em Compósitos',
   university: 'Universidade Federal de Itajubá',
   purpose:
-    'O Núcleo de Tecnologia em Compósitos tem como objetivo manter-se na vanguarda tecnológica para os setores de processamento, ensaio e caracterização de materiais compósitos.',
+    'Nossa atuação reúne pesquisa, desenvolvimento tecnológico, processamento, ensaios e caracterização de materiais compósitos.',
   phone: '(35) 3629-1948',
   phoneHref: 'tel:+553536291948',
   email: 'ntc@ntc.eng.br',
@@ -16,17 +16,17 @@ export const institution = {
 } as const;
 
 export const homeContent = {
-  about: 'Saiba mais sobre o Núcleo de Tecnologia em Compósitos.',
+  about: 'Conheça nossa equipe, infraestrutura e áreas de atuação.',
   infrastructure:
-    'O NTC tem uma infraestrutura própria para materiais compósitos e dispõe dos mais modernos equipamentos de análises térmicas, ensaios mecânicos, fabricação de componentes compósitos e de ensaios não-destrutivos.',
+    'Contamos com infraestrutura para análises térmicas, ensaios mecânicos, fabricação de componentes compósitos e ensaios não destrutivos.',
   market:
-    'Confira as atividades do NTC que envolvem o aprimoramento de conhecimento técnico, equipe multidisciplinar e multiprofissional, transferência de tecnologia e internacionalização.',
+    'Nossas atividades integram formação técnica, equipes multidisciplinares, transferência de tecnologia e cooperação internacional.',
   installations:
     'O HANGAR-UNIFEI é um novo espaço que abriga os laboratórios de aeronaves e veículos aéreos não tripulados, aerodinâmica, simuladores e de materiais compósitos.',
   activities: [
     {
       title: 'Recursos Humanos',
-      text: 'O NTC contempla os cursos de Graduação em Engenharia Aeronáutica, Mecânica e de Materiais da UNIFEI.',
+      text: 'Formação integrada às graduações em Engenharia Aeronáutica, Mecânica e de Materiais da UNIFEI.',
     },
     {
       title: 'Capacitação Profissional',
