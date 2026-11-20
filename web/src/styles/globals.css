@@ -17,6 +17,7 @@
   --motion-fast: 160ms;
   --motion-medium: 240ms;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ntc-reveal-animation: ntc-scroll-reveal;
 }
 * {
   box-sizing: border-box;
