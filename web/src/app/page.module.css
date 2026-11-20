@@ -559,7 +559,7 @@
     .installations > div:first-child,
     .newsHeading,
     .activities article {
-      animation: ntc-scroll-reveal 1s linear both;
+      animation: var(--ntc-reveal-animation) 1s linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 24%;
     }
