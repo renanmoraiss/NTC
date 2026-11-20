@@ -408,6 +408,14 @@ test('Cursos apresenta formação institucional sem anunciar turmas não confirm
 
 test('acervo histórico filtra por ano e categoria sem apagar publicações', async ({ page }) => {
   await page.goto('/acervo-historico/');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: 'Publicações anteriores' })).toBeVisible();
+  await expect(main).toContainText('Confira nossas notícias, eventos, cursos e atividades.');
+  await expect(main.getByRole('link', { name: /busque por assunto/ })).toHaveAttribute(
+    'href',
+    '/busca/',
+  );
+  await expect(main).not.toContainText('As referências a integrantes');
   await expect(page.getByRole('heading', { name: '18 publicações encontradas' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Ano' }).selectOption('2019');
   await page.getByRole('button', { name: 'Filtrar' }).click();
