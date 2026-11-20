@@ -80,6 +80,34 @@ test.afterEach(async ({ page }) => {
   );
 });
 
+test('Home apresenta foto principal sem legenda e cabeçalho com tipografia legível', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+
+  const figure = page.locator('main figure').first();
+  await expect(figure.locator('img')).toBeVisible();
+  await expect(figure.locator('figcaption')).toHaveCount(0);
+  await expect(figure.locator('img')).toHaveCSS('height', /px$/);
+
+  const navigation = page.locator('#primary-navigation');
+  await expect(navigation.locator('a[href="/"]').first()).toHaveCSS('font-size', '13px');
+  await expect(page.locator('header a[aria-label="NTC — página inicial"] > span')).toHaveCSS(
+    'font-size',
+    '13px',
+  );
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(figure.locator('img')).toBeVisible();
+  await expect(page.locator('header a[aria-label="NTC — página inicial"] > span')).toHaveCSS(
+    'font-size',
+    '11px',
+  );
+  const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(contentWidth).toBeLessThanOrEqual(375);
+});
+
 for (const destination of navigationDestinations.filter(
   (item) => !['/', '/contato/'].includes(item.href),
 )) {
