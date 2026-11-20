@@ -355,9 +355,8 @@ test('busca local por texto e tipo mantém resultados dentro do site', async ({ 
   await page.goto('/busca/');
   const main = page.getByRole('main');
   await expect(main).toContainText('Digite uma palavra-chave para começar a busca.');
-  await expect(
-    main.getByRole('link', { name: 'Ver notícias anteriores' }),
-  ).toHaveAttribute('href', '/acervo-historico/');
+  const olderNewsLink = main.getByRole('link', { name: 'Ver notícias anteriores' });
+  await expect(olderNewsLink).toHaveAttribute('href', '/acervo-historico/');
   await expect(main).not.toContainText('explorar o acervo histórico');
   const form = page.getByRole('search');
   await form.getByRole('searchbox', { name: 'O que deseja encontrar?' }).fill('analise termica');
