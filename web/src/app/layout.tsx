@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import SiteHeader from '@/components/site-header';
 import SiteFooter from '@/components/site-footer';
+import ScrollReveal from '@/components/scroll-reveal';
 import WhatsAppLink from '@/components/whatsapp-link';
 import { institution } from '@/lib/institutional-content';
 import '@/styles/globals.css';
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Pular para o conteúdo
         </a>
         <SiteHeader />
+        <ScrollReveal />
         <main id="conteudo" tabIndex={-1}>
           {children}
         </main>
