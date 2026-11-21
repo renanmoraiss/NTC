@@ -41,3 +41,35 @@ test('revelação por scroll não reduz a opacidade de textos', async ({ page })
     await expect(block).toHaveCSS('opacity', '1');
   }
 });
+
+test('índice editorial da Home navega entre as seções sem sair da aplicação', async ({ page }) => {
+  await page.goto('/');
+
+  const chapters = page.getByRole('navigation', { name: 'Seções da página inicial' });
+  await expect(chapters.getByRole('link', { name: 'Laboratórios' })).toHaveAttribute(
+    'href',
+    '#laboratorios',
+  );
+  await expect(chapters.getByRole('link', { name: 'Notícias' })).toHaveAttribute(
+    'href',
+    '#titulo-noticias',
+  );
+
+  await chapters.getByRole('link', { name: 'Atuação' }).click();
+  await expect(page).toHaveURL(/#titulo-mercado$/);
+  await expect(page.locator('#titulo-mercado')).toBeVisible();
+});
+
+test('cabeçalho permanece acessível e índice se adapta ao celular', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+
+  await expect(page.locator('body > header')).toHaveCSS('position', 'sticky');
+  const chapters = page.getByRole('navigation', { name: 'Seções da página inicial' });
+  await expect(chapters).toHaveCSS('position', 'static');
+  await expect(chapters.getByRole('link', { name: 'Notícias' })).toBeVisible();
+
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(320);
+});
