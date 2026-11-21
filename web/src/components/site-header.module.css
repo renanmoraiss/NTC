@@ -1,8 +1,10 @@
 .header {
-  position: relative;
+  position: sticky;
   z-index: 30;
+  top: -44px;
   background: #fff;
   border-bottom: 1px solid var(--line, #d7e0e6);
+  box-shadow: 0 4px 22px rgb(11 28 44 / 5%);
 }
 
 .header a,
@@ -154,12 +156,13 @@
   position: absolute;
   top: calc(100% + 14px);
   left: -18px;
-  width: 304px;
-  padding: 16px;
-  background: #fff;
+  width: 318px;
+  padding: 18px;
   border: 1px solid var(--line, #d7e0e6);
   border-top: 3px solid var(--cyan, #17b8c4);
-  box-shadow: 0 16px 32px rgb(11 28 44 / 12%);
+  border-radius: 0 0 10px 10px;
+  background: #fff;
+  box-shadow: 0 24px 48px rgb(11 28 44 / 15%);
 }
 
 .dropdown[hidden] {
