@@ -41,3 +41,31 @@ test('revelação por scroll não reduz a opacidade de textos', async ({ page })
     await expect(block).toHaveCSS('opacity', '1');
   }
 });
+
+test('Home mantém apresentação acadêmica limpa com fotografias locais', async ({ page }) => {
+  await page.goto('/');
+
+  const hero = page.locator('main > section').first();
+  await expect(hero).toHaveCSS('background-color', 'rgb(245, 248, 249)');
+  const mainPhoto = hero.locator('figure img');
+  await expect(mainPhoto).toBeVisible();
+  await expect(mainPhoto).toHaveAttribute('src', /ntc-laboratory-3133/);
+
+  const labGallery = page.locator('section[class*="labGallery"]');
+  await expect(labGallery.locator('a[href^="/"]')).toHaveCount(4);
+});
+
+test('cabeçalho acessível acompanha leitura sem esconder conteúdo mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+
+  const header = page.locator('body > header');
+  await expect(header).toHaveCSS('position', 'sticky');
+  await page.evaluate(() => window.scrollTo(0, 800));
+  await expect(header).toBeVisible();
+
+  const totalWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(totalWidth).toBeLessThanOrEqual(375);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});
