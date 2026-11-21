@@ -1,5 +1,7 @@
 .hero {
-  background: var(--navy);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, #123548 0%, #0b1c2c 88%);
   color: #fff;
 }
 .heroGrid {
@@ -16,10 +18,10 @@
   margin-bottom: 18px;
 }
 .heroCopy h1 {
-  font-size: clamp(3rem, 5vw, 4.8rem);
-  font-weight: 600;
-  line-height: 1.04;
-  letter-spacing: -0.045em;
+  font-size: clamp(3.25rem, 5.5vw, 5.3rem);
+  font-weight: 630;
+  line-height: 1.03;
+  letter-spacing: -0.057em;
 }
 .heroLead {
   max-width: 44ch;
@@ -46,7 +48,9 @@
   height: clamp(320px, 31vw, 420px);
   min-width: 0;
   overflow: hidden;
+  border: 6px solid rgb(255 255 255 / 10%);
   background: #193548;
+  box-shadow: 0 22px 60px rgb(0 0 0 / 17%);
 }
 .heroImage {
   object-fit: cover;
@@ -56,19 +60,27 @@
   scroll-margin-top: 30px;
 }
 .identityHeader {
-  max-width: 920px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 0 clamp(32px, 6vw, 92px);
+  max-width: 1120px;
 }
 .identityHeader h2 {
   color: var(--navy);
   font-size: clamp(2rem, 4vw, 3rem);
-  max-width: 19ch;
-  letter-spacing: -0.035em;
+  max-width: 17ch;
+  letter-spacing: -0.05em;
+  line-height: 1.14;
 }
 .identityHeader p {
   color: var(--muted);
   line-height: 1.8;
-  max-width: 86ch;
-  margin-top: 26px;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  max-width: 57ch;
+  margin-top: 12px;
+  font-size: 1.03rem;
 }
 .principles {
   display: grid;
@@ -241,6 +253,16 @@
     grid-template-columns: 1fr;
     gap: 4px;
   }
+
+  .identityHeader {
+    grid-template-columns: 1fr;
+  }
+
+  .identityHeader p {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 24px;
+  }
 }
 @media (max-width: 480px) {
   .heroFigure {
@@ -256,11 +278,11 @@
 
 .principle {
   padding: clamp(23px, 3vw, 32px);
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--teal);
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 8px 26px #0b1c2c09;
+  border: 0;
+  border-top: 1px solid #a8c6ce;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 .coordinatorCard {
   border-radius: 12px;
