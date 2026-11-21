@@ -117,6 +117,8 @@ test('blocos entram durante a rolagem sem perder o contraste do texto', async ({
   await expect(block).toHaveCSS('animation-name', 'none');
   await expect(block).toHaveCSS('transform', 'none');
 
-  const progressBar = await page.evaluate(() => getComputedStyle(document.body, '::before').content);
+  const progressBar = await page.evaluate(
+    () => getComputedStyle(document.body, '::before').content,
+  );
   expect(progressBar).toBe('none');
 });
