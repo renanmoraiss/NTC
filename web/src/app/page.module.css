@@ -563,9 +563,9 @@
     }
 
     .detailImage {
-      animation: var(--ntc-reveal-animation) 1s linear both;
+      animation: ntc-photo-reveal 1s linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 20%;
+      animation-range: entry 0% cover 24%;
     }
   }
 }
