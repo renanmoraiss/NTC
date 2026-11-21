@@ -5,7 +5,11 @@ import styles from './research-development-content.module.css';
 export default function ResearchDevelopmentContent() {
   return (
     <div className={styles.page} data-presentation="research-development">
-      <section className={styles.overview} aria-labelledby="ped-introduction" data-scroll-reveal="block">
+      <section
+        className={styles.overview}
+        aria-labelledby="ped-introduction"
+        data-scroll-reveal="block"
+      >
         <div className={styles.overviewText}>
           <span className={styles.eyebrow}>Pesquisa &amp; Desenvolvimento</span>
           <h2 id="ped-introduction">Projetos de Inovação Tecnológica</h2>
