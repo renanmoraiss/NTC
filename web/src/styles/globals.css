@@ -406,7 +406,7 @@ button:disabled {
       background: var(--teal);
       pointer-events: none;
       transform-origin: left;
-      animation: ntc-reading-progress linear both;
+      animation: ntc-reading-progress 1s linear both;
       animation-timeline: scroll(root block);
     }
   }
