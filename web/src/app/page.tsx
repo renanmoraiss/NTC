@@ -54,14 +54,14 @@ export default function HomePage() {
         className={`container ${styles.infrastructure}`}
         aria-labelledby="titulo-infraestrutura"
       >
-        <div className={styles.sectionIntro}>
+        <div className={styles.sectionIntro} data-scroll-reveal="block">
           <span className="eyebrow">Infraestrutura</span>
           <h2 id="titulo-infraestrutura">Infraestrutura Física</h2>
           <p>{homeContent.infrastructure}</p>
           <Link className="text-link" href="/equipamentos/">
             Conheça os equipamentos <span aria-hidden="true">→</span>
           </Link>
-          <figure className={styles.detailImage}>
+          <figure className={styles.detailImage} data-scroll-reveal="image">
             <Image
               src="/images/ntc-equipment-9566.jpg"
               alt="Amostra curva posicionada entre os apoios de um equipamento de ensaio mecânico."
@@ -74,7 +74,7 @@ export default function HomePage() {
         <div className={styles.labList}>
           <h3>Laboratórios</h3>
           {homeContent.laboratories.map((lab, i) => (
-            <Link key={lab.path} href={`/${lab.path}`}>
+            <Link key={lab.path} href={`/${lab.path}`} data-scroll-reveal="item">
               <span className={styles.index}>0{i + 1}</span>
               <span>{lab.title}</span>
               <span aria-hidden="true">→</span>
@@ -90,7 +90,7 @@ export default function HomePage() {
         </div>
       </section>
       <section className={`container ${styles.labGallery}`} aria-labelledby="gallery-title">
-        <div className={styles.labGalleryTitle}>
+        <div className={styles.labGalleryTitle} data-scroll-reveal="block">
           <span className="eyebrow">Tecnologias e pesquisa</span>
           <h2 id="gallery-title">Conheça os laboratórios</h2>
         </div>
@@ -99,7 +99,7 @@ export default function HomePage() {
             const slug = lab.path.replaceAll('/', '');
             const visual = technicalVisuals[slug];
             return (
-              <Link className={styles.labGalleryCard} href={`/${lab.path}`} key={lab.path}>
+              <Link className={styles.labGalleryCard} href={`/${lab.path}`} key={lab.path} data-scroll-reveal="item">
                 {visual && (
                   <Image
                     src={visual.src}
@@ -120,7 +120,7 @@ export default function HomePage() {
       </section>
       <section className={styles.market} aria-labelledby="titulo-mercado">
         <div className="container">
-          <div className={styles.marketHeading}>
+          <div className={styles.marketHeading} data-scroll-reveal="block">
             <div>
               <span className="eyebrow">Atuação</span>
               <h2 id="titulo-mercado">O NTC no Mercado de Trabalho</h2>
@@ -129,7 +129,7 @@ export default function HomePage() {
           </div>
           <div className={styles.activities}>
             {homeContent.activities.map((item, i) => (
-              <article key={item.title}>
+              <article key={item.title} data-scroll-reveal="item">
                 <span className={styles.activityNumber}>0{i + 1}</span>
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
@@ -138,7 +138,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <section className={`container ${styles.updateBand}`} aria-labelledby="titulo-modernizacao">
+      <section className={`container ${styles.updateBand}`} aria-labelledby="titulo-modernizacao" data-scroll-reveal="block">
         <div>
           <span className="eyebrow">NTC · informações documentadas em 2026</span>
           <h2 id="titulo-modernizacao">Infraestrutura e gestão em atualização</h2>
@@ -161,7 +161,7 @@ export default function HomePage() {
         </nav>
       </section>
       <section className={`container ${styles.installations}`} aria-labelledby="titulo-instalacoes">
-        <div>
+        <div data-scroll-reveal="block">
           <span className="eyebrow">UNIFEI</span>
           <h2 id="titulo-instalacoes">Novas Instalações</h2>
           <p>{homeContent.installations}</p>
@@ -180,7 +180,7 @@ export default function HomePage() {
       </section>
       <section className={styles.news} aria-labelledby="titulo-noticias">
         <div className="container">
-          <div className={styles.newsHeading}>
+          <div className={styles.newsHeading} data-scroll-reveal="block">
             <div>
               <span className="eyebrow">Notícias e atividades</span>
               <h2 id="titulo-noticias">Notícias</h2>
@@ -191,7 +191,7 @@ export default function HomePage() {
           </div>
           <div className={styles.newsList}>
             {homeContent.news.map((item) => (
-              <article key={item.path}>
+              <article key={item.path} data-scroll-reveal="item">
                 <time dateTime={item.isoDate}>{item.date}</time>
                 <h3>
                   <Link href={`/${item.path}`}>
