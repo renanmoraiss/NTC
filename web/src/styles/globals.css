@@ -323,14 +323,12 @@ button:disabled {
   }
 }
 
-/* Revelação progressiva via CSS: navegadores sem suporte exibem tudo normalmente. */
+/* Entrada por deslocamento: textos mantêm opacidade integral e contraste WCAG. */
 @keyframes ntc-scroll-reveal {
   from {
-    opacity: 0.88;
     transform: translateY(12px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
