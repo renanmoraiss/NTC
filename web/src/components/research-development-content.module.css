@@ -14,15 +14,15 @@
 .overviewText,
 .overviewFigure {
   min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: 0 10px 30px rgb(11 28 44 / 6%);
+  border: 1px solid #d7e5e9;
+  border-radius: 10px;
+  box-shadow: 0 12px 34px rgb(11 28 44 / 5%);
 }
 
 .overviewText {
   padding: clamp(25px, 4vw, 44px);
-  border-top: 4px solid var(--teal);
-  background: #fff;
+  border-left: 3px solid var(--teal);
+  background: #eef5f6;
 }
 
 .eyebrow {
@@ -106,20 +106,30 @@
 
 .areaGrid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: stretch;
   gap: clamp(18px, 2.4vw, 26px);
 }
 
 .areaCard {
+  grid-column: span 5;
   min-width: 0;
-  padding: clamp(22px, 3vw, 32px);
-  border: 1px solid var(--line);
-  border-top: 4px solid var(--teal);
-  border-radius: 13px;
+  padding: clamp(26px, 3.2vw, 42px);
+  border: 1px solid #d4e3e8;
+  border-left: 3px solid var(--teal);
+  border-radius: 9px;
   background: #fff;
-  box-shadow: 0 8px 26px rgb(11 28 44 / 6%);
+  box-shadow: 0 9px 28px rgb(11 28 44 / 5%);
   overflow-wrap: anywhere;
+}
+
+.areaCard:nth-child(4n + 1),
+.areaCard:nth-child(4n + 4) {
+  grid-column: span 7;
+}
+
+.areaCard:nth-child(even) {
+  background: #f7fafb;
 }
 
 .areaCard h3 {
@@ -181,6 +191,12 @@
 @media (max-width: 720px) {
   .areaGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .areaCard,
+  .areaCard:nth-child(4n + 1),
+  .areaCard:nth-child(4n + 4) {
+    grid-column: auto;
   }
 }
 
