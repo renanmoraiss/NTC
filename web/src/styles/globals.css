@@ -333,6 +333,18 @@ button:disabled {
   }
 }
 
+/* Apenas fotografias podem ganhar transparência; textos permanecem a 100%. */
+@keyframes ntc-photo-reveal {
+  from {
+    opacity: 0.58;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Barra fina no topo: o progresso acompanha a altura percorrida da página. */
 @keyframes ntc-reading-progress {
   from {
