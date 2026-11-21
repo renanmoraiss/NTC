@@ -494,3 +494,86 @@
   letter-spacing: -0.025em;
   line-height: 1.4;
 }
+
+/* Links recebem movimento; cards apenas informativos permanecem estáticos no hover. */
+@media (prefers-reduced-motion: no-preference) {
+  .quickGrid a,
+  .labList > a,
+  .researchLinks a,
+  .labGalleryCard,
+  .newsList article {
+    transition:
+      color var(--motion-fast) ease,
+      background-color var(--motion-fast) ease,
+      box-shadow var(--motion-medium) var(--motion-ease),
+      transform var(--motion-medium) var(--motion-ease);
+  }
+
+  .quickGrid b,
+  .labList > a > span:last-child,
+  .researchLinks a > span,
+  .labGalleryCard strong > span {
+    display: inline-block;
+    transition: transform var(--motion-medium) var(--motion-ease);
+  }
+
+  .labGalleryCard img {
+    transition: transform 320ms var(--motion-ease);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .quickGrid a:hover {
+    background: #f2f7f9;
+  }
+
+  .quickGrid a:hover b,
+  .labList > a:hover > span:last-child,
+  .researchLinks a:hover > span,
+  .labGalleryCard:hover strong > span {
+    transform: translateX(4px);
+  }
+
+  .labGalleryCard:hover img {
+    transform: scale(1.018);
+  }
+
+  .labGalleryCard:hover {
+    box-shadow: 0 16px 34px rgb(11 28 44 / 15%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .labGalleryCard:hover img,
+  .newsList article:hover {
+    transform: none;
+  }
+}
+
+/* Entrada suave apenas para blocos sem feedback interativo concorrente. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sectionIntro,
+    .labGalleryTitle,
+    .marketHeading,
+    .installations > div:first-child,
+    .newsHeading,
+    .activities article {
+      animation: var(--ntc-reveal-animation) 1s linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+
+    .activities article:nth-child(2) {
+      animation-range: entry 0% cover 28%;
+    }
+
+    .activities article:nth-child(3) {
+      animation-range: entry 0% cover 32%;
+    }
+
+    .activities article:nth-child(4) {
+      animation-range: entry 0% cover 36%;
+    }
+  }
+}

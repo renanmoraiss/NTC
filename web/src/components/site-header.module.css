@@ -465,3 +465,33 @@
     width: 44px;
   }
 }
+
+/* Feedback do menu sem mudar sua lógica de expansão ou navegação. */
+@media (prefers-reduced-motion: no-preference) {
+  .navigationList > li > a,
+  .groupTrigger,
+  .dropdown a,
+  .mobileList a,
+  .mobileGroup > summary,
+  .mobileSummary {
+    transition:
+      color var(--motion-fast) ease,
+      background-color var(--motion-fast) ease,
+      box-shadow var(--motion-fast) ease;
+  }
+
+  .groupTrigger svg,
+  .mobileGroup > summary svg {
+    transition: transform var(--motion-medium) var(--motion-ease);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .navigationList > li > a:not(.contact):not(.searchLink):hover {
+    box-shadow: inset 0 -2px var(--cyan);
+  }
+
+  .dropdown a:hover {
+    box-shadow: inset 2px 0 var(--cyan);
+  }
+}

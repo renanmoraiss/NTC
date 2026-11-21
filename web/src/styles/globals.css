@@ -14,6 +14,10 @@
   --space-4: 2rem;
   --space-6: 3rem;
   --space-8: 4rem;
+  --motion-fast: 160ms;
+  --motion-medium: 240ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ntc-reveal-animation: ntc-scroll-reveal;
 }
 * {
   box-sizing: border-box;
@@ -277,5 +281,66 @@ button:disabled {
 @media (max-width: 600px) {
   .page-heading h1 {
     max-width: 100%;
+  }
+}
+
+/* Interações leves, sem alterar a estrutura e sem exigir JavaScript. */
+.button,
+.text-link,
+.institutional-list a {
+  transition:
+    background-color var(--motion-fast) var(--motion-ease),
+    color var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-medium) var(--motion-ease);
+}
+
+.button,
+.text-link > span[aria-hidden='true'] {
+  will-change: auto;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgb(11 28 44 / 16%);
+  }
+
+  .button {
+    transition:
+      transform var(--motion-medium) var(--motion-ease),
+      background-color var(--motion-fast) var(--motion-ease),
+      color var(--motion-fast) var(--motion-ease),
+      box-shadow var(--motion-medium) var(--motion-ease);
+  }
+
+  .text-link > span[aria-hidden='true'] {
+    display: inline-block;
+    transition: transform var(--motion-medium) var(--motion-ease);
+  }
+
+  .text-link:hover > span[aria-hidden='true'] {
+    transform: translateX(3px);
+  }
+}
+
+/* Entrada por deslocamento: textos mantêm opacidade integral e contraste WCAG. */
+@keyframes ntc-scroll-reveal {
+  from {
+    transform: translateY(12px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .page-heading .container,
+    .page-visual-shell > figure,
+    .institutional-panel {
+      animation: ntc-scroll-reveal 1s linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
   }
 }

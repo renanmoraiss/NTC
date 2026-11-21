@@ -1175,3 +1175,22 @@
     padding: 22px;
   }
 }
+
+/* Cartões de notícia possuem links; o destaque acompanha foco e mouse. */
+@media (prefers-reduced-motion: no-preference) {
+  .newsCardBody h3 a,
+  .newsCardAction,
+  .publicationsYearNav a {
+    transition:
+      color var(--motion-fast) ease,
+      background-color var(--motion-fast) ease,
+      border-color var(--motion-fast) ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .newsCard:hover,
+  .newsCard:focus-within {
+    transform: none;
+  }
+}

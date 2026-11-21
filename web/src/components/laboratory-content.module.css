@@ -365,3 +365,16 @@
     gap: 10px;
   }
 }
+
+/* Métodos e detalhes são informativos; a entrada não sugere clique. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sectionHeading,
+    .methodCard,
+    .detailCard {
+      animation: var(--ntc-reveal-animation) 1s linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+  }
+}
