@@ -99,7 +99,12 @@ export default function HomePage() {
             const slug = lab.path.replaceAll('/', '');
             const visual = technicalVisuals[slug];
             return (
-              <Link className={styles.labGalleryCard} href={`/${lab.path}`} key={lab.path} data-scroll-reveal="item">
+              <Link
+                className={styles.labGalleryCard}
+                href={`/${lab.path}`}
+                key={lab.path}
+                data-scroll-reveal="item"
+              >
                 {visual && (
                   <Image
                     src={visual.src}
@@ -138,7 +143,11 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <section className={`container ${styles.updateBand}`} aria-labelledby="titulo-modernizacao" data-scroll-reveal="block">
+      <section
+        className={`container ${styles.updateBand}`}
+        aria-labelledby="titulo-modernizacao"
+        data-scroll-reveal="block"
+      >
         <div>
           <span className="eyebrow">NTC · informações documentadas em 2026</span>
           <h2 id="titulo-modernizacao">Infraestrutura e gestão em atualização</h2>
