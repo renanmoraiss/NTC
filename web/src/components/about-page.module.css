@@ -1,6 +1,7 @@
 .hero {
-  background: var(--navy);
-  color: #fff;
+  border-bottom: 1px solid #d7e3e8;
+  background: #f5f8f9;
+  color: var(--navy);
 }
 .heroGrid {
   display: grid;
@@ -12,19 +13,20 @@
   padding-block: clamp(56px, 7vw, 106px);
 }
 .heroCopy :global(.eyebrow) {
-  color: #8ce4e8;
+  color: var(--teal);
   margin-bottom: 18px;
 }
 .heroCopy h1 {
-  font-size: clamp(3rem, 5vw, 4.8rem);
-  font-weight: 600;
-  line-height: 1.04;
+  max-width: 16ch;
+  font-size: clamp(2.8rem, 4.5vw, 4.25rem);
+  font-weight: 650;
+  line-height: 1.08;
   letter-spacing: -0.045em;
 }
 .heroLead {
   max-width: 44ch;
-  color: #d0e0e6;
-  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  color: var(--muted);
+  font-size: clamp(1rem, 1.4vw, 1.12rem);
   line-height: 1.7;
   margin-top: 26px;
 }
@@ -36,7 +38,7 @@
   margin-top: 36px;
 }
 .subtleLink {
-  color: #e0f7f8;
+  color: var(--teal);
   font-size: 0.88rem;
   font-weight: 700;
 }
@@ -46,7 +48,7 @@
   height: clamp(320px, 31vw, 420px);
   min-width: 0;
   overflow: hidden;
-  background: #193548;
+  background: #e8eef2;
 }
 .heroImage {
   object-fit: cover;
@@ -122,9 +124,9 @@
   gap: clamp(24px, 4vw, 58px);
   padding: clamp(20px, 3.5vw, 44px);
   border: 1px solid var(--line);
-  border-top: 3px solid var(--teal);
+  border-top: 2px solid var(--teal);
   background: #fff;
-  box-shadow: 0 14px 40px #0b1c2c0a;
+  box-shadow: none;
 }
 .coordinatorPortrait {
   min-width: 0;
@@ -223,7 +225,7 @@
   scroll-margin-top: 28px;
 }
 .hero :focus-visible {
-  outline-color: #8ce4e8;
+  outline-color: var(--teal);
 }
 @media (max-width: 850px) {
   .heroGrid {
@@ -255,18 +257,18 @@
 }
 
 .principle {
-  padding: clamp(23px, 3vw, 32px);
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--teal);
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 8px 26px #0b1c2c09;
+  padding: clamp(20px, 2.4vw, 28px) 0;
+  border: 0;
+  border-top: 2px solid #b3c8d0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 .coordinatorCard {
-  border-radius: 12px;
+  border-radius: 4px;
 }
 .heroFigure {
-  border-radius: 11px;
+  border-radius: 3px;
 }
 
 /* Refinamento dos links reais do perfil, sem animação de retratos. */
