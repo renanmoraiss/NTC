@@ -20,9 +20,7 @@ export default function ScrollReveal() {
       return;
     }
 
-    const elements = Array.from(
-      document.querySelectorAll<HTMLElement>('[data-scroll-reveal]'),
-    );
+    const elements = Array.from(document.querySelectorAll<HTMLElement>('[data-scroll-reveal]'));
     const animations = new Set<Animation>();
     const cancelAnimations = () => {
       if (!motion.matches) return;
