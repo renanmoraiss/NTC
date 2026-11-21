@@ -26,3 +26,18 @@ test('refinamentos não introduzem overflow horizontal em telas estreitas', asyn
     }
   }
 });
+
+test('revelação por scroll não reduz a opacidade de textos', async ({ page }) => {
+  const targets = [
+    { path: '/', selector: '[class*="marketHeading"]' },
+    { path: '/quem-somos/', selector: '[class*="coordinationHeading"]' },
+    { path: '/analise-termica/', selector: '[class*="methodCard"]' },
+  ];
+
+  for (const target of targets) {
+    await page.goto(target.path);
+    const block = page.locator(target.selector).first();
+    await block.scrollIntoViewIfNeeded();
+    await expect(block).toHaveCSS('opacity', '1');
+  }
+});
