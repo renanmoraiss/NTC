@@ -49,6 +49,14 @@ export default function HomePage() {
           </Link>
         </div>
       </div>
+      <nav className={styles.sectionNav} aria-label="Seções da página inicial">
+        <div className={`container ${styles.sectionNavInner}`}>
+          <span className={styles.sectionNavLabel}>Explore o NTC</span>
+          <a href="#laboratorios">Laboratórios</a>
+          <a href="#titulo-mercado">Atuação</a>
+          <a href="#titulo-noticias">Notícias</a>
+        </div>
+      </nav>
       <section
         id="laboratorios"
         className={`container ${styles.infrastructure}`}
