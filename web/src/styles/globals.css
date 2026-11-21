@@ -385,3 +385,12 @@ button:disabled {
     }
   }
 }
+
+/* Os blocos com entrada no viewport usam uma animação única gerenciada no cliente.
+   Evita que a timeline de CSS concorra com a transição e conserva o conteúdo visível
+   quando JavaScript, IntersectionObserver ou movimento não estão disponíveis. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-scroll-reveal] {
+    animation: none !important;
+  }
+}
