@@ -108,10 +108,8 @@ test('blocos entram durante a rolagem sem perder o contraste do texto', async ({
   await block.scrollIntoViewIfNeeded();
   await expect(block).toHaveCSS('opacity', '1');
 
-  const supported = await page.evaluate(() => CSS.supports('animation-timeline: view()'));
-  if (supported) {
-    await expect(block).toHaveCSS('animation-name', 'ntc-scroll-reveal');
-  }
+  await expect(block).toHaveAttribute('data-scroll-revealed', 'true');
+  await expect(block).toHaveCSS('animation-name', 'none');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(block).toHaveCSS('animation-name', 'none');
@@ -121,4 +119,43 @@ test('blocos entram durante a rolagem sem perder o contraste do texto', async ({
     () => getComputedStyle(document.body, '::before').content,
   );
   expect(progressBar).toBe('none');
+});
+
+test('a animação de entrada realmente começa quando um card alcança a tela', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => {
+    const originalAnimate = Element.prototype.animate;
+    Element.prototype.animate = function (keyframes, options) {
+      if (this.hasAttribute('data-scroll-reveal')) {
+        this.setAttribute('data-reveal-animation-started', 'true');
+      }
+      return originalAnimate.call(this, keyframes, options);
+    };
+  });
+  await page.goto('/');
+
+  const galleryCard = page.locator('a[class*="labGalleryCard"]').first();
+  await expect(galleryCard).not.toHaveAttribute('data-reveal-animation-started', 'true');
+
+  await galleryCard.scrollIntoViewIfNeeded();
+  await expect(galleryCard).toHaveAttribute('data-scroll-revealed', 'true');
+  await expect(galleryCard).toHaveAttribute('data-reveal-animation-started', 'true');
+  await expect(galleryCard).toHaveCSS('opacity', '1');
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await galleryCard.scrollIntoViewIfNeeded();
+  await expect(galleryCard).toHaveAttribute('data-scroll-revealed', 'true');
+});
+
+test('conteúdo continua visível com animações reduzidas', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+
+  const galleryCard = page.locator('a[class*="labGalleryCard"]').first();
+  await galleryCard.scrollIntoViewIfNeeded();
+  await expect(galleryCard).toBeVisible();
+  await expect(galleryCard).not.toHaveAttribute('data-scroll-revealed', 'true');
+  await expect(galleryCard).toHaveCSS('opacity', '1');
 });
