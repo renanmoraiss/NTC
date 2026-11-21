@@ -69,3 +69,54 @@ test('cabeçalho acessível acompanha leitura sem esconder conteúdo mobile', as
   expect(totalWidth).toBeLessThanOrEqual(375);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
+
+test('barra de progresso acompanha a leitura sem interceptar cliques', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+
+  const supported = await page.evaluate(() =>
+    CSS.supports('animation-timeline: scroll(root block)'),
+  );
+  test.skip(!supported, 'Navegador sem suporte nativo à timeline de rolagem.');
+
+  const progress = async () =>
+    page.evaluate(() => {
+      const style = getComputedStyle(document.body, '::before');
+      return {
+        value: new DOMMatrixReadOnly(style.transform).a,
+        pointerEvents: style.pointerEvents,
+        animationName: style.animationName,
+      };
+    });
+
+  await expect.poll(async () => (await progress()).value).toBeLessThan(0.15);
+  expect((await progress()).pointerEvents).toBe('none');
+  expect((await progress()).animationName).toBe('ntc-reading-progress');
+
+  await page.evaluate(() => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  });
+
+  await expect.poll(async () => (await progress()).value).toBeGreaterThan(0.85);
+});
+
+test('blocos entram durante a rolagem sem perder o contraste do texto', async ({ page }) => {
+  await page.goto('/');
+  const block = page.locator('a[class*="labGalleryCard"]').first();
+
+  await block.scrollIntoViewIfNeeded();
+  await expect(block).toHaveCSS('opacity', '1');
+
+  const supported = await page.evaluate(() => CSS.supports('animation-timeline: view()'));
+  if (supported) {
+    await expect(block).toHaveCSS('animation-name', 'ntc-scroll-reveal');
+  }
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(block).toHaveCSS('animation-name', 'none');
+  await expect(block).toHaveCSS('transform', 'none');
+
+  const progressBar = await page.evaluate(() => getComputedStyle(document.body, '::before').content);
+  expect(progressBar).toBe('none');
+});
