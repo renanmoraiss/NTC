@@ -65,7 +65,7 @@ export default function ScrollReveal() {
           animation.addEventListener('finish', () => animations.delete(animation), { once: true });
         }
       },
-      { rootMargin: '0px 0px -7% 0px', threshold: 0.02 },
+      { rootMargin: '0px 0px -20% 0px', threshold: 0.02 },
     );
 
     const watched = new WeakSet<Element>();
