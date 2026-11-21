@@ -5,7 +5,7 @@ import styles from './research-development-content.module.css';
 export default function ResearchDevelopmentContent() {
   return (
     <div className={styles.page} data-presentation="research-development">
-      <section className={styles.overview} aria-labelledby="ped-introduction">
+      <section className={styles.overview} aria-labelledby="ped-introduction" data-scroll-reveal="block">
         <div className={styles.overviewText}>
           <span className={styles.eyebrow}>Pesquisa &amp; Desenvolvimento</span>
           <h2 id="ped-introduction">Projetos de Inovação Tecnológica</h2>
@@ -32,7 +32,7 @@ export default function ResearchDevelopmentContent() {
       </section>
 
       <section className={styles.services} aria-labelledby="ped-areas">
-        <header className={styles.sectionHeading}>
+        <header className={styles.sectionHeading} data-scroll-reveal="block">
           <h2 id="ped-areas">Serviços de P&amp;D</h2>
           <p>
             Nossas atividades incluem pesquisa, aplicações tecnológicas, planejamento e
@@ -41,7 +41,7 @@ export default function ResearchDevelopmentContent() {
         </header>
         <div className={styles.areaGrid}>
           {researchDevelopmentAreas.map((area) => (
-            <article className={styles.areaCard} key={area.title}>
+            <article className={styles.areaCard} key={area.title} data-scroll-reveal="item">
               <h3>{area.title}</h3>
               <p>{area.description}</p>
               <ul aria-label={`Tópicos de ${area.title}`}>
