@@ -11,9 +11,9 @@
   align-items: stretch;
   padding: clamp(26px, 4vw, 48px);
   border: 1px solid var(--line);
-  border-left: 4px solid var(--teal);
-  border-radius: 14px;
-  background: #f4f8fa;
+  border-left: 2px solid var(--teal);
+  border-radius: 5px;
+  background: #f5f8f9;
 }
 
 .overviewText {
@@ -144,10 +144,10 @@
   min-width: 0;
   padding: clamp(24px, 3vw, 34px);
   border: 1px solid var(--line);
-  border-top: 4px solid var(--teal);
-  border-radius: 13px;
+  border-top: 2px solid #9ebbc4;
+  border-radius: 4px;
   background: #fff;
-  box-shadow: 0 8px 28px rgb(11 28 44 / 6%);
+  box-shadow: none;
   overflow-wrap: anywhere;
 }
 
