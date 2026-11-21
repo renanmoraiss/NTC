@@ -68,13 +68,26 @@ export default function ScrollReveal() {
       { rootMargin: '0px 0px -7% 0px', threshold: 0.02 },
     );
 
-    for (const element of elements) {
-      if (element.dataset.scrollRevealed !== 'true') observer.observe(element);
-    }
+    const watched = new WeakSet<Element>();
+    const watchElements = (candidates: HTMLElement[]) => {
+      for (const element of candidates) {
+        if (element.dataset.scrollRevealed === 'true' || watched.has(element)) continue;
+        watched.add(element);
+        observer.observe(element);
+      }
+    };
+
+    watchElements(elements);
+    const main = document.getElementById('conteudo');
+    const updates = new MutationObserver(() => {
+      watchElements(Array.from(document.querySelectorAll<HTMLElement>('[data-scroll-reveal]')));
+    });
+    if (main) updates.observe(main, { childList: true, subtree: true });
 
     motion.addEventListener('change', cancelAnimations);
     return () => {
       observer.disconnect();
+      updates.disconnect();
       motion.removeEventListener('change', cancelAnimations);
       for (const animation of animations) animation.cancel();
       animations.clear();
