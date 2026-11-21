@@ -537,16 +537,35 @@
   }
 }
 
+/* Blocos surgem enquanto entram na tela, mantendo a leitura sempre opaca. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .sectionIntro,
+    .labList > a,
     .labGalleryTitle,
+    .labGalleryCard,
     .marketHeading,
+    .activities article,
+    .updateBand,
     .installations > div:first-child,
-    .newsHeading {
+    .researchLinks a,
+    .newsHeading,
+    .newsList article {
       animation: var(--ntc-reveal-animation) 1s linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 18%;
+      animation-range: entry 0% cover 24%;
+    }
+
+    .activities article:nth-child(even),
+    .labGalleryCard:nth-child(even),
+    .newsList article:nth-child(even) {
+      animation-range: entry 0% cover 30%;
+    }
+
+    .detailImage {
+      animation: var(--ntc-reveal-animation) 1s linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 20%;
     }
   }
 }
