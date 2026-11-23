@@ -7,6 +7,10 @@ export const archiveCategories = {
   'ultimas-noticias': 'Últimas Notícias',
 } as const;
 
+export function isArchiveCategory(value: unknown): value is keyof typeof archiveCategories {
+  return typeof value === 'string' && Object.hasOwn(archiveCategories, value);
+}
+
 export function archivePosts(category?: string): LocalContentPage[] {
   const posts = localContentPages.filter((page) => page.kind === 'post');
   const selected = category ? posts.filter((post) => post.categorySlugs.includes(category)) : posts;

@@ -1,5 +1,6 @@
 'use client';
 
+import DraftForm from './draft-form';
 import { useState, type FormEvent } from 'react';
 import { buildEmailDraft } from '@/lib/email-draft';
 import { institution, verifiedWhatsApp, whatsappHref } from '@/lib/institutional-content';
@@ -94,7 +95,7 @@ export default function ServiceRequestForm() {
           os prazos e o orçamento antes da contratação.
         </p>
       </div>
-      <form className={styles.form} onSubmit={onSubmit}>
+      <DraftForm className={styles.form} onSubmit={onSubmit}>
         <label>
           Nome completo <span aria-hidden="true">*</span>
           <input
@@ -189,7 +190,7 @@ export default function ServiceRequestForm() {
             <span aria-hidden="true"> →</span>
           </button>
         </div>
-      </form>
+      </DraftForm>
       {prepared && (
         <div className={styles.prepared} role="status">
           <h3>Solicitação preparada — ainda não enviada</h3>

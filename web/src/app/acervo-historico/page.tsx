@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import ArchiveListing from '@/components/archive-listing';
-import { archiveCategories, archivePosts } from '@/lib/archive';
+import { archiveCategories, archivePosts, isArchiveCategory } from '@/lib/archive';
 import styles from '@/styles/archive-tools.module.css';
 
 export const metadata: Metadata = { title: 'Todas as publicações' };
@@ -12,10 +12,7 @@ type Props = {
 
 export default async function HistoricalArchivePage({ searchParams }: Props) {
   const params = await searchParams;
-  const category =
-    typeof params.categoria === 'string' && params.categoria in archiveCategories
-      ? params.categoria
-      : '';
+  const category = isArchiveCategory(params.categoria) ? params.categoria : '';
   const allPosts = archivePosts();
   const years = [...new Set(allPosts.map((post) => post.date.slice(0, 4)))].sort().reverse();
   const year = typeof params.ano === 'string' && years.includes(params.ano) ? params.ano : '';
