@@ -32,10 +32,10 @@ export default function HomePage() {
           </div>
           <figure className={styles.heroFigure}>
             <Image
-              src="/images/ntc-laboratory-3133.jpg"
-              alt="Amostras de tecidos de materiais compósitos sobre bancada de laboratório."
-              width={3264}
-              height={2448}
+              src="/images/ntc-laboratory-4269.jpg"
+              alt="Ferramenta de usinagem em contato com uma peça na bancada do NTC."
+              width={1920}
+              height={1440}
               sizes="(max-width: 800px) 100vw, 50vw"
               preload
             />
