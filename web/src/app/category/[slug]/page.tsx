@@ -1,11 +1,11 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import ArchiveListing from '@/components/archive-listing';
-import { archiveCategories } from '@/lib/archive';
+import { archiveCategories, isArchiveCategory } from '@/lib/archive';
 export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const title = archiveCategories[slug as keyof typeof archiveCategories];
-  if (!title) notFound();
+  if (!isArchiveCategory(slug)) notFound();
+  const title = archiveCategories[slug];
   return (
     <>
       <div className="page-heading">

@@ -1,5 +1,6 @@
 'use client';
 
+import DraftForm from './draft-form';
 import { useState, useRef, useEffect, type FormEvent } from 'react';
 import { contactFormProfile } from '@/lib/contact-form-profile';
 import { buildEmailDraft, validContactPhone, type EmailDraft } from '@/lib/email-draft';
@@ -101,7 +102,7 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
           </p>
         )}
       </div>
-      <form className={styles.form} onSubmit={onSubmit}>
+      <DraftForm className={styles.form} onSubmit={onSubmit}>
         <label>
           Nome <span aria-hidden="true">*</span>
           <input
@@ -241,7 +242,7 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
             Preparar e-mail <span aria-hidden="true">→</span>
           </button>
         </div>
-      </form>
+      </DraftForm>
       {draft && (
         <section className={styles.prepared} aria-labelledby="prepared-email-title">
           <h3 ref={confirmation} tabIndex={-1} id="prepared-email-title">
