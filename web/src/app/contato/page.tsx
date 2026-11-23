@@ -13,7 +13,9 @@ export default function ContactPage() {
       <div className="page-heading">
         <div className="container">
           <h1>Contato</h1>
-          <p>Informações de contato</p>
+          <a className="text-link" href="#atendimento">
+            Fale com o NTC ↓
+          </a>
         </div>
       </div>
       <div className="container page-visual-shell">
@@ -58,7 +60,7 @@ export default function ContactPage() {
           </Link>
         </div>
       </section>
-      <div className="container">
+      <div className="container" id="atendimento">
         <ContactRequestForm sourceSlug="contato" />
       </div>
     </>

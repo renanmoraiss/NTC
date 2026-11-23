@@ -254,39 +254,33 @@
   }
 }
 
-.principle {
-  padding: clamp(23px, 3vw, 32px);
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--teal);
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 8px 26px #0b1c2c09;
+.hero {
+  background: var(--surface);
+  color: var(--navy);
+}
+.heroCopy :global(.eyebrow),
+.subtleLink {
+  color: var(--teal);
+}
+.heroCopy h1,
+.identityHeader h2,
+.coordinationHeading h2 {
+  font-family: var(--editorial);
+  font-weight: 400;
+}
+.heroLead {
+  color: var(--ink);
+}
+.hero :focus-visible {
+  outline-color: var(--teal);
+}
+.identityHeader p {
+  max-width: var(--measure);
 }
 .coordinatorCard {
-  border-radius: 12px;
-}
-.heroFigure {
-  border-radius: 11px;
-}
-
-/* Refinamento dos links reais do perfil, sem animação de retratos. */
-@media (prefers-reduced-motion: no-preference) {
-  .coordinatorLink,
-  .subtleLink {
-    transition:
-      background-color var(--motion-fast) ease,
-      border-color var(--motion-fast) ease,
-      color var(--motion-fast) ease;
-  }
-
-  @supports (animation-timeline: view()) {
-    .identityHeader,
-    .coordinationHeading,
-    .principle,
-    .coordinatorCard {
-      animation: var(--ntc-reveal-animation) 1s linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 24%;
-    }
-  }
+  padding-inline: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  box-shadow: none;
+  background: transparent;
 }

@@ -20,10 +20,10 @@ export default function ResearchDevelopmentContent() {
         </div>
         <figure className={styles.overviewFigure}>
           <Image
-            src="/images/content/ef74d7b74a2ffefd3de6.jpg"
+            src="/images/ntc-laboratory-4269.jpg"
             alt="Atividade laboratorial de pesquisa e desenvolvimento em materiais compósitos"
-            width={640}
-            height={480}
+            width={1920}
+            height={1440}
             sizes="(max-width: 860px) 100vw, 430px"
             className={styles.overviewImage}
           />
@@ -32,7 +32,7 @@ export default function ResearchDevelopmentContent() {
       </section>
 
       <section className={styles.services} aria-labelledby="ped-areas">
-        <header className={styles.sectionHeading}>
+        <header data-reveal="" className={styles.sectionHeading}>
           <h2 id="ped-areas">Serviços de P&amp;D</h2>
           <p>
             Nossas atividades incluem pesquisa, aplicações tecnológicas, planejamento e
@@ -41,7 +41,7 @@ export default function ResearchDevelopmentContent() {
         </header>
         <div className={styles.areaGrid}>
           {researchDevelopmentAreas.map((area) => (
-            <article className={styles.areaCard} key={area.title}>
+            <article data-reveal="" className={styles.areaCard} key={area.title}>
               <h3>{area.title}</h3>
               <p>{area.description}</p>
               <ul aria-label={`Tópicos de ${area.title}`}>

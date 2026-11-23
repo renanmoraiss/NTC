@@ -17,7 +17,10 @@
   --motion-fast: 160ms;
   --motion-medium: 240ms;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ntc-reveal-animation: ntc-scroll-reveal;
+  --editorial: Georgia, 'Times New Roman', serif;
+  --measure: 65ch;
+  --surface: #f7f7f2;
+  --entry-duration: 460ms;
 }
 * {
   box-sizing: border-box;
@@ -188,7 +191,7 @@ button:disabled {
 /* Sistema visual comum às páginas, independentemente do tipo de conteúdo. */
 .page-heading {
   padding-block: clamp(42px, 5.2vw, 66px);
-  background: linear-gradient(125deg, #f3f8fa 0%, #e9f2f5 100%);
+  background: var(--surface);
   border-bottom: 1px solid #d7e5ea;
 }
 .page-heading .container::before {
@@ -323,24 +326,51 @@ button:disabled {
   }
 }
 
-/* Entrada por deslocamento: textos mantêm opacidade integral e contraste WCAG. */
-@keyframes ntc-scroll-reveal {
-  from {
-    transform: translateY(12px);
-  }
-  to {
-    transform: translateY(0);
-  }
+.page-heading {
+  padding-block: clamp(28px, 4vw, 52px);
 }
-
+.page-heading .container::before {
+  display: none;
+}
+.page-heading h1,
+.content-section h2 {
+  font-family: var(--editorial);
+  font-weight: 400;
+}
+.page-visual-shell > figure {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.reading-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 3px;
+  border: 0;
+  appearance: none;
+  background: transparent;
+  z-index: 60;
+  pointer-events: none;
+  color: var(--teal);
+}
+.reading-progress::-webkit-progress-bar {
+  background: transparent;
+}
+.reading-progress::-webkit-progress-value {
+  background: var(--cyan);
+}
+.reading-progress::-moz-progress-bar {
+  background: var(--cyan);
+}
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .page-heading .container,
-    .page-visual-shell > figure,
-    .institutional-panel {
-      animation: ntc-scroll-reveal 1s linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 22%;
-    }
+  [data-entry='waiting']:not(:focus-within):not(:target) {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  [data-entry='visible'] {
+    transition:
+      opacity var(--entry-duration) ease-out,
+      translate var(--entry-duration) var(--motion-ease);
   }
 }

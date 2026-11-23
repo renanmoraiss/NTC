@@ -495,3 +495,13 @@
     box-shadow: inset 2px 0 var(--cyan);
   }
 }
+
+.main {
+  min-height: 76px;
+}
+.group:has(a[aria-current='page']) .groupTrigger,
+.mobileList details:has(a[aria-current='page']) > summary {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}

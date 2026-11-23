@@ -12,6 +12,7 @@ export default function TechnicalVisual({ slug }: { slug: string }) {
       <Image
         src={visual.src}
         alt={visual.alt}
+        loading="eager"
         fill
         sizes="(max-width: 720px) 100vw, 1200px"
         className={styles.image}

@@ -11,21 +11,21 @@ export default function CurrentTeamProfile({ member }: { member: CurrentTeamMemb
 
   return (
     <>
-      <header className="page-heading">
+      <header className={styles.back}>
         <div className="container">
           <Link href="/quem-somos/#equipe-atual" className="text-link">
             ← Equipe Atual
           </Link>
-          <h1>{member.name}</h1>
-          <p>{isCoordinator ? 'Coordenação do NTC' : 'Nossa equipe de pesquisa'}</p>
         </div>
       </header>
       <div className="container content-section">
         <article className={styles.profileCard}>
           <TeamPortrait member={member} variant="profile" priority />
           <div className={styles.profileContent}>
-            <span className="eyebrow">Perfil institucional</span>
-            <h2>{member.name}</h2>
+            <span className="eyebrow">
+              {isCoordinator ? 'Coordenação do NTC' : 'Nossa equipe de pesquisa'}
+            </span>
+            <h1>{member.name}</h1>
             <p className={styles.intro}>
               {isCoordinator
                 ? 'Professor Doutor da UNIFEI, com atuação em pesquisa e desenvolvimento de materiais compósitos.'
@@ -63,7 +63,7 @@ export default function CurrentTeamProfile({ member }: { member: CurrentTeamMemb
             </div>
             {(isCoordinator || previousProfile) && (
               <div className={styles.additional}>
-                <h3>Mais informações</h3>
+                <h2>Mais informações</h2>
                 {isCoordinator && (
                   <Link href="/quem-somos/#coordenacao" className="text-link">
                     Formação e experiência acadêmica →

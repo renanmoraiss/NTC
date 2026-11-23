@@ -78,7 +78,7 @@ export default function AboutPage() {
         id="identidade"
         aria-labelledby="identidade-title"
       >
-        <div className={styles.identityHeader}>
+        <div data-reveal="" className={styles.identityHeader}>
           <span className="eyebrow">O NTC</span>
           <h2 id="identidade-title">Ciência, tecnologia e desenvolvimento</h2>
           <p>
@@ -89,7 +89,7 @@ export default function AboutPage() {
             pequena escala.
           </p>
         </div>
-        <div className={styles.principles}>
+        <div data-reveal="" className={styles.principles}>
           {principles.map((item, index) => (
             <article className={styles.principle} key={item.label}>
               <span className={styles.principleIndex} aria-hidden="true">
@@ -107,7 +107,7 @@ export default function AboutPage() {
         id="coordenacao"
         aria-labelledby="coordenacao-title"
       >
-        <div className={styles.coordinationHeading}>
+        <div data-reveal="" className={styles.coordinationHeading}>
           <span className="eyebrow">Liderança acadêmica</span>
           <h2 id="coordenacao-title">Coordenação do NTC</h2>
           <p>
@@ -115,7 +115,7 @@ export default function AboutPage() {
             Núcleo de Tecnologia em Compósitos.
           </p>
         </div>
-        <div className={styles.coordinatorCard}>
+        <div data-reveal="" className={styles.coordinatorCard}>
           <div className={styles.coordinatorPortrait}>
             <TeamPortrait member={coordinator} variant="coordinator" />
           </div>

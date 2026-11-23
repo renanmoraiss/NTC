@@ -195,13 +195,29 @@
 }
 
 /* Leitura progressiva dos blocos técnicos sem efeitos de hover artificiais. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .sectionHeading,
-    .areaCard {
-      animation: var(--ntc-reveal-animation) 1s linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 25%;
-    }
-  }
+
+.overviewText,
+.overviewFigure,
+.areaCard {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding-inline: 0;
+}
+.overviewImage {
+  border-radius: 0;
+}
+.areaCard {
+  border-top: 1px solid var(--line);
+}
+.areaCard li {
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+}
+.overviewText h2,
+.sectionHeading h2 {
+  font-family: var(--editorial);
+  font-weight: 400;
 }
