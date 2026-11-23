@@ -60,7 +60,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  min-height: 106px;
+  min-height: 84px;
 }
 
 .brand {
@@ -238,11 +238,11 @@
   .main {
     position: relative;
     gap: 12px;
-    min-height: 92px;
+    min-height: 78px;
   }
 
   .brand {
-    min-height: 92px;
+    min-height: 78px;
   }
 
   .navigation {
@@ -415,7 +415,7 @@
 
   .brand {
     gap: 12px;
-    min-height: 82px;
+    min-height: 72px;
   }
 
   .brand img {
@@ -429,7 +429,7 @@
   }
 
   .main {
-    min-height: 82px;
+    min-height: 72px;
     column-gap: 12px;
   }
 

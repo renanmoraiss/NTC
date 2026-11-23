@@ -19,7 +19,7 @@ export default function HomePage() {
               <Link href="/quem-somos/" className="button">
                 Conheça o NTC <span aria-hidden="true">→</span>
               </Link>
-              <a href="#laboratorios" className="button button-secondary">
+              <a href="#laboratorios" className="text-link">
                 Nossos laboratórios <span aria-hidden="true">↓</span>
               </a>
             </div>
@@ -36,63 +36,30 @@ export default function HomePage() {
           </figure>
         </div>
       </section>
-      <div className={styles.quickLinks}>
+      <nav aria-label="Acessos rápidos" className={styles.quickLinks}>
         <div className={`container ${styles.quickGrid}`}>
           <Link href="/caracterizacao-de-materiais/">
-            <span>01</span> Caracterização de Materiais <b aria-hidden="true">→</b>
+            Caracterização de Materiais <b aria-hidden="true">→</b>
           </Link>
           <Link href="/equipamentos/">
-            <span>02</span> Equipamentos <b aria-hidden="true">→</b>
+            Equipamentos <b aria-hidden="true">→</b>
           </Link>
           <Link href="/contato/">
-            <span>03</span> Contato <b aria-hidden="true">→</b>
+            Contato <b aria-hidden="true">→</b>
           </Link>
         </div>
-      </div>
+      </nav>
       <section
         id="laboratorios"
         className={`container ${styles.infrastructure}`}
         aria-labelledby="titulo-infraestrutura"
       >
         <div className={styles.sectionIntro}>
-          <span className="eyebrow">Infraestrutura</span>
           <h2 id="titulo-infraestrutura">Infraestrutura Física</h2>
           <p>{homeContent.infrastructure}</p>
           <Link className="text-link" href="/equipamentos/">
             Conheça os equipamentos <span aria-hidden="true">→</span>
           </Link>
-          <figure className={styles.detailImage}>
-            <Image
-              src="/images/ntc-equipment-9566.jpg"
-              alt="Amostra curva posicionada entre os apoios de um equipamento de ensaio mecânico."
-              width={3264}
-              height={2448}
-              sizes="(max-width: 800px) 100vw, 45vw"
-            />
-          </figure>
-        </div>
-        <div className={styles.labList}>
-          <h3>Laboratórios</h3>
-          {homeContent.laboratories.map((lab, i) => (
-            <Link key={lab.path} href={`/${lab.path}`}>
-              <span className={styles.index}>0{i + 1}</span>
-              <span>{lab.title}</span>
-              <span aria-hidden="true">→</span>
-            </Link>
-          ))}
-          <div className={styles.about}>
-            <h3>Sobre o NTC</h3>
-            <p>{homeContent.about}</p>
-            <Link className="text-link" href="/quem-somos/">
-              Leia mais <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-      <section className={`container ${styles.labGallery}`} aria-labelledby="gallery-title">
-        <div className={styles.labGalleryTitle}>
-          <span className="eyebrow">Tecnologias e pesquisa</span>
-          <h2 id="gallery-title">Conheça os laboratórios</h2>
         </div>
         <div className={styles.labGalleryGrid}>
           {homeContent.laboratories.map((lab) => {
@@ -106,7 +73,7 @@ export default function HomePage() {
                     alt={visual.alt}
                     width={720}
                     height={500}
-                    sizes="(max-width:800px) 95vw, 45vw"
+                    sizes="(max-width: 600px) 90vw, (max-width: 850px) 45vw, 30vw"
                   />
                 )}
                 <strong>
@@ -128,9 +95,8 @@ export default function HomePage() {
             <p>{homeContent.market}</p>
           </div>
           <div className={styles.activities}>
-            {homeContent.activities.map((item, i) => (
+            {homeContent.activities.map((item) => (
               <article key={item.title}>
-                <span className={styles.activityNumber}>0{i + 1}</span>
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
               </article>
@@ -182,7 +148,6 @@ export default function HomePage() {
         <div className="container">
           <div className={styles.newsHeading}>
             <div>
-              <span className="eyebrow">Notícias e atividades</span>
               <h2 id="titulo-noticias">Notícias</h2>
             </div>
             <Link className="text-link" href="/ultimas-noticias/">
