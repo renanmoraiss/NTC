@@ -14,7 +14,16 @@ export default function HomePage() {
   return (
     <>
       <section className={styles.hero} aria-labelledby="titulo-home">
-        <div className={`container ${styles.heroGrid}`}>
+        <figure className={styles.heroFigure}>
+          <Image
+            src="/images/ntc-laboratory-4269.jpg"
+            alt="Ferramenta de usinagem em contato com uma peça na bancada do NTC."
+            fill
+            sizes="100vw"
+            preload
+          />
+        </figure>
+        <div className="container">
           <div className={styles.heroContent}>
             <span className="eyebrow">Universidade Federal de Itajubá</span>
             <h1 id="titulo-home">
@@ -30,16 +39,6 @@ export default function HomePage() {
               </a>
             </div>
           </div>
-          <figure className={styles.heroFigure}>
-            <Image
-              src="/images/ntc-laboratory-4269.jpg"
-              alt="Ferramenta de usinagem em contato com uma peça na bancada do NTC."
-              width={1920}
-              height={1440}
-              sizes="(max-width: 800px) 100vw, 50vw"
-              preload
-            />
-          </figure>
         </div>
       </section>
       <div className={styles.quickLinks}>
