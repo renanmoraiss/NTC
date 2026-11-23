@@ -255,3 +255,45 @@
     gap: 6px;
   }
 }
+
+@keyframes headingEntrance {
+  from {
+    transform: translateY(18px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes photoEntrance {
+  from {
+    clip-path: inset(0 0 22% 0);
+    transform: translateY(12px);
+  }
+  to {
+    clip-path: inset(0);
+    transform: translateY(0);
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .heroContent h1 {
+    animation: headingEntrance 560ms var(--motion-ease) backwards;
+  }
+
+  .heroFigure img {
+    animation: photoEntrance 780ms var(--motion-ease) 60ms backwards;
+  }
+
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
+    .labGalleryCard img {
+      animation: photoEntrance 1s linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+
+    .labGalleryCard:focus-visible img {
+      animation: none;
+    }
+  }
+}
