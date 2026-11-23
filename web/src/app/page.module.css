@@ -220,6 +220,44 @@
   color: var(--muted);
   font-size: 0.875rem;
 }
+.heroFigure {
+  overflow: clip;
+}
+@media (min-width: 851px) {
+  .heroGrid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0;
+    padding-block: clamp(32px, 4vw, 64px);
+  }
+  .heroFigure,
+  .heroContent {
+    grid-row: 1;
+  }
+  .heroFigure {
+    grid-column: 6 / -1;
+    aspect-ratio: 5 / 4;
+    background: #e6e8e4;
+  }
+  .heroFigure img {
+    height: 100%;
+  }
+  .heroContent {
+    grid-column: 1 / 7;
+    z-index: 1;
+    padding: clamp(24px, 3vw, 48px) clamp(24px, 3.5vw, 56px) clamp(24px, 3vw, 48px) 0;
+    background: #f4f6f4;
+  }
+  .labGalleryGrid {
+    align-items: start;
+    column-gap: clamp(24px, 3vw, 48px);
+  }
+  .labGalleryCard:nth-child(even) {
+    margin-top: clamp(40px, 6vw, 90px);
+  }
+  .labGalleryCard img {
+    aspect-ratio: 4 / 3;
+  }
+}
 @media (max-width: 850px) {
   .heroGrid,
   .infrastructure,
@@ -276,6 +314,21 @@
   }
 }
 
+@keyframes photoDepth {
+  from {
+    translate: 0 -4%;
+  }
+  to {
+    translate: 0 4%;
+  }
+}
+@media screen and (min-width: 851px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .sectionIntro {
+    position: sticky;
+    align-self: start;
+    top: clamp(32px, 8vh, 88px);
+  }
+}
 @media screen and (prefers-reduced-motion: no-preference) {
   .heroContent h1 {
     animation: headingEntrance 560ms var(--motion-ease) backwards;
@@ -286,6 +339,16 @@
   }
 
   @supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
+    .heroFigure {
+      view-timeline-name: --photo-depth;
+      animation: photoEntrance 780ms var(--motion-ease) 60ms backwards;
+    }
+    .heroFigure img {
+      scale: 1.11;
+      animation: photoDepth 1s linear both;
+      animation-timeline: --photo-depth;
+      animation-range: cover;
+    }
     .labGalleryCard img {
       animation: photoEntrance 1s linear both;
       animation-timeline: view();
