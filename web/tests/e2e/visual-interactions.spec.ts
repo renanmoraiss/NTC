@@ -68,3 +68,25 @@ test('conteúdo permanece legível sem JavaScript', async ({ browser, baseURL })
     await page.close();
   }
 });
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`logo volta ao topo da Home com preferência de movimento ${reducedMotion}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/contato/');
+    const logo = page.getByRole('link', { name: 'NTC — página inicial' });
+    await logo.click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.getByRole('link', { name: 'Nossos laboratórios' }).click();
+    await expect(page).toHaveURL(/#laboratorios$/);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+    // O foco sem rolagem permite testar o link mesmo com o cabeçalho fora da tela.
+    await logo.evaluate((el) => el.focus({ preventScroll: true }));
+    const before = await page.evaluate(() => performance.timeOrigin);
+    await page.keyboard.press('Enter');
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect(page).toHaveURL(/\/$/);
+    expect(await page.evaluate(() => performance.timeOrigin)).toBe(before);
+  });
+}

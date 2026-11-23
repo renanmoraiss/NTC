@@ -123,6 +123,18 @@ export default function SiteHeader() {
           href="/"
           className={styles.brand}
           onClick={closeNavigation}
+          onNavigate={(event) => {
+            if (pathname !== '/') return;
+            event.preventDefault();
+            if (window.location.hash) {
+              window.history.replaceState(
+                null,
+                '',
+                window.location.pathname + window.location.search,
+              );
+            }
+            window.scrollTo({ top: 0, behavior: 'auto' });
+          }}
           aria-label="NTC — página inicial"
         >
           <Image src="/images/ntc-logo.png" alt="NTC" width={126} height={60} priority />
