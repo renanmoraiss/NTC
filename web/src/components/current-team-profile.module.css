@@ -12,7 +12,7 @@
 .profileContent {
   min-width: 0;
 }
-.profileContent h2 {
+.profileContent h1 {
   color: var(--navy);
   font-size: clamp(1.5rem, 3vw, 2.25rem);
   letter-spacing: -0.025em;
@@ -62,7 +62,7 @@
   padding-top: 24px;
   border-top: 1px solid var(--line);
 }
-.additional h3 {
+.additional h2 {
   color: var(--navy);
   font-size: 1rem;
 }
@@ -79,4 +79,24 @@
 }
 .additional {
   border-top-color: #b5cbd0;
+}
+
+.back {
+  padding-top: 24px;
+}
+.profileCard {
+  max-width: none;
+  padding: clamp(24px, 4vw, 50px) 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.profileContent h1 {
+  font: 400 clamp(2.3rem, 4.4vw, 4rem)/1.06 var(--editorial);
+  max-width: 20ch;
+}
+.back + div {
+  padding-top: 20px;
 }

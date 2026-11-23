@@ -1194,3 +1194,87 @@
     transform: none;
   }
 }
+
+.sectionMasthead {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  width: min(1200px, calc(100% - 64px));
+  margin: clamp(24px, 3vw, 48px) auto;
+}
+.sectionMasthead :global(.page-heading) {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.sectionMasthead :global(.container) {
+  width: 100%;
+  margin: 0;
+}
+.sectionMasthead figure {
+  height: clamp(200px, 22vw, 310px);
+}
+.postHeader {
+  background: var(--surface);
+  padding-block: clamp(24px, 4vw, 56px);
+}
+.postHeader h1 {
+  font-family: var(--editorial);
+  font-weight: 400;
+}
+.postFigure,
+.postContent,
+.editorialBlock,
+.publicationCard,
+.newsCard,
+.newsCard:hover,
+.newsCard:focus-within {
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+.postFigure,
+.postContent,
+.editorialBlock {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.postContent,
+.editorialBlock p {
+  max-width: var(--measure);
+}
+.postContent {
+  font-size: clamp(1.05rem, 1.4vw, 1.18rem);
+  line-height: 1.75;
+}
+.editorialBlock {
+  padding-block: 18px;
+  border-top: 1px solid var(--line);
+}
+.editorialBlock h2 {
+  font: 400 clamp(1.7rem, 3vw, 2.4rem)/1.15 var(--editorial);
+}
+.publicationCard {
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding-inline: 0;
+}
+.newsCard {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.newsCardBody h3 a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 650px) {
+  .sectionMasthead {
+    width: calc(100% - 40px);
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .sectionMasthead figure {
+    height: 190px;
+  }
+}

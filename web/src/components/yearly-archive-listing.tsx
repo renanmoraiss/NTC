@@ -44,7 +44,7 @@ export default function YearlyArchiveListing({ kind }: { kind: ArchiveKind }) {
             key={year}
             aria-labelledby={`titulo-${kind}-${year}`}
           >
-            <div className={styles.archiveYearHeading}>
+            <div data-reveal="" className={styles.archiveYearHeading}>
               <h2 id={`titulo-${kind}-${year}`}>{year}</h2>
               <span>{recordCountLabel(entries.length)}</span>
             </div>

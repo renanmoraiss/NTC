@@ -41,3 +41,30 @@ test('revelação por scroll não reduz a opacidade de textos', async ({ page })
     await expect(block).toHaveCSS('opacity', '1');
   }
 });
+
+test('revelação ocorre uma vez e o progresso acompanha o fim da página', async ({ page }) => {
+  await page.goto('/');
+  const gallery = page.locator('[class*="labGalleryTitle"]');
+  await expect(gallery).toHaveAttribute('data-entry', 'waiting');
+  await gallery.scrollIntoViewIfNeeded();
+  await expect(gallery).toHaveAttribute('data-entry', 'visible');
+  await page.keyboard.press('Control+Home');
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(gallery).toHaveAttribute('data-entry', 'visible');
+  await page.keyboard.press('Control+End');
+  await expect
+    .poll(() => page.locator('progress').evaluate((bar: HTMLProgressElement) => bar.value))
+    .toBeCloseTo(1, 3);
+});
+
+test('conteúdo permanece legível sem JavaScript', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
+  try {
+    await page.goto('/quem-somos/#equipe-atual');
+    await expect(page.getByRole('heading', { name: 'Equipe Atual' })).toBeInViewport();
+    await expect(page.locator('[data-entry]')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Equipe Atual' })).toHaveCSS('opacity', '1');
+  } finally {
+    await page.close();
+  }
+});

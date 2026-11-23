@@ -416,14 +416,23 @@
       border-color var(--motion-fast) ease,
       box-shadow var(--motion-medium) ease;
   }
+}
 
-  @supports (animation-timeline: view()) {
-    .sectionTitle,
-    .currentProfile,
-    .partner {
-      animation: var(--ntc-reveal-animation) 1s linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 25%;
-    }
-  }
+.currentProfile,
+.profileDetail,
+.profile,
+.currentProfile:hover,
+.currentProfile:focus-within {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.sectionTitle h2 {
+  font-family: var(--editorial);
+  font-weight: 400;
+}
+.memberProfileLink:hover {
+  text-decoration: underline;
 }

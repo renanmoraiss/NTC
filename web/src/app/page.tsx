@@ -1,10 +1,16 @@
 import Image from 'next/image';
+import { newsArchivePosts } from '@/lib/archive';
+import { extractPostArticle } from '@/lib/post-article';
 import Link from 'next/link';
 import { homeContent, institution } from '@/lib/institutional-content';
 import styles from './page.module.css';
 import { technicalVisuals } from '@/lib/technical-visuals';
 
 export default function HomePage() {
+  const feature = newsArchivePosts().find(
+    (post) => post.slug === 'o-coordenador-do-ntc-apresenta-trabalho-em-congresso-nos-eua',
+  );
+  const cover = feature && extractPostArticle(feature)?.image?.attrs;
   return (
     <>
       <section className={styles.hero} aria-labelledby="titulo-home">
@@ -39,13 +45,13 @@ export default function HomePage() {
       <div className={styles.quickLinks}>
         <div className={`container ${styles.quickGrid}`}>
           <Link href="/caracterizacao-de-materiais/">
-            <span>01</span> Caracterização de Materiais <b aria-hidden="true">→</b>
+            Caracterização de Materiais <b aria-hidden="true">→</b>
           </Link>
           <Link href="/equipamentos/">
-            <span>02</span> Equipamentos <b aria-hidden="true">→</b>
+            Equipamentos <b aria-hidden="true">→</b>
           </Link>
           <Link href="/contato/">
-            <span>03</span> Contato <b aria-hidden="true">→</b>
+            Contato <b aria-hidden="true">→</b>
           </Link>
         </div>
       </div>
@@ -54,14 +60,14 @@ export default function HomePage() {
         className={`container ${styles.infrastructure}`}
         aria-labelledby="titulo-infraestrutura"
       >
-        <div className={styles.sectionIntro}>
+        <div data-reveal="" className={styles.sectionIntro}>
           <span className="eyebrow">Infraestrutura</span>
           <h2 id="titulo-infraestrutura">Infraestrutura Física</h2>
           <p>{homeContent.infrastructure}</p>
           <Link className="text-link" href="/equipamentos/">
             Conheça os equipamentos <span aria-hidden="true">→</span>
           </Link>
-          <figure className={styles.detailImage}>
+          <figure data-reveal="" className={styles.detailImage}>
             <Image
               src="/images/ntc-equipment-9566.jpg"
               alt="Amostra curva posicionada entre os apoios de um equipamento de ensaio mecânico."
@@ -90,7 +96,7 @@ export default function HomePage() {
         </div>
       </section>
       <section className={`container ${styles.labGallery}`} aria-labelledby="gallery-title">
-        <div className={styles.labGalleryTitle}>
+        <div data-reveal="" className={styles.labGalleryTitle}>
           <span className="eyebrow">Tecnologias e pesquisa</span>
           <h2 id="gallery-title">Conheça os laboratórios</h2>
         </div>
@@ -99,7 +105,12 @@ export default function HomePage() {
             const slug = lab.path.replaceAll('/', '');
             const visual = technicalVisuals[slug];
             return (
-              <Link className={styles.labGalleryCard} href={`/${lab.path}`} key={lab.path}>
+              <Link
+                data-reveal=""
+                className={styles.labGalleryCard}
+                href={`/${lab.path}`}
+                key={lab.path}
+              >
                 {visual && (
                   <Image
                     src={visual.src}
@@ -120,14 +131,14 @@ export default function HomePage() {
       </section>
       <section className={styles.market} aria-labelledby="titulo-mercado">
         <div className="container">
-          <div className={styles.marketHeading}>
+          <div data-reveal="" className={styles.marketHeading}>
             <div>
               <span className="eyebrow">Atuação</span>
               <h2 id="titulo-mercado">O NTC no Mercado de Trabalho</h2>
             </div>
             <p>{homeContent.market}</p>
           </div>
-          <div className={styles.activities}>
+          <div data-reveal="" className={styles.activities}>
             {homeContent.activities.map((item, i) => (
               <article key={item.title}>
                 <span className={styles.activityNumber}>0{i + 1}</span>
@@ -180,7 +191,7 @@ export default function HomePage() {
       </section>
       <section className={styles.news} aria-labelledby="titulo-noticias">
         <div className="container">
-          <div className={styles.newsHeading}>
+          <div data-reveal="" className={styles.newsHeading}>
             <div>
               <span className="eyebrow">Notícias e atividades</span>
               <h2 id="titulo-noticias">Notícias</h2>
@@ -189,18 +200,42 @@ export default function HomePage() {
               Todas as notícias <span aria-hidden="true">→</span>
             </Link>
           </div>
-          <div className={styles.newsList}>
-            {homeContent.news.map((item) => (
-              <article key={item.path}>
-                <time dateTime={item.isoDate}>{item.date}</time>
-                <h3>
-                  <Link href={`/${item.path}`}>
-                    {item.title}
-                    <span aria-hidden="true">→</span>
-                  </Link>
-                </h3>
+          <div className={styles.newsSpread}>
+            {feature && cover?.src && (
+              <article data-reveal="" className={styles.feature}>
+                <Link href={feature.localPath}>
+                  <Image
+                    src={cover.src}
+                    alt={cover.alt || ''}
+                    width={cover.width || 1002}
+                    height={cover.height || 501}
+                    sizes="(max-width: 800px) 100vw, 50vw"
+                  />
+                  <time dateTime={feature.date.slice(0, 10)}>
+                    {new Intl.DateTimeFormat('pt-BR', {
+                      dateStyle: 'long',
+                      timeZone: 'UTC',
+                    }).format(new Date(feature.date))}
+                  </time>
+                  <h3>
+                    {feature.title} <span aria-hidden="true">→</span>
+                  </h3>
+                </Link>
               </article>
-            ))}
+            )}
+            <div data-reveal="" className={styles.newsList}>
+              {homeContent.news.map((item) => (
+                <article key={item.path}>
+                  <time dateTime={item.isoDate}>{item.date}</time>
+                  <h3>
+                    <Link href={`/${item.path}`}>
+                      {item.title}
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  </h3>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </section>

@@ -1,3 +1,4 @@
+import ReadingMotion from '@/components/reading-motion';
 import type { Metadata } from 'next';
 import SiteHeader from '@/components/site-header';
 import SiteFooter from '@/components/site-footer';
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a href="#conteudo" className="skip-link">
           Pular para o conteúdo
         </a>
+        <ReadingMotion />
         <SiteHeader />
         <main id="conteudo" tabIndex={-1}>
           {children}

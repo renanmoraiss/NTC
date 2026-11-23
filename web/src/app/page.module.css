@@ -451,9 +451,7 @@
   gap: 14px;
   padding: 18px 22px;
 }
-.labGalleryCard:hover img {
-  transform: scale(1.04);
-}
+
 @media (max-width: 680px) {
   .labGalleryGrid {
     grid-template-columns: 1fr;
@@ -463,117 +461,189 @@
   }
 }
 
-/* Destaques da Home alinhados à linguagem editorial das páginas internas. */
+.hero {
+  background: var(--surface);
+  color: var(--navy);
+  overflow: hidden;
+}
+.heroGrid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(30px, 5vw, 78px);
+  align-items: center;
+}
+.heroContent {
+  padding-block: clamp(32px, 5vw, 72px);
+}
+.heroContent :global(.eyebrow) {
+  color: var(--teal);
+}
+.heroContent h1 {
+  font-family: var(--editorial);
+  font-weight: 400;
+  font-size: clamp(3rem, 5.25vw, 5.1rem);
+  line-height: 0.99;
+  letter-spacing: -0.052em;
+}
+.heroContent h1 span {
+  color: var(--teal);
+  font-style: italic;
+}
+.heroContent p {
+  color: var(--ink);
+  font-size: clamp(1rem, 1.18vw, 1.12rem);
+  line-height: 1.6;
+  margin-top: 20px;
+  max-width: 47ch;
+}
+.actions {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 24px;
+}
+.actions :global(.button) {
+  background: var(--navy);
+  color: white;
+}
+.actions :global(.button-secondary) {
+  color: var(--teal);
+  background: transparent;
+  border: 0;
+  padding-inline: 0;
+  text-decoration: underline;
+  gap: 8px;
+}
+.actions a:focus-visible {
+  outline-color: var(--teal);
+}
+.heroFigure {
+  margin: 0;
+  width: 100%;
+  align-self: stretch;
+  min-height: 0;
+}
+.heroFigure img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-position: 50% 50%;
+}
+.quickGrid a {
+  min-height: 58px;
+  padding-block: 12px;
+}
+.infrastructure,
+.labGallery {
+  padding-block: clamp(42px, 6vw, 80px);
+}
+.sectionIntro h2,
+.labGalleryTitle h2,
+.market h2,
+.installations h2,
+.news h2,
+.updateBand h2 {
+  font-family: var(--editorial);
+  font-weight: 400;
+}
+.labGalleryCard {
+  background: transparent;
+  color: var(--navy);
+}
+.labGalleryCard strong {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.labGalleryCard:hover strong,
+.newsList a:hover,
+.feature a:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 .news {
-  padding-block: clamp(60px, 7vw, 96px);
-  background: #f3f7f9;
+  background: var(--surface);
+}
+.newsSpread {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(24px, 5vw, 70px);
 }
 .newsList {
-  gap: 20px;
+  display: block;
 }
 .newsList article {
-  min-width: 0;
-  padding: clamp(24px, 3vw, 34px);
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--teal);
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 8px 26px #0b1c2c0a;
-  transition:
-    transform 180ms ease,
-    box-shadow 180ms ease;
-}
-.newsList article:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 36px #0b1c2c18;
+  padding-block: 14px;
 }
 .newsList h3 {
-  margin-top: 16px;
-  color: var(--navy);
-  font-size: clamp(1.15rem, 1.8vw, 1.35rem);
-  letter-spacing: -0.025em;
-  line-height: 1.4;
+  margin-top: 4px;
 }
-
-/* Links recebem movimento; cards apenas informativos permanecem estáticos no hover. */
-@media (prefers-reduced-motion: no-preference) {
-  .quickGrid a,
-  .labList > a,
-  .researchLinks a,
-  .labGalleryCard,
-  .newsList article {
-    transition:
-      color var(--motion-fast) ease,
-      background-color var(--motion-fast) ease,
-      box-shadow var(--motion-medium) var(--motion-ease),
-      transform var(--motion-medium) var(--motion-ease);
-  }
-
-  .quickGrid b,
-  .labList > a > span:last-child,
-  .researchLinks a > span,
-  .labGalleryCard strong > span {
-    display: inline-block;
-    transition: transform var(--motion-medium) var(--motion-ease);
-  }
-
-  .labGalleryCard img {
-    transition: transform 320ms var(--motion-ease);
-  }
+.feature a {
+  display: block;
+  text-decoration: none;
 }
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .quickGrid a:hover {
-    background: #f2f7f9;
+.feature img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  margin-bottom: 14px;
+}
+.feature time {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.feature h3 {
+  margin-top: 8px;
+  font: 400 clamp(1.5rem, 2.4vw, 2.25rem)/1.16 var(--editorial);
+}
+@media (max-width: 800px) {
+  .heroGrid,
+  .newsSpread {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
-
-  .quickGrid a:hover b,
-  .labList > a:hover > span:last-child,
-  .researchLinks a:hover > span,
-  .labGalleryCard:hover strong > span {
-    transform: translateX(4px);
+  .heroContent {
+    padding-block: 32px 24px;
   }
-
-  .labGalleryCard:hover img {
-    transform: scale(1.018);
+  .heroContent h1 {
+    font-size: clamp(2.8rem, 8vw, 4rem);
+    max-width: 16ch;
   }
-
-  .labGalleryCard:hover {
-    box-shadow: 0 16px 34px rgb(11 28 44 / 15%);
+  .heroFigure {
+    height: clamp(185px, 48vw, 325px);
+    margin: 0;
+  }
+  .heroFigure img {
+    object-position: 50% 48%;
+  }
+  .feature {
+    margin-bottom: 25px;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .labGalleryCard:hover img,
-  .newsList article:hover {
-    transform: none;
+@media (max-width: 480px) {
+  .actions {
+    gap: 8px 16px;
+  }
+  .actions :global(.button) {
+    font-size: 0.82rem;
+    gap: 8px;
+  }
+  .quickGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .quickGrid a:first-child {
+    grid-column: 1/-1;
+  }
+  .quickGrid a {
+    min-height: 44px;
+    padding: 9px 0;
+  }
+  .quickGrid a:last-child {
+    padding-left: 20px;
   }
 }
 
-/* Entrada suave apenas para blocos sem feedback interativo concorrente. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .sectionIntro,
-    .labGalleryTitle,
-    .marketHeading,
-    .installations > div:first-child,
-    .newsHeading,
-    .activities article {
-      animation: var(--ntc-reveal-animation) 1s linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 24%;
-    }
-
-    .activities article:nth-child(2) {
-      animation-range: entry 0% cover 28%;
-    }
-
-    .activities article:nth-child(3) {
-      animation-range: entry 0% cover 32%;
-    }
-
-    .activities article:nth-child(4) {
-      animation-range: entry 0% cover 36%;
-    }
+@media (min-width: 681px) and (prefers-reduced-motion: no-preference) {
+  .labGalleryCard:nth-child(even)[data-entry='visible'] {
+    transition-delay: 55ms;
   }
 }

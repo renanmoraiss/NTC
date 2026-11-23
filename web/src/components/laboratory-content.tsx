@@ -33,14 +33,14 @@ export default function LaboratoryContent({ slug }: { slug: LaboratorySlug }) {
       </section>
 
       <section className={styles.methods} aria-labelledby={methodsId}>
-        <div className={styles.sectionHeading}>
+        <div data-reveal="" className={styles.sectionHeading}>
           <span className={styles.eyebrow}>Atividades laboratoriais</span>
           <h2 id={methodsId}>{laboratory.methodsTitle}</h2>
           <p>{laboratory.methodsDescription}</p>
         </div>
         <div className={styles.methodsGrid}>
           {laboratory.methods.map((method, index) => (
-            <article className={styles.methodCard} key={method.title}>
+            <article data-reveal="" className={styles.methodCard} key={method.title}>
               <div className={styles.methodHeading}>
                 <span className={styles.methodNumber} aria-hidden="true">
                   {String(index + 1).padStart(2, '0')}
@@ -67,7 +67,7 @@ export default function LaboratoryContent({ slug }: { slug: LaboratorySlug }) {
 
       {laboratory.details && laboratory.details.length > 0 && (
         <section className={styles.details} aria-labelledby="laboratory-tools">
-          <div className={styles.sectionHeading}>
+          <div data-reveal="" className={styles.sectionHeading}>
             <span className={styles.eyebrow}>Instrumentação e análise</span>
             <h2 id="laboratory-tools">Recursos de medição e interpretação</h2>
           </div>
@@ -83,7 +83,7 @@ export default function LaboratoryContent({ slug }: { slug: LaboratorySlug }) {
       )}
 
       <section className={styles.gallery} aria-labelledby={photosId}>
-        <div className={styles.sectionHeading}>
+        <div data-reveal="" className={styles.sectionHeading}>
           <span className={styles.eyebrow}>Infraestrutura</span>
           <h2 id={photosId}>Registros fotográficos</h2>
           <p>Fotografias dos laboratórios, equipamentos e atividades de pesquisa.</p>

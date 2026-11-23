@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, useRef, useEffect, type FormEvent } from 'react';
 import { contactFormProfile } from '@/lib/contact-form-profile';
 import { buildEmailDraft, validContactPhone, type EmailDraft } from '@/lib/email-draft';
 import { institution } from '@/lib/institutional-content';
@@ -21,6 +21,11 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
   const [error, setError] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
 
+  const confirmation = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (draft) confirmation.current?.focus();
+  }, [draft]);
+
   function clearPrepared() {
     setDraft(null);
     setError('');
@@ -30,6 +35,7 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if ((phone.trim() || profile.phoneRequired) && !validContactPhone(phone)) {
+      event.currentTarget.querySelector<HTMLInputElement>('input[name="phone"]')?.focus();
       setError(
         'Informe um telefone válido com DDD (10 ou 11 dígitos, com código do país quando aplicável).',
       );
@@ -138,7 +144,9 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
             }}
             required={profile.phoneRequired}
             aria-invalid={error ? true : undefined}
-            aria-describedby="contact-phone-help"
+            aria-describedby={
+              error ? 'contact-phone-help contact-phone-error' : 'contact-phone-help'
+            }
             maxLength={40}
           />
           <small className={styles.help} id="contact-phone-help">
@@ -218,7 +226,7 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
           />
         </label>
         {error && (
-          <p className={styles.validation} role="alert">
+          <p id="contact-phone-error" className={styles.validation} role="alert">
             {error}
           </p>
         )}
@@ -236,7 +244,9 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
       </form>
       {draft && (
         <section className={styles.prepared} aria-labelledby="prepared-email-title">
-          <h3 id="prepared-email-title">Mensagem preparada — ainda não enviada</h3>
+          <h3 ref={confirmation} tabIndex={-1} id="prepared-email-title">
+            Mensagem preparada — ainda não enviada
+          </h3>
           <p>
             Confirme o envio no seu aplicativo de e-mail. Se ele não abrir, use o link abaixo ou
             copie os dados para uma mensagem manual.

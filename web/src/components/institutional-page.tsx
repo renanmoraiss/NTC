@@ -226,7 +226,7 @@ function EditorialPost({ page }: { page: LocalContentPage }) {
           <Link href={backPath} className={styles.postBack}>
             <span aria-hidden="true">←</span> {backLabel}
           </Link>
-          <p className={styles.postCategory}>Acervo institucional · {category}</p>
+          <p className={styles.postCategory}>{category}</p>
           <h1>{page.title}</h1>
           <time className={styles.postDate} dateTime={page.date.slice(0, 10)}>
             {publishedDate(page.date)}
@@ -246,12 +246,12 @@ function EditorialPost({ page }: { page: LocalContentPage }) {
                 width={image.attrs.width && image.attrs.width > 0 ? image.attrs.width : 1200}
                 height={image.attrs.height && image.attrs.height > 0 ? image.attrs.height : 600}
                 sizes="(max-width: 960px) 100vw, 960px"
+                preload
                 className={styles.postImage}
               />
             </figure>
           )}
           <div className={`${styles.content} ${styles.postContent}`}>
-            <span className={styles.postContentLabel}>Conteúdo da publicação</span>
             {content.body.length ? (
               content.body.map((node, index) => renderNode(node, `post-${index}`))
             ) : (
@@ -301,18 +301,24 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
   return (
     <>
       <div
-        className="page-heading"
-        id={page.slug === 'publicacoes' ? 'inicio-publicacoes' : undefined}
+        className={
+          isCourses || isResearchDevelopment || isNews ? styles.sectionMasthead : undefined
+        }
       >
-        <div className="container">
-          <h1>{page.title}</h1>
+        <div
+          className="page-heading"
+          id={page.slug === 'publicacoes' ? 'inicio-publicacoes' : undefined}
+        >
+          <div className="container">
+            <h1>{page.title}</h1>
+          </div>
         </div>
+        {isPage && (
+          <div className="container page-visual-shell">
+            <TechnicalVisual slug={page.slug} />
+          </div>
+        )}
       </div>
-      {isPage && (
-        <div className="container page-visual-shell">
-          <TechnicalVisual slug={page.slug} />
-        </div>
-      )}
       <div
         className={`container ${styles.body}`}
         data-kind={page.kind}

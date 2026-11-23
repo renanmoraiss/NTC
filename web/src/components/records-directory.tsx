@@ -74,7 +74,7 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
     <div className={styles.directory}>
       {!category && (
         <section className={styles.group} aria-labelledby="titulo-equipe-atual" id="equipe-atual">
-          <div className={styles.sectionTitle}>
+          <div data-reveal="" className={styles.sectionTitle}>
             <span className="eyebrow">Pessoas do NTC</span>
             <h2 id="titulo-equipe-atual">Equipe Atual</h2>
             <p>Conheça nossa equipe e seus canais de contato.</p>
@@ -91,7 +91,7 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
         aria-labelledby="titulo-membros-anteriores"
         id={category ? undefined : 'membros-anteriores'}
       >
-        <div className={styles.sectionTitle}>
+        <div data-reveal="" className={styles.sectionTitle}>
           <span className="eyebrow">Nossa trajetória</span>
           <h2 id="titulo-membros-anteriores">
             {category
@@ -108,7 +108,7 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
             if (!members.length) return null;
             return (
               <div className={styles.formerGroup} key={group.id}>
-                <div className={styles.formerGroupHeading}>
+                <div data-reveal="" className={styles.formerGroupHeading}>
                   <div>
                     <h3 id={`grupo-${group.id}`}>{group.label}</h3>
                     <p>{group.description}</p>
@@ -166,7 +166,7 @@ export function PartnerDirectory() {
     <section className={styles.directory} aria-label="Diretório de organizações">
       {groups.map((group) => (
         <div key={group} className={styles.group}>
-          <div className={styles.sectionTitle}>
+          <div data-reveal="" className={styles.sectionTitle}>
             <h2>{partnerCategoryNames[group]}</h2>
             <p>{partnerCategoryDescriptions[group]}</p>
           </div>

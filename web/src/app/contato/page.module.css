@@ -51,3 +51,13 @@
 .grid {
   gap: clamp(20px, 4vw, 48px);
 }
+
+.grid > div:first-child,
+.formNotice {
+  border: 0;
+  border-top: 1px solid var(--line);
+  box-shadow: none;
+  border-radius: 0;
+  padding: 24px 0;
+  background: transparent;
+}
