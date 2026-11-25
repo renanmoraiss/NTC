@@ -67,7 +67,7 @@ describe('cadastro institucional da equipe atual', () => {
       name: 'Giovanni Rodrigues Pereira',
       email: 'giovanni.proxy@gmail.com',
       linkedin: 'https://www.linkedin.com/in/giovanni-rodrigues-pereira-19511551/',
-      lattes: 'https://lattes.cnpq.br/4286213522867808',
+      lattes: 'https://busca-cv-lattes.cnpq.br/curriculo/4286213522867808',
       photo: '/images/team/current/giovanni-rodrigues-pereira.webp',
     });
   });
@@ -78,7 +78,7 @@ describe('cadastro institucional da equipe atual', () => {
       name: 'Rubens Augusto Carvalho Rafanhim',
       photo: '/images/team/current/rubens-augusto-carvalho-rafanhim.webp',
       linkedin: 'https://www.linkedin.com/in/rubens-augusto-b742ba101',
-      lattes: 'https://lattes.cnpq.br/0699437141025896',
+      lattes: 'https://busca-cv-lattes.cnpq.br/curriculo/0699437141025896',
     });
     expect(rubens?.email).toBeUndefined();
     expect(isCurrentTeamMember('Rubens Augusto Carvalho Rafanhim')).toBe(true);
@@ -112,8 +112,8 @@ describe('cadastro institucional da equipe atual', () => {
       if (member.lattes) {
         const lattes = new URL(member.lattes);
         expect(lattes.protocol).toBe('https:');
-        expect(lattes.hostname).toBe('lattes.cnpq.br');
-        expect(lattes.pathname).toMatch(/^\/\d{16}$/);
+        expect(lattes.hostname).toBe('busca-cv-lattes.cnpq.br');
+        expect(lattes.pathname).toMatch(/^\/curriculo\/\d{16}$/);
         expect(lattes.search).toBe('');
       }
       if (!member.linkedin) continue;

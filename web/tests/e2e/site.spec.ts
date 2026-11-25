@@ -1383,7 +1383,7 @@ test('coordenação institucional recupera retrato, formação e contatos verifi
     coordination.getByRole('link', {
       name: 'Currículo Lattes de Antonio Carlos Ancelotti Junior — abre em nova aba',
     }),
-  ).toHaveAttribute('href', 'https://lattes.cnpq.br/1216552811518794');
+  ).toHaveAttribute('href', 'https://busca-cv-lattes.cnpq.br/curriculo/1216552811518794');
   await expect(coordination.locator('a[href="mailto:ancelotti@unifei.edu.br"]')).toHaveCount(1);
 });
 
@@ -1611,7 +1611,7 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   );
   await expect(rubens.getByRole('link', { name: /^Currículo Lattes de / })).toHaveAttribute(
     'href',
-    'https://lattes.cnpq.br/0699437141025896',
+    'https://busca-cv-lattes.cnpq.br/curriculo/0699437141025896',
   );
   await expect(former).not.toContainText('Rubens Augusto Carvalho Rafanhim');
   await expect(former).toContainText(
@@ -1638,7 +1638,7 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   const lattes = current.getByRole('link', {
     name: 'Currículo Lattes de Diego Morais Junqueira — abre em nova aba',
   });
-  await expect(lattes).toHaveAttribute('href', 'https://lattes.cnpq.br/7336322947145042');
+  await expect(lattes).toHaveAttribute('href', 'https://busca-cv-lattes.cnpq.br/curriculo/7336322947145042');
   await expect(lattes).toHaveAttribute('rel', /noopener noreferrer/);
   await expect(
     current.getByRole('link', { name: 'LinkedIn de Diego Morais Junqueira' }),
