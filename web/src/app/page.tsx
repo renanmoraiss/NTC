@@ -4,7 +4,6 @@ import { extractPostArticle } from '@/lib/post-article';
 import Link from 'next/link';
 import { homeContent, institution } from '@/lib/institutional-content';
 import styles from './page.module.css';
-import { technicalVisuals } from '@/lib/technical-visuals';
 
 export default function HomePage() {
   const feature = newsArchivePosts().find(
@@ -93,38 +92,48 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <section className={`container ${styles.labGallery}`} aria-labelledby="servicos-title">
-        <div data-reveal="" className={styles.labGalleryTitle}>
-          <span className="eyebrow">Atuação técnica</span>
-          <h2 id="servicos-title">Nossos serviços</h2>
-        </div>
-        <div className={styles.labGalleryGrid}>
-          {homeContent.laboratories.map((lab) => {
-            const slug = lab.path.replaceAll('/', '');
-            const visual = technicalVisuals[slug];
-            return (
-              <Link
-                data-reveal=""
-                className={styles.labGalleryCard}
-                href={`/${lab.path}`}
-                key={lab.path}
-              >
-                {visual && (
-                  <Image
-                    src={visual.src}
-                    alt={visual.alt}
-                    width={720}
-                    height={500}
-                    sizes="(max-width:800px) 95vw, 45vw"
-                  />
-                )}
-                <strong>
-                  {lab.title}
-                  <span aria-hidden="true">→</span>
-                </strong>
-              </Link>
-            );
-          })}
+      <section id="servicos" className={styles.services} aria-labelledby="servicos-title">
+        <div className={`container ${styles.servicesLayout}`}>
+          <div data-reveal="" className={styles.servicesIntro}>
+            <span className="eyebrow">Serviços e cooperação</span>
+            <h2 id="servicos-title">Nossos serviços</h2>
+            <p>
+              Atendemos empresas, instituições e pesquisadores com soluções em caracterização de
+              materiais, pesquisa aplicada e capacitação técnica.
+            </p>
+            <Link className="button" href="/como-solicitar-servicos/">
+              Solicitar serviços <span aria-hidden="true">→</span>
+            </Link>
+            <Link className="text-link" href="/gestao-da-qualidade/">
+              Gestão da qualidade e imparcialidade →
+            </Link>
+          </div>
+          <div className={styles.servicesList} data-reveal="">
+            <article>
+              <h3>
+                <Link href="/caracterizacao-de-materiais/">
+                  Caracterização de Materiais <span aria-hidden="true">→</span>
+                </Link>
+              </h3>
+              <p>Avaliação de propriedades físicas, químicas, térmicas e mecânicas de materiais.</p>
+            </article>
+            <article>
+              <h3>
+                <Link href="/projeto-de-p-e-d/">
+                  Pesquisa e Desenvolvimento <span aria-hidden="true">→</span>
+                </Link>
+              </h3>
+              <p>Pesquisa aplicada, avaliação de estruturas e desenvolvimento de compósitos.</p>
+            </article>
+            <article>
+              <h3>
+                <Link href="/cursos/">
+                  Cursos e Capacitação <span aria-hidden="true">→</span>
+                </Link>
+              </h3>
+              <p>Formação e capacitação técnica na área de materiais e processos de fabricação.</p>
+            </article>
+          </div>
         </div>
       </section>
       <section className={styles.market} aria-labelledby="titulo-mercado">

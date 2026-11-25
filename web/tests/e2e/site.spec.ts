@@ -721,6 +721,12 @@ test('submenus exclusivos, clique externo, Escape e foco', async ({ page }) => {
   await about.click();
   await page.getByRole('heading', { level: 1 }).click();
   await expect(about).toHaveAttribute('aria-expanded', 'false');
+  await about.click();
+  await expect(about).toHaveAttribute('aria-expanded', 'true');
+  await nav.locator('#navigation-about').click({ position: { x: 2, y: 2 } });
+  await expect(about).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('header').click({ position: { x: 2, y: 2 } });
+  await expect(about).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('menu mobile nativo, submenus, Escape e retorno à Home', async ({ page }) => {
@@ -749,6 +755,13 @@ test('menu mobile nativo, submenus, Escape e retorno à Home', async ({ page }) 
   await page.keyboard.press('Escape');
   await expect(details).not.toHaveAttribute('open', '');
   await expect(toggle).toBeFocused();
+
+  await waitForInteractiveNavigation(page);
+  await toggle.click();
+  await about.locator('summary').click();
+  await page.locator('header').click({ position: { x: 2, y: 2 } });
+  await expect(details).not.toHaveAttribute('open', '');
+  await expect(about).not.toHaveAttribute('open', '');
 
   await toggle.click();
   await nav.getByRole('link', { name: 'Contato', exact: true }).click();
@@ -1848,8 +1861,8 @@ test('laboratórios físicos têm apresentação concisa e responsiva', async ({
   expect(equipment('#software-title').length).toBe(1);
   await page.goto('/');
   const directory = page.locator('#laboratorios');
-  const gallery = page.locator('section[aria-labelledby="servicos-title"]');
-  await expect(gallery.getByRole('heading', { name: 'Nossos serviços' })).toBeVisible();
+  const services = page.locator('section[aria-labelledby="servicos-title"]');
+  await expect(services.getByRole('heading', { name: 'Nossos serviços' })).toBeVisible();
   for (const path of [
     '/analise-termica/',
     '/processamento-e-fabricacao/',
@@ -1857,9 +1870,17 @@ test('laboratórios físicos têm apresentação concisa e responsiva', async ({
     '/ensaios-nao-destrutivos/',
   ]) {
     await expect(directory.locator(`a[href="${path}"]`)).toHaveCount(1);
-    await expect(gallery.locator(`a[href="${path}"] img`)).toHaveCount(1);
+    await expect(services.locator(`a[href="${path}"]`)).toHaveCount(0);
   }
-  await expect(gallery.locator('a')).toHaveCount(4);
+  for (const path of [
+    '/caracterizacao-de-materiais/',
+    '/projeto-de-p-e-d/',
+    '/cursos/',
+    '/gestao-da-qualidade/',
+    '/como-solicitar-servicos/',
+  ]) {
+    await expect(services.locator(`a[href="${path}"]`)).toHaveCount(1);
+  }
   await expect(page.locator('#titulo-qualidade')).toHaveText('Infraestrutura e gestão da qualidade');
   await expect(page.getByRole('main')).not.toContainText('informações documentadas em 2026');
   for (const lab of physicalLaboratories) {
