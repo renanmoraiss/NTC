@@ -398,12 +398,11 @@ test('busca local por texto e tipo mantém resultados dentro do site', async ({ 
   await form.getByRole('combobox', { name: 'Tipo de conteúdo' }).selectOption('page');
   await form.getByRole('button', { name: 'Pesquisar' }).click();
   await expect(page).toHaveURL(/\/busca\/\?q=analise\+termica&tipo=page/);
-  await expect(
-    page.getByRole('main').getByRole('link', { name: 'Análise Térmica' }),
-  ).toHaveAttribute('href', '/analise-termica/');
+  const item = main.getByRole('link', { name: 'Análise Térmica', exact: true });
+  await expect(item).toHaveAttribute('href', '/analise-termica/');
+  await expect(main.locator('a[href="/laboratorios/latreo/"]')).toBeVisible();
   // Testa somente a busca e a navegação pelo resultado, sem cliques artificiais no menu.
   await waitForInteractiveNavigation(page);
-  const item = page.getByRole('main').getByRole('link', { name: 'Análise Térmica' });
   await item.click();
   await expect(page).toHaveURL(new URL('/analise-termica/', baseURL!).href, { timeout: 15000 });
   await page.goto('/busca/?q=zzzxxyyconteudoinexistente');
@@ -760,7 +759,7 @@ test('menu mobile nativo, submenus, Escape e retorno à Home', async ({ page }) 
   await about.locator('summary').click();
   await page.locator('header').click({ position: { x: 2, y: 2 } });
   await expect(details).not.toHaveAttribute('open', '');
-  await expect(about).not.toHaveAttribute('open', '');
+  await expect(details.locator('details[data-group="about"]')).not.toHaveAttribute('open', '');
 
   await toggle.click();
   await nav.getByRole('link', { name: 'Contato', exact: true }).click();
@@ -1302,7 +1301,10 @@ test('WhatsApp permanece circular e fixo no celular, com aviso acessível enquan
   await expect(button).toBeFocused();
   await expect(notice).toBeHidden();
   await button.click();
-  await page.getByRole('contentinfo').getByText('Itajubá · Minas Gerais', { exact: true }).click();
+  await page
+    .getByRole('contentinfo')
+    .getByText('Núcleo de Tecnologia em Compósitos — Itajubá, Minas Gerais', { exact: true })
+    .click();
   await expect(notice).toBeHidden();
   await expect(page.locator('a[href*="wa.me"], a[href*="api.whatsapp.com"]')).toHaveCount(0);
 });
