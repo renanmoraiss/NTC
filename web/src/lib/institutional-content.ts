@@ -1,4 +1,5 @@
-import { laboratoryTitle, physicalLaboratories } from './report-infrastructure';
+import { physicalLaboratories } from './report-infrastructure';
+import { getLaboratoryPresentation } from './laboratory-presentation';
 
 /** Cadastro institucional e textos publicados pela aplicação autônoma. */
 export const institution = {
@@ -22,11 +23,11 @@ export const institution = {
 export const homeContent = {
   about: 'Conheça nossa equipe, infraestrutura e áreas de atuação.',
   infrastructure:
-    'Contamos com seis laboratórios no Hangar LTA da UNIFEI, em um prédio de aproximadamente 600 m², dedicados à caracterização, fabricação, manutenção, prototipagem e ensaios.',
+    'Contamos com seis laboratórios dedicados à pesquisa, fabricação e caracterização de materiais compósitos.',
   market:
     'Nossas atividades integram formação técnica, equipes multidisciplinares, transferência de tecnologia e cooperação internacional.',
   installations:
-    'O Hangar do Laboratório de Tecnologias Aeronáuticas (LTA), no terreno J5 do campus Itajubá, abriga os seis laboratórios do NTC e uma área central para equipamentos de grande porte e bancadas de ensaio.',
+    'Nossa estrutura está localizada no Hangar LTA, no campus Itajubá da UNIFEI.',
   activities: [
     {
       title: 'Recursos Humanos',
@@ -43,10 +44,9 @@ export const homeContent = {
     },
   ],
   laboratories: physicalLaboratories.map((lab) => ({
-    title: laboratoryTitle(lab),
+    code: lab.code,
+    title: getLaboratoryPresentation(lab).shortName,
     path: `laboratorios/${lab.slug}/`,
-    photo: lab.photos[0]?.id,
-    alt: lab.photos[0]?.caption,
   })),
   news: [
     {

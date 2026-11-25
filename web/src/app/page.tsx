@@ -4,14 +4,12 @@ import { extractPostArticle } from '@/lib/post-article';
 import Link from 'next/link';
 import { homeContent, institution } from '@/lib/institutional-content';
 import styles from './page.module.css';
-import { availableReportPhoto } from '@/lib/report-media';
 
 export default function HomePage() {
   const feature = newsArchivePosts().find(
     (post) => post.slug === 'o-coordenador-do-ntc-apresenta-trabalho-em-congresso-nos-eua',
   );
   const cover = feature && extractPostArticle(feature)?.image?.attrs;
-  const hangar = availableReportPhoto(81);
   return (
     <>
       <section className={styles.hero} aria-labelledby="titulo-home">
@@ -56,80 +54,27 @@ export default function HomePage() {
       </div>
       <section
         id="laboratorios"
-        className={`container ${styles.infrastructure}`}
+        className={`container ${styles.laboratoryDirectory}`}
         aria-labelledby="titulo-infraestrutura"
       >
-        <div data-reveal="" className={styles.sectionIntro}>
+        <div data-reveal="" className={styles.directoryIntro}>
           <span className="eyebrow">Infraestrutura</span>
-          <h2 id="titulo-infraestrutura">Infraestrutura Física</h2>
+          <h2 id="titulo-infraestrutura">Nossos laboratórios</h2>
           <p>{homeContent.infrastructure}</p>
           <Link className="text-link" href="/equipamentos/">
-            Conheça os equipamentos <span aria-hidden="true">→</span>
+            Conheça os equipamentos →
           </Link>
-          <figure data-reveal="" className={styles.detailImage}>
-            <Image
-              src={hangar ?? '/images/ntc-equipment-9566.jpg'}
-              alt={
-                hangar
-                  ? 'Vista interna frontal do Hangar LTA da UNIFEI'
-                  : 'Amostra curva posicionada entre os apoios de um equipamento de ensaio mecânico.'
-              }
-              width={hangar ? 201 : 3264}
-              height={hangar ? 151 : 2448}
-              sizes="(max-width: 800px) 100vw, 45vw"
-            />
-          </figure>
         </div>
-        <div className={styles.labList}>
-          <h3>Laboratórios</h3>
-          {homeContent.laboratories.map((lab, i) => (
-            <Link key={lab.path} href={`/${lab.path}`}>
-              <span className={styles.index}>0{i + 1}</span>
-              <span>{lab.title}</span>
-              <span aria-hidden="true">→</span>
+        <div className={styles.directoryGrid}>
+          {homeContent.laboratories.map((lab) => (
+            <Link key={lab.path} href={`/${lab.path}`} className={styles.directoryLink}>
+              <span className={styles.directoryCode}>{lab.code}</span>
+              <span className={styles.directoryName}>{lab.title}</span>
+              <span className={styles.directoryArrow} aria-hidden="true">
+                →
+              </span>
             </Link>
           ))}
-          <div className={styles.about}>
-            <h3>Sobre o NTC</h3>
-            <p>{homeContent.about}</p>
-            <Link className="text-link" href="/quem-somos/">
-              Leia mais <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-      <section className={`container ${styles.labGallery}`} aria-labelledby="gallery-title">
-        <div data-reveal="" className={styles.labGalleryTitle}>
-          <span className="eyebrow">Tecnologias e pesquisa</span>
-          <h2 id="gallery-title">Conheça os laboratórios</h2>
-        </div>
-        <div className={styles.labGalleryGrid}>
-          {homeContent.laboratories.map((lab) => {
-            const photo = lab.photo === undefined ? undefined : availableReportPhoto(lab.photo);
-            return (
-              <Link
-                data-reveal=""
-                className={styles.labGalleryCard}
-                href={`/${lab.path}`}
-                key={lab.path}
-              >
-                {photo && (
-                  <Image
-                    src={photo}
-                    alt={lab.alt ?? lab.title}
-                    width={302}
-                    height={226}
-                    unoptimized
-                    sizes="(max-width:800px) 95vw, 45vw"
-                  />
-                )}
-                <strong>
-                  {lab.title}
-                  <span aria-hidden="true">→</span>
-                </strong>
-              </Link>
-            );
-          })}
         </div>
       </section>
       <section className={styles.market} aria-labelledby="titulo-mercado">

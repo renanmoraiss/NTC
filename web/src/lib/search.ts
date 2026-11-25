@@ -3,12 +3,12 @@ import { editorialPages } from '@/lib/editorial-pages';
 import { currentTeam } from '@/lib/current-team';
 import { formerTeam } from '@/lib/team-history';
 import {
-  commonEquipment,
   laboratoryHref,
   laboratoryTitle,
   physicalLaboratories,
   specificSoftware,
 } from './report-infrastructure';
+import { getLaboratoryPresentation } from './laboratory-presentation';
 
 export type SearchKind = 'all' | 'page' | 'post';
 
@@ -87,7 +87,7 @@ const indexedRecords: readonly IndexedRecord[] = [
         : page.slug === 'equipamentos'
           ? [
               ...physicalLaboratories.map(laboratoryTitle),
-              ...commonEquipment.map((item) => item.name),
+              ...physicalLaboratories.flatMap((lab) => getLaboratoryPresentation(lab).highlights),
               ...specificSoftware.map((item) => item.name),
             ].join(' ')
           : textFromNodes(page.nodes);
@@ -115,8 +115,8 @@ const indexedRecords: readonly IndexedRecord[] = [
     const title = laboratoryTitle(lab);
     const details = [
       lab.description,
-      lab.installations,
-      ...lab.equipment.map((item) => [item.name, item.brand, item.model].join(' ')),
+      ...getLaboratoryPresentation(lab).focus,
+      ...getLaboratoryPresentation(lab).highlights,
     ].join(' ');
     return {
       title,

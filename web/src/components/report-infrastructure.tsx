@@ -1,154 +1,89 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-  commonEquipment,
-  hangarPhotos,
   laboratoryHref,
   laboratoryTitle,
   physicalLaboratories,
   specificSoftware,
-  type ReportEquipment,
   type ReportLaboratory,
   type ReportPhoto,
 } from '@/lib/report-infrastructure';
+import { getLaboratoryPresentation } from '@/lib/laboratory-presentation';
 import { availableReportPhoto } from '@/lib/report-media';
 import styles from './report-infrastructure.module.css';
 
-function ReportImage({ id, alt }: { id: number; alt: string }) {
-  const src = availableReportPhoto(id);
+function SelectedPhoto({ photo }: { photo: ReportPhoto }) {
+  const src = availableReportPhoto(photo.id);
   if (!src) return null;
   return (
-    <Image src={src} alt={alt} width={352} height={264} unoptimized className={styles.image} />
-  );
-}
-
-function PhotoGallery({ photos }: { photos: readonly ReportPhoto[] }) {
-  const available = photos.filter((photo) => availableReportPhoto(photo.id));
-  if (!available.length) return null;
-  return (
-    <div className={styles.gallery}>
-      {available.map((photo) => (
-        <figure key={photo.id}>
-          <ReportImage id={photo.id} alt={photo.caption} />
-          <figcaption>{photo.caption}</figcaption>
-        </figure>
-      ))}
-    </div>
-  );
-}
-
-function EquipmentGrid({ items }: { items: readonly ReportEquipment[] }) {
-  return (
-    <div className={styles.grid}>
-      {items.map((item) => (
-        <article key={item.item} className={styles.card}>
-          <ReportImage id={item.photo} alt={item.name} />
-          <h3>{item.name}</h3>
-          <dl>
-            {item.brand && (
-              <>
-                <dt>Marca</dt>
-                <dd>{item.brand}</dd>
-              </>
-            )}
-            {item.model && (
-              <>
-                <dt>Modelo</dt>
-                <dd>{item.model}</dd>
-              </>
-            )}
-            {item.year && (
-              <>
-                <dt>Ano de aquisição informado</dt>
-                <dd>{item.year}</dd>
-              </>
-            )}
-          </dl>
-          {item.notes && <p className={styles.note}>{item.notes}</p>}
-        </article>
-      ))}
-    </div>
+    <figure className={styles.figure}>
+      <Image
+        src={src}
+        alt={photo.caption}
+        width={photo.id === 131 ? 352 : 302}
+        height={photo.id === 131 ? 264 : 226}
+        unoptimized
+      />
+      <figcaption>{photo.caption}</figcaption>
+    </figure>
   );
 }
 
 export function HangarInfrastructure() {
   return (
     <section className={styles.section} aria-labelledby="hangar-title">
-      <h2 id="hangar-title">Infraestrutura física</h2>
-      <p>
-        Os seis laboratórios estão no Hangar do Laboratório de Tecnologias Aeronáuticas (LTA),
-        terreno J5 do campus Itajubá da UNIFEI. O prédio tem aproximadamente 600 m² (20 × 30 m) e
-        pé-direito de 6,5 m. A área central acomoda aeronaves, equipamentos de grande porte,
-        bancadas de ensaio e recursos de uso comum.
-      </p>
-      <p>
-        O hangar dispõe de casa de máquinas, depósito, abastecimento de nitrogênio e ar sintético,
-        compressor de ar de grande porte, transformador e coletor de ar.
-      </p>
-      <PhotoGallery photos={hangarPhotos} />
+      <div className={styles.hangar}>
+        <div>
+          <h2 id="hangar-title">Infraestrutura física</h2>
+          <p>
+            Os seis laboratórios do NTC estão no Hangar LTA, no campus Itajubá da UNIFEI, em uma
+            estrutura de aproximadamente 600 m².
+          </p>
+          <Link className="text-link" href="/equipamentos/">
+            Conheça a infraestrutura →
+          </Link>
+        </div>
+        <SelectedPhoto photo={{ id: 78, caption: 'Vista externa do Hangar LTA' }} />
+      </div>
     </section>
   );
 }
 
 export function EquipmentInventory() {
   return (
-    <div className={styles.section}>
-      <p>
-        Nossa infraestrutura está distribuída em seis laboratórios físicos e recursos de uso comum.
-        Consulte o inventário de cada ambiente, as fotografias e os equipamentos registrados.
-      </p>
-      <p className={styles.note}>
-        O inventário descreve a infraestrutura documentada. A disponibilidade, a calibração e o
-        escopo dos serviços devem ser confirmados com o NTC.
+    <div className={styles.catalog}>
+      <p className={styles.lead}>
+        Conheça os principais recursos de pesquisa, fabricação e ensaios dos seis laboratórios do
+        NTC.
       </p>
       <section aria-labelledby="physical-labs-title" className={styles.section}>
-        <h2 id="physical-labs-title">Laboratórios do NTC</h2>
-        <div className={styles.grid}>
-          {physicalLaboratories.map((lab) => (
-            <article className={styles.card} key={lab.slug}>
-              {lab.photos[0] && <ReportImage id={lab.photos[0].id} alt={lab.photos[0].caption} />}
-              <h3>
-                <Link href={laboratoryHref(lab)}>{laboratoryTitle(lab)}</Link>
-              </h3>
-              <p>
-                {lab.area} · {lab.equipment.length} itens no inventário
-              </p>
-              <p>{lab.description}</p>
-            </article>
-          ))}
+        <h2 id="physical-labs-title">Principais equipamentos</h2>
+        <div className={styles.catalogGrid}>
+          {physicalLaboratories.map((lab) => {
+            const presentation = getLaboratoryPresentation(lab);
+            return (
+              <article className={styles.catalogItem} key={lab.slug}>
+                <span className={styles.code}>{lab.code}</span>
+                <h3>{presentation.shortName}</h3>
+                <ul className={styles.simpleList}>
+                  {presentation.highlights.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <Link className="text-link" href={laboratoryHref(lab)}>
+                  Conheça o laboratório →
+                </Link>
+              </article>
+            );
+          })}
         </div>
-      </section>
-      <section aria-labelledby="common-equipment-title" className={styles.section}>
-        <h2 id="common-equipment-title">Equipamentos de uso comum</h2>
-        <EquipmentGrid items={commonEquipment} />
       </section>
       <section aria-labelledby="software-title" className={styles.section}>
-        <h2 id="software-title">Softwares específicos</h2>
-        <div className={styles.tableScroll} role="region" aria-label="Softwares" tabIndex={0}>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Software</th>
-                <th scope="col">Fornecedor</th>
-                <th scope="col">Licenciamento informado</th>
-              </tr>
-            </thead>
-            <tbody>
-              {specificSoftware.map((software) => (
-                <tr key={software.name}>
-                  <th scope="row">{software.name}</th>
-                  <td>{software.vendor}</td>
-                  <td>{software.license}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <h2 id="software-title">Softwares especializados</h2>
+        <p>{specificSoftware.map((software) => software.name).join(' · ')}</p>
       </section>
-      <p>
-        <a href="https://lattes.cnpq.br/web/dgp" target="_blank" rel="noopener noreferrer">
-          Diretório dos Grupos de Pesquisa do CNPq
-        </a>
+      <p className={styles.note}>
+        A disponibilidade dos equipamentos e o escopo dos serviços devem ser confirmados com o NTC.
       </p>
     </div>
   );
@@ -162,49 +97,80 @@ const techniqueNames: Record<string, string> = {
 };
 
 export function PhysicalLaboratory({ lab }: { lab: ReportLaboratory }) {
+  const presentation = getLaboratoryPresentation(lab);
+  const photos = lab.photos.filter(
+    (photo) => presentation.photos.includes(photo.id) && availableReportPhoto(photo.id),
+  );
   return (
-    <>
-      <div className="page-heading">
+    <div className={styles.page} data-presentation="physical-laboratory">
+      <header className={styles.masthead}>
         <div className="container">
+          <nav className={styles.breadcrumb} aria-label="Localização da página">
+            <Link href="/#laboratorios">Laboratórios</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{lab.code}</span>
+          </nav>
           <h1>{laboratoryTitle(lab)}</h1>
-        </div>
-      </div>
-      <div className="container">
-        <section className={styles.section} aria-labelledby="lab-overview">
-          <Link className="text-link" href="/equipamentos/">
-            ← Todos os laboratórios e equipamentos
-          </Link>
-          <h2 id="lab-overview">Apresentação</h2>
           <p>{lab.description}</p>
-          <p>
-            <strong>Área disponível:</strong> {lab.area}
-          </p>
-          <p>
-            <strong>Instalações:</strong> {lab.installations}
-          </p>
-          <PhotoGallery photos={lab.photos} />
-          <div className={styles.links}>
+        </div>
+      </header>
+      <div className="container">
+        <div className={styles.bodyGrid}>
+          <div className={styles.mainColumn}>
+            <section aria-labelledby="lab-focus" className={styles.section}>
+              <h2 id="lab-focus">Áreas de atuação</h2>
+              <ul className={styles.focusList}>
+                {presentation.focus.map((item, index) => (
+                  <li key={item}>
+                    <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section aria-labelledby="lab-equipment" className={styles.section}>
+              <h2 id="lab-equipment">Principais equipamentos e recursos</h2>
+              <ul className={styles.simpleList}>
+                {presentation.highlights.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+          </div>
+          <aside className={styles.sideColumn} aria-label="Informações do laboratório">
+            <span className={styles.code}>{lab.code}</span>
+            <p>{lab.area}</p>
+            <p>Hangar LTA · UNIFEI</p>
             {lab.pnipe && (
-              <a href={lab.pnipe} target="_blank" rel="noopener noreferrer">
-                Cadastro na PNIPE
+              <a className="text-link" href={lab.pnipe} target="_blank" rel="noopener noreferrer">
+                Cadastro na PNIPE ↗
               </a>
             )}
-            {lab.techniques.map((slug) => (
-              <Link key={slug} href={`/${slug}/`}>
-                {techniqueNames[slug]}
-              </Link>
-            ))}
+            {photos.length > 0 && (
+              <div className={styles.photos}>
+                {photos.map((photo) => (
+                  <SelectedPhoto key={photo.id} photo={photo} />
+                ))}
+              </div>
+            )}
+          </aside>
+        </div>
+        <section className={styles.related} aria-labelledby="related-title">
+          <div>
+            <h2 id="related-title">Explore as técnicas</h2>
+            <div className={styles.relatedLinks}>
+              {lab.techniques.map((slug) => (
+                <Link className="text-link" key={slug} href={`/${slug}/`}>
+                  {techniqueNames[slug]} →
+                </Link>
+              ))}
+            </div>
           </div>
-        </section>
-        <section className={styles.section} aria-labelledby="lab-equipment">
-          <h2 id="lab-equipment">Equipamentos</h2>
-          <p className={styles.note}>
-            {lab.equipment.length} itens registrados. A disponibilidade operacional e a calibração
-            devem ser confirmadas com o NTC.
-          </p>
-          <EquipmentGrid items={lab.equipment} />
+          <Link className="text-link" href="/#laboratorios">
+            Todos os laboratórios →
+          </Link>
         </section>
       </div>
-    </>
+    </div>
   );
 }

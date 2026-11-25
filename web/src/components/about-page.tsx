@@ -5,7 +5,6 @@ import ContactIcon from './contact-icon';
 import TeamPortrait from './team-portrait';
 import { technicalVisuals } from '@/lib/technical-visuals';
 import styles from './about-page.module.css';
-import { availableReportPhoto } from '@/lib/report-media';
 import { HangarInfrastructure } from './report-infrastructure';
 
 const principles = [
@@ -37,7 +36,6 @@ const coordinatorExperience = [
 
 export default function AboutPage() {
   const visual = technicalVisuals['quem-somos'];
-  const hangar = availableReportPhoto(76);
   if (!visual) throw new Error('Imagem institucional de Quem Somos não cadastrada.');
   const coordinator = currentTeam.find(
     (member) => member.name === 'Antonio Carlos Ancelotti Junior',
@@ -65,8 +63,8 @@ export default function AboutPage() {
           </div>
           <figure className={styles.heroFigure}>
             <Image
-              src={hangar ?? visual.src}
-              alt={hangar ? 'Vista frontal do Hangar LTA da UNIFEI' : visual.alt}
+              src={visual.src}
+              alt={visual.alt}
               fill
               sizes="(max-width: 800px) 100vw, 45vw"
               priority
