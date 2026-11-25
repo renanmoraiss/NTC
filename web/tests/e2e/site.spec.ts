@@ -1110,9 +1110,9 @@ test('laboratórios apresentam conteúdo técnico sem orçamento ou atendimento'
   test.setTimeout(120000);
   for (const [slug, methods, photos, heading] of [
     ['analise-termica', 4, 1, 'Técnicas de análise'],
-    ['processamento-e-fabricacao', 6, 3, 'Processos de fabricação'],
-    ['ensaios-mecanicos', 4, 4, 'Modalidades de ensaio'],
-    ['ensaios-nao-destrutivos', 4, 3, 'Métodos de inspeção'],
+    ['processamento-e-fabricacao', 6, 1, 'Processos de fabricação'],
+    ['ensaios-mecanicos', 4, 1, 'Modalidades de ensaio'],
+    ['ensaios-nao-destrutivos', 4, 1, 'Métodos de inspeção'],
   ] as const) {
     await page.goto('/' + slug + '/');
     const main = page.getByRole('main');
@@ -1858,20 +1858,32 @@ test('menu utiliza ícone de pesquisa acessível, sem o texto antigo Busca', asy
   await expect(page).toHaveURL(/\/busca\/$/);
 });
 
-test('inventário do relatório apresenta os seis espaços e fotografias locais', async ({
-  request,
-}) => {
+test('laboratórios físicos têm apresentação concisa e responsiva', async ({ page, request }) => {
+  test.setTimeout(120000);
   const equipment = load(await (await request.get('/equipamentos/')).text());
   expect(equipment('#physical-labs-title').length).toBe(1);
   expect(equipment('#software-title').length).toBe(1);
+  await page.goto('/');
+  const directory = page.locator('#laboratorios');
+  await expect(directory.locator('a[href^="/laboratorios/"]')).toHaveCount(6);
+  await expect(page.locator('main a[href^="/laboratorios/"]')).toHaveCount(6);
   for (const lab of physicalLaboratories) {
-    const response = await request.get(laboratoryHref(lab));
-    expect(response.status(), lab.slug).toBe(200);
-    const $ = load(await response.text());
-    expect($('main h1').text()).toContain(lab.code);
-    expect($('section[aria-labelledby="lab-equipment"] article').length).toBe(lab.equipment.length);
-    expect($('main img[src*="/images/relatorio-ntc/"]').length).toBe(
-      lab.equipment.length + lab.photos.length,
-    );
+    await page.goto(laboratoryHref(lab));
+    const main = page.getByRole('main');
+    await expect(main.getByRole('heading', { level: 1 })).toContainText(lab.code);
+    await expect(main.locator('#lab-focus + ul li')).toHaveCount(3);
+    const highlights = main.locator('#lab-equipment + ul li');
+    expect(await highlights.count()).toBeLessThanOrEqual(4);
+    expect(await main.locator('img[src*="/images/relatorio-ntc/"]').count()).toBeLessThanOrEqual(2);
+    await expect(main).not.toContainText('Ano de aquisição informado');
+    await expect(main).not.toContainText('Instalações:');
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const sizes = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        content: document.documentElement.scrollWidth,
+      }));
+      expect(sizes.content, lab.slug + ' em ' + width + 'px').toBeLessThanOrEqual(sizes.viewport + 1);
+    }
   }
 });

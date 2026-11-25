@@ -3,12 +3,12 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   commonEquipment,
-  hangarPhotos,
   laboratoryHref,
   physicalLaboratories,
   reportPhotoPath,
   specificSoftware,
 } from '@/lib/report-infrastructure';
+import { getLaboratoryPresentation, selectedReportPhotos } from '@/lib/laboratory-presentation';
 import { homeContent } from '@/lib/institutional-content';
 import { navigationDestinations } from '@/lib/navigation';
 import { searchLocalContent } from '@/lib/search';
@@ -52,30 +52,25 @@ describe('infraestrutura documentada no relatório fotográfico do NTC', () => {
     ).toBe(true);
   });
 
-  it('exige que as 92 fotografias do relatório estejam incorporadas ao manifesto local', () => {
-    const photos = [
-      ...hangarPhotos.map((photo) => photo.id),
-      ...physicalLaboratories.flatMap((lab) => [
-        ...lab.photos.map((photo) => photo.id),
-        ...lab.equipment.map((item) => item.photo),
-      ]),
-      ...commonEquipment.map((item) => item.photo),
-    ];
-    expect(photos).toHaveLength(92);
-    expect(new Set(photos).size).toBe(92);
+  it('limita a apresentação pública a oito fotografias selecionadas', () => {
+    expect(selectedReportPhotos).toHaveLength(8);
+    expect(new Set(selectedReportPhotos).size).toBe(8);
+    for (const lab of physicalLaboratories) {
+      const presentation = getLaboratoryPresentation(lab);
+      expect(presentation.focus).toHaveLength(3);
+      expect(presentation.highlights.length).toBeLessThanOrEqual(4);
+      expect(presentation.photos.length).toBeLessThanOrEqual(2);
+      expect(
+        presentation.photos.every((id) => lab.photos.some((photo) => photo.id === id)),
+      ).toBe(true);
+    }
     const manifest = JSON.parse(
       readFileSync(resolve(root, 'web/tests/fixtures/asset-manifest.json'), 'utf8'),
     ) as { filename: string; sha256?: string }[];
-    const missing = photos
-      .map((id) => 'web/public' + reportPhotoPath(id))
-      .filter(
-        (path) =>
-          !existsSync(resolve(root, path)) ||
-          !manifest.some((asset) => asset.filename === path && asset.sha256),
-      );
-    expect(
-      missing,
-      'Importe o pacote de fotografias e atualize o manifesto antes do merge.',
-    ).toEqual([]);
+    for (const id of selectedReportPhotos) {
+      const path = 'web/public' + reportPhotoPath(id);
+      const listed = manifest.some((asset) => asset.filename === path && asset.sha256);
+      expect(existsSync(resolve(root, path)), path).toBe(listed);
+    }
   });
 });

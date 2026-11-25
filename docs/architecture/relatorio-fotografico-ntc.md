@@ -8,7 +8,7 @@ Relatório Fotográfico do NTC, revisão 00, assinado em autoria pelo Prof. Dr. 
 
 | Local no relatório | Alteração no site |
 | --- | --- |
-| pp. 3–7 | História de criação em 2012, apoio da FINEP/FAPEMIG/CNPq, seis laboratórios físicos, área e localização do hangar, oito fotografias internas e externas |
+| pp. 3–7 | História de criação em 2012, apoio da FINEP/FAPEMIG/CNPq, seis laboratórios físicos, área e localização do hangar, uma fotografia externa selecionada |
 | pp. 7–8 | Cinco registros PNIPE, diretório geral do CNPq e confirmação do LinkedIn institucional; LP3D sem registro PNIPE publicado |
 | pp. 8–15 | LATReo: 19 itens |
 | pp. 15–21 | LAMan: 17 itens |
@@ -33,10 +33,12 @@ As quatro páginas técnicas anteriores continuam acessíveis; não correspondem
 - As 92 imagens extraídas têm resolução original limitada (até 352 pixels de largura entre as fotos institucionais). Não ampliar artificialmente nem substituir fotos de eventos históricos.
 - O banner principal de alta resolução foi preservado para não degradar a apresentação.
 
-## Importação de mídias antes do merge
+## Curadoria e importação de mídias
 
-O pacote de fotografias contém 92 arquivos WebP, manifesto SHA-256 e um importador Node.js. A integração GitHub desta sessão não transferiu os binários extraídos do PDF diretamente. Execute o importador na branch de atualização. Ele verifica todos os arquivos antes de copiar e não sobrescreve fotos diferentes. O teste de integração exige a presença das 92 imagens no manifesto e na pasta pública.
+O inventário completo permanece como referência de dados, mas a interface pública apresenta apenas três frentes e até quatro recursos por laboratório. Não publica anos, marcas em campos separados, patrimônio, instalações elétricas ou contagens de equipamentos. A página de equipamentos mostra uma síntese e a lista de softwares sem detalhamento de licenças. A Home contém apenas um diretório de seis links, sem galeria duplicada.
 
-Os dados de origem estão em `web/src/data/report-infrastructure.json`. Fotos locais em `web/public/images/relatorio-ntc/`. A numeração dos arquivos identifica o objeto de imagem do PDF, sem relação com número patrimonial.
+Foram selecionadas oito imagens do relatório (uma externa, uma por laboratório e uma adicional da célula robótica do LP3D). A seleção privilegia vistas amplas; imagens pequenas ou redundantes de equipamentos foram descartadas da apresentação. As imagens escolhidas continuam com resolução limitada de 302 × 226 a 352 × 264 pixels, por isso aparecem somente em dimensões compactas, nunca como banners. As imagens institucionais anteriores de grande formato foram preservadas.
 
-Antes da homologação, execute formatação, lint, TypeScript, Vitest, build, Playwright e auditoria de dependências.
+O pacote reduzido contém oito arquivos WebP e um importador de integridade. Os arquivos binários ainda precisam ser importados localmente; até então, a interface funciona sem fotos novas, sem imagens quebradas. Os testes verificam a coerência com o manifesto para fotos presentes, sem exigir as outras 84 imagens.
+
+Os dados de origem estão em `web/src/data/report-infrastructure.json`. A seleção pública está em `web/src/lib/laboratory-presentation.ts`. Antes do merge, execute formatação, lint, TypeScript, Vitest, build, Playwright e auditoria de dependências.

@@ -97,7 +97,7 @@ export default function LaboratoryContent({ slug }: { slug: LaboratorySlug }) {
           <p>Fotografias dos laboratórios, equipamentos e atividades de pesquisa.</p>
         </div>
         <div className={styles.photoGrid}>
-          {laboratory.photos.map((photo) => (
+          {laboratory.photos.slice(0, 1).map((photo) => (
             <figure className={styles.photoFrame} key={photo.src}>
               <div className={styles.photo}>
                 <Image
