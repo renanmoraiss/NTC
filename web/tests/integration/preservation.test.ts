@@ -24,8 +24,8 @@ describe('consistência institucional da versão autônoma', () => {
     }
   });
   it('mantém os caminhos principais dentro da própria aplicação', () => {
-    expect(navigationDestinations).toHaveLength(18);
-    expect(new Set(navigationDestinations.map((item) => item.href)).size).toBe(18);
+    expect(navigationDestinations).toHaveLength(24);
+    expect(new Set(navigationDestinations.map((item) => item.href)).size).toBe(24);
     for (const destination of navigationDestinations) {
       expect(destination.href).toMatch(/^\/(?!\/)/);
       expect(destination.href).not.toMatch(/^\/\//);
