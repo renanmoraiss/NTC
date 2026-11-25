@@ -39,9 +39,9 @@ function CurrentMemberCard({ member }: { member: CurrentTeamMember }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`LinkedIn de ${member.name} — abre em nova aba`}
+            title="LinkedIn"
           >
-            <TeamBrandIcon name="linkedin" />
-            <span>LinkedIn</span>
+            <TeamBrandIcon name="linkedin" size={26} />
           </a>
         )}
         {member.lattes && (
@@ -51,9 +51,9 @@ function CurrentMemberCard({ member }: { member: CurrentTeamMember }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Currículo Lattes de ${member.name} — abre em nova aba`}
+            title="Currículo Lattes"
           >
-            <TeamBrandIcon name="lattes" />
-            <span>Lattes</span>
+            <TeamBrandIcon name="lattes" size={26} />
           </a>
         )}
       </div>

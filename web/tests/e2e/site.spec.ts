@@ -1595,6 +1595,8 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   for (const link of await brandLinks.all()) {
     await expect(link).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(link).toHaveCSS('border-top-width', '0px');
+    await expect(link).toHaveText('');
+    await expect(link.locator('svg')).toHaveAttribute('width', '26');
   }
   await expect(former.locator('a[href^="/dt_team/"]')).toHaveCount(12);
   await expect(former.locator('a[href^="/dt_team/"], article')).toHaveCount(25);
