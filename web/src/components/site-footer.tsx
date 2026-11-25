@@ -48,9 +48,7 @@ export default function SiteFooter() {
         </nav>
       </div>
       <div className={`container ${styles.bottom}`}>
-        <span>NTC / UNIFEI</span>
-        <span>Universidade Federal de Itajubá</span>
-        <span>Itajubá · Minas Gerais</span>
+        <p>NTC / UNIFEI — Itajubá, Minas Gerais</p>
       </div>
     </footer>
   );
