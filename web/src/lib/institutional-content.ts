@@ -23,8 +23,7 @@ export const homeContent = {
     'Contamos com seis laboratórios dedicados à pesquisa, fabricação e caracterização de materiais compósitos.',
   market:
     'Nossas atividades integram formação técnica, equipes multidisciplinares, transferência de tecnologia e cooperação internacional.',
-  installations:
-    'Nossa estrutura está localizada no Hangar LTA, no campus Itajubá da UNIFEI.',
+  installations: 'Nossa estrutura está localizada no Hangar LTA, no campus Itajubá da UNIFEI.',
   activities: [
     {
       title: 'Recursos Humanos',

@@ -6,17 +6,17 @@ Relatório Fotográfico do NTC, revisão 00, assinado em autoria pelo Prof. Dr. 
 
 ## Conciliação
 
-| Local no relatório | Alteração no site |
-| --- | --- |
-| pp. 3–7 | História de criação em 2012, apoio da FINEP/FAPEMIG/CNPq, seis laboratórios físicos, área e localização do hangar, uma fotografia externa selecionada |
-| pp. 7–8 | Cinco registros PNIPE, diretório geral do CNPq e confirmação do LinkedIn institucional; LP3D sem registro PNIPE publicado |
-| pp. 8–15 | LATReo: 19 itens |
-| pp. 15–21 | LAMan: 17 itens |
-| pp. 21–25 | LP3D: 9 itens |
-| pp. 25–28 | LEMF: 8 itens |
-| pp. 28–31 | LPCI: 6 itens |
-| pp. 31–34 | LPCII: 8 itens |
-| pp. 35–36 | Quatro itens de uso comum e nove softwares |
+| Local no relatório | Alteração no site                                                                                                                                     |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| pp. 3–7            | História de criação em 2012, apoio da FINEP/FAPEMIG/CNPq, seis laboratórios físicos, área e localização do hangar, uma fotografia externa selecionada |
+| pp. 7–8            | Cinco registros PNIPE, diretório geral do CNPq e confirmação do LinkedIn institucional; LP3D sem registro PNIPE publicado                             |
+| pp. 8–15           | LATReo: 19 itens                                                                                                                                      |
+| pp. 15–21          | LAMan: 17 itens                                                                                                                                       |
+| pp. 21–25          | LP3D: 9 itens                                                                                                                                         |
+| pp. 25–28          | LEMF: 8 itens                                                                                                                                         |
+| pp. 28–31          | LPCI: 6 itens                                                                                                                                         |
+| pp. 31–34          | LPCII: 8 itens                                                                                                                                        |
+| pp. 35–36          | Quatro itens de uso comum e nove softwares                                                                                                            |
 
 As quatro páginas técnicas anteriores continuam acessíveis; não correspondem, isoladamente, aos seis espaços físicos. As seis páginas novas são indexadas na busca local e aparecem na navegação e na página de equipamentos. O catálogo anterior é preservado no acervo de dados para evitar reescrita de registros históricos; a página de equipamentos passa a renderizar o inventário recente.
 

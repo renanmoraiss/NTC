@@ -618,10 +618,7 @@ test('arquivo de autor não atribui indevidamente todas as notícias a uma conta
 });
 
 test('páginas institucionais não exibem referências a documentos internos', async ({ request }) => {
-  for (const path of [
-    '/como-solicitar-servicos/',
-    '/gestao-da-qualidade/',
-  ]) {
+  for (const path of ['/como-solicitar-servicos/', '/gestao-da-qualidade/']) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
     const $ = load(await response.text());
@@ -1891,7 +1888,9 @@ test('laboratórios físicos têm apresentação concisa e responsiva', async ({
   ]) {
     await expect(services.locator(`a[href="${path}"]`)).toHaveCount(1);
   }
-  await expect(page.locator('#titulo-qualidade')).toHaveText('Infraestrutura e gestão da qualidade');
+  await expect(page.locator('#titulo-qualidade')).toHaveText(
+    'Infraestrutura e gestão da qualidade',
+  );
   await expect(page.getByRole('main')).not.toContainText('informações documentadas em 2026');
   for (const lab of physicalLaboratories) {
     await page.goto(laboratoryHref(lab));
@@ -1909,7 +1908,9 @@ test('laboratórios físicos têm apresentação concisa e responsiva', async ({
         viewport: document.documentElement.clientWidth,
         content: document.documentElement.scrollWidth,
       }));
-      expect(sizes.content, lab.slug + ' em ' + width + 'px').toBeLessThanOrEqual(sizes.viewport + 1);
+      expect(sizes.content, lab.slug + ' em ' + width + 'px').toBeLessThanOrEqual(
+        sizes.viewport + 1,
+      );
     }
   }
 });

@@ -3,7 +3,14 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type KeyboardEvent,
+} from 'react';
 import { navigationGroups, navigationLinks, type NavigationDestination } from '@/lib/navigation';
 import { institution } from '@/lib/institutional-content';
 import ContactIcon from './contact-icon';
@@ -70,8 +77,9 @@ export default function SiteHeader() {
       if (!(target instanceof Node)) return;
 
       // Considera apenas o botão e o painel do grupo aberto, não o cabeçalho inteiro.
-      const expandedTrigger =
-        navigationRef.current?.querySelector<HTMLButtonElement>('button[aria-expanded="true"]');
+      const expandedTrigger = navigationRef.current?.querySelector<HTMLButtonElement>(
+        'button[aria-expanded="true"]',
+      );
       if (expandedTrigger && !expandedTrigger.closest('li')?.contains(target)) {
         setOpenGroup(null);
       }

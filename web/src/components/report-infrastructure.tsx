@@ -39,7 +39,9 @@ export function HangarInfrastructure() {
             Os seis laboratórios do NTC estão no Hangar LTA, no campus Itajubá da UNIFEI, em uma
             estrutura de aproximadamente 600 m².
           </p>
-          <Link className="text-link" href="/equipamentos/">Conheça a infraestrutura</Link>
+          <Link className="text-link" href="/equipamentos/">
+            Conheça a infraestrutura
+          </Link>
         </div>
         <SelectedPhoto photo={{ id: 78, caption: 'Vista externa do Hangar LTA' }} />
       </div>
@@ -68,7 +70,9 @@ export function EquipmentInventory() {
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
-                <Link className="text-link" href={laboratoryHref(lab)}>Conheça o laboratório</Link>
+                <Link className="text-link" href={laboratoryHref(lab)}>
+                  Conheça o laboratório
+                </Link>
               </article>
             );
           })}
@@ -162,7 +166,9 @@ export function PhysicalLaboratory({ lab }: { lab: ReportLaboratory }) {
               ))}
             </div>
           </div>
-          <Link className="text-link" href="/#laboratorios">Todos os laboratórios</Link>
+          <Link className="text-link" href="/#laboratorios">
+            Todos os laboratórios
+          </Link>
         </section>
       </div>
     </div>

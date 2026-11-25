@@ -63,9 +63,9 @@ describe('infraestrutura documentada no relatório fotográfico do NTC', () => {
       expect(presentation.focus).toHaveLength(3);
       expect(presentation.highlights.length).toBeLessThanOrEqual(4);
       expect(presentation.photos.length).toBeLessThanOrEqual(2);
-      expect(
-        presentation.photos.every((id) => lab.photos.some((photo) => photo.id === id)),
-      ).toBe(true);
+      expect(presentation.photos.every((id) => lab.photos.some((photo) => photo.id === id))).toBe(
+        true,
+      );
     }
     const manifest = JSON.parse(
       readFileSync(resolve(root, 'web/tests/fixtures/asset-manifest.json'), 'utf8'),

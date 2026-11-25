@@ -211,12 +211,8 @@ function EditorialPost({ page }: { page: LocalContentPage }) {
   if (!content) throw new Error(`Estrutura editorial não reconhecida: ${page.slug}`);
 
   const category = page.categorySlugs.includes('eventos') ? 'Eventos' : 'Notícias e atividades';
-  const backPath = page.categorySlugs.includes('eventos')
-    ? '/eventos/'
-    : '/ultimas-noticias/';
-  const backLabel = page.categorySlugs.includes('eventos')
-    ? 'Eventos'
-    : 'Últimas Notícias';
+  const backPath = page.categorySlugs.includes('eventos') ? '/eventos/' : '/ultimas-noticias/';
+  const backLabel = page.categorySlugs.includes('eventos') ? 'Eventos' : 'Últimas Notícias';
   const image = content.image;
   const imageSrc = image?.attrs.src;
 

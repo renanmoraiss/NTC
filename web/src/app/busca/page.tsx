@@ -51,7 +51,9 @@ export default async function SearchPage({ searchParams }: Props) {
               <option value="post">Notícias e publicações</option>
             </select>
           </div>
-          <button className="button" type="submit">Pesquisar</button>
+          <button className="button" type="submit">
+            Pesquisar
+          </button>
         </form>
         {query ? (
           <section className={styles.results} aria-labelledby="search-results-title">

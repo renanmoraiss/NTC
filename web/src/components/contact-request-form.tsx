@@ -238,7 +238,9 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
             nem armazena a solicitação. Caso nenhum aplicativo abra, copie a mensagem preparada. O
             destinatário será <a href={'mailto:' + institution.email}>{institution.email}</a>.
           </p>
-          <button className="button" type="submit">Preparar e-mail</button>
+          <button className="button" type="submit">
+            Preparar e-mail
+          </button>
         </div>
       </DraftForm>
       {draft && (
@@ -266,7 +268,9 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
             onFocus={(event) => event.currentTarget.select()}
           />
           <div className={styles.actions}>
-            <a className="button" href={draft.href}>Abrir aplicativo de e-mail</a>
+            <a className="button" href={draft.href}>
+              Abrir aplicativo de e-mail
+            </a>
             <button className={styles.copyButton} type="button" onClick={copyPrepared}>
               Copiar mensagem
             </button>

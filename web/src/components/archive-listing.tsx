@@ -58,7 +58,9 @@ export default function ArchiveListing({
                   <Link href={post.localPath}>{post.title}</Link>
                 </h3>
                 <p className={styles.newsCardExcerpt}>{postExcerpt(post)}</p>
-                <Link className={styles.newsCardAction} href={post.localPath}>Ler publicação</Link>
+                <Link className={styles.newsCardAction} href={post.localPath}>
+                  Ler publicação
+                </Link>
               </div>
             </article>
           );

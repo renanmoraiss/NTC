@@ -54,9 +54,7 @@
           "caption": "Vista frontal do LATReo"
         }
       ],
-      "techniques": [
-        "analise-termica"
-      ],
+      "techniques": ["analise-termica"],
       "equipment": [
         {
           "item": 1,
@@ -222,9 +220,7 @@
           "caption": "Vista frontal do LAMan"
         }
       ],
-      "techniques": [
-        "ensaios-nao-destrutivos"
-      ],
+      "techniques": ["ensaios-nao-destrutivos"],
       "equipment": [
         {
           "item": 1,
@@ -381,9 +377,7 @@
           "caption": "Célula robótica do LP3D"
         }
       ],
-      "techniques": [
-        "processamento-e-fabricacao"
-      ],
+      "techniques": ["processamento-e-fabricacao"],
       "equipment": [
         {
           "item": 1,
@@ -479,10 +473,7 @@
           "caption": "Sala da máquina Instron"
         }
       ],
-      "techniques": [
-        "ensaios-mecanicos",
-        "ensaios-nao-destrutivos"
-      ],
+      "techniques": ["ensaios-mecanicos", "ensaios-nao-destrutivos"],
       "equipment": [
         {
           "item": 1,
@@ -571,9 +562,7 @@
           "caption": "Vista dos fundos do LPCI"
         }
       ],
-      "techniques": [
-        "processamento-e-fabricacao"
-      ],
+      "techniques": ["processamento-e-fabricacao"],
       "equipment": [
         {
           "item": 1,
@@ -643,9 +632,7 @@
           "caption": "Sala de laminação, armazenamento de material e cura"
         }
       ],
-      "techniques": [
-        "processamento-e-fabricacao"
-      ],
+      "techniques": ["processamento-e-fabricacao"],
       "equipment": [
         {
           "item": 1,

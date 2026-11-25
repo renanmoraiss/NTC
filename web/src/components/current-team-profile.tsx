@@ -14,7 +14,9 @@ export default function CurrentTeamProfile({ member }: { member: CurrentTeamMemb
     <>
       <header className={styles.back}>
         <div className="container">
-          <Link href="/quem-somos/#equipe-atual" className="text-link">← Equipe Atual</Link>
+          <Link href="/quem-somos/#equipe-atual" className="text-link">
+            ← Equipe Atual
+          </Link>
         </div>
       </header>
       <div className="container content-section">

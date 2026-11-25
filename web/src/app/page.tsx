@@ -29,7 +29,9 @@ export default function HomePage() {
             </h1>
             <p>{institution.purpose}</p>
             <div className={styles.actions}>
-              <Link href="/quem-somos/" className="button">Conheça o NTC</Link>
+              <Link href="/quem-somos/" className="button">
+                Conheça o NTC
+              </Link>
               <a href="#laboratorios" className="button button-secondary">
                 Nossos laboratórios <span aria-hidden="true">↓</span>
               </a>
@@ -53,7 +55,9 @@ export default function HomePage() {
           <span className="eyebrow">Infraestrutura</span>
           <h2 id="titulo-infraestrutura">Infraestrutura Física</h2>
           <p>{homeContent.infrastructure}</p>
-          <Link className="text-link" href="/equipamentos/">Conheça os equipamentos</Link>
+          <Link className="text-link" href="/equipamentos/">
+            Conheça os equipamentos
+          </Link>
           <figure data-reveal="" className={styles.detailImage}>
             <Image
               src="/images/ntc-equipment-9566.jpg"
@@ -75,7 +79,9 @@ export default function HomePage() {
           <div className={styles.about}>
             <h3>Sobre o NTC</h3>
             <p>{homeContent.about}</p>
-            <Link className="text-link" href="/quem-somos/">Leia mais</Link>
+            <Link className="text-link" href="/quem-somos/">
+              Leia mais
+            </Link>
           </div>
         </div>
       </section>
@@ -88,7 +94,9 @@ export default function HomePage() {
               Atendemos empresas, instituições e pesquisadores com soluções em caracterização de
               materiais, pesquisa aplicada e capacitação técnica.
             </p>
-            <Link className="button" href="/como-solicitar-servicos/">Solicitar serviços</Link>
+            <Link className="button" href="/como-solicitar-servicos/">
+              Solicitar serviços
+            </Link>
             <Link className="text-link" href="/gestao-da-qualidade/">
               Gestão da qualidade e imparcialidade
             </Link>
@@ -145,8 +153,12 @@ export default function HomePage() {
           </p>
         </div>
         <nav aria-label="Qualidade e serviços laboratoriais">
-          <Link className="text-link" href="/gestao-da-qualidade/">Qualidade e imparcialidade</Link>
-          <Link className="text-link" href="/como-solicitar-servicos/">Como contratar ensaios</Link>
+          <Link className="text-link" href="/gestao-da-qualidade/">
+            Qualidade e imparcialidade
+          </Link>
+          <Link className="text-link" href="/como-solicitar-servicos/">
+            Como contratar ensaios
+          </Link>
         </nav>
       </section>
       <section className={`container ${styles.installations}`} aria-labelledby="titulo-instalacoes">
@@ -168,7 +180,9 @@ export default function HomePage() {
               <span className="eyebrow">Notícias e atividades</span>
               <h2 id="titulo-noticias">Notícias</h2>
             </div>
-            <Link className="text-link" href="/ultimas-noticias/">Todas as notícias</Link>
+            <Link className="text-link" href="/ultimas-noticias/">
+              Todas as notícias
+            </Link>
           </div>
           <div className={styles.newsSpread}>
             {feature && cover?.src && (
