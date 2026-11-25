@@ -1,6 +1,27 @@
 import Image from 'next/image';
 import { laboratoryPages, type LaboratorySlug } from '@/lib/laboratory-pages';
 import styles from './laboratory-content.module.css';
+import { availableReportPhoto } from '@/lib/report-media';
+
+const updatedPhotos: Record<LaboratorySlug, readonly { id: number; alt: string }[]> = {
+  'analise-termica': [{ id: 104, alt: 'Calorímetro DSC TA Instruments Q20 no LATReo' }],
+  'processamento-e-fabricacao': [
+    { id: 187, alt: 'Máquina de enrolamento filamentar Korthfiber F2000 no LPCI' },
+    { id: 188, alt: 'Prensa hidráulica Solab SL-12 no LPCI' },
+    { id: 198, alt: 'Estufa de cura de compósitos Cienlab no LPCII' },
+  ],
+  'ensaios-mecanicos': [
+    { id: 173, alt: 'Máquina universal Instron 8801 no LEMF' },
+    { id: 170, alt: 'Vista geral do laboratório LEMF' },
+    { id: 176, alt: 'Bancada de ensaios de vibração do LEMF' },
+    { id: 172, alt: 'Sala de máquina Instron no LEMF' },
+  ],
+  'ensaios-nao-destrutivos': [
+    { id: 174, alt: 'Ultrassom industrial Olympus MX2' },
+    { id: 178, alt: 'Equipamento de termografia FLIR E30' },
+    { id: 181, alt: 'Equipamento de emissão acústica de quatro canais' },
+  ],
+};
 
 export default function LaboratoryContent({ slug }: { slug: LaboratorySlug }) {
   const laboratory = laboratoryPages[slug];
@@ -16,6 +37,11 @@ export default function LaboratoryContent({ slug }: { slug: LaboratorySlug }) {
           <h2 id={introId}>{laboratory.heading}</h2>
           <p className={styles.lead}>{laboratory.introduction}</p>
           <p className={styles.context}>{laboratory.context}</p>
+          <p className={styles.context}>
+            As técnicas apresentadas descrevem possibilidades de caracterização e fabricação.
+            Consulte o inventário dos seis laboratórios para confirmar os recursos documentados
+            e verifique a disponibilidade de cada método com o NTC.
+          </p>
         </div>
         <aside className={styles.focusPanel} aria-label="Áreas de atuação">
           <span className={styles.focusLabel}>Principais frentes</span>
@@ -89,19 +115,23 @@ export default function LaboratoryContent({ slug }: { slug: LaboratorySlug }) {
           <p>Fotografias dos laboratórios, equipamentos e atividades de pesquisa.</p>
         </div>
         <div className={styles.photoGrid}>
-          {laboratory.photos.map((photo) => (
-            <figure className={styles.photoFrame} key={photo.src}>
-              <div className={styles.photo}>
-                <Image
-                  src={photo.src}
-                  alt={photo.alt}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw"
-                  className={styles.photoImage}
-                />
-              </div>
-            </figure>
-          ))}
+          {laboratory.photos.map((photo, index) => {
+            const updated = updatedPhotos[slug][index];
+            const src = updated && availableReportPhoto(updated.id);
+            return (
+              <figure className={styles.photoFrame} key={photo.src}>
+                <div className={styles.photo}>
+                  <Image
+                    src={src || photo.src}
+                    alt={src && updated ? updated.alt : photo.alt}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw"
+                    className={styles.photoImage}
+                  />
+                </div>
+              </figure>
+            );
+          })}
         </div>
       </section>
     </div>

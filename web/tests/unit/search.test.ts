@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { normalizeSearchText, searchIndexSize, searchLocalContent } from '@/lib/search';
 
 describe('busca local do conteúdo capturado', () => {
-  it('indexa 32 conteúdos publicados e quatro páginas complementares sem duplicar rotas', () => {
-    expect(searchIndexSize()).toBe(36);
+  it('indexa os conteúdos publicados e as dez páginas complementares sem duplicar rotas', () => {
+    expect(searchIndexSize()).toBe(42);
     const allMatches = searchLocalContent('ntc');
     expect(new Set(allMatches.map((record) => record.href)).size).toBe(allMatches.length);
   });

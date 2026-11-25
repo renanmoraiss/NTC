@@ -50,12 +50,12 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
   equipamentos: {
     kicker: 'Infraestrutura · informações de 2026',
     intro:
-      'O NTC dispõe de infraestrutura de pesquisa, caracterização, fabricação e ensaios. O projeto de estruturação e consolidação do laboratório tem contribuído para ampliar seus recursos tecnológicos.',
+      'O NTC dispõe de seis laboratórios físicos para caracterização térmica, manutenção, prototipagem 3D, ensaios mecânicos e processamento de compósitos, além de recursos de uso comum.',
     sections: [
       {
         title: 'Ampliação recente',
         items: [
-          'Centro de usinagem CNC de quatro eixos adquirido e colocado em operação em 2026, segundo relatório de acompanhamento.',
+          'Centro de usinagem CNC de quatro eixos OKAMURA OKM650, com aquisição registrada em 2025 e operação documentada em 2026.',
           'Scanner 3D incluído nas aquisições do projeto, destinado ao escaneamento e à modelagem de peças.',
           'Máquina de medição por coordenadas CNC Mitutoyo recebida e submetida à manutenção e calibração; serviços metrológicos ainda dependiam de capacitação operacional na data do relatório.',
         ],

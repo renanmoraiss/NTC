@@ -1,3 +1,5 @@
+import { laboratoryTitle, physicalLaboratories } from './report-infrastructure';
+
 /** Cadastro institucional e textos publicados pela aplicação autônoma. */
 export const institution = {
   name: 'Núcleo de Tecnologia em Compósitos',
@@ -10,6 +12,8 @@ export const institution = {
   address: [
     'Av. Benedito Pereira Santos, 1303',
     'Bairro Pinheirinho',
+    'Hangar LTA, terreno J5',
+    'Caixa Postal 50',
     'CEP: 37500-903',
     'Itajubá - MG',
   ],
@@ -18,11 +22,11 @@ export const institution = {
 export const homeContent = {
   about: 'Conheça nossa equipe, infraestrutura e áreas de atuação.',
   infrastructure:
-    'Contamos com infraestrutura para análises térmicas, ensaios mecânicos, fabricação de componentes compósitos e ensaios não destrutivos.',
+    'Contamos com seis laboratórios no Hangar LTA da UNIFEI, em um prédio de aproximadamente 600 m², dedicados à caracterização, fabricação, manutenção, prototipagem e ensaios.',
   market:
     'Nossas atividades integram formação técnica, equipes multidisciplinares, transferência de tecnologia e cooperação internacional.',
   installations:
-    'O HANGAR-UNIFEI é um novo espaço que abriga os laboratórios de aeronaves e veículos aéreos não tripulados, aerodinâmica, simuladores e de materiais compósitos.',
+    'O Hangar do Laboratório de Tecnologias Aeronáuticas (LTA), no terreno J5 do campus Itajubá, abriga os seis laboratórios do NTC e uma área central para equipamentos de grande porte e bancadas de ensaio.',
   activities: [
     {
       title: 'Recursos Humanos',
@@ -38,12 +42,12 @@ export const homeContent = {
       text: 'Parcerias internacionais e intercâmbio de alunos na França e EUA.',
     },
   ],
-  laboratories: [
-    { title: 'Análise Térmica', path: 'analise-termica/' },
-    { title: 'Processamento e Fabricação', path: 'processamento-e-fabricacao/' },
-    { title: 'Ensaios Mecânicos', path: 'ensaios-mecanicos/' },
-    { title: 'Ensaios Não Destrutivos', path: 'ensaios-nao-destrutivos/' },
-  ],
+  laboratories: physicalLaboratories.map((lab) => ({
+    title: laboratoryTitle(lab),
+    path: `laboratorios/${lab.slug}/`,
+    photo: lab.photos[0]?.id,
+    alt: lab.photos[0]?.caption,
+  })),
   news: [
     {
       title: 'Menção Honrosa – 8° Congresso Brasileiro de CARBONO 2019',

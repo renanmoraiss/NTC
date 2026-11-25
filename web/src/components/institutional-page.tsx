@@ -11,6 +11,7 @@ import LaboratoryContent from './laboratory-content';
 import { isLaboratorySlug } from '@/lib/laboratory-pages';
 import { PartnerDirectory } from './records-directory';
 import AboutPage from './about-page';
+import { EquipmentInventory } from './report-infrastructure';
 import YearlyArchiveListing from './yearly-archive-listing';
 import { extractPostArticle } from '@/lib/post-article';
 import { getPublicationRecords } from '@/lib/publications';
@@ -368,6 +369,8 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
               bolsistas e estudantes envolvidos nas atividades laboratoriais.
             </p>
           </section>
+        ) : page.slug === 'equipamentos' ? (
+          <EquipmentInventory />
         ) : isMaterialCharacterization ? (
           <MaterialCharacterizationContent />
         ) : isResearchDevelopment ? (

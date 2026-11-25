@@ -4,13 +4,14 @@ import { extractPostArticle } from '@/lib/post-article';
 import Link from 'next/link';
 import { homeContent, institution } from '@/lib/institutional-content';
 import styles from './page.module.css';
-import { technicalVisuals } from '@/lib/technical-visuals';
+import { availableReportPhoto } from '@/lib/report-media';
 
 export default function HomePage() {
   const feature = newsArchivePosts().find(
     (post) => post.slug === 'o-coordenador-do-ntc-apresenta-trabalho-em-congresso-nos-eua',
   );
   const cover = feature && extractPostArticle(feature)?.image?.attrs;
+  const hangar = availableReportPhoto(81);
   return (
     <>
       <section className={styles.hero} aria-labelledby="titulo-home">
@@ -67,10 +68,14 @@ export default function HomePage() {
           </Link>
           <figure data-reveal="" className={styles.detailImage}>
             <Image
-              src="/images/ntc-equipment-9566.jpg"
-              alt="Amostra curva posicionada entre os apoios de um equipamento de ensaio mecânico."
-              width={3264}
-              height={2448}
+              src={hangar ?? '/images/ntc-equipment-9566.jpg'}
+              alt={
+                hangar
+                  ? 'Vista interna frontal do Hangar LTA da UNIFEI'
+                  : 'Amostra curva posicionada entre os apoios de um equipamento de ensaio mecânico.'
+              }
+              width={hangar ? 201 : 3264}
+              height={hangar ? 151 : 2448}
               sizes="(max-width: 800px) 100vw, 45vw"
             />
           </figure>
@@ -100,8 +105,7 @@ export default function HomePage() {
         </div>
         <div className={styles.labGalleryGrid}>
           {homeContent.laboratories.map((lab) => {
-            const slug = lab.path.replaceAll('/', '');
-            const visual = technicalVisuals[slug];
+            const photo = lab.photo === undefined ? undefined : availableReportPhoto(lab.photo);
             return (
               <Link
                 data-reveal=""
@@ -109,12 +113,13 @@ export default function HomePage() {
                 href={`/${lab.path}`}
                 key={lab.path}
               >
-                {visual && (
+                {photo && (
                   <Image
-                    src={visual.src}
-                    alt={visual.alt}
-                    width={720}
-                    height={500}
+                    src={photo}
+                    alt={lab.alt ?? lab.title}
+                    width={302}
+                    height={226}
+                    unoptimized
                     sizes="(max-width:800px) 95vw, 45vw"
                   />
                 )}
@@ -172,7 +177,7 @@ export default function HomePage() {
       <section className={`container ${styles.installations}`} aria-labelledby="titulo-instalacoes">
         <div>
           <span className="eyebrow">UNIFEI</span>
-          <h2 id="titulo-instalacoes">Novas Instalações</h2>
+          <h2 id="titulo-instalacoes">Instalações do NTC</h2>
           <p>{homeContent.installations}</p>
         </div>
         <div className={styles.researchLinks}>

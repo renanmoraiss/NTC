@@ -5,6 +5,8 @@ import ContactIcon from './contact-icon';
 import TeamPortrait from './team-portrait';
 import { technicalVisuals } from '@/lib/technical-visuals';
 import styles from './about-page.module.css';
+import { availableReportPhoto } from '@/lib/report-media';
+import { HangarInfrastructure } from './report-infrastructure';
 
 const principles = [
   {
@@ -35,6 +37,7 @@ const coordinatorExperience = [
 
 export default function AboutPage() {
   const visual = technicalVisuals['quem-somos'];
+  const hangar = availableReportPhoto(76);
   if (!visual) throw new Error('Imagem institucional de Quem Somos não cadastrada.');
   const coordinator = currentTeam.find(
     (member) => member.name === 'Antonio Carlos Ancelotti Junior',
@@ -62,8 +65,8 @@ export default function AboutPage() {
           </div>
           <figure className={styles.heroFigure}>
             <Image
-              src={visual.src}
-              alt={visual.alt}
+              src={hangar ?? visual.src}
+              alt={hangar ? 'Vista frontal do Hangar LTA da UNIFEI' : visual.alt}
               fill
               sizes="(max-width: 800px) 100vw, 45vw"
               priority
@@ -82,11 +85,16 @@ export default function AboutPage() {
           <span className="eyebrow">O NTC</span>
           <h2 id="identidade-title">Ciência, tecnologia e desenvolvimento</h2>
           <p>
-            Fundado em 2012 com financiamento da FINEP, o NTC foi idealizado e coordenado pelo Prof.
-            Dr. Antonio Carlos Ancelotti Junior. Desenvolvemos pesquisas em materiais compósitos de
-            alto desempenho e contamos com infraestrutura para caracterização de materiais, ensaios
-            mecânicos e termomecânicos, análises térmicas, usinagem e fabricação de protótipos em
-            pequena escala.
+            Criado em 2012 com recursos da FINEP para um projeto de próteses de membros inferiores,
+            o NTC também recebeu apoio da FAPEMIG e do CNPq em outros projetos. Vinculado à UNIFEI,
+            atua em ensino, pesquisa e extensão em materiais e estruturas compósitas de alto
+            desempenho. Seus seis laboratórios são coordenados pelo Prof. Dr. Antonio Carlos
+            Ancelotti Junior, do Instituto de Engenharia Mecânica.
+          </p>
+          <p>
+            Atendemos prioritariamente às graduações em Engenharia Aeronáutica e de Materiais e à
+            pós-graduação em Engenharia Mecânica, além de atividades de pesquisa, desenvolvimento,
+            inovação, ensaios, treinamento e consultoria para empresas.
           </p>
         </div>
         <div data-reveal="" className={styles.principles}>
@@ -101,6 +109,10 @@ export default function AboutPage() {
           ))}
         </div>
       </section>
+
+      <div className="container">
+        <HangarInfrastructure />
+      </div>
 
       <section
         className={`container ${styles.coordination}`}
