@@ -72,7 +72,7 @@ export default function SiteHeader() {
     const navigationElement = navigationRef.current;
     navigationElement?.setAttribute('data-hydrated', 'true');
 
-    function handlePointerDown(event: PointerEvent) {
+    function handleOutsideClick(event: MouseEvent) {
       const target = event.target;
       if (!(target instanceof Node)) return;
 
@@ -102,11 +102,11 @@ export default function SiteHeader() {
       closeNavigation();
     }
 
-    document.addEventListener('pointerdown', handlePointerDown, true);
+    document.addEventListener('click', handleOutsideClick, true);
     breakpoint.addEventListener('change', resetAtBreakpoint);
     return () => {
       navigationElement?.removeAttribute('data-hydrated');
-      document.removeEventListener('pointerdown', handlePointerDown, true);
+      document.removeEventListener('click', handleOutsideClick, true);
       breakpoint.removeEventListener('change', resetAtBreakpoint);
     };
   }, [closeNavigation]);

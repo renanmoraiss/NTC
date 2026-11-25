@@ -730,6 +730,7 @@ test('submenus exclusivos, clique externo, Escape e foco', async ({ page }) => {
 test('menu mobile nativo, submenus, Escape e retorno à Home', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  await waitForInteractiveNavigation(page);
 
   const details = page.locator('#mobile-navigation-details');
   const toggle = details.locator(':scope > summary');

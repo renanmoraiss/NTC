@@ -1,4 +1,4 @@
-import data from '../data/report-infrastructure.json';
+import data from '../data/report-infrastructure.json' with { type: 'json' };
 
 export type ReportPhoto = Readonly<{ id: number; caption: string }>;
 
