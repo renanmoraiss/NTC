@@ -57,9 +57,7 @@ export default function AboutPage() {
               <a href="#equipe-atual" className="button">
                 Conheça a equipe <span aria-hidden="true">↓</span>
               </a>
-              <a href="#identidade" className={styles.subtleLink}>
-                Sobre o núcleo
-              </a>
+              <a href="#identidade" className={styles.subtleLink}>Sobre o núcleo</a>
             </div>
           </div>
           <figure className={styles.heroFigure}>

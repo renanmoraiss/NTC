@@ -29,9 +29,7 @@ export default function HomePage() {
             </h1>
             <p>{institution.purpose}</p>
             <div className={styles.actions}>
-              <Link href="/quem-somos/" className="button">
-                Conheça o NTC
-              </Link>
+              <Link href="/quem-somos/" className="button">Conheça o NTC</Link>
               <a href="#laboratorios" className="button button-secondary">
                 Nossos laboratórios <span aria-hidden="true">↓</span>
               </a>
@@ -41,15 +39,9 @@ export default function HomePage() {
       </section>
       <div className={styles.quickLinks}>
         <div className={`container ${styles.quickGrid}`}>
-          <Link href="/caracterizacao-de-materiais/">
-            Caracterização de Materiais
-          </Link>
-          <Link href="/equipamentos/">
-            Equipamentos
-          </Link>
-          <Link href="/contato/">
-            Contato
-          </Link>
+          <Link href="/caracterizacao-de-materiais/">Caracterização de Materiais</Link>
+          <Link href="/equipamentos/">Equipamentos</Link>
+          <Link href="/contato/">Contato</Link>
         </div>
       </div>
       <section
@@ -61,9 +53,7 @@ export default function HomePage() {
           <span className="eyebrow">Infraestrutura</span>
           <h2 id="titulo-infraestrutura">Infraestrutura Física</h2>
           <p>{homeContent.infrastructure}</p>
-          <Link className="text-link" href="/equipamentos/">
-            Conheça os equipamentos
-          </Link>
+          <Link className="text-link" href="/equipamentos/">Conheça os equipamentos</Link>
           <figure data-reveal="" className={styles.detailImage}>
             <Image
               src="/images/ntc-equipment-9566.jpg"
@@ -85,9 +75,7 @@ export default function HomePage() {
           <div className={styles.about}>
             <h3>Sobre o NTC</h3>
             <p>{homeContent.about}</p>
-            <Link className="text-link" href="/quem-somos/">
-              Leia mais
-            </Link>
+            <Link className="text-link" href="/quem-somos/">Leia mais</Link>
           </div>
         </div>
       </section>
@@ -100,9 +88,7 @@ export default function HomePage() {
               Atendemos empresas, instituições e pesquisadores com soluções em caracterização de
               materiais, pesquisa aplicada e capacitação técnica.
             </p>
-            <Link className="button" href="/como-solicitar-servicos/">
-              Solicitar serviços
-            </Link>
+            <Link className="button" href="/como-solicitar-servicos/">Solicitar serviços</Link>
             <Link className="text-link" href="/gestao-da-qualidade/">
               Gestão da qualidade e imparcialidade
             </Link>
@@ -110,25 +96,19 @@ export default function HomePage() {
           <div className={styles.servicesList} data-reveal="">
             <article>
               <h3>
-                <Link href="/caracterizacao-de-materiais/">
-                  Caracterização de Materiais
-                </Link>
+                <Link href="/caracterizacao-de-materiais/">Caracterização de Materiais</Link>
               </h3>
               <p>Avaliação de propriedades físicas, químicas, térmicas e mecânicas de materiais.</p>
             </article>
             <article>
               <h3>
-                <Link href="/projeto-de-p-e-d/">
-                  Pesquisa e Desenvolvimento
-                </Link>
+                <Link href="/projeto-de-p-e-d/">Pesquisa e Desenvolvimento</Link>
               </h3>
               <p>Pesquisa aplicada, avaliação de estruturas e desenvolvimento de compósitos.</p>
             </article>
             <article>
               <h3>
-                <Link href="/cursos/">
-                  Cursos e Capacitação
-                </Link>
+                <Link href="/cursos/">Cursos e Capacitação</Link>
               </h3>
               <p>Formação e capacitação técnica na área de materiais e processos de fabricação.</p>
             </article>
@@ -165,12 +145,8 @@ export default function HomePage() {
           </p>
         </div>
         <nav aria-label="Qualidade e serviços laboratoriais">
-          <Link className="text-link" href="/gestao-da-qualidade/">
-            Qualidade e imparcialidade
-          </Link>
-          <Link className="text-link" href="/como-solicitar-servicos/">
-            Como contratar ensaios
-          </Link>
+          <Link className="text-link" href="/gestao-da-qualidade/">Qualidade e imparcialidade</Link>
+          <Link className="text-link" href="/como-solicitar-servicos/">Como contratar ensaios</Link>
         </nav>
       </section>
       <section className={`container ${styles.installations}`} aria-labelledby="titulo-instalacoes">
@@ -180,15 +156,9 @@ export default function HomePage() {
           <p>{homeContent.installations}</p>
         </div>
         <div className={styles.researchLinks}>
-          <Link href="/projetos/">
-            Projetos
-          </Link>
-          <Link href="/publicacoes/">
-            Publicações
-          </Link>
-          <Link href="/parceiros/">
-            Parceiros
-          </Link>
+          <Link href="/projetos/">Projetos</Link>
+          <Link href="/publicacoes/">Publicações</Link>
+          <Link href="/parceiros/">Parceiros</Link>
         </div>
       </section>
       <section className={styles.news} aria-labelledby="titulo-noticias">
@@ -198,9 +168,7 @@ export default function HomePage() {
               <span className="eyebrow">Notícias e atividades</span>
               <h2 id="titulo-noticias">Notícias</h2>
             </div>
-            <Link className="text-link" href="/ultimas-noticias/">
-              Todas as notícias
-            </Link>
+            <Link className="text-link" href="/ultimas-noticias/">Todas as notícias</Link>
           </div>
           <div className={styles.newsSpread}>
             {feature && cover?.src && (
@@ -219,9 +187,7 @@ export default function HomePage() {
                       timeZone: 'UTC',
                     }).format(new Date(feature.date))}
                   </time>
-                  <h3>
-                    {feature.title}
-                  </h3>
+                  <h3>{feature.title}</h3>
                 </Link>
               </article>
             )}
@@ -230,9 +196,7 @@ export default function HomePage() {
                 <article key={item.path}>
                   <time dateTime={item.isoDate}>{item.date}</time>
                   <h3>
-                    <Link href={`/${item.path}`}>
-                      {item.title}
-                    </Link>
+                    <Link href={`/${item.path}`}>{item.title}</Link>
                   </h3>
                 </article>
               ))}

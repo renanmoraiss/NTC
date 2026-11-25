@@ -668,6 +668,7 @@ test('links da Home, do rodapé e das notícias mantêm o visitante no novo site
   baseURL,
 }) => {
   await page.goto('/');
+  await expect(page.getByRole('main')).not.toContainText('→');
   const homeLinks = await page
     .getByRole('main')
     .locator('a[href]')

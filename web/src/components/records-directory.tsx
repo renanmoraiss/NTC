@@ -57,9 +57,7 @@ function CurrentMemberCard({ member }: { member: CurrentTeamMember }) {
           </a>
         )}
       </div>
-      <Link className={styles.memberProfileLink} href={`/equipe/${member.slug}/`}>
-        Ver perfil
-      </Link>
+      <Link className={styles.memberProfileLink} href={`/equipe/${member.slug}/`}>Ver perfil</Link>
     </article>
   );
 }

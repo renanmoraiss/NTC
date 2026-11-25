@@ -210,9 +210,7 @@ export default function ServiceRequestForm() {
             >
               {prepared.channel === 'whatsapp' ? 'Abrir WhatsApp' : 'Abrir aplicativo de e-mail'}
             </a>
-            <button type="button" onClick={copyPrepared}>
-              Copiar mensagem
-            </button>
+            <button type="button" onClick={copyPrepared}>Copiar mensagem</button>
           </div>
           {copyStatus && <p role="status">{copyStatus}</p>}
         </div>
