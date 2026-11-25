@@ -679,6 +679,8 @@ test('links da Home, do rodapé e das notícias mantêm o visitante no novo site
     .locator('a[href]')
     .evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
   expect(footerLinks.every((href) => /^\/(?!\/)/.test(href))).toBe(true);
+  expect(footerLinks).not.toContain('/busca/');
+  expect(footerLinks).not.toContain('/contato/');
   await waitForInteractiveNavigation(page);
   const allNewsLink = page
     .getByRole('main')
