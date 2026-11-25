@@ -1589,6 +1589,13 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   await expect(current.locator('a[href^="mailto:"]')).toHaveCount(11);
   await expect(current.getByRole('link', { name: /^LinkedIn de / })).toHaveCount(9);
   await expect(current.getByRole('link', { name: /^Currículo Lattes de / })).toHaveCount(11);
+  await expect(current.locator('svg[data-profile-brand="linkedin"]')).toHaveCount(9);
+  await expect(current.locator('svg[data-profile-brand="lattes"]')).toHaveCount(11);
+  const brandLinks = current.locator('a:has(svg[data-profile-brand])');
+  for (const link of await brandLinks.all()) {
+    await expect(link).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(link).toHaveCSS('border-top-width', '0px');
+  }
   await expect(former.locator('a[href^="/dt_team/"]')).toHaveCount(12);
   await expect(former.locator('a[href^="/dt_team/"], article')).toHaveCount(25);
   for (const [label, count] of [

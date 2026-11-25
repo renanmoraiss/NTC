@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import ContactIcon from './contact-icon';
+import TeamBrandIcon from './team-brand-icon';
 import TeamPortrait from './team-portrait';
 import { currentTeam, type CurrentTeamMember } from '@/lib/current-team';
 import { formerTeam, formerTeamGroups, formerTeamSummaries } from '@/lib/team-history';
@@ -39,7 +40,7 @@ function CurrentMemberCard({ member }: { member: CurrentTeamMember }) {
             rel="noopener noreferrer"
             aria-label={`LinkedIn de ${member.name} — abre em nova aba`}
           >
-            <ContactIcon name="linkedin" size={19} />
+            <TeamBrandIcon name="linkedin" />
             <span>LinkedIn</span>
           </a>
         )}
@@ -51,7 +52,7 @@ function CurrentMemberCard({ member }: { member: CurrentTeamMember }) {
             rel="noopener noreferrer"
             aria-label={`Currículo Lattes de ${member.name} — abre em nova aba`}
           >
-            <ContactIcon name="lattes" size={19} />
+            <TeamBrandIcon name="lattes" />
             <span>Lattes</span>
           </a>
         )}

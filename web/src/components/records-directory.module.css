@@ -244,18 +244,21 @@
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 9px 13px;
-  border: 1px solid var(--line);
-  background: var(--paper);
+  padding: 9px 4px;
+  border: 0;
+  background: transparent;
   color: var(--navy);
   font-size: 0.82rem;
   font-weight: 700;
   text-decoration: none;
 }
-.memberSocial:hover,
-.memberSocial:focus-visible {
-  border-color: var(--teal);
-  background: #d1e3e8;
+.memberSocial svg {
+  flex: 0 0 auto;
+}
+
+.memberSocial:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .memberProfileLink {
   display: inline-flex;

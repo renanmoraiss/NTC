@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { TeamDirectory } from './records-directory';
 import { currentTeam } from '@/lib/current-team';
 import ContactIcon from './contact-icon';
+import TeamBrandIcon from './team-brand-icon';
 import TeamPortrait from './team-portrait';
 import { technicalVisuals } from '@/lib/technical-visuals';
 import styles from './about-page.module.css';
@@ -143,10 +144,10 @@ export default function AboutPage() {
                 href={coordinator.lattes}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={styles.coordinatorLink}
+                className={`${styles.coordinatorLink} ${styles.brandLink}`}
                 aria-label="Currículo Lattes de Antonio Carlos Ancelotti Junior — abre em nova aba"
               >
-                <ContactIcon name="lattes" size={18} />
+                <TeamBrandIcon name="lattes" />
                 Currículo Lattes
               </a>
               {coordinator.linkedin && (
@@ -154,10 +155,10 @@ export default function AboutPage() {
                   href={coordinator.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={styles.coordinatorLink}
+                  className={`${styles.coordinatorLink} ${styles.brandLink}`}
                   aria-label="LinkedIn de Antonio Carlos Ancelotti Junior — abre em nova aba"
                 >
-                  <ContactIcon name="linkedin" size={18} />
+                  <TeamBrandIcon name="linkedin" />
                   LinkedIn
                 </a>
               )}
