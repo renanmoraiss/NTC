@@ -10,7 +10,11 @@ type Presentation = Readonly<{
 export const laboratoryPresentation: Readonly<Record<string, Presentation>> = {
   latreo: {
     shortName: 'Análise térmica e reológica',
-    focus: ['Caracterização térmica', 'Reologia de polímeros', 'Metrologia e controle de qualidade'],
+    focus: [
+      'Caracterização térmica',
+      'Reologia de polímeros',
+      'Metrologia e controle de qualidade',
+    ],
     highlights: [
       'DSC TA Instruments Q20',
       'DMA e TMA',
