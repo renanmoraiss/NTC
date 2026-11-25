@@ -1638,7 +1638,10 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   const lattes = current.getByRole('link', {
     name: 'Currículo Lattes de Diego Morais Junqueira — abre em nova aba',
   });
-  await expect(lattes).toHaveAttribute('href', 'https://busca-cv-lattes.cnpq.br/curriculo/7336322947145042');
+  await expect(lattes).toHaveAttribute(
+    'href',
+    'https://busca-cv-lattes.cnpq.br/curriculo/7336322947145042',
+  );
   await expect(lattes).toHaveAttribute('rel', /noopener noreferrer/);
   await expect(
     current.getByRole('link', { name: 'LinkedIn de Diego Morais Junqueira' }),
