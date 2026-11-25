@@ -6,7 +6,7 @@ export default function NotFound() {
       <h1>Esta página não foi encontrada.</h1>
       <p>Explore nossos laboratórios e publicações ou entre em contato com o NTC.</p>
       <Link className="text-link" href="/">
-        Voltar à Home →
+        Voltar à Home
       </Link>
     </div>
   );

@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import ContactIcon from './contact-icon';
+import TeamBrandIcon from './team-brand-icon';
 import TeamPortrait from './team-portrait';
 import { currentTeam, type CurrentTeamMember } from '@/lib/current-team';
 import { formerTeam, formerTeamGroups, formerTeamSummaries } from '@/lib/team-history';
@@ -38,9 +39,9 @@ function CurrentMemberCard({ member }: { member: CurrentTeamMember }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`LinkedIn de ${member.name} — abre em nova aba`}
+            title="LinkedIn"
           >
-            <ContactIcon name="linkedin" size={19} />
-            <span>LinkedIn</span>
+            <TeamBrandIcon name="linkedin" size={26} />
           </a>
         )}
         {member.lattes && (
@@ -50,14 +51,14 @@ function CurrentMemberCard({ member }: { member: CurrentTeamMember }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Currículo Lattes de ${member.name} — abre em nova aba`}
+            title="Currículo Lattes"
           >
-            <ContactIcon name="lattes" size={19} />
-            <span>Lattes</span>
+            <TeamBrandIcon name="lattes" size={26} />
           </a>
         )}
       </div>
       <Link className={styles.memberProfileLink} href={`/equipe/${member.slug}/`}>
-        Ver perfil <span aria-hidden="true">→</span>
+        Ver perfil
       </Link>
     </article>
   );
@@ -130,11 +131,7 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
                         <span className={styles.formerContent}>
                           <strong>{person.name}</strong>
                           {summary && <small className={styles.formerBiography}>{summary}</small>}
-                          {person.slug && (
-                            <span className={styles.profileAction}>
-                              Ver perfil <span aria-hidden="true">→</span>
-                            </span>
-                          )}
+                          {person.slug && <span className={styles.profileAction}>Ver perfil</span>}
                         </span>
                       </>
                     );

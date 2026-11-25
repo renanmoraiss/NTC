@@ -54,7 +54,7 @@ export function extractPostArticle(page: LocalContentPage): PostArticleContent |
 /** Resumo extraído do texto original, sem inferir fatos ou incluir metadados da plataforma anterior. */
 export function postExcerpt(page: LocalContentPage, maxLength = 160): string {
   const article = extractPostArticle(page);
-  if (!article?.body.length) return 'Registro fotográfico preservado no acervo histórico do NTC.';
+  if (!article?.body.length) return 'Registro fotográfico do NTC.';
 
   function text(node: ContentNode): string {
     return node.type === 'text' ? node.text : node.children.map(text).join(' ');

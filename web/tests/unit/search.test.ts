@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { normalizeSearchText, searchIndexSize, searchLocalContent } from '@/lib/search';
 
 describe('busca local do conteúdo capturado', () => {
-  it('indexa 32 conteúdos publicados e quatro páginas complementares sem duplicar rotas', () => {
-    expect(searchIndexSize()).toBe(36);
+  it('indexa os conteúdos publicados e as oito páginas complementares sem duplicar rotas', () => {
+    expect(searchIndexSize()).toBe(40);
     const allMatches = searchLocalContent('ntc');
     expect(new Set(allMatches.map((record) => record.href)).size).toBe(allMatches.length);
   });
@@ -16,13 +16,21 @@ describe('busca local do conteúdo capturado', () => {
     expect(plain.some((record) => record.href === '/analise-termica/')).toBe(true);
   });
 
-  it('respeita os filtros e encontra as páginas editoriais de 2026', () => {
+  it('respeita os filtros e encontra as páginas institucionais', () => {
     const news = searchLocalContent('menção honrosa', 'post');
     expect(news.some((record) => record.kind === 'post')).toBe(true);
     expect(news.every((record) => record.kind === 'post')).toBe(true);
-    const institutional = searchLocalContent('FAPEMIG', 'page');
-    expect(institutional.some((record) => record.href === '/modernizacao-2026/')).toBe(true);
+    const institutional = searchLocalContent('qualidade', 'page');
+    expect(institutional.some((record) => record.href === '/gestao-da-qualidade/')).toBe(true);
     expect(institutional.every((record) => record.kind === 'page')).toBe(true);
+  });
+
+  it('não indexa as duas páginas removidas', () => {
+    for (const query of ['acervo histórico', 'modernização', '2026', 'ntc']) {
+      const results = searchLocalContent(query);
+      expect(results.some((item) => item.href === '/acervo-historico/')).toBe(false);
+      expect(results.some((item) => item.href === '/modernizacao-2026/')).toBe(false);
+    }
   });
 
   it('indexa a página institucional atual sem recuperar a lista antiga oculta', () => {

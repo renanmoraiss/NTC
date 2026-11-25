@@ -44,7 +44,11 @@ describe('apresentação editorial das publicações históricas', () => {
     const posts = localContentPages.filter((page) => page.kind === 'post');
     for (const post of posts) {
       const excerpt = postExcerpt(post);
-      expect(excerpt.length, post.slug).toBeGreaterThan(30);
+      if (post.slug === 'mencao-honrosa-8-congresso-brasileiro-de-carbono-2019') {
+        expect(excerpt, post.slug).toBe('Registro fotográfico do NTC.');
+      } else {
+        expect(excerpt.length, post.slug).toBeGreaterThan(30);
+      }
       expect(excerpt.length, post.slug).toBeLessThanOrEqual(161);
       expect(excerpt, post.slug).not.toMatch(
         /(?:Categories:|Category:|Deixe um comentário|Related Posts|Navegação de post:)/,
@@ -54,7 +58,7 @@ describe('apresentação editorial das publicações históricas', () => {
       (page) => page.slug === 'mencao-honrosa-8-congresso-brasileiro-de-carbono-2019',
     );
     expect(photoOnly).toBeDefined();
-    expect(postExcerpt(photoOnly!)).toContain('Registro fotográfico preservado');
+    expect(postExcerpt(photoOnly!)).toBe('Registro fotográfico do NTC.');
   });
 
   it('apresenta corretamente o início do relato do 22º CBECIMAT', () => {

@@ -100,3 +100,16 @@
 .back + div {
   padding-top: 20px;
 }
+
+.brandLink,
+.brandLink:hover,
+.brandLink:focus-visible {
+  background: transparent;
+  border-color: transparent;
+  padding-inline: 4px;
+}
+
+.brandLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

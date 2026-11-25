@@ -1,3 +1,5 @@
+import { laboratoryHref, laboratoryTitle, physicalLaboratories } from './report-infrastructure';
+
 export type NavigationDestination = Readonly<{
   label: string;
   href: string;
@@ -26,6 +28,13 @@ export const navigationGroups: readonly NavigationGroup[] = [
       },
       {
         label: 'Laboratórios',
+        items: physicalLaboratories.map((lab) => ({
+          label: laboratoryTitle(lab),
+          href: laboratoryHref(lab),
+        })),
+      },
+      {
+        label: 'Áreas técnicas',
         items: [
           { label: 'Análise Térmica', href: '/analise-termica/' },
           {

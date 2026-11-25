@@ -19,8 +19,8 @@ export default async function DatedArchivePage({
     <>
       <div className="page-heading">
         <div className="container">
-          <Link className="text-link" href="/acervo-historico/">
-            ← Acervo histórico
+          <Link className="text-link" href="/ultimas-noticias/">
+            ← Notícias
           </Link>
           <h1>
             Publicações de {day}/{month}/{slug}
@@ -30,7 +30,7 @@ export default async function DatedArchivePage({
       <div className="container content-section">
         <section className="institutional-panel" aria-label="Publicações na data selecionada">
           <h2>Registros da data</h2>
-          <p>Publicações preservadas no acervo institucional para esta data.</p>
+          <p>Publicações do NTC nesta data.</p>
           <ul className="institutional-list">
             {archivePosts()
               .filter((post) => post.date.startsWith(date))

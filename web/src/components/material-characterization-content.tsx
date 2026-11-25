@@ -19,6 +19,10 @@ export default function MaterialCharacterizationContent() {
             Nossas análises apoiam pesquisas e avaliações técnicas para empresas e indústrias,
             abrangendo propriedades físico-químicas, mecânicas, térmicas e termomecânicas.
           </p>
+          <p>
+            A relação de técnicas inclui métodos descritos em nossa atuação. A disponibilidade de
+            cada ensaio e o escopo aplicável devem ser confirmados com o NTC.
+          </p>
         </div>
         <figure className={styles.overviewFigure}>
           <Image

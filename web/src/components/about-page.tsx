@@ -2,9 +2,11 @@ import Image from 'next/image';
 import { TeamDirectory } from './records-directory';
 import { currentTeam } from '@/lib/current-team';
 import ContactIcon from './contact-icon';
+import TeamBrandIcon from './team-brand-icon';
 import TeamPortrait from './team-portrait';
 import { technicalVisuals } from '@/lib/technical-visuals';
 import styles from './about-page.module.css';
+import { HangarInfrastructure } from './report-infrastructure';
 
 const principles = [
   {
@@ -56,7 +58,7 @@ export default function AboutPage() {
                 Conheça a equipe <span aria-hidden="true">↓</span>
               </a>
               <a href="#identidade" className={styles.subtleLink}>
-                Sobre o núcleo <span aria-hidden="true">→</span>
+                Sobre o núcleo
               </a>
             </div>
           </div>
@@ -82,11 +84,16 @@ export default function AboutPage() {
           <span className="eyebrow">O NTC</span>
           <h2 id="identidade-title">Ciência, tecnologia e desenvolvimento</h2>
           <p>
-            Fundado em 2012 com financiamento da FINEP, o NTC foi idealizado e coordenado pelo Prof.
-            Dr. Antonio Carlos Ancelotti Junior. Desenvolvemos pesquisas em materiais compósitos de
-            alto desempenho e contamos com infraestrutura para caracterização de materiais, ensaios
-            mecânicos e termomecânicos, análises térmicas, usinagem e fabricação de protótipos em
-            pequena escala.
+            Criado em 2012 com recursos da FINEP para um projeto de próteses de membros inferiores,
+            o NTC também recebeu apoio da FAPEMIG e do CNPq em outros projetos. Vinculado à UNIFEI,
+            atua em ensino, pesquisa e extensão em materiais e estruturas compósitas de alto
+            desempenho. Seus seis laboratórios são coordenados pelo Prof. Dr. Antonio Carlos
+            Ancelotti Junior, do Instituto de Engenharia Mecânica.
+          </p>
+          <p>
+            Atendemos prioritariamente às graduações em Engenharia Aeronáutica e de Materiais e à
+            pós-graduação em Engenharia Mecânica, além de atividades de pesquisa, desenvolvimento,
+            inovação, ensaios, treinamento e consultoria para empresas.
           </p>
         </div>
         <div data-reveal="" className={styles.principles}>
@@ -101,6 +108,10 @@ export default function AboutPage() {
           ))}
         </div>
       </section>
+
+      <div className="container">
+        <HangarInfrastructure />
+      </div>
 
       <section
         className={`container ${styles.coordination}`}
@@ -133,22 +144,22 @@ export default function AboutPage() {
                 href={coordinator.lattes}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={styles.coordinatorLink}
+                className={`${styles.coordinatorLink} ${styles.brandLink}`}
                 aria-label="Currículo Lattes de Antonio Carlos Ancelotti Junior — abre em nova aba"
+                title="Currículo Lattes"
               >
-                <ContactIcon name="lattes" size={18} />
-                Currículo Lattes
+                <TeamBrandIcon name="lattes" size={26} />
               </a>
               {coordinator.linkedin && (
                 <a
                   href={coordinator.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={styles.coordinatorLink}
+                  className={`${styles.coordinatorLink} ${styles.brandLink}`}
                   aria-label="LinkedIn de Antonio Carlos Ancelotti Junior — abre em nova aba"
+                  title="LinkedIn"
                 >
-                  <ContactIcon name="linkedin" size={18} />
-                  LinkedIn
+                  <TeamBrandIcon name="linkedin" size={26} />
                 </a>
               )}
             </div>

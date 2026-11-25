@@ -48,14 +48,14 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
     action: { label: 'Conhecer a política da qualidade', href: '/gestao-da-qualidade/' },
   },
   equipamentos: {
-    kicker: 'Infraestrutura · informações de 2026',
+    kicker: 'Infraestrutura laboratorial',
     intro:
-      'O NTC dispõe de infraestrutura de pesquisa, caracterização, fabricação e ensaios. O projeto de estruturação e consolidação do laboratório tem contribuído para ampliar seus recursos tecnológicos.',
+      'O NTC dispõe de seis laboratórios físicos para caracterização térmica, manutenção, prototipagem 3D, ensaios mecânicos e processamento de compósitos, além de recursos de uso comum.',
     sections: [
       {
         title: 'Ampliação recente',
         items: [
-          'Centro de usinagem CNC de quatro eixos adquirido e colocado em operação em 2026, segundo relatório de acompanhamento.',
+          'Centro de usinagem CNC de quatro eixos OKAMURA OKM650, com aquisição registrada em 2025 e operação documentada em 2026.',
           'Scanner 3D incluído nas aquisições do projeto, destinado ao escaneamento e à modelagem de peças.',
           'Máquina de medição por coordenadas CNC Mitutoyo recebida e submetida à manutenção e calibração; serviços metrológicos ainda dependiam de capacitação operacional na data do relatório.',
         ],
@@ -87,7 +87,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
     action: { label: 'Como solicitar ensaios', href: '/como-solicitar-servicos/' },
   },
   'processamento-e-fabricacao': {
-    kicker: 'Laboratórios · atualização 2026',
+    kicker: 'Laboratórios · fabricação de compósitos',
     intro:
       'A fabricação e o processamento de compósitos fazem parte do histórico de atuação do NTC e se relacionam à elaboração de protótipos, dispositivos e componentes de pesquisa e ensaio.',
     sections: [
@@ -190,14 +190,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
           'Transferência de conhecimento e apoio técnico.',
         ],
       },
-      {
-        title: 'Projeto de consolidação',
-        paragraphs: [
-          'Em 2025–2026, o NTC desenvolveu um projeto de estruturação e consolidação como laboratório tecnológico para o setor de Materiais e Estruturas, com apoio da FAPEMIG. O projeto reúne atualização de infraestrutura e iniciativas de gestão da qualidade.',
-        ],
-      },
     ],
-    action: { label: 'Conheça o projeto de modernização', href: '/modernizacao-2026/' },
   },
   projetos: {
     kicker: 'Projetos de pesquisa e tecnologia',
@@ -205,20 +198,12 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
       'O NTC reúne experiências em projetos de materiais compósitos e aplicações industriais. Para informações sobre projetos em andamento, consulte a equipe do núcleo.',
     sections: [
       {
-        title: 'Projeto documentado em 2025–2026',
-        paragraphs: [
-          'Estruturação e consolidação do NTC – Núcleo de Tecnologia em Compósitos da UNIFEI como laboratório tecnológico para o setor de Materiais e Estruturas (APQ00853-25), com apoio da FAPEMIG.',
-          'As iniciativas incluem modernização de infraestrutura, melhoria da gestão laboratorial, documentação técnica e preparação para requisitos da ABNT NBR ISO/IEC 17025:2017.',
-        ],
-      },
-      {
         title: 'Projetos históricos',
         paragraphs: [
           'As informações sobre organizações e projetos refletem iniciativas realizadas em diferentes períodos. Consulte o NTC para confirmar oportunidades atuais de cooperação.',
         ],
       },
     ],
-    action: { label: 'Atualizações do projeto', href: '/modernizacao-2026/' },
   },
   parceiros: {
     kicker: 'Colaborações e histórico institucional',
@@ -232,7 +217,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         ],
         items: [
           'Universidade Federal de Itajubá (UNIFEI): vínculo institucional do laboratório.',
-          'FAPEMIG: apoio ao projeto de estruturação e consolidação documentado em 2025–2026.',
+          'FAPEMIG: apoio a projetos de pesquisa e desenvolvimento.',
         ],
       },
     ],
@@ -272,7 +257,6 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
         ],
         items: [
           'Informações sobre novas turmas, conteúdo e inscrições dependem de divulgação oficial.',
-          'Os registros de atividades anteriores permanecem disponíveis no acervo histórico.',
         ],
       },
     ],
@@ -293,23 +277,17 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
     action: { label: 'Consultar notícias', href: '/ultimas-noticias/' },
   },
   'ultimas-noticias': {
-    kicker: 'Atualizações e memória institucional',
+    kicker: 'Notícias e atividades',
     intro:
-      'As notícias do NTC estão organizadas cronologicamente, com publicações de 2016 a 2019 e informações sobre atividades recentes do núcleo.',
+      'As notícias do NTC estão organizadas cronologicamente e apresentam pesquisas, resultados e atividades institucionais.',
     sections: [
       {
-        title: 'Informações documentadas em 2026',
+        title: 'Notícias do NTC',
         paragraphs: [
-          'O projeto de estruturação e consolidação do NTC, apoiado pela FAPEMIG, inclui modernização da infraestrutura e ações de organização da gestão da qualidade para aprimoramento dos serviços laboratoriais.',
-        ],
-        items: [
-          'Centro de usinagem CNC de quatro eixos adquirido e operacional no laboratório.',
-          'Elaboração e revisão de documentos internos de qualidade e procedimentos.',
-          'Preparação para requisitos da ABNT NBR ISO/IEC 17025:2017, sem declaração de acreditação concluída.',
+          'Acompanhe as atividades de pesquisa, a produção científica e a participação em eventos.',
         ],
       },
     ],
-    action: { label: 'Ler sobre a modernização', href: '/modernizacao-2026/' },
   },
 };
 

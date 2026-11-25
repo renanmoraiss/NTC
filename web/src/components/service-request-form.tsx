@@ -187,7 +187,6 @@ export default function ServiceRequestForm() {
           </p>
           <button className={styles.submit} type="submit">
             {isWhatsAppAvailable ? 'Continuar no WhatsApp' : 'Preparar e-mail de solicitação'}
-            <span aria-hidden="true"> →</span>
           </button>
         </div>
       </DraftForm>

@@ -242,20 +242,23 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  width: 44px;
   min-height: 44px;
-  padding: 9px 13px;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  color: var(--navy);
-  font-size: 0.82rem;
-  font-weight: 700;
+  padding: 0;
+  border: 0;
+  background: transparent;
   text-decoration: none;
 }
-.memberSocial:hover,
+.memberSocial svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.memberSocial:hover svg {
+  opacity: 0.78;
+}
 .memberSocial:focus-visible {
-  border-color: var(--teal);
-  background: #d1e3e8;
+  outline-offset: 2px;
 }
 .memberProfileLink {
   display: inline-flex;

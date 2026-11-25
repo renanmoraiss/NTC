@@ -3,7 +3,14 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type KeyboardEvent,
+} from 'react';
 import { navigationGroups, navigationLinks, type NavigationDestination } from '@/lib/navigation';
 import { institution } from '@/lib/institutional-content';
 import ContactIcon from './contact-icon';
@@ -49,37 +56,60 @@ export default function SiteHeader() {
   const mobileSummaryRef = useRef<HTMLElement>(null);
   const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  function closeNavigation() {
+  const closeNavigation = useCallback(() => {
     setOpenGroup(null);
-    if (mobileDetailsRef.current) mobileDetailsRef.current.open = false;
-  }
+    const mobileMenu = mobileDetailsRef.current;
+    if (mobileMenu) {
+      mobileMenu.querySelectorAll<HTMLDetailsElement>('details[open]').forEach((group) => {
+        group.open = false;
+      });
+      mobileMenu.open = false;
+    }
+  }, []);
 
   useEffect(() => {
     // Sinaliza que os controles do menu já possuem handlers ativos após a hidratação.
     const navigationElement = navigationRef.current;
     navigationElement?.setAttribute('data-hydrated', 'true');
 
-    function handlePointerDown(event: PointerEvent) {
-      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) {
+    function handleOutsideClick(event: MouseEvent) {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+
+      // Considera apenas o botão e o painel do grupo aberto, não o cabeçalho inteiro.
+      const expandedTrigger = navigationRef.current?.querySelector<HTMLButtonElement>(
+        'button[aria-expanded="true"]',
+      );
+      if (expandedTrigger && !expandedTrigger.closest('li')?.contains(target)) {
         setOpenGroup(null);
-        if (mobileDetailsRef.current) mobileDetailsRef.current.open = false;
+      }
+
+      const mobileMenu = mobileDetailsRef.current;
+      if (!mobileMenu?.open) return;
+      if (!mobileMenu.contains(target)) {
+        closeNavigation();
+        return;
+      }
+
+      const expandedGroup = mobileMenu.querySelector<HTMLDetailsElement>('details[open]');
+      if (expandedGroup && !expandedGroup.contains(target)) {
+        expandedGroup.open = false;
       }
     }
 
     const breakpoint = window.matchMedia('(min-width: 1180px)');
     function resetAtBreakpoint() {
-      setOpenGroup(null);
-      if (mobileDetailsRef.current) mobileDetailsRef.current.open = false;
+      closeNavigation();
     }
 
-    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('click', handleOutsideClick, true);
     breakpoint.addEventListener('change', resetAtBreakpoint);
     return () => {
       navigationElement?.removeAttribute('data-hydrated');
-      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('click', handleOutsideClick, true);
       breakpoint.removeEventListener('change', resetAtBreakpoint);
     };
-  }, []);
+  }, [closeNavigation]);
 
   function handleEscape(event: KeyboardEvent<HTMLElement>) {
     if (event.key !== 'Escape') return;
@@ -233,7 +263,7 @@ export default function SiteHeader() {
                 }
                 onClick={closeNavigation}
               >
-                Contato<span aria-hidden="true">→</span>
+                Contato
               </Link>
             </li>
           </ul>

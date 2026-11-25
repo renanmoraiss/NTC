@@ -284,3 +284,16 @@
   box-shadow: none;
   background: transparent;
 }
+
+.brandLink,
+.brandLink:hover,
+.brandLink:focus-visible {
+  background: transparent;
+  border-color: transparent;
+  padding-inline: 4px;
+}
+
+.brandLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

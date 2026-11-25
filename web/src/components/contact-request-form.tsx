@@ -239,7 +239,7 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
             destinatário será <a href={'mailto:' + institution.email}>{institution.email}</a>.
           </p>
           <button className="button" type="submit">
-            Preparar e-mail <span aria-hidden="true">→</span>
+            Preparar e-mail
           </button>
         </div>
       </DraftForm>
@@ -269,7 +269,7 @@ export default function ContactRequestForm({ sourceSlug }: { sourceSlug: string 
           />
           <div className={styles.actions}>
             <a className="button" href={draft.href}>
-              Abrir aplicativo de e-mail →
+              Abrir aplicativo de e-mail
             </a>
             <button className={styles.copyButton} type="button" onClick={copyPrepared}>
               Copiar mensagem

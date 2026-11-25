@@ -11,6 +11,7 @@ import LaboratoryContent from './laboratory-content';
 import { isLaboratorySlug } from '@/lib/laboratory-pages';
 import { PartnerDirectory } from './records-directory';
 import AboutPage from './about-page';
+import { EquipmentInventory } from './report-infrastructure';
 import YearlyArchiveListing from './yearly-archive-listing';
 import { extractPostArticle } from '@/lib/post-article';
 import { getPublicationRecords } from '@/lib/publications';
@@ -210,12 +211,8 @@ function EditorialPost({ page }: { page: LocalContentPage }) {
   if (!content) throw new Error(`Estrutura editorial não reconhecida: ${page.slug}`);
 
   const category = page.categorySlugs.includes('eventos') ? 'Eventos' : 'Notícias e atividades';
-  const backPath = page.categorySlugs.includes('eventos')
-    ? '/acervo-historico/'
-    : '/ultimas-noticias/';
-  const backLabel = page.categorySlugs.includes('eventos')
-    ? 'Acervo histórico'
-    : 'Últimas Notícias';
+  const backPath = page.categorySlugs.includes('eventos') ? '/eventos/' : '/ultimas-noticias/';
+  const backLabel = page.categorySlugs.includes('eventos') ? 'Eventos' : 'Últimas Notícias';
   const image = content.image;
   const imageSrc = image?.attrs.src;
 
@@ -256,8 +253,7 @@ function EditorialPost({ page }: { page: LocalContentPage }) {
               content.body.map((node, index) => renderNode(node, `post-${index}`))
             ) : (
               <p className={styles.postArchiveNote}>
-                Este registro do acervo histórico contém somente a imagem original, sem texto
-                complementar publicado na fonte.
+                Esta publicação contém apenas o registro fotográfico original.
               </p>
             )}
           </div>
@@ -368,6 +364,8 @@ export default function InstitutionalPage({ page }: { page: LocalContentPage }) 
               bolsistas e estudantes envolvidos nas atividades laboratoriais.
             </p>
           </section>
+        ) : page.slug === 'equipamentos' ? (
+          <EquipmentInventory />
         ) : isMaterialCharacterization ? (
           <MaterialCharacterizationContent />
         ) : isResearchDevelopment ? (

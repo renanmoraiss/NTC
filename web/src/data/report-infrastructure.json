@@ -1,0 +1,775 @@
+{
+  "source": "Relatório Fotográfico do NTC, revisão 00, pp. 3–36",
+  "hangarPhotos": [
+    {
+      "id": 76,
+      "caption": "Vista frontal do hangar"
+    },
+    {
+      "id": 77,
+      "caption": "Vista dos fundos do hangar"
+    },
+    {
+      "id": 78,
+      "caption": "Lateral esquerda do hangar"
+    },
+    {
+      "id": 80,
+      "caption": "Lateral direita do hangar"
+    },
+    {
+      "id": 81,
+      "caption": "Interior do hangar, vista frontal"
+    },
+    {
+      "id": 82,
+      "caption": "Interior do hangar, vista dos fundos"
+    },
+    {
+      "id": 97,
+      "caption": "Interior do hangar, lateral direita"
+    },
+    {
+      "id": 98,
+      "caption": "Interior do hangar, lateral esquerda"
+    }
+  ],
+  "labs": [
+    {
+      "slug": "latreo",
+      "code": "LATReo",
+      "name": "Laboratório de Análise Térmica e Reológica",
+      "area": "70 m²",
+      "description": "Caracterização térmica e reológica de polímeros e compósitos, definição de parâmetros de processamento, controle de qualidade, avaliação das condições de trabalho e metrologia.",
+      "installations": "Tomadas 110/220 V, ar comprimido, ar sintético, nitrogênio, pia e quadro de avisos. Ar condicionado de 30 mil BTU, mesas e cadeiras, computadores e impressora.",
+      "pnipe": "https://pnipe.mcti.gov.br/laboratory/12918",
+      "pages": "8–15",
+      "photos": [
+        {
+          "id": 101,
+          "caption": "Vista dos fundos do LATReo"
+        },
+        {
+          "id": 103,
+          "caption": "Vista frontal do LATReo"
+        }
+      ],
+      "techniques": ["analise-termica"],
+      "equipment": [
+        {
+          "item": 1,
+          "name": "Calorímetro diferencial de varredura (DSC)",
+          "brand": "TA Instruments",
+          "model": "Q20",
+          "year": 2014,
+          "photo": 104
+        },
+        {
+          "item": 2,
+          "name": "Analisador dinâmico-mecânico (DMA)",
+          "brand": "Shimadzu",
+          "model": "SII EXTAR 6000",
+          "year": 2014,
+          "photo": 106
+        },
+        {
+          "item": 3,
+          "name": "Analisador termomecânico (TMA)",
+          "brand": "Shimadzu",
+          "model": "SS EXTAR 7100",
+          "year": 2014,
+          "photo": 107
+        },
+        {
+          "item": 4,
+          "name": "Reômetro",
+          "brand": "TA Instruments",
+          "model": "AR2000",
+          "photo": 108
+        },
+        {
+          "item": 6,
+          "name": "Máquina de medir por coordenadas CNC (MMC)",
+          "brand": "Mitutoyo",
+          "model": "Beyond Crysta C 7106",
+          "photo": 110
+        },
+        {
+          "item": 7,
+          "name": "Viscosímetro",
+          "brand": "Brookfield",
+          "model": "DV-II+Pro",
+          "year": 2013,
+          "photo": 111
+        },
+        {
+          "item": 8,
+          "name": "Viscosímetro microprocessado",
+          "brand": "Quimis",
+          "model": "Q860M21",
+          "year": 2019,
+          "photo": 112
+        },
+        {
+          "item": 9,
+          "name": "Balança de precisão (1 mg)",
+          "brand": "Shimadzu",
+          "model": "AUW220D",
+          "year": 2010,
+          "photo": 114
+        },
+        {
+          "item": 10,
+          "name": "Agitador magnético",
+          "brand": "XMTD",
+          "model": "703ª",
+          "year": 2026,
+          "photo": 115
+        },
+        {
+          "item": 11,
+          "name": "Banho-maria (2 L)",
+          "brand": "Joanlab",
+          "model": "2 L",
+          "year": 2026,
+          "photo": 116
+        },
+        {
+          "item": 12,
+          "name": "Banho ultrassônico (2 L)",
+          "brand": "Ultrasonic Cleaner",
+          "model": "Digital Pro",
+          "photo": 118
+        },
+        {
+          "item": 13,
+          "name": "Câmara escura UV (305 e 405 nm)",
+          "brand": "RC Labor",
+          "model": "RC Labor 1",
+          "year": 2022,
+          "photo": 119
+        },
+        {
+          "item": 14,
+          "name": "Durômetro Barcol digital",
+          "brand": "BarLess",
+          "model": "HPE",
+          "year": 2014,
+          "photo": 120
+        },
+        {
+          "item": 15,
+          "name": "Durômetro digital Shore A",
+          "brand": "Shore A",
+          "year": 2022,
+          "photo": 122
+        },
+        {
+          "item": 16,
+          "name": "Estereoscópio digital",
+          "year": 2013,
+          "photo": 123
+        },
+        {
+          "item": 17,
+          "name": "Câmara de acondicionamento climático",
+          "brand": "Solab",
+          "model": "SL-206",
+          "year": 2014,
+          "photo": 124
+        },
+        {
+          "item": 18,
+          "name": "Secador de ar comprimido",
+          "year": 2026,
+          "photo": 125
+        },
+        {
+          "item": 19,
+          "name": "Compressor de ar sem óleo",
+          "brand": "Chiaperini",
+          "model": "MC 50 – 50 L",
+          "year": 2020,
+          "photo": 127
+        },
+        {
+          "item": 20,
+          "name": "Linha de gases N₂ e ar sintético",
+          "year": 2014,
+          "photo": 128,
+          "notes": "Quatro itens registrados."
+        }
+      ]
+    },
+    {
+      "slug": "laman",
+      "code": "LAMan",
+      "name": "Laboratório de Manutenção Aeronáutica",
+      "area": "70 m²",
+      "description": "Manutenção aeronáutica e geral, inspeção não destrutiva, preparação de corpos de prova, moldes, usinagem e desenvolvimento de protótipos.",
+      "installations": "Tomadas 110/220 V, ar comprimido, ar sintético, nitrogênio, pia e quadro de avisos. Servidor e rede lógica do hangar.",
+      "pnipe": "https://pnipe.mcti.gov.br/laboratory/12921",
+      "pages": "15–21",
+      "photos": [
+        {
+          "id": 130,
+          "caption": "Vista dos fundos do LAMan"
+        },
+        {
+          "id": 131,
+          "caption": "Vista frontal do LAMan"
+        }
+      ],
+      "techniques": ["ensaios-nao-destrutivos"],
+      "equipment": [
+        {
+          "item": 1,
+          "name": "Router CNC",
+          "brand": "EXCITECH",
+          "model": "SHG1212",
+          "year": 2013,
+          "photo": 133
+        },
+        {
+          "item": 2,
+          "name": "Torno mecânico",
+          "brand": "Sanches Blanes SA",
+          "model": "TM280",
+          "year": 1990,
+          "photo": 134
+        },
+        {
+          "item": 3,
+          "name": "Serra de fita",
+          "brand": "Makita",
+          "model": "LB1220F",
+          "year": 2021,
+          "photo": 135
+        },
+        {
+          "item": 4,
+          "name": "Serra de disco diamantado",
+          "brand": "Clipper",
+          "model": "TR201",
+          "year": 2013,
+          "photo": 136
+        },
+        {
+          "item": 6,
+          "name": "Lixadeira circular",
+          "brand": "Baldan",
+          "model": "LBD-6",
+          "year": 2013,
+          "photo": 138
+        },
+        {
+          "item": 7,
+          "name": "Motoesmeril",
+          "brand": "Metalcava",
+          "model": "MEM1-1000",
+          "year": 2022,
+          "photo": 139
+        },
+        {
+          "item": 8,
+          "name": "Máquina inversora para solda",
+          "brand": "Vonder",
+          "model": "RIV250",
+          "photo": 140
+        },
+        {
+          "item": 9,
+          "name": "Moinho de facas",
+          "brand": "Tecnal",
+          "model": "TE650",
+          "year": 2014,
+          "photo": 141
+        },
+        {
+          "item": 10,
+          "name": "Centro de usinagem de quatro eixos",
+          "brand": "OKAMURA",
+          "model": "OKM650",
+          "year": 2025,
+          "photo": 143
+        },
+        {
+          "item": 11,
+          "name": "Caixa de ferramentas",
+          "brand": "Vonder",
+          "year": 2020,
+          "photo": 144
+        },
+        {
+          "item": 12,
+          "name": "Prensa mecânica (20 toneladas)",
+          "brand": "TN",
+          "model": "20 toneladas",
+          "year": 2026,
+          "photo": 145
+        },
+        {
+          "item": 13,
+          "name": "Bancada com ferramentas para CNC",
+          "year": 2026,
+          "photo": 146
+        },
+        {
+          "item": 14,
+          "name": "Moinho de facas",
+          "year": 2022,
+          "photo": 148,
+          "notes": "Marca e modelo pendentes de confirmação: o relatório repete os dados da furadeira no item seguinte."
+        },
+        {
+          "item": 15,
+          "name": "Furadeira de bancada",
+          "brand": "Schulz",
+          "model": "FB13",
+          "year": 2022,
+          "photo": 149
+        },
+        {
+          "item": 16,
+          "name": "Serra de disco (14 polegadas, 2.000 W)",
+          "brand": "Schulz",
+          "model": "14 pol.",
+          "year": 2023,
+          "photo": 150
+        },
+        {
+          "item": 17,
+          "name": "Equipamento de partículas magnéticas",
+          "brand": "Magnaflux",
+          "model": "Y-1",
+          "year": 2015,
+          "photo": 151
+        },
+        {
+          "item": 18,
+          "name": "Hot bonder para reparos em compósitos",
+          "brand": "Aeroform",
+          "model": "Aeroform X2",
+          "year": 2014,
+          "photo": 153
+        }
+      ]
+    },
+    {
+      "slug": "lp3d",
+      "code": "LP3D",
+      "name": "Laboratório de Prototipagem 3D",
+      "area": "20 m² (sala de impressoras) + 30 m² (célula robótica)",
+      "description": "Desenvolvimento de peças, protótipos, materiais e processos de impressão 3D. Reúne impressão FDM, SLA, fibra contínua e deposição em célula robótica adaptável.",
+      "installations": "Tomadas 110/220 V e ar condicionado.",
+      "pages": "21–25",
+      "photos": [
+        {
+          "id": 154,
+          "caption": "Sala de impressoras do LP3D, vista 1"
+        },
+        {
+          "id": 156,
+          "caption": "Sala de impressoras do LP3D, vista 2"
+        },
+        {
+          "id": 157,
+          "caption": "Célula robótica do LP3D"
+        }
+      ],
+      "techniques": ["processamento-e-fabricacao"],
+      "equipment": [
+        {
+          "item": 1,
+          "name": "Impressora 3D de fibra contínua",
+          "brand": "Markforged",
+          "model": "Mark Two",
+          "year": 2022,
+          "photo": 159
+        },
+        {
+          "item": 2,
+          "name": "Impressora 3D de resina SLA",
+          "brand": "Phrozen",
+          "model": "Phrozen Mega 8k",
+          "year": 2022,
+          "photo": 160,
+          "notes": "Com lavadora e cura UV."
+        },
+        {
+          "item": 3,
+          "name": "Extrusora de filamentos",
+          "brand": "Filmaq 3D",
+          "model": "Filmaq Mini",
+          "year": 2022,
+          "photo": 161
+        },
+        {
+          "item": 4,
+          "name": "Célula robótica",
+          "brand": "Kuka Roboter",
+          "model": "KR10-1440R2",
+          "year": 2022,
+          "photo": 162
+        },
+        {
+          "item": 6,
+          "name": "Impressora 3D de grande porte",
+          "brand": "NTC (fabricação própria)",
+          "model": "NTC-1",
+          "year": 2022,
+          "photo": 164
+        },
+        {
+          "item": 7,
+          "name": "Impressora 3D FDM",
+          "brand": "Creality",
+          "model": "Creality K1 Pro",
+          "year": 2022,
+          "photo": 165
+        },
+        {
+          "item": 8,
+          "name": "Impressora 3D FDM",
+          "brand": "NTC (fabricação própria)",
+          "model": "NTC 2",
+          "year": 2022,
+          "photo": 166
+        },
+        {
+          "item": 10,
+          "name": "Impressora 3D FDM",
+          "brand": "Creality",
+          "model": "Ender 5",
+          "year": 2022,
+          "photo": 167
+        },
+        {
+          "item": 11,
+          "name": "Impressora 3D FDM",
+          "brand": "Creality",
+          "model": "Michelangelo",
+          "year": 2020,
+          "photo": 169
+        }
+      ]
+    },
+    {
+      "slug": "lemf",
+      "code": "LEMF",
+      "name": "Laboratório de Ensaios Mecânicos e Fadiga",
+      "area": "70 m²",
+      "description": "Ensaios estáticos e dinâmicos de materiais e estruturas, em diferentes condições ambientais, vibração e monitoramento por termografia, correlação digital de imagens e emissão acústica.",
+      "installations": "Tomadas 110/220 V, ar comprimido, ar sintético, nitrogênio, pia e quadro de avisos.",
+      "pnipe": "https://pnipe.mcti.gov.br/laboratory/12922",
+      "pages": "25–28",
+      "photos": [
+        {
+          "id": 170,
+          "caption": "Vista geral do LEMF"
+        },
+        {
+          "id": 172,
+          "caption": "Sala da máquina Instron"
+        }
+      ],
+      "techniques": ["ensaios-mecanicos", "ensaios-nao-destrutivos"],
+      "equipment": [
+        {
+          "item": 1,
+          "name": "Máquina de ensaio universal servo-hidráulica",
+          "brand": "Instron",
+          "model": "8801",
+          "year": 2014,
+          "photo": 173,
+          "notes": "Correlação digital de imagens, câmara climática de −150 a 450 °C e extensômetros para ensaios estáticos e dinâmicos."
+        },
+        {
+          "item": 2,
+          "name": "Ultrassom industrial phased array (64 elementos)",
+          "brand": "Olympus",
+          "model": "MX2",
+          "year": 2013,
+          "photo": 174,
+          "notes": "Sensores plano/sapata/flexível e raster."
+        },
+        {
+          "item": 3,
+          "name": "Bancada de ensaios de vibração com controladores e shakers",
+          "brand": "Labworks / ShakersTiravib",
+          "model": "SC121",
+          "year": 2005,
+          "photo": 176
+        },
+        {
+          "item": 4,
+          "name": "Boroscópio/endoscópio manual digital",
+          "brand": "Safiretec",
+          "model": "1.1",
+          "year": 2024,
+          "photo": 177
+        },
+        {
+          "item": 6,
+          "name": "Equipamento de termografia",
+          "brand": "FLIR",
+          "model": "E30",
+          "year": 2013,
+          "photo": 178
+        },
+        {
+          "item": 7,
+          "name": "Medidor de vibrações de quatro canais",
+          "brand": "Extech",
+          "model": "VB500",
+          "year": 2014,
+          "photo": 179
+        },
+        {
+          "item": 8,
+          "name": "Equipamento de emissão acústica de quatro canais",
+          "brand": "Pasa",
+          "model": "PCI/DSP-4",
+          "year": 2014,
+          "photo": 181
+        },
+        {
+          "item": 10,
+          "name": "Dinamômetro para ensaios estáticos (5.000 kg)",
+          "brand": "Crane Scale",
+          "model": "5000 kg",
+          "year": 2022,
+          "photo": 182
+        }
+      ]
+    },
+    {
+      "slug": "lpci",
+      "code": "LPCI",
+      "name": "Laboratório de Processamento de Compósitos I",
+      "area": "70 m²",
+      "description": "Processos de fabricação mais automatizados: enrolamento filamentar de quatro eixos, moldagem por compressão e RTM Light.",
+      "installations": "Tomadas 110/220 V, ar comprimido, ar sintético, nitrogênio, pia e quadro de avisos.",
+      "pnipe": "https://pnipe.mcti.gov.br/laboratory/12923",
+      "pages": "28–31",
+      "photos": [
+        {
+          "id": 184,
+          "caption": "Vista frontal do LPCI"
+        },
+        {
+          "id": 185,
+          "caption": "Vista dos fundos do LPCI"
+        }
+      ],
+      "techniques": ["processamento-e-fabricacao"],
+      "equipment": [
+        {
+          "item": 1,
+          "name": "Máquina de enrolamento filamentar de quatro eixos",
+          "brand": "Korthfiber",
+          "model": "F2000",
+          "year": 2013,
+          "photo": 187
+        },
+        {
+          "item": 2,
+          "name": "Prensa hidráulica de 100 toneladas com controle de ciclo",
+          "brand": "Solab",
+          "model": "SL-12",
+          "year": 2013,
+          "photo": 188
+        },
+        {
+          "item": 3,
+          "name": "Máquina RTM Light",
+          "brand": "Transtécnica",
+          "year": 2012,
+          "photo": 189
+        },
+        {
+          "item": 4,
+          "name": "Estufa para secagem e cura de compósitos",
+          "year": 2014,
+          "photo": 190,
+          "notes": "Oito canais de medição de temperatura."
+        },
+        {
+          "item": 6,
+          "name": "Forno elétrico para aquecimento",
+          "brand": "FANEM",
+          "model": "412",
+          "year": 2000,
+          "photo": 192
+        },
+        {
+          "item": 7,
+          "name": "Câmara salt spray",
+          "brand": "Bass Equipamentos",
+          "model": "USC-00",
+          "year": 2020,
+          "photo": 193,
+          "notes": "Equipamento emprestado, conforme o relatório."
+        }
+      ]
+    },
+    {
+      "slug": "lpcii",
+      "code": "LPCII",
+      "name": "Laboratório de Processamento de Compósitos II",
+      "area": "70 m² (dois ambientes)",
+      "description": "Laminação manual com impregnação, laminação de prepreg, cura fora de autoclave e moldagem por transferência de resina.",
+      "installations": "Tomadas 110/220 V, ar comprimido, pia, quadro de avisos, capela de exaustão de gases e ar condicionado.",
+      "pnipe": "https://pnipe.mcti.gov.br/laboratory/12924",
+      "pages": "31–34",
+      "photos": [
+        {
+          "id": 195,
+          "caption": "Sala de laminação com ar condicionado"
+        },
+        {
+          "id": 196,
+          "caption": "Sala de laminação, armazenamento de material e cura"
+        }
+      ],
+      "techniques": ["processamento-e-fabricacao"],
+      "equipment": [
+        {
+          "item": 1,
+          "name": "Estufa para cura de compósitos",
+          "brand": "Cienlab",
+          "model": "1200 L",
+          "year": 2012,
+          "photo": 198
+        },
+        {
+          "item": 2,
+          "name": "Bomba de vácuo com reservatório",
+          "brand": "Busch",
+          "model": "R5",
+          "year": 2011,
+          "photo": 199
+        },
+        {
+          "item": 3,
+          "name": "Forno de aquecimento a vácuo",
+          "brand": "Lucadema",
+          "model": "50 L",
+          "year": 2023,
+          "photo": 200
+        },
+        {
+          "item": 4,
+          "name": "Prateleiras para armazenamento de material",
+          "year": 2012,
+          "photo": 201
+        },
+        {
+          "item": 6,
+          "name": "Capela para exaustão",
+          "year": 2014,
+          "photo": 203
+        },
+        {
+          "item": 7,
+          "name": "Mufla para queima de compósitos",
+          "year": 2013,
+          "photo": 204
+        },
+        {
+          "item": 8,
+          "name": "Freezer para armazenamento de prepreg",
+          "brand": "Metalfrio",
+          "model": "500 L",
+          "year": 2011,
+          "photo": 205
+        },
+        {
+          "item": 9,
+          "name": "Seladora de bolsa de vácuo",
+          "brand": "RN",
+          "model": "50 cm",
+          "year": 2026,
+          "photo": 206
+        }
+      ]
+    }
+  ],
+  "common": [
+    {
+      "item": 1,
+      "name": "Compressor de grande porte",
+      "brand": "Motomil",
+      "model": "MAW 40/350 – 350 L",
+      "year": 2012,
+      "photo": 208
+    },
+    {
+      "item": 2,
+      "name": "Carrinho para transporte de equipamentos",
+      "year": 2020,
+      "photo": 209
+    },
+    {
+      "item": 3,
+      "name": "Guincho hidráulico para cargas",
+      "brand": "Black Tools",
+      "model": "1 tonelada",
+      "year": 2023,
+      "photo": 210
+    },
+    {
+      "item": 4,
+      "name": "Paleteira para transporte de material",
+      "year": 2012,
+      "photo": 212
+    }
+  ],
+  "software": [
+    {
+      "name": "FEMAP/NASTRAN 10.1",
+      "vendor": "Siemens",
+      "license": "Vitalícia, 1 assento"
+    },
+    {
+      "name": "Solidworks 2025",
+      "vendor": "SKA",
+      "license": "Vitalícia, 1 assento flutuante"
+    },
+    {
+      "name": "EDGECAM 2026",
+      "vendor": "SKA",
+      "license": "Vitalícia, 1 assento"
+    },
+    {
+      "name": "Cadfill 8.0.8",
+      "vendor": "Korthfiber",
+      "license": "Anual, 1 assento"
+    },
+    {
+      "name": "Kuka.SIM 4.3",
+      "vendor": "Kuka Roboter",
+      "license": "Vitalícia, 15 assentos"
+    },
+    {
+      "name": "Eiger",
+      "vendor": "SKA/Markforged",
+      "license": "Vitalícia, livre"
+    },
+    {
+      "name": "Pacote ALTAIR",
+      "vendor": "Siemens",
+      "license": "Renovação anual"
+    },
+    {
+      "name": "Ultimaker Cura 5.9",
+      "vendor": "Ultimaker",
+      "license": "Livre"
+    },
+    {
+      "name": "Chitubox 1.3.1",
+      "vendor": "Chitubox",
+      "license": "Livre"
+    }
+  ]
+}

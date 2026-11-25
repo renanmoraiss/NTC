@@ -42,7 +42,7 @@ export default function QualityPage() {
           {
             title: 'Adequação normativa e acreditação',
             paragraphs: [
-              'Em 2026, avançamos na adequação do sistema de gestão aos requisitos da ABNT NBR ISO/IEC 17025:2017 e na preparação para a acreditação.',
+              'Trabalhamos na adequação do sistema de gestão aos requisitos da ABNT NBR ISO/IEC 17025:2017 e na preparação para a acreditação.',
               'A preparação não significa que o processo esteja concluído nem constitui declaração de acreditação.',
             ],
           },

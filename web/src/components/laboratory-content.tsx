@@ -16,6 +16,9 @@ export default function LaboratoryContent({ slug }: { slug: LaboratorySlug }) {
           <h2 id={introId}>{laboratory.heading}</h2>
           <p className={styles.lead}>{laboratory.introduction}</p>
           <p className={styles.context}>{laboratory.context}</p>
+          <p className={styles.context}>
+            A disponibilidade de cada técnica deve ser confirmada com o NTC.
+          </p>
         </div>
         <aside className={styles.focusPanel} aria-label="Áreas de atuação">
           <span className={styles.focusLabel}>Principais frentes</span>
@@ -50,16 +53,21 @@ export default function LaboratoryContent({ slug }: { slug: LaboratorySlug }) {
               {method.description && (
                 <p className={styles.methodDescription}>{method.description}</p>
               )}
-              {method.groups?.map((group) => (
-                <div className={styles.methodGroup} key={group.label}>
-                  <h4>{group.label}</h4>
-                  <ul>
-                    {group.items.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+              {method.groups && (
+                <details className={styles.methodDetails}>
+                  <summary>Aplicações e informações técnicas</summary>
+                  {method.groups.map((group) => (
+                    <div className={styles.methodGroup} key={group.label}>
+                      <h4>{group.label}</h4>
+                      <ul>
+                        {group.items.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </details>
+              )}
             </article>
           ))}
         </div>
@@ -89,7 +97,7 @@ export default function LaboratoryContent({ slug }: { slug: LaboratorySlug }) {
           <p>Fotografias dos laboratórios, equipamentos e atividades de pesquisa.</p>
         </div>
         <div className={styles.photoGrid}>
-          {laboratory.photos.map((photo) => (
+          {laboratory.photos.slice(0, 1).map((photo) => (
             <figure className={styles.photoFrame} key={photo.src}>
               <div className={styles.photo}>
                 <Image

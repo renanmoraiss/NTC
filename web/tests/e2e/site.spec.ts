@@ -13,6 +13,7 @@ import {
 } from '../../src/lib/records';
 import { currentTeam } from '../../src/lib/current-team';
 import { isLaboratorySlug } from '../../src/lib/laboratory-pages';
+import { physicalLaboratories, laboratoryHref } from '../../src/lib/report-infrastructure';
 
 // Páginas e caminhos de navegação pertencem ao novo repositório.
 const { pages: localContentPages } = JSON.parse(
@@ -390,19 +391,18 @@ test('busca local por texto e tipo mantém resultados dentro do site', async ({ 
   const main = page.getByRole('main');
   await expect(main).toContainText('Digite uma palavra-chave para começar a busca.');
   const olderNewsLink = main.getByRole('link', { name: 'Ver notícias anteriores' });
-  await expect(olderNewsLink).toHaveAttribute('href', '/acervo-historico/');
+  await expect(olderNewsLink).toHaveAttribute('href', '/ultimas-noticias/');
   await expect(main).not.toContainText('explorar o acervo histórico');
   const form = page.getByRole('search');
   await form.getByRole('searchbox', { name: 'O que deseja encontrar?' }).fill('analise termica');
   await form.getByRole('combobox', { name: 'Tipo de conteúdo' }).selectOption('page');
   await form.getByRole('button', { name: 'Pesquisar' }).click();
   await expect(page).toHaveURL(/\/busca\/\?q=analise\+termica&tipo=page/);
-  await expect(
-    page.getByRole('main').getByRole('link', { name: 'Análise Térmica' }),
-  ).toHaveAttribute('href', '/analise-termica/');
+  const item = main.getByRole('link', { name: 'Análise Térmica', exact: true });
+  await expect(item).toHaveAttribute('href', '/analise-termica/');
+  await expect(main.locator('a[href="/laboratorios/latreo/"]')).toBeVisible();
   // Testa somente a busca e a navegação pelo resultado, sem cliques artificiais no menu.
   await waitForInteractiveNavigation(page);
-  const item = page.getByRole('main').getByRole('link', { name: 'Análise Térmica' });
   await item.click();
   await expect(page).toHaveURL(new URL('/analise-termica/', baseURL!).href, { timeout: 15000 });
   await page.goto('/busca/?q=zzzxxyyconteudoinexistente');
@@ -410,8 +410,6 @@ test('busca local por texto e tipo mantém resultados dentro do site', async ({ 
 });
 
 test('anúncios de cursos sem conteúdo não são publicados', async ({ page, request }) => {
-  await page.goto('/acervo-historico/');
-  await expect(page.getByRole('main').getByText('Em breve!', { exact: true })).toHaveCount(0);
   await page.goto('/cursos/');
   await expect(page.getByRole('main')).not.toContainText('Em breve!');
   await page.goto('/category/cursos/');
@@ -440,26 +438,16 @@ test('Cursos apresenta formação institucional sem anunciar turmas não confirm
   await expect(section.getByRole('link')).toHaveCount(0);
 });
 
-test('acervo histórico filtra por ano e categoria sem apagar publicações', async ({ page }) => {
-  await page.goto('/acervo-historico/');
-  const main = page.getByRole('main');
-  await expect(main.getByRole('heading', { name: 'Publicações anteriores' })).toBeVisible();
-  await expect(main).toContainText('Confira nossas notícias, eventos, cursos e atividades.');
-  await expect(main.getByRole('link', { name: /busque por assunto/ })).toHaveAttribute(
-    'href',
-    '/busca/',
-  );
-  await expect(main).not.toContainText('As referências a integrantes');
-  await expect(page.getByRole('heading', { name: '18 publicações encontradas' })).toBeVisible();
-  await page.getByRole('combobox', { name: 'Ano' }).selectOption('2019');
-  await page.getByRole('button', { name: 'Filtrar' }).click();
-  await expect(page.getByRole('heading', { name: '1 publicação encontrada' })).toBeVisible();
-  await expect(page.getByRole('main').getByRole('article')).toHaveCount(1);
-  await page.getByRole('combobox', { name: 'Ano' }).selectOption('');
-  await page.getByRole('combobox', { name: 'Categoria' }).selectOption('eventos');
-  await page.getByRole('button', { name: 'Filtrar' }).click();
-  await expect(page.getByRole('heading', { name: '4 publicações encontradas' })).toBeVisible();
-  await expect(page.getByRole('main').getByRole('article')).toHaveCount(4);
+test('páginas removidas não aparecem na navegação nem na busca', async ({ request, page }) => {
+  for (const path of ['/acervo-historico/', '/modernizacao-2026/']) {
+    expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(404);
+  }
+  for (const path of ['/', '/busca/', '/ultimas-noticias/', '/eventos/', '/projetos/']) {
+    await page.goto(path);
+    await expect(page.locator('a[href="/acervo-historico/"]')).toHaveCount(0);
+    await expect(page.locator('a[href="/modernizacao-2026/"]')).toHaveCount(0);
+    await expect(page.locator('#titulo-modernizacao')).toHaveCount(0);
+  }
 });
 
 test('Projetos e Publicações preservam os conteúdos', async ({ page }) => {
@@ -629,11 +617,7 @@ test('arquivo de autor não atribui indevidamente todas as notícias a uma conta
 });
 
 test('páginas institucionais não exibem referências a documentos internos', async ({ request }) => {
-  for (const path of [
-    '/como-solicitar-servicos/',
-    '/gestao-da-qualidade/',
-    '/modernizacao-2026/',
-  ]) {
+  for (const path of ['/como-solicitar-servicos/', '/gestao-da-qualidade/']) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
     const $ = load(await response.text());
@@ -680,6 +664,7 @@ test('links da Home, do rodapé e das notícias mantêm o visitante no novo site
   baseURL,
 }) => {
   await page.goto('/');
+  await expect(page.getByRole('main')).not.toContainText('→');
   const homeLinks = await page
     .getByRole('main')
     .locator('a[href]')
@@ -691,6 +676,8 @@ test('links da Home, do rodapé e das notícias mantêm o visitante no novo site
     .locator('a[href]')
     .evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
   expect(footerLinks.every((href) => /^\/(?!\/)/.test(href))).toBe(true);
+  expect(footerLinks).not.toContain('/busca/');
+  expect(footerLinks).not.toContain('/contato/');
   await waitForInteractiveNavigation(page);
   const allNewsLink = page
     .getByRole('main')
@@ -731,11 +718,18 @@ test('submenus exclusivos, clique externo, Escape e foco', async ({ page }) => {
   await about.click();
   await page.getByRole('heading', { level: 1 }).click();
   await expect(about).toHaveAttribute('aria-expanded', 'false');
+  await about.click();
+  await expect(about).toHaveAttribute('aria-expanded', 'true');
+  await nav.locator('#navigation-about').click({ position: { x: 2, y: 2 } });
+  await expect(about).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('header').click({ position: { x: 2, y: 2 } });
+  await expect(about).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('menu mobile nativo, submenus, Escape e retorno à Home', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  await waitForInteractiveNavigation(page);
 
   const details = page.locator('#mobile-navigation-details');
   const toggle = details.locator(':scope > summary');
@@ -759,6 +753,13 @@ test('menu mobile nativo, submenus, Escape e retorno à Home', async ({ page }) 
   await page.keyboard.press('Escape');
   await expect(details).not.toHaveAttribute('open', '');
   await expect(toggle).toBeFocused();
+
+  await waitForInteractiveNavigation(page);
+  await toggle.click();
+  await about.locator('summary').click();
+  await page.locator('header').click({ position: { x: 2, y: 2 } });
+  await expect(details).not.toHaveAttribute('open', '');
+  await expect(details.locator('details[data-group="about"]')).not.toHaveAttribute('open', '');
 
   await toggle.click();
   await nav.getByRole('link', { name: 'Contato', exact: true }).click();
@@ -1109,9 +1110,9 @@ test('laboratórios apresentam conteúdo técnico sem orçamento ou atendimento'
   test.setTimeout(120000);
   for (const [slug, methods, photos, heading] of [
     ['analise-termica', 4, 1, 'Técnicas de análise'],
-    ['processamento-e-fabricacao', 6, 3, 'Processos de fabricação'],
-    ['ensaios-mecanicos', 4, 4, 'Modalidades de ensaio'],
-    ['ensaios-nao-destrutivos', 4, 3, 'Métodos de inspeção'],
+    ['processamento-e-fabricacao', 6, 1, 'Processos de fabricação'],
+    ['ensaios-mecanicos', 4, 1, 'Modalidades de ensaio'],
+    ['ensaios-nao-destrutivos', 4, 1, 'Métodos de inspeção'],
   ] as const) {
     await page.goto('/' + slug + '/');
     const main = page.getByRole('main');
@@ -1300,7 +1301,10 @@ test('WhatsApp permanece circular e fixo no celular, com aviso acessível enquan
   await expect(button).toBeFocused();
   await expect(notice).toBeHidden();
   await button.click();
-  await page.getByRole('contentinfo').getByText('Itajubá · Minas Gerais', { exact: true }).click();
+  await page
+    .getByRole('contentinfo')
+    .getByText('Núcleo de Tecnologia em Compósitos — Itajubá, Minas Gerais', { exact: true })
+    .click();
   await expect(notice).toBeHidden();
   await expect(page.locator('a[href*="wa.me"], a[href*="api.whatsapp.com"]')).toHaveCount(0);
 });
@@ -1346,7 +1350,6 @@ test('conteúdo institucional não expõe mensagens de migração ao visitante',
     '/parceiros/',
     '/publicacoes/',
     '/author/ntc-adm/',
-    '/modernizacao-2026/',
   ]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
@@ -1587,6 +1590,15 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   await expect(current.locator('a[href^="mailto:"]')).toHaveCount(11);
   await expect(current.getByRole('link', { name: /^LinkedIn de / })).toHaveCount(9);
   await expect(current.getByRole('link', { name: /^Currículo Lattes de / })).toHaveCount(11);
+  await expect(current.locator('svg[data-profile-brand="linkedin"]')).toHaveCount(9);
+  await expect(current.locator('svg[data-profile-brand="lattes"]')).toHaveCount(11);
+  const brandLinks = current.locator('a:has(svg[data-profile-brand])');
+  for (const link of await brandLinks.all()) {
+    await expect(link).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(link).toHaveCSS('border-top-width', '0px');
+    await expect(link).toHaveText('');
+    await expect(link.locator('svg')).toHaveAttribute('width', '26');
+  }
   await expect(former.locator('a[href^="/dt_team/"]')).toHaveCount(12);
   await expect(former.locator('a[href^="/dt_team/"], article')).toHaveCount(25);
   for (const [label, count] of [
@@ -1708,12 +1720,10 @@ test('páginas internas não exibem barras de atalhos redundantes no encerrament
     '/projetos/',
     '/publicacoes/',
     '/contato/',
-    '/acervo-historico/',
     '/author/ntc-adm/',
     '/2018/02/16/',
     '/como-solicitar-servicos/',
     '/gestao-da-qualidade/',
-    '/modernizacao-2026/',
   ];
   for (const path of paths) {
     const response = await request.get(path);
@@ -1758,8 +1768,6 @@ test('páginas técnicas, institucionais e editoriais usam modelos adequados', a
   ).toHaveCount(4);
   await page.goto('/gestao-da-qualidade/');
   await expect(page.locator('[data-presentation="principles"] > section')).toHaveCount(4);
-  await page.goto('/modernizacao-2026/');
-  await expect(page.locator('[data-presentation="programme"] > section')).toHaveCount(4);
   await page.goto('/publicacoes/');
   await expect(
     page.getByRole('region', { name: 'Publicações científicas do NTC' }).getByRole('article'),
@@ -1776,7 +1784,6 @@ test('modelos representativos mantêm leitura móvel sem rolagem horizontal', as
     '/parceiros/',
     '/projetos/',
     '/como-solicitar-servicos/',
-    '/acervo-historico/',
     '/busca/',
     '/contato/',
   ]) {
@@ -1855,4 +1862,58 @@ test('menu utiliza ícone de pesquisa acessível, sem o texto antigo Busca', asy
   await expect(mobileSearch).toBeVisible();
   await mobileSearch.click();
   await expect(page).toHaveURL(/\/busca\/$/);
+});
+
+test('laboratórios físicos têm apresentação concisa e responsiva', async ({ page, request }) => {
+  test.setTimeout(120000);
+  const equipment = load(await (await request.get('/equipamentos/')).text());
+  expect(equipment('#physical-labs-title').length).toBe(1);
+  expect(equipment('#software-title').length).toBe(1);
+  await page.goto('/');
+  const directory = page.locator('#laboratorios');
+  const services = page.locator('section[aria-labelledby="servicos-title"]');
+  await expect(services.getByRole('heading', { name: 'Nossos serviços' })).toBeVisible();
+  for (const path of [
+    '/analise-termica/',
+    '/processamento-e-fabricacao/',
+    '/ensaios-mecanicos/',
+    '/ensaios-nao-destrutivos/',
+  ]) {
+    await expect(directory.locator(`a[href="${path}"]`)).toHaveCount(1);
+    await expect(services.locator(`a[href="${path}"]`)).toHaveCount(0);
+  }
+  for (const path of [
+    '/caracterizacao-de-materiais/',
+    '/projeto-de-p-e-d/',
+    '/cursos/',
+    '/gestao-da-qualidade/',
+    '/como-solicitar-servicos/',
+  ]) {
+    await expect(services.locator(`a[href="${path}"]`)).toHaveCount(1);
+  }
+  await expect(page.locator('#titulo-qualidade')).toHaveText(
+    'Infraestrutura e gestão da qualidade',
+  );
+  await expect(page.getByRole('main')).not.toContainText('informações documentadas em 2026');
+  for (const lab of physicalLaboratories) {
+    await page.goto(laboratoryHref(lab));
+    const main = page.getByRole('main');
+    await expect(main.getByRole('heading', { level: 1 })).toContainText(lab.code);
+    await expect(main.locator('#lab-focus + ul li')).toHaveCount(3);
+    const highlights = main.locator('#lab-equipment + ul li');
+    expect(await highlights.count()).toBeLessThanOrEqual(4);
+    expect(await main.locator('img[src*="/images/relatorio-ntc/"]').count()).toBeLessThanOrEqual(2);
+    await expect(main).not.toContainText('Ano de aquisição informado');
+    await expect(main).not.toContainText('Instalações:');
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const sizes = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        content: document.documentElement.scrollWidth,
+      }));
+      expect(sizes.content, lab.slug + ' em ' + width + 'px').toBeLessThanOrEqual(
+        sizes.viewport + 1,
+      );
+    }
+  }
 });

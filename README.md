@@ -4,13 +4,13 @@ Aplicação institucional em **Next.js 16, React, TypeScript e CSS Modules**, co
 
 ## Conteúdo do projeto
 
-- 14 páginas institucionais, 18 notícias e páginas de equipe, parceiros, projetos e serviços.
+- 14 páginas institucionais originais, seis páginas de laboratórios físicos, 18 notícias e páginas de equipe, parceiros, projetos e serviços.
 - Conteúdo editorial próprio armazenado em `web/src/data/site-content.json`.
 - Imagens, logos e retratos hospedados em `web/public/images/`.
 - Navegação, busca e arquivos por categorias implementados na aplicação.
 - Formulários que preparam um rascunho de e-mail no computador do visitante, sem envio para um servidor.
 - 83 caminhos protegidos por testes de navegador e inventário de rotas local.
-- Manifesto de integridade de 131 arquivos de mídia, com SHA-256 ou Git SHA de conteúdo, em `web/tests/fixtures/asset-manifest.json`.
+- Manifesto de integridade dos arquivos de mídia, com SHA-256 ou Git SHA de conteúdo, em `web/tests/fixtures/asset-manifest.json`.
 
 A interface não importa dados de CMS externos, não consulta APIs do site anterior e não depende de fontes, scripts, imagens ou CSS remotos. Links para currículos acadêmicos ou redes sociais só são abertos mediante ação do visitante.
 
@@ -38,6 +38,8 @@ npm.cmd run audit:policy
 `npm run check` inclui lint, Prettier, TypeScript, Vitest, segredos, rotas, integridade de conteúdo, independência técnica e controles de CI. O Playwright usa o servidor local e bloqueia acessos automáticos a outras origens. Os testes devem ser executados antes do merge; a falha de faturamento do GitHub Actions não significa aprovação dos testes.
 
 A auditoria de dependências tem exceção temporária documentada em [política picomatch](docs/security/picomatch-excecao-temporaria.md) até 17/12/2026. A exceção não representa correção da vulnerabilidade.
+
+Consulte também a [conciliação com o relatório fotográfico](docs/architecture/relatorio-fotografico-ntc.md) e as instruções de importação das imagens antes de aprovar a atualização.
 
 ## Publicação
 

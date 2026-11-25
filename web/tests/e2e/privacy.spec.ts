@@ -20,8 +20,6 @@ test('rascunhos mantêm os dados fora da URL sem JavaScript', async ({ browser, 
   }
 });
 
-test('categorias fora do catálogo retornam 404 ou filtro padrão', async ({ request, page }) => {
+test('categorias fora do catálogo retornam 404', async ({ request }) => {
   expect((await request.get('/category/constructor/')).status()).toBe(404);
-  await page.goto('/acervo-historico/?categoria=constructor');
-  await expect(page.locator('#archive-category')).toHaveValue('');
 });

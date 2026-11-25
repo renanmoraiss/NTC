@@ -55,10 +55,7 @@
   color: #aabcc9;
 }
 .bottom {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 32px;
-  justify-content: space-between;
+  text-align: center;
   border-top: 1px solid #3c5263;
   padding-block: 24px;
   padding-right: 72px;
@@ -79,9 +76,6 @@
   }
   .grid > div:first-child {
     grid-column: auto;
-  }
-  .bottom {
-    flex-direction: column;
   }
 }
 

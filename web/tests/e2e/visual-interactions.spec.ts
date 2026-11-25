@@ -4,10 +4,10 @@ test('movimento reduzido preserva legibilidade e elimina deslocamentos', async (
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
 
-  const laboratoryImage = page.locator('main a[href="/analise-termica/"] img').first();
-  await expect(laboratoryImage).toBeVisible();
-  await laboratoryImage.hover();
-  await expect(laboratoryImage).toHaveCSS('transform', 'none');
+  const services = page.locator('#servicos');
+  await services.scrollIntoViewIfNeeded();
+  await expect(services.getByRole('heading', { name: 'Nossos serviços' })).toBeVisible();
+  await expect(services.locator('[data-reveal]').first()).toHaveCSS('transform', 'none');
   await expect(page.locator('main h1')).toBeVisible();
 
   await page.goto('/projeto-de-p-e-d/');
@@ -44,13 +44,13 @@ test('revelação por scroll não reduz a opacidade de textos', async ({ page })
 
 test('revelação ocorre uma vez e o progresso acompanha o fim da página', async ({ page }) => {
   await page.goto('/');
-  const gallery = page.locator('[class*="labGalleryTitle"]');
-  await expect(gallery).toHaveAttribute('data-entry', 'waiting');
-  await gallery.scrollIntoViewIfNeeded();
-  await expect(gallery).toHaveAttribute('data-entry', 'visible');
+  const services = page.locator('#servicos [data-reveal]').first();
+  await expect(services).toHaveAttribute('data-entry', 'waiting');
+  await services.scrollIntoViewIfNeeded();
+  await expect(services).toHaveAttribute('data-entry', 'visible');
   await page.keyboard.press('Control+Home');
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
-  await expect(gallery).toHaveAttribute('data-entry', 'visible');
+  await expect(services).toHaveAttribute('data-entry', 'visible');
   await page.keyboard.press('Control+End');
   await expect
     .poll(() => page.locator('progress').evaluate((bar: HTMLProgressElement) => bar.value))

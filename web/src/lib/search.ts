@@ -2,6 +2,13 @@ import { localContentPages, type ContentNode } from '@/data/local-content';
 import { editorialPages } from '@/lib/editorial-pages';
 import { currentTeam } from '@/lib/current-team';
 import { formerTeam } from '@/lib/team-history';
+import {
+  laboratoryHref,
+  laboratoryTitle,
+  physicalLaboratories,
+  specificSoftware,
+} from './report-infrastructure';
+import { getLaboratoryPresentation } from './laboratory-presentation';
 
 export type SearchKind = 'all' | 'page' | 'post';
 
@@ -47,16 +54,6 @@ const extraPages = [
     href: '/gestao-da-qualidade/',
     text: 'O NTC orienta suas atividades laboratoriais por princípios de competência técnica, confiabilidade dos resultados, ética, imparcialidade e proteção de informações de clientes.',
   },
-  {
-    title: 'Modernização do NTC 2025–2026',
-    href: '/modernizacao-2026/',
-    text: 'Com apoio da FAPEMIG, o NTC desenvolve ações para ampliar a infraestrutura e aperfeiçoar a prestação de serviços tecnológicos em materiais e estruturas.',
-  },
-  {
-    title: 'Acervo histórico',
-    href: '/acervo-historico/',
-    text: 'Notícias, eventos, cursos e atividades históricas do NTC organizados por categoria e data.',
-  },
 ] as const;
 
 const aboutSearchText = [
@@ -74,7 +71,16 @@ const aboutSearchText = [
 const indexedRecords: readonly IndexedRecord[] = [
   ...localContentPages.map((page) => {
     const editorial = editorialPages[page.slug];
-    const sourceText = page.slug === 'quem-somos' ? aboutSearchText : textFromNodes(page.nodes);
+    const sourceText =
+      page.slug === 'quem-somos'
+        ? aboutSearchText
+        : page.slug === 'equipamentos'
+          ? [
+              ...physicalLaboratories.map(laboratoryTitle),
+              ...physicalLaboratories.flatMap((lab) => getLaboratoryPresentation(lab).highlights),
+              ...specificSoftware.map((item) => item.name),
+            ].join(' ')
+          : textFromNodes(page.nodes);
     const editorialText = editorial
       ? [
           editorial.intro,
@@ -93,6 +99,22 @@ const indexedRecords: readonly IndexedRecord[] = [
       excerpt: conciseExcerpt(sourceText || editorial?.intro || page.title),
       titleIndex: normalizeSearchText(page.title),
       contentIndex: normalizeSearchText([sourceText, editorialText].join(' ')),
+    };
+  }),
+  ...physicalLaboratories.map((lab) => {
+    const title = laboratoryTitle(lab);
+    const details = [
+      lab.description,
+      ...getLaboratoryPresentation(lab).focus,
+      ...getLaboratoryPresentation(lab).highlights,
+    ].join(' ');
+    return {
+      title,
+      href: laboratoryHref(lab),
+      kind: 'page' as const,
+      excerpt: conciseExcerpt(lab.description),
+      titleIndex: normalizeSearchText(title),
+      contentIndex: normalizeSearchText(details),
     };
   }),
   ...extraPages.map((page) => ({

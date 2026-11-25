@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import ContactIcon from './contact-icon';
+import TeamBrandIcon from './team-brand-icon';
 import TeamPortrait from './team-portrait';
 import type { CurrentTeamMember } from '@/lib/current-team';
 import { teamRecords } from '@/lib/records';
@@ -40,25 +41,25 @@ export default function CurrentTeamProfile({ member }: { member: CurrentTeamMemb
               )}
               {member.linkedin && (
                 <a
-                  className={styles.contact}
+                  className={`${styles.contact} ${styles.brandLink}`}
                   href={member.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`LinkedIn de ${member.name} — abre em nova aba`}
                 >
-                  <ContactIcon name="linkedin" size={18} />
+                  <TeamBrandIcon name="linkedin" />
                   <span>LinkedIn</span>
                 </a>
               )}
               {member.lattes && (
                 <a
-                  className={styles.contact}
+                  className={`${styles.contact} ${styles.brandLink}`}
                   href={member.lattes}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Currículo Lattes de ${member.name} — abre em nova aba`}
                 >
-                  <ContactIcon name="lattes" size={18} />
+                  <TeamBrandIcon name="lattes" />
                   <span>Currículo Lattes</span>
                 </a>
               )}
@@ -68,12 +69,12 @@ export default function CurrentTeamProfile({ member }: { member: CurrentTeamMemb
                 <h2>Mais informações</h2>
                 {isCoordinator && (
                   <Link href="/quem-somos/#coordenacao" className="text-link">
-                    Formação e experiência acadêmica →
+                    Formação e experiência acadêmica
                   </Link>
                 )}
                 {previousProfile && (
                   <Link href={`/dt_team/${previousProfile.slug}/`} className="text-link">
-                    Histórico de participação no NTC →
+                    Histórico de participação no NTC
                   </Link>
                 )}
               </div>

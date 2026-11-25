@@ -595,6 +595,46 @@
     "bytes": 17138
   },
   {
+    "filename": "web/public/images/relatorio-ntc/foto-078.webp",
+    "sha256": "1078f1f12701862bb01d4d42978523fbd245e785a2684502cb6d9ad3e6c8a2f8",
+    "bytes": 15284
+  },
+  {
+    "filename": "web/public/images/relatorio-ntc/foto-103.webp",
+    "sha256": "9fa7a3be94fcd83cea177942b0d515ee6c935ea0a898a7df431ec72a58fb37d3",
+    "bytes": 13124
+  },
+  {
+    "filename": "web/public/images/relatorio-ntc/foto-131.webp",
+    "sha256": "21a655986d113b461f9a5b181edbdd8e7d1ab47e50781dd4ba7d45782a43104a",
+    "bytes": 17562
+  },
+  {
+    "filename": "web/public/images/relatorio-ntc/foto-156.webp",
+    "sha256": "83f6d99ecd1003a480a0a9c0e742e9a55f8bc036e633c8fcc7d39a475ceec83a",
+    "bytes": 12972
+  },
+  {
+    "filename": "web/public/images/relatorio-ntc/foto-157.webp",
+    "sha256": "893d9100666149e64ffd86f1457ee007fd5aa8058158608194054316dce8b4ec",
+    "bytes": 12926
+  },
+  {
+    "filename": "web/public/images/relatorio-ntc/foto-170.webp",
+    "sha256": "606737a7c4ce6c2a4d33aff2e905c1f10baa995e6be954bb893eb1d73a442407",
+    "bytes": 9254
+  },
+  {
+    "filename": "web/public/images/relatorio-ntc/foto-185.webp",
+    "sha256": "b44ab799d9b86c92c3c15b8dc212924d1947aa2d2a096d33a56c6e63c39fbae8",
+    "bytes": 13802
+  },
+  {
+    "filename": "web/public/images/relatorio-ntc/foto-196.webp",
+    "sha256": "faca8f28680093c1b059f026e7eab4c44460104efb723b191f8f05f8801c772a",
+    "bytes": 10038
+  },
+  {
     "filename": "web/public/images/team/current/antonio-carlos-ancelotti-junior.webp",
     "gitSha": "42fdad4a2762ac835829b22a75665f32799cb8fa",
     "bytes": 9928

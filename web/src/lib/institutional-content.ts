@@ -10,6 +10,8 @@ export const institution = {
   address: [
     'Av. Benedito Pereira Santos, 1303',
     'Bairro Pinheirinho',
+    'Hangar LTA, terreno J5',
+    'Caixa Postal 50',
     'CEP: 37500-903',
     'Itajubá - MG',
   ],
@@ -18,11 +20,10 @@ export const institution = {
 export const homeContent = {
   about: 'Conheça nossa equipe, infraestrutura e áreas de atuação.',
   infrastructure:
-    'Contamos com infraestrutura para análises térmicas, ensaios mecânicos, fabricação de componentes compósitos e ensaios não destrutivos.',
+    'Contamos com seis laboratórios dedicados à pesquisa, fabricação e caracterização de materiais compósitos.',
   market:
     'Nossas atividades integram formação técnica, equipes multidisciplinares, transferência de tecnologia e cooperação internacional.',
-  installations:
-    'O HANGAR-UNIFEI é um novo espaço que abriga os laboratórios de aeronaves e veículos aéreos não tripulados, aerodinâmica, simuladores e de materiais compósitos.',
+  installations: 'Nossa estrutura está localizada no Hangar LTA, no campus Itajubá da UNIFEI.',
   activities: [
     {
       title: 'Recursos Humanos',
