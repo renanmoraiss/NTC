@@ -1846,8 +1846,19 @@ test('laboratórios físicos têm apresentação concisa e responsiva', async ({
   expect(equipment('#software-title').length).toBe(1);
   await page.goto('/');
   const directory = page.locator('#laboratorios');
-  await expect(directory.locator('a[href^="/laboratorios/"]')).toHaveCount(6);
-  await expect(page.locator('main a[href^="/laboratorios/"]')).toHaveCount(6);
+  const gallery = page.locator('section[aria-labelledby="gallery-title"]');
+  for (const path of [
+    '/analise-termica/',
+    '/processamento-e-fabricacao/',
+    '/ensaios-mecanicos/',
+    '/ensaios-nao-destrutivos/',
+  ]) {
+    await expect(directory.locator(`a[href="${path}"]`)).toHaveCount(1);
+    await expect(gallery.locator(`a[href="${path}"] img`)).toHaveCount(1);
+  }
+  await expect(gallery.locator('a')).toHaveCount(4);
+  await expect(page.locator('#titulo-qualidade')).toHaveText('Infraestrutura e gestão da qualidade');
+  await expect(page.getByRole('main')).not.toContainText('informações documentadas em 2026');
   for (const lab of physicalLaboratories) {
     await page.goto(laboratoryHref(lab));
     const main = page.getByRole('main');

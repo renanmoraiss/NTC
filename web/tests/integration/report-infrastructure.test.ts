@@ -28,13 +28,16 @@ describe('infraestrutura documentada no relatório fotográfico do NTC', () => {
     expect(physicalLaboratories.map((lab) => lab.equipment.length)).toEqual([19, 17, 9, 8, 6, 8]);
     expect(physicalLaboratories.filter((lab) => lab.pnipe)).toHaveLength(5);
     expect(physicalLaboratories.find((lab) => lab.slug === 'lp3d')?.pnipe).toBeUndefined();
+    expect(homeContent.laboratories.map((item) => item.path)).toEqual([
+      'analise-termica/',
+      'processamento-e-fabricacao/',
+      'ensaios-mecanicos/',
+      'ensaios-nao-destrutivos/',
+    ]);
     expect(commonEquipment).toHaveLength(4);
     expect(specificSoftware).toHaveLength(9);
     for (const lab of physicalLaboratories) {
       expect(new Set(lab.equipment.map((item) => item.item)).size).toBe(lab.equipment.length);
-      expect(
-        homeContent.laboratories.some((item) => '/' + item.path === laboratoryHref(lab)),
-      ).toBe(true);
       expect(navigationDestinations.some((item) => item.href === laboratoryHref(lab))).toBe(true);
       expect(
         searchLocalContent(lab.code, 'page').some((item) => item.href === laboratoryHref(lab)),

@@ -399,6 +399,38 @@
   }
 }
 
+.updateBand {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  gap: 48px;
+  padding-block: 64px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.updateBand h2 {
+  color: var(--navy);
+  margin: 12px 0 20px;
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+}
+.updateBand p {
+  line-height: 1.75;
+  max-width: 65ch;
+}
+.updateBand nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+  justify-content: center;
+}
+@media (max-width: 760px) {
+  .updateBand {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    padding-block: 46px;
+  }
+}
+
 .labGallery {
   padding-block: 72px 95px;
 }
@@ -455,7 +487,8 @@
 .labGalleryTitle h2,
 .market h2,
 .installations h2,
-.news h2 {
+.news h2,
+.updateBand h2 {
   font-family: var(--editorial);
   font-weight: 400;
 }
@@ -537,88 +570,5 @@
 @media (min-width: 681px) and (prefers-reduced-motion: no-preference) {
   .labGalleryCard:nth-child(even)[data-entry='visible'] {
     transition-delay: 55ms;
-  }
-}
-
-.laboratoryDirectory {
-  display: grid;
-  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.5fr);
-  gap: clamp(32px, 6vw, 80px);
-  align-items: start;
-  padding-block: clamp(48px, 7vw, 88px);
-  scroll-margin-top: 110px;
-}
-
-.directoryIntro h2 {
-  margin: 12px 0;
-  color: var(--navy);
-  font-size: clamp(1.85rem, 3.2vw, 2.7rem);
-  line-height: 1.2;
-  letter-spacing: -0.035em;
-}
-
-.directoryIntro p {
-  margin: 16px 0;
-  color: var(--muted);
-  line-height: 1.7;
-}
-
-.directoryGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 24px;
-}
-
-.directoryLink {
-  position: relative;
-  display: grid;
-  align-content: start;
-  gap: 8px;
-  min-height: 104px;
-  min-width: 0;
-  padding: 17px 26px 17px 0;
-  border-top: 1px solid var(--line);
-  text-decoration: none;
-}
-
-.directoryCode {
-  color: var(--teal);
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.directoryName {
-  color: var(--navy);
-  font-size: 1.02rem;
-  font-weight: 600;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.directoryArrow {
-  position: absolute;
-  right: 0;
-  top: 20px;
-  color: var(--teal);
-}
-
-.directoryLink:hover .directoryName {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-@media (max-width: 820px) {
-  .laboratoryDirectory {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 480px) {
-  .directoryGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .directoryLink {
-    min-height: 76px;
   }
 }

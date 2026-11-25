@@ -18,7 +18,7 @@ Relatório Fotográfico do NTC, revisão 00, assinado em autoria pelo Prof. Dr. 
 | pp. 31–34 | LPCII: 8 itens |
 | pp. 35–36 | Quatro itens de uso comum e nove softwares |
 
-As quatro páginas técnicas anteriores continuam acessíveis; não correspondem, isoladamente, aos seis espaços físicos. As páginas novas são indexadas na busca local e aparecem na navegação e na Home. O catálogo anterior é preservado no acervo de dados para evitar reescrita de registros históricos; a página de equipamentos passa a renderizar o inventário recente.
+As quatro páginas técnicas anteriores continuam acessíveis; não correspondem, isoladamente, aos seis espaços físicos. As seis páginas novas são indexadas na busca local e aparecem na navegação e na página de equipamentos. O catálogo anterior é preservado no acervo de dados para evitar reescrita de registros históricos; a página de equipamentos passa a renderizar o inventário recente.
 
 ## Divergências e limitações
 
@@ -35,7 +35,7 @@ As quatro páginas técnicas anteriores continuam acessíveis; não correspondem
 
 ## Curadoria e importação de mídias
 
-O inventário completo permanece como referência de dados, mas a interface pública apresenta apenas três frentes e até quatro recursos por laboratório. Não publica anos, marcas em campos separados, patrimônio, instalações elétricas ou contagens de equipamentos. A página de equipamentos mostra uma síntese e a lista de softwares sem detalhamento de licenças. A Home contém apenas um diretório de seis links, sem galeria duplicada.
+O inventário completo permanece como referência de dados, mas a interface pública apresenta apenas três frentes e até quatro recursos por laboratório. Não publica anos, marcas em campos separados, patrimônio, instalações elétricas ou contagens de equipamentos. A página de equipamentos mostra uma síntese e a lista de softwares sem detalhamento de licenças. A Home preserva a apresentação visual anterior das quatro áreas técnicas, com fotografias originais. A seção de infraestrutura e qualidade utiliza texto atemporal, sem ligação com páginas de atualizações temporárias.
 
 Foram selecionadas oito imagens do relatório (uma externa, uma por laboratório e uma adicional da célula robótica do LP3D). A seleção privilegia vistas amplas; imagens pequenas ou redundantes de equipamentos foram descartadas da apresentação. As imagens escolhidas continuam com resolução limitada de 302 × 226 a 352 × 264 pixels, por isso aparecem somente em dimensões compactas, nunca como banners. As imagens institucionais anteriores de grande formato foram preservadas.
 

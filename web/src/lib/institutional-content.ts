@@ -1,6 +1,3 @@
-import { physicalLaboratories } from './report-infrastructure';
-import { getLaboratoryPresentation } from './laboratory-presentation';
-
 /** Cadastro institucional e textos publicados pela aplicação autônoma. */
 export const institution = {
   name: 'Núcleo de Tecnologia em Compósitos',
@@ -43,11 +40,12 @@ export const homeContent = {
       text: 'Parcerias internacionais e intercâmbio de alunos na França e EUA.',
     },
   ],
-  laboratories: physicalLaboratories.map((lab) => ({
-    code: lab.code,
-    title: getLaboratoryPresentation(lab).shortName,
-    path: `laboratorios/${lab.slug}/`,
-  })),
+  laboratories: [
+    { title: 'Análise Térmica', path: 'analise-termica/' },
+    { title: 'Processamento e Fabricação', path: 'processamento-e-fabricacao/' },
+    { title: 'Ensaios Mecânicos', path: 'ensaios-mecanicos/' },
+    { title: 'Ensaios Não Destrutivos', path: 'ensaios-nao-destrutivos/' },
+  ],
   news: [
     {
       title: 'Menção Honrosa – 8° Congresso Brasileiro de CARBONO 2019',

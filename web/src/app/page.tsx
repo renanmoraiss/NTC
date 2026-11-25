@@ -4,6 +4,7 @@ import { extractPostArticle } from '@/lib/post-article';
 import Link from 'next/link';
 import { homeContent, institution } from '@/lib/institutional-content';
 import styles from './page.module.css';
+import { technicalVisuals } from '@/lib/technical-visuals';
 
 export default function HomePage() {
   const feature = newsArchivePosts().find(
@@ -54,27 +55,76 @@ export default function HomePage() {
       </div>
       <section
         id="laboratorios"
-        className={`container ${styles.laboratoryDirectory}`}
+        className={`container ${styles.infrastructure}`}
         aria-labelledby="titulo-infraestrutura"
       >
-        <div data-reveal="" className={styles.directoryIntro}>
+        <div data-reveal="" className={styles.sectionIntro}>
           <span className="eyebrow">Infraestrutura</span>
-          <h2 id="titulo-infraestrutura">Nossos laboratórios</h2>
+          <h2 id="titulo-infraestrutura">Infraestrutura Física</h2>
           <p>{homeContent.infrastructure}</p>
           <Link className="text-link" href="/equipamentos/">
-            Conheça os equipamentos →
+            Conheça os equipamentos <span aria-hidden="true">→</span>
           </Link>
+          <figure data-reveal="" className={styles.detailImage}>
+            <Image
+              src="/images/ntc-equipment-9566.jpg"
+              alt="Amostra curva posicionada entre os apoios de um equipamento de ensaio mecânico."
+              width={3264}
+              height={2448}
+              sizes="(max-width: 800px) 100vw, 45vw"
+            />
+          </figure>
         </div>
-        <div className={styles.directoryGrid}>
-          {homeContent.laboratories.map((lab) => (
-            <Link key={lab.path} href={`/${lab.path}`} className={styles.directoryLink}>
-              <span className={styles.directoryCode}>{lab.code}</span>
-              <span className={styles.directoryName}>{lab.title}</span>
-              <span className={styles.directoryArrow} aria-hidden="true">
-                →
-              </span>
+        <div className={styles.labList}>
+          <h3>Áreas técnicas</h3>
+          {homeContent.laboratories.map((lab, i) => (
+            <Link key={lab.path} href={`/${lab.path}`}>
+              <span className={styles.index}>0{i + 1}</span>
+              <span>{lab.title}</span>
+              <span aria-hidden="true">→</span>
             </Link>
           ))}
+          <div className={styles.about}>
+            <h3>Sobre o NTC</h3>
+            <p>{homeContent.about}</p>
+            <Link className="text-link" href="/quem-somos/">
+              Leia mais <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+      <section className={`container ${styles.labGallery}`} aria-labelledby="gallery-title">
+        <div data-reveal="" className={styles.labGalleryTitle}>
+          <span className="eyebrow">Tecnologias e pesquisa</span>
+          <h2 id="gallery-title">Conheça os laboratórios</h2>
+        </div>
+        <div className={styles.labGalleryGrid}>
+          {homeContent.laboratories.map((lab) => {
+            const slug = lab.path.replaceAll('/', '');
+            const visual = technicalVisuals[slug];
+            return (
+              <Link
+                data-reveal=""
+                className={styles.labGalleryCard}
+                href={`/${lab.path}`}
+                key={lab.path}
+              >
+                {visual && (
+                  <Image
+                    src={visual.src}
+                    alt={visual.alt}
+                    width={720}
+                    height={500}
+                    sizes="(max-width:800px) 95vw, 45vw"
+                  />
+                )}
+                <strong>
+                  {lab.title}
+                  <span aria-hidden="true">→</span>
+                </strong>
+              </Link>
+            );
+          })}
         </div>
       </section>
       <section className={styles.market} aria-labelledby="titulo-mercado">
@@ -96,6 +146,24 @@ export default function HomePage() {
             ))}
           </div>
         </div>
+      </section>
+      <section className={`container ${styles.updateBand}`} aria-labelledby="titulo-qualidade">
+        <div>
+          <span className="eyebrow">NTC</span>
+          <h2 id="titulo-qualidade">Infraestrutura e gestão da qualidade</h2>
+          <p>
+            Investimos no aprimoramento da infraestrutura e da gestão laboratorial, com foco na
+            competência técnica, na confiabilidade dos resultados e na melhoria contínua.
+          </p>
+        </div>
+        <nav aria-label="Qualidade e serviços laboratoriais">
+          <Link className="text-link" href="/gestao-da-qualidade/">
+            Qualidade e imparcialidade →
+          </Link>
+          <Link className="text-link" href="/como-solicitar-servicos/">
+            Como contratar ensaios →
+          </Link>
+        </nav>
       </section>
       <section className={`container ${styles.installations}`} aria-labelledby="titulo-instalacoes">
         <div>
