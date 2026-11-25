@@ -10,8 +10,11 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
     <>
       <div className="page-heading">
         <div className="container">
-          <Link className="text-link" href="/acervo-historico/">
-            ← Todas as publicações
+          <Link
+            className="text-link"
+            href={slug === 'eventos' ? '/eventos/' : slug === 'cursos' ? '/cursos/' : '/ultimas-noticias/'}
+          >
+            ← Voltar
           </Link>
           <h1>{title}</h1>
         </div>

@@ -83,9 +83,4 @@ export const technicalVisuals: Record<string, TechnicalVisual> = {
     alt: 'Amostra curva posicionada em equipamento de ensaio mecânico',
     caption: 'Do preparo da amostra à documentação dos resultados',
   },
-  'modernizacao-2026': {
-    src: '/images/ntc-laboratory-4269.jpg',
-    alt: 'Estrutura de laboratório de materiais compósitos',
-    caption: 'Estrutura física e recursos de laboratório',
-  },
 };

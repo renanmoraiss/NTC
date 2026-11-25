@@ -85,7 +85,7 @@ export default async function SearchPage({ searchParams }: Props) {
         ) : (
           <p className={styles.guidance}>
             Digite uma palavra-chave para começar a busca.{' '}
-            <Link href="/acervo-historico/">Ver notícias anteriores</Link>.
+            <Link href="/ultimas-noticias/">Ver notícias anteriores</Link>.
           </p>
         )}
       </div>

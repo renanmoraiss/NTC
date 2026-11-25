@@ -97,28 +97,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <section className={`container ${styles.updateBand}`} aria-labelledby="titulo-modernizacao">
-        <div>
-          <span className="eyebrow">NTC · informações documentadas em 2026</span>
-          <h2 id="titulo-modernizacao">Infraestrutura e gestão em atualização</h2>
-          <p>
-            Com apoio da FAPEMIG, avançamos na modernização de equipamentos e na gestão da qualidade
-            laboratorial. Em 2026, a preparação para os requisitos da ABNT NBR ISO/IEC 17025:2017
-            permanecia em andamento, sem acreditação concluída.
-          </p>
-        </div>
-        <nav aria-label="Atualizações institucionais de 2026">
-          <Link className="text-link" href="/modernizacao-2026/">
-            Conheça o projeto →
-          </Link>
-          <Link className="text-link" href="/gestao-da-qualidade/">
-            Qualidade e imparcialidade →
-          </Link>
-          <Link className="text-link" href="/como-solicitar-servicos/">
-            Como contratar ensaios →
-          </Link>
-        </nav>
-      </section>
       <section className={`container ${styles.installations}`} aria-labelledby="titulo-instalacoes">
         <div>
           <span className="eyebrow">UNIFEI</span>

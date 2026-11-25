@@ -54,16 +54,6 @@ const extraPages = [
     href: '/gestao-da-qualidade/',
     text: 'O NTC orienta suas atividades laboratoriais por princípios de competência técnica, confiabilidade dos resultados, ética, imparcialidade e proteção de informações de clientes.',
   },
-  {
-    title: 'Modernização do NTC 2025–2026',
-    href: '/modernizacao-2026/',
-    text: 'Com apoio da FAPEMIG, o NTC desenvolve ações para ampliar a infraestrutura e aperfeiçoar a prestação de serviços tecnológicos em materiais e estruturas.',
-  },
-  {
-    title: 'Acervo histórico',
-    href: '/acervo-historico/',
-    text: 'Notícias, eventos, cursos e atividades históricas do NTC organizados por categoria e data.',
-  },
 ] as const;
 
 const aboutSearchText = [

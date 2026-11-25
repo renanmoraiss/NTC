@@ -8,7 +8,7 @@ export type CuratedPageData = {
   eyebrow: string;
   introduction: string;
   sections: CuratedSection[];
-  presentation?: 'steps' | 'principles' | 'programme';
+  presentation?: 'steps' | 'principles';
 };
 
 export default function CuratedPage({
@@ -30,11 +30,7 @@ export default function CuratedPage({
       <div className="container page-visual-shell">
         <TechnicalVisual
           slug={
-            data.title.includes('Qualidade')
-              ? 'gestao-da-qualidade'
-              : data.title.startsWith('Como Solicitar')
-                ? 'como-solicitar-servicos'
-                : 'modernizacao-2026'
+            data.presentation === 'steps' ? 'como-solicitar-servicos' : 'gestao-da-qualidade'
           }
         />
       </div>

@@ -212,10 +212,10 @@ function EditorialPost({ page }: { page: LocalContentPage }) {
 
   const category = page.categorySlugs.includes('eventos') ? 'Eventos' : 'Notícias e atividades';
   const backPath = page.categorySlugs.includes('eventos')
-    ? '/acervo-historico/'
+    ? '/eventos/'
     : '/ultimas-noticias/';
   const backLabel = page.categorySlugs.includes('eventos')
-    ? 'Acervo histórico'
+    ? 'Eventos'
     : 'Últimas Notícias';
   const image = content.image;
   const imageSrc = image?.attrs.src;
@@ -257,8 +257,7 @@ function EditorialPost({ page }: { page: LocalContentPage }) {
               content.body.map((node, index) => renderNode(node, `post-${index}`))
             ) : (
               <p className={styles.postArchiveNote}>
-                Este registro do acervo histórico contém somente a imagem original, sem texto
-                complementar publicado na fonte.
+                Esta publicação contém apenas o registro fotográfico original.
               </p>
             )}
           </div>
