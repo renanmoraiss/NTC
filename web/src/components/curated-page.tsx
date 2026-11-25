@@ -29,9 +29,7 @@ export default function CuratedPage({
       </div>
       <div className="container page-visual-shell">
         <TechnicalVisual
-          slug={
-            data.presentation === 'steps' ? 'como-solicitar-servicos' : 'gestao-da-qualidade'
-          }
+          slug={data.presentation === 'steps' ? 'como-solicitar-servicos' : 'gestao-da-qualidade'}
         />
       </div>
       <div className={`container ${styles.main}`} data-presentation={data.presentation}>
