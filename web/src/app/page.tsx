@@ -93,10 +93,10 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <section className={`container ${styles.labGallery}`} aria-labelledby="gallery-title">
+      <section className={`container ${styles.labGallery}`} aria-labelledby="servicos-title">
         <div data-reveal="" className={styles.labGalleryTitle}>
-          <span className="eyebrow">Tecnologias e pesquisa</span>
-          <h2 id="gallery-title">Conheça os laboratórios</h2>
+          <span className="eyebrow">Atuação técnica</span>
+          <h2 id="servicos-title">Nossos serviços</h2>
         </div>
         <div className={styles.labGalleryGrid}>
           {homeContent.laboratories.map((lab) => {

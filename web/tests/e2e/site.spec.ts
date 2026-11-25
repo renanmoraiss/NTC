@@ -1848,7 +1848,8 @@ test('laboratórios físicos têm apresentação concisa e responsiva', async ({
   expect(equipment('#software-title').length).toBe(1);
   await page.goto('/');
   const directory = page.locator('#laboratorios');
-  const gallery = page.locator('section[aria-labelledby="gallery-title"]');
+  const gallery = page.locator('section[aria-labelledby="servicos-title"]');
+  await expect(gallery.getByRole('heading', { name: 'Nossos serviços' })).toBeVisible();
   for (const path of [
     '/analise-termica/',
     '/processamento-e-fabricacao/',
