@@ -9,7 +9,7 @@ export type CurrentTeamMember = Readonly<{
   photo: string;
   /** Foco e aproximação do rosto para recortes quadrados; a foto não é editada. */
   portrait: Readonly<{ x: number; y: number; zoom: number }>;
-  email: string;
+  email?: string;
   linkedin?: string;
   lattes?: string;
 }>;
@@ -109,6 +109,14 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     email: 'giovanni.proxy@gmail.com',
     linkedin: 'https://www.linkedin.com/in/giovanni-rodrigues-pereira-19511551/',
     lattes: 'https://lattes.cnpq.br/4286213522867808',
+  },
+  {
+    name: 'Rubens Augusto Carvalho Rafanhim',
+    slug: 'rubens-augusto-carvalho-rafanhim',
+    photo: '/images/team/current/rubens-augusto-carvalho-rafanhim.webp',
+    portrait: { x: 50, y: 50, zoom: 1 },
+    linkedin: 'https://www.linkedin.com/in/rubens-augusto-b742ba101',
+    lattes: 'https://lattes.cnpq.br/0699437141025896',
   },
 ];
 
