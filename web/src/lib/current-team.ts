@@ -9,7 +9,7 @@ export type CurrentTeamMember = Readonly<{
   photo: string;
   /** Foco e aproximação do rosto para recortes quadrados; a foto não é editada. */
   portrait: Readonly<{ x: number; y: number; zoom: number }>;
-  email: string;
+  email?: string;
   linkedin?: string;
   lattes?: string;
 }>;
@@ -22,7 +22,7 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     portrait: { x: 51, y: 45, zoom: 1.5 },
     email: 'ancelotti@unifei.edu.br',
     linkedin: 'https://www.linkedin.com/in/antonio-carlos-ancelotti-junior-aa9aaa45',
-    lattes: 'https://lattes.cnpq.br/1216552811518794',
+    lattes: 'https://busca-cv-lattes.cnpq.br/curriculo/1216552811518794',
   },
   {
     name: 'Thiago de Freitas Silvano',
@@ -30,7 +30,7 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     photo: '/images/team/current/thiago-de-freitas-silvano.webp',
     portrait: { x: 50, y: 43, zoom: 1.25 },
     email: 'silvano@unifei.edu.br',
-    lattes: 'https://lattes.cnpq.br/8049864607657389',
+    lattes: 'https://busca-cv-lattes.cnpq.br/curriculo/8049864607657389',
   },
   {
     name: 'Diego Morais Junqueira',
@@ -38,7 +38,7 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     photo: '/images/team/current/diego-morais-junqueira.webp',
     portrait: { x: 50, y: 44, zoom: 1.25 },
     email: 'thejunqueira@gmail.com',
-    lattes: 'https://lattes.cnpq.br/7336322947145042',
+    lattes: 'https://busca-cv-lattes.cnpq.br/curriculo/7336322947145042',
   },
   {
     name: 'Gustavo Henrique Maia dos Santos',
@@ -47,7 +47,7 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     portrait: { x: 54, y: 37, zoom: 2.7 },
     email: 'guxtavo.maiads@gmail.com',
     linkedin: 'https://www.linkedin.com/in/gustavomaiaemt/',
-    lattes: 'https://lattes.cnpq.br/8005309961181485',
+    lattes: 'https://busca-cv-lattes.cnpq.br/curriculo/8005309961181485',
   },
   {
     name: 'Kleber Roberto da Silva Santos',
@@ -56,7 +56,7 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     portrait: { x: 49, y: 48, zoom: 1.1 },
     email: 'santoskr@unifei.edu.br',
     linkedin: 'https://www.linkedin.com/in/kleber-santos-551b0820',
-    lattes: 'https://lattes.cnpq.br/0821537786585254',
+    lattes: 'https://busca-cv-lattes.cnpq.br/curriculo/0821537786585254',
   },
   {
     name: 'Eduardo Ribeiro Ancelotti',
@@ -65,7 +65,7 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     portrait: { x: 51, y: 23, zoom: 3.8 },
     email: 'eduardo.ancelotti@gmail.com',
     linkedin: 'https://www.linkedin.com/in/eduardoancelotti',
-    lattes: 'https://lattes.cnpq.br/9570448750201167',
+    lattes: 'https://busca-cv-lattes.cnpq.br/curriculo/9570448750201167',
   },
   {
     name: 'Felipe Eduardo Ribeiro Silva',
@@ -74,7 +74,7 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     portrait: { x: 50, y: 42, zoom: 1.2 },
     email: 'felipeersilva@gmail.com',
     linkedin: 'https://www.linkedin.com/in/felipeersilva/',
-    lattes: 'https://lattes.cnpq.br/9312699423184548',
+    lattes: 'https://busca-cv-lattes.cnpq.br/curriculo/9312699423184548',
   },
   {
     name: 'Renan de Souza Stockler Morais',
@@ -83,7 +83,7 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     portrait: { x: 51, y: 40, zoom: 1.4 },
     email: 'd2025015820@unifei.edu.br',
     linkedin: 'https://www.linkedin.com/in/renanmoraiss/',
-    lattes: 'https://lattes.cnpq.br/6065654001074691',
+    lattes: 'https://busca-cv-lattes.cnpq.br/curriculo/6065654001074691',
   },
   {
     name: 'José Claudio Isaias',
@@ -91,7 +91,7 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     photo: '/images/team/current/jose-claudio-isaias.webp',
     portrait: { x: 50, y: 54, zoom: 1.1 },
     email: 'joseclaudio.isaias@unifei.edu.br',
-    lattes: 'https://lattes.cnpq.br/1383996217137752',
+    lattes: 'https://busca-cv-lattes.cnpq.br/curriculo/1383996217137752',
   },
   {
     name: 'Luis Gustavo Da Palma Fernandes',
@@ -108,7 +108,15 @@ export const currentTeam: readonly CurrentTeamMember[] = [
     portrait: { x: 50, y: 46, zoom: 1.15 },
     email: 'giovanni.proxy@gmail.com',
     linkedin: 'https://www.linkedin.com/in/giovanni-rodrigues-pereira-19511551/',
-    lattes: 'https://lattes.cnpq.br/4286213522867808',
+    lattes: 'https://busca-cv-lattes.cnpq.br/curriculo/4286213522867808',
+  },
+  {
+    name: 'Rubens Augusto Carvalho Rafanhim',
+    slug: 'rubens-augusto-carvalho-rafanhim',
+    photo: '/images/team/current/rubens-augusto-carvalho-rafanhim.webp',
+    portrait: { x: 50, y: 50, zoom: 1 },
+    linkedin: 'https://www.linkedin.com/in/rubens-augusto-b742ba101',
+    lattes: 'https://busca-cv-lattes.cnpq.br/curriculo/0699437141025896',
   },
 ];
 

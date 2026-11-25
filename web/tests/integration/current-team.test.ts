@@ -5,12 +5,14 @@ import { teamRecords } from '@/lib/records';
 import { formerTeam, formerTeamGroups, formerTeamSummaries } from '@/lib/team-history';
 
 describe('cadastro institucional da equipe atual', () => {
-  it('preserva as onze pessoas autorizadas sem duplicidade', () => {
-    expect(currentTeam).toHaveLength(11);
-    expect(new Set(currentTeam.map((member) => member.name)).size).toBe(11);
-    expect(new Set(currentTeam.map((member) => member.email)).size).toBe(11);
-    expect(currentTeam.filter((member) => member.linkedin)).toHaveLength(8);
-    expect(currentTeam.filter((member) => member.lattes)).toHaveLength(10);
+  it('preserva as doze pessoas da equipe atual sem duplicidade', () => {
+    expect(currentTeam).toHaveLength(12);
+    expect(new Set(currentTeam.map((member) => member.name)).size).toBe(12);
+    const emails = currentTeam.flatMap((member) => (member.email ? [member.email] : []));
+    expect(emails).toHaveLength(11);
+    expect(new Set(emails).size).toBe(11);
+    expect(currentTeam.filter((member) => member.linkedin)).toHaveLength(9);
+    expect(currentTeam.filter((member) => member.lattes)).toHaveLength(11);
     expect(
       currentTeam.find((member) => member.slug === 'luis-gustavo-da-palma-fernandes')?.lattes,
     ).toBeUndefined();
@@ -29,11 +31,12 @@ describe('cadastro institucional da equipe atual', () => {
       'José Claudio Isaias',
       'Luis Gustavo Da Palma Fernandes',
       'Giovanni Rodrigues Pereira',
+      'Rubens Augusto Carvalho Rafanhim',
     ]);
-    expect(new Set(currentTeam.map((member) => member.slug)).size).toBe(11);
+    expect(new Set(currentTeam.map((member) => member.slug)).size).toBe(12);
     expect(
       new Set(currentTeam.flatMap((member) => (member.photo ? [member.photo] : []))).size,
-    ).toBe(11);
+    ).toBe(12);
     expect(currentTeam.filter((member) => member.photo === null)).toHaveLength(0);
 
     for (const member of currentTeam) {
@@ -64,9 +67,23 @@ describe('cadastro institucional da equipe atual', () => {
       name: 'Giovanni Rodrigues Pereira',
       email: 'giovanni.proxy@gmail.com',
       linkedin: 'https://www.linkedin.com/in/giovanni-rodrigues-pereira-19511551/',
-      lattes: 'https://lattes.cnpq.br/4286213522867808',
+      lattes: 'https://busca-cv-lattes.cnpq.br/curriculo/4286213522867808',
       photo: '/images/team/current/giovanni-rodrigues-pereira.webp',
     });
+  });
+
+  it('inclui Rubens na equipe atual com os perfis fornecidos e sem inventar e-mail', () => {
+    const rubens = currentTeam.find((member) => member.slug === 'rubens-augusto-carvalho-rafanhim');
+    expect(rubens).toMatchObject({
+      name: 'Rubens Augusto Carvalho Rafanhim',
+      photo: '/images/team/current/rubens-augusto-carvalho-rafanhim.webp',
+      linkedin: 'https://www.linkedin.com/in/rubens-augusto-b742ba101',
+      lattes: 'https://busca-cv-lattes.cnpq.br/curriculo/0699437141025896',
+    });
+    expect(rubens?.email).toBeUndefined();
+    expect(isCurrentTeamMember('Rubens Augusto Carvalho Rafanhim')).toBe(true);
+    expect(formerTeam.some((member) => member.slug === rubens?.slug)).toBe(false);
+    expect(teamRecords.some((member) => member.slug === rubens?.slug)).toBe(true);
   });
 
   it('mantém foco dos retratos sem bordas vazias', () => {
@@ -88,13 +105,15 @@ describe('cadastro institucional da equipe atual', () => {
   it('limita os contatos aos endereços informados e a destinos seguros', () => {
     for (const member of currentTeam) {
       expect(member.name.trim()).toBe(member.name);
-      expect(member.email).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
-      expect(member.email).not.toMatch(/[\r\n]/);
+      if (member.email) {
+        expect(member.email).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+        expect(member.email).not.toMatch(/[\r\n]/);
+      }
       if (member.lattes) {
         const lattes = new URL(member.lattes);
         expect(lattes.protocol).toBe('https:');
-        expect(lattes.hostname).toBe('lattes.cnpq.br');
-        expect(lattes.pathname).toMatch(/^\/\d{16}$/);
+        expect(lattes.hostname).toBe('busca-cv-lattes.cnpq.br');
+        expect(lattes.pathname).toMatch(/^\/curriculo\/\d{16}$/);
         expect(lattes.search).toBe('');
       }
       if (!member.linkedin) continue;
@@ -117,8 +136,8 @@ describe('cadastro institucional da equipe atual', () => {
     const counts = formerTeamGroups.map(
       (group) => formerTeam.filter((member) => member.group === group.id).length,
     );
-    expect(counts).toEqual([9, 3, 11, 3, 0]);
-    expect(counts.reduce((total, count) => total + count, 0)).toBe(26);
+    expect(counts).toEqual([8, 3, 11, 3, 0]);
+    expect(counts.reduce((total, count) => total + count, 0)).toBe(25);
     expect(formerTeam.find((member) => member.name === 'Gabriel Bissaro Barban')?.group).toBe(
       'mestrado',
     );
@@ -132,7 +151,7 @@ describe('cadastro institucional da equipe atual', () => {
 
   it('apresenta resumos objetivos, curtos e sustentados por registros biográficos', () => {
     const entries = Object.entries(formerTeamSummaries);
-    expect(entries).toHaveLength(9);
+    expect(entries).toHaveLength(8);
     for (const [slug, summary] of entries) {
       expect(formerTeam.some((person) => person.slug === slug)).toBe(true);
       expect(teamRecords.find((person) => person.slug === slug)?.text).toBeTruthy();
@@ -147,9 +166,9 @@ describe('cadastro institucional da equipe atual', () => {
   });
 
   it('unifica todos os integrantes anteriores e preserva páginas individuais', () => {
-    expect(formerTeam).toHaveLength(26);
+    expect(formerTeam).toHaveLength(25);
     expect(new Set(formerTeam.map((person) => person.name)).size).toBe(formerTeam.length);
-    expect(formerTeam.filter((person) => person.slug)).toHaveLength(13);
+    expect(formerTeam.filter((person) => person.slug)).toHaveLength(12);
     expect(formerTeam.filter((person) => !person.slug)).toHaveLength(13);
     expect(formerTeam.every((person) => !isCurrentTeamMember(person.name))).toBe(true);
     expect(formerTeam.some((person) => person.name === 'Bruno Antonieto')).toBe(true);

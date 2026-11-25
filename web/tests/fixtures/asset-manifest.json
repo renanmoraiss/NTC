@@ -645,6 +645,11 @@
     "bytes": 4150
   },
   {
+    "filename": "web/public/images/team/current/rubens-augusto-carvalho-rafanhim.webp",
+    "sha256": "47905e252633b453d87fc57f3842b233475b960637c25d0f12c56ce50aceda72",
+    "bytes": 7142
+  },
+  {
     "filename": "web/public/images/team/current/thiago-de-freitas-silvano.webp",
     "gitSha": "de02bd836fe27411638643718611f4bd8d73967e",
     "bytes": 7072

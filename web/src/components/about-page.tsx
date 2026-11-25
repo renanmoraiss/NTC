@@ -123,10 +123,12 @@ export default function AboutPage() {
             <span className={styles.coordinatorRole}>Professor Doutor</span>
             <h3>Antonio Carlos Ancelotti Junior</h3>
             <div className={styles.coordinatorLinks}>
-              <a href={`mailto:${coordinator.email}`} className={styles.coordinatorLink}>
-                <ContactIcon name="mail" size={18} />
-                <span>{coordinator.email}</span>
-              </a>
+              {coordinator.email && (
+                <a href={`mailto:${coordinator.email}`} className={styles.coordinatorLink}>
+                  <ContactIcon name="mail" size={18} />
+                  <span>{coordinator.email}</span>
+                </a>
+              )}
               <a
                 href={coordinator.lattes}
                 target="_blank"

@@ -20,10 +20,12 @@ function CurrentMemberCard({ member }: { member: CurrentTeamMember }) {
         <TeamPortrait member={member} variant="card" />
         <h3>{member.name}</h3>
       </div>
-      <a className={styles.memberEmail} href={`mailto:${member.email}`}>
-        <ContactIcon name="mail" size={18} />
-        <span>{member.email}</span>
-      </a>
+      {member.email && (
+        <a className={styles.memberEmail} href={`mailto:${member.email}`}>
+          <ContactIcon name="mail" size={18} />
+          <span>{member.email}</span>
+        </a>
+      )}
       <div
         className={styles.memberSocials}
         role="group"
@@ -81,7 +83,7 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
           </div>
           <div className={styles.currentTeamGrid}>
             {currentTeam.map((member) => (
-              <CurrentMemberCard key={member.email} member={member} />
+              <CurrentMemberCard key={member.slug} member={member} />
             ))}
           </div>
         </section>

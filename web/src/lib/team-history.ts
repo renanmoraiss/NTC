@@ -83,8 +83,6 @@ const historicalRoster: readonly FormerTeamMember[] = [
  * Nunca usar verbos que descrevam a fonte em vez da pessoa.
  */
 export const formerTeamSummaries: Readonly<Record<string, string>> = {
-  'rubens-augusto-carvalho-rafanhim':
-    'Formação em Matemática e estudos em Engenharia Mecânica na UNIFEI. Iniciação científica no NTC a partir de 2016 e participação no Coyotes Moto Racing.',
   'gabriel-barban':
     'Graduação em Engenharia de Materiais e mestrado em Materiais para Engenharia na UNIFEI. Atuação em fabricação e caracterização de compósitos.',
   'olivia-raponi':

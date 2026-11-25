@@ -25,7 +25,6 @@ export default function HomePage() {
         </figure>
         <div className="container">
           <div className={styles.heroContent}>
-            <span className="eyebrow">Universidade Federal de Itajubá</span>
             <h1 id="titulo-home">
               Núcleo de Tecnologia em <span>Compósitos</span>
             </h1>

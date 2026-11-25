@@ -1383,7 +1383,7 @@ test('coordenação institucional recupera retrato, formação e contatos verifi
     coordination.getByRole('link', {
       name: 'Currículo Lattes de Antonio Carlos Ancelotti Junior — abre em nova aba',
     }),
-  ).toHaveAttribute('href', 'https://lattes.cnpq.br/1216552811518794');
+  ).toHaveAttribute('href', 'https://busca-cv-lattes.cnpq.br/curriculo/1216552811518794');
   await expect(coordination.locator('a[href="mailto:ancelotti@unifei.edu.br"]')).toHaveCount(1);
 });
 
@@ -1399,6 +1399,11 @@ test('links internos rolam suavemente, respeitando movimento reduzido', async ({
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
   await page.goto('/');
+  const hero = page.locator('section[aria-labelledby="titulo-home"]');
+  await expect(hero).not.toContainText('Universidade Federal de Itajubá');
+  await expect(hero.getByRole('heading', { level: 1 })).toHaveText(
+    'Núcleo de Tecnologia em Compósitos',
+  );
   const laboratories = page.getByRole('link', { name: 'Nossos laboratórios' });
   await expect(laboratories).toHaveAttribute('href', '#laboratorios');
   await laboratories.click();
@@ -1412,11 +1417,12 @@ test('perfis usam avatar pequeno com inicial, sem foto genérica', async ({ requ
     const $ = load(await response.text());
     const profile = $('article[class*="profileDetail"]');
     expect(profile.length, person.slug).toBe(1);
-    if (person.slug === 'diego-morais-junqueira') {
+    const activeMember = currentTeam.find((member) => member.name === person.name);
+    if (activeMember) {
       const image = profile.find('img');
       expect(image.length, person.slug).toBe(1);
-      expect(image.attr('alt')).toBe('Foto de Diego Morais Junqueira');
-      expect(image.attr('src')).toContain('diego-morais-junqueira.webp');
+      expect(image.attr('alt')).toBe(`Foto de ${activeMember.name}`);
+      expect(image.attr('src')).toContain(`${activeMember.slug}.webp`);
       expect(profile.find('[role="img"]').length).toBe(0);
     } else {
       expect(profile.find('img').length, person.slug).toBe(0);
@@ -1431,9 +1437,9 @@ test('perfis usam avatar pequeno com inicial, sem foto genérica', async ({ requ
   }
 
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto('/dt_team/rubens-augusto-carvalho-rafanhim/');
+  await page.goto('/dt_team/gabriel-barban/');
   const avatar = page.getByRole('img', {
-    name: 'Avatar com a inicial do nome de Rubens Augusto Carvalho Rafanhim',
+    name: 'Avatar com a inicial do nome de Gabriel Bissaro Barban',
   });
   await expect(avatar).toBeVisible();
   await expect(avatar).toHaveCSS('border-radius', '50%');
@@ -1486,7 +1492,11 @@ test('fotos, ordem e perfis individuais da equipe atual estão consistentes', as
     expect(portrait.length, member.slug).toBe(1);
     expect(portrait.attr('alt'), member.slug).toBe(`Foto de ${member.name}`);
     expect(portrait.attr('src'), member.slug).toContain(`${member.slug}.webp`);
-    expect($(`a[href="mailto:${member.email}"]`).length, member.slug).toBeGreaterThan(0);
+    if (member.email) {
+      expect($(`a[href="mailto:${member.email}"]`).length, member.slug).toBeGreaterThan(0);
+    } else {
+      expect($('article[class*="profileCard"] a[href^="mailto:"]').length, member.slug).toBe(0);
+    }
     if (member.lattes) {
       expect($(`a[href="${member.lattes}"]`).length, member.slug).toBeGreaterThan(0);
     } else {
@@ -1514,7 +1524,7 @@ test('cartões de integrantes anteriores usam apresentação direta e link ao fi
   await page.goto('/quem-somos/');
   const former = page.getByRole('region', { name: 'Membros anteriores' });
   const summaries = former.locator('small[class*="formerBiography"]');
-  await expect(summaries).toHaveCount(9);
+  await expect(summaries).toHaveCount(8);
   for (const summary of await summaries.allTextContents()) {
     expect(summary.length).toBeLessThan(220);
     expect(summary).not.toMatch(
@@ -1522,10 +1532,10 @@ test('cartões de integrantes anteriores usam apresentação direta e link ao fi
     );
   }
 
-  const rubens = former.locator('a[href="/dt_team/rubens-augusto-carvalho-rafanhim/"]');
-  await expect(rubens).toContainText('Iniciação científica no NTC');
-  await expect(rubens.locator('[class*="profileAction"]')).toHaveText(/Ver perfil/);
-  const positions = await rubens.evaluate((card) => {
+  const gabriel = former.locator('a[href="/dt_team/gabriel-barban/"]');
+  await expect(gabriel).toContainText('Atuação em fabricação e caracterização de compósitos.');
+  await expect(gabriel.locator('[class*="profileAction"]')).toHaveText(/Ver perfil/);
+  const positions = await gabriel.evaluate((card) => {
     const content = card.querySelector('[class*="formerContent"]');
     const action = card.querySelector('[class*="profileAction"]');
     const biography = card.querySelector('[class*="formerBiography"]');
@@ -1573,14 +1583,14 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   await expect(page.getByRole('heading', { name: /Nossa Equipe/i })).toHaveCount(0);
   await expect(page.getByText('Undergraduate', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Faça parte do NTC' })).toHaveCount(0);
-  await expect(current.locator('article')).toHaveCount(11);
+  await expect(current.locator('article')).toHaveCount(12);
   await expect(current.locator('a[href^="mailto:"]')).toHaveCount(11);
-  await expect(current.getByRole('link', { name: /^LinkedIn de / })).toHaveCount(8);
-  await expect(current.getByRole('link', { name: /^Currículo Lattes de / })).toHaveCount(10);
-  await expect(former.locator('a[href^="/dt_team/"]')).toHaveCount(13);
-  await expect(former.locator('a[href^="/dt_team/"], article')).toHaveCount(26);
+  await expect(current.getByRole('link', { name: /^LinkedIn de / })).toHaveCount(9);
+  await expect(current.getByRole('link', { name: /^Currículo Lattes de / })).toHaveCount(11);
+  await expect(former.locator('a[href^="/dt_team/"]')).toHaveCount(12);
+  await expect(former.locator('a[href^="/dt_team/"], article')).toHaveCount(25);
   for (const [label, count] of [
-    ['Graduação', 9],
+    ['Graduação', 8],
     ['Mestrado', 3],
     ['Doutorado', 11],
     ['Pós-doutorado', 3],
@@ -1592,6 +1602,18 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
 
   await expect(current).toContainText('Diego Morais Junqueira');
   await expect(former).not.toContainText('Diego Morais Junqueira');
+  const rubens = current.locator('article').filter({ hasText: 'Rubens Augusto Carvalho Rafanhim' });
+  await expect(rubens).toHaveCount(1);
+  await expect(rubens.locator('a[href^="mailto:"]')).toHaveCount(0);
+  await expect(rubens.getByRole('link', { name: /^LinkedIn de / })).toHaveAttribute(
+    'href',
+    'https://www.linkedin.com/in/rubens-augusto-b742ba101',
+  );
+  await expect(rubens.getByRole('link', { name: /^Currículo Lattes de / })).toHaveAttribute(
+    'href',
+    'https://busca-cv-lattes.cnpq.br/curriculo/0699437141025896',
+  );
+  await expect(former).not.toContainText('Rubens Augusto Carvalho Rafanhim');
   await expect(former).toContainText(
     'Profissionais e estudantes que fizeram parte da nossa equipe.',
   );
@@ -1602,8 +1624,8 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
       name: /Daniel Consoli Silveira/,
     }),
   ).toHaveCount(1);
-  await expect(current.locator('a[href^="/equipe/"]')).toHaveCount(11);
-  await expect(current.locator('img[alt^="Foto de "]')).toHaveCount(11);
+  await expect(current.locator('a[href^="/equipe/"]')).toHaveCount(12);
+  await expect(current.locator('img[alt^="Foto de "]')).toHaveCount(12);
   await expect(current.locator('a[href="/equipe/diego-morais-junqueira/"]')).toHaveCount(1);
 
   const linkedin = current.getByRole('link', {
@@ -1616,7 +1638,10 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   const lattes = current.getByRole('link', {
     name: 'Currículo Lattes de Diego Morais Junqueira — abre em nova aba',
   });
-  await expect(lattes).toHaveAttribute('href', 'https://lattes.cnpq.br/7336322947145042');
+  await expect(lattes).toHaveAttribute(
+    'href',
+    'https://busca-cv-lattes.cnpq.br/curriculo/7336322947145042',
+  );
   await expect(lattes).toHaveAttribute('rel', /noopener noreferrer/);
   await expect(
     current.getByRole('link', { name: 'LinkedIn de Diego Morais Junqueira' }),
@@ -1626,7 +1651,7 @@ test('equipe atual e membros anteriores permanecem separados e com contatos aces
   const widths = await current
     .locator('article')
     .evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().width));
-  expect(widths).toHaveLength(11);
+  expect(widths).toHaveLength(12);
   expect(widths.every((width) => width > 0 && width <= 320)).toBe(true);
 
   await page.goto('/dt_team/diego-morais-junqueira/');

@@ -10,7 +10,7 @@ Aplicação institucional em **Next.js 16, React, TypeScript e CSS Modules**, co
 - Navegação, busca e arquivos por categorias implementados na aplicação.
 - Formulários que preparam um rascunho de e-mail no computador do visitante, sem envio para um servidor.
 - 83 caminhos protegidos por testes de navegador e inventário de rotas local.
-- Manifesto de integridade de 128 arquivos de mídia, com SHA-256 ou Git SHA de conteúdo, em `web/tests/fixtures/asset-manifest.json`.
+- Manifesto de integridade de 131 arquivos de mídia, com SHA-256 ou Git SHA de conteúdo, em `web/tests/fixtures/asset-manifest.json`.
 
 A interface não importa dados de CMS externos, não consulta APIs do site anterior e não depende de fontes, scripts, imagens ou CSS remotos. Links para currículos acadêmicos ou redes sociais só são abertos mediante ação do visitante.
 

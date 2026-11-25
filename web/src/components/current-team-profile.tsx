@@ -32,10 +32,12 @@ export default function CurrentTeamProfile({ member }: { member: CurrentTeamMemb
                 : 'Informações de contato e perfis acadêmicos e profissionais.'}
             </p>
             <div className={styles.contactLinks}>
-              <a href={`mailto:${member.email}`} className={styles.contact}>
-                <ContactIcon name="mail" size={18} />
-                <span>{member.email}</span>
-              </a>
+              {member.email && (
+                <a href={`mailto:${member.email}`} className={styles.contact}>
+                  <ContactIcon name="mail" size={18} />
+                  <span>{member.email}</span>
+                </a>
+              )}
               {member.linkedin && (
                 <a
                   className={styles.contact}
