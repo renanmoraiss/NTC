@@ -146,9 +146,9 @@ export default function AboutPage() {
                 rel="noopener noreferrer"
                 className={`${styles.coordinatorLink} ${styles.brandLink}`}
                 aria-label="Currículo Lattes de Antonio Carlos Ancelotti Junior — abre em nova aba"
+                title="Currículo Lattes"
               >
-                <TeamBrandIcon name="lattes" />
-                Currículo Lattes
+                <TeamBrandIcon name="lattes" size={26} />
               </a>
               {coordinator.linkedin && (
                 <a
@@ -157,9 +157,9 @@ export default function AboutPage() {
                   rel="noopener noreferrer"
                   className={`${styles.coordinatorLink} ${styles.brandLink}`}
                   aria-label="LinkedIn de Antonio Carlos Ancelotti Junior — abre em nova aba"
+                  title="LinkedIn"
                 >
-                  <TeamBrandIcon name="linkedin" />
-                  LinkedIn
+                  <TeamBrandIcon name="linkedin" size={26} />
                 </a>
               )}
             </div>
