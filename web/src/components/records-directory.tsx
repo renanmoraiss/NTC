@@ -58,7 +58,7 @@ function CurrentMemberCard({ member }: { member: CurrentTeamMember }) {
         )}
       </div>
       <Link className={styles.memberProfileLink} href={`/equipe/${member.slug}/`}>
-        Ver perfil <span aria-hidden="true">→</span>
+        Ver perfil
       </Link>
     </article>
   );
@@ -133,7 +133,7 @@ export function TeamDirectory({ category }: { category?: 'aluno' | 'pesquisador'
                           {summary && <small className={styles.formerBiography}>{summary}</small>}
                           {person.slug && (
                             <span className={styles.profileAction}>
-                              Ver perfil <span aria-hidden="true">→</span>
+                              Ver perfil
                             </span>
                           )}
                         </span>

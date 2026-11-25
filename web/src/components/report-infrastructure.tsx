@@ -40,7 +40,7 @@ export function HangarInfrastructure() {
             estrutura de aproximadamente 600 m².
           </p>
           <Link className="text-link" href="/equipamentos/">
-            Conheça a infraestrutura →
+            Conheça a infraestrutura
           </Link>
         </div>
         <SelectedPhoto photo={{ id: 78, caption: 'Vista externa do Hangar LTA' }} />
@@ -71,7 +71,7 @@ export function EquipmentInventory() {
                   ))}
                 </ul>
                 <Link className="text-link" href={laboratoryHref(lab)}>
-                  Conheça o laboratório →
+                  Conheça o laboratório
                 </Link>
               </article>
             );
@@ -161,13 +161,13 @@ export function PhysicalLaboratory({ lab }: { lab: ReportLaboratory }) {
             <div className={styles.relatedLinks}>
               {lab.techniques.map((slug) => (
                 <Link className="text-link" key={slug} href={`/${slug}/`}>
-                  {techniqueNames[slug]} →
+                  {techniqueNames[slug]}
                 </Link>
               ))}
             </div>
           </div>
           <Link className="text-link" href="/#laboratorios">
-            Todos os laboratórios →
+            Todos os laboratórios
           </Link>
         </section>
       </div>

@@ -58,7 +58,7 @@ export default function AboutPage() {
                 Conheça a equipe <span aria-hidden="true">↓</span>
               </a>
               <a href="#identidade" className={styles.subtleLink}>
-                Sobre o núcleo <span aria-hidden="true">→</span>
+                Sobre o núcleo
               </a>
             </div>
           </div>

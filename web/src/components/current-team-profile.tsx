@@ -69,12 +69,12 @@ export default function CurrentTeamProfile({ member }: { member: CurrentTeamMemb
                 <h2>Mais informações</h2>
                 {isCoordinator && (
                   <Link href="/quem-somos/#coordenacao" className="text-link">
-                    Formação e experiência acadêmica →
+                    Formação e experiência acadêmica
                   </Link>
                 )}
                 {previousProfile && (
                   <Link href={`/dt_team/${previousProfile.slug}/`} className="text-link">
-                    Histórico de participação no NTC →
+                    Histórico de participação no NTC
                   </Link>
                 )}
               </div>

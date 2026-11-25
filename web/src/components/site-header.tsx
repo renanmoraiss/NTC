@@ -255,7 +255,7 @@ export default function SiteHeader() {
                 }
                 onClick={closeNavigation}
               >
-                Contato<span aria-hidden="true">→</span>
+                Contato
               </Link>
             </li>
           </ul>

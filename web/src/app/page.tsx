@@ -30,7 +30,7 @@ export default function HomePage() {
             <p>{institution.purpose}</p>
             <div className={styles.actions}>
               <Link href="/quem-somos/" className="button">
-                Conheça o NTC <span aria-hidden="true">→</span>
+                Conheça o NTC
               </Link>
               <a href="#laboratorios" className="button button-secondary">
                 Nossos laboratórios <span aria-hidden="true">↓</span>
@@ -42,13 +42,13 @@ export default function HomePage() {
       <div className={styles.quickLinks}>
         <div className={`container ${styles.quickGrid}`}>
           <Link href="/caracterizacao-de-materiais/">
-            Caracterização de Materiais <b aria-hidden="true">→</b>
+            Caracterização de Materiais
           </Link>
           <Link href="/equipamentos/">
-            Equipamentos <b aria-hidden="true">→</b>
+            Equipamentos
           </Link>
           <Link href="/contato/">
-            Contato <b aria-hidden="true">→</b>
+            Contato
           </Link>
         </div>
       </div>
@@ -62,7 +62,7 @@ export default function HomePage() {
           <h2 id="titulo-infraestrutura">Infraestrutura Física</h2>
           <p>{homeContent.infrastructure}</p>
           <Link className="text-link" href="/equipamentos/">
-            Conheça os equipamentos <span aria-hidden="true">→</span>
+            Conheça os equipamentos
           </Link>
           <figure data-reveal="" className={styles.detailImage}>
             <Image
@@ -80,14 +80,13 @@ export default function HomePage() {
             <Link key={lab.path} href={`/${lab.path}`}>
               <span className={styles.index}>0{i + 1}</span>
               <span>{lab.title}</span>
-              <span aria-hidden="true">→</span>
             </Link>
           ))}
           <div className={styles.about}>
             <h3>Sobre o NTC</h3>
             <p>{homeContent.about}</p>
             <Link className="text-link" href="/quem-somos/">
-              Leia mais <span aria-hidden="true">→</span>
+              Leia mais
             </Link>
           </div>
         </div>
@@ -102,17 +101,17 @@ export default function HomePage() {
               materiais, pesquisa aplicada e capacitação técnica.
             </p>
             <Link className="button" href="/como-solicitar-servicos/">
-              Solicitar serviços <span aria-hidden="true">→</span>
+              Solicitar serviços
             </Link>
             <Link className="text-link" href="/gestao-da-qualidade/">
-              Gestão da qualidade e imparcialidade →
+              Gestão da qualidade e imparcialidade
             </Link>
           </div>
           <div className={styles.servicesList} data-reveal="">
             <article>
               <h3>
                 <Link href="/caracterizacao-de-materiais/">
-                  Caracterização de Materiais <span aria-hidden="true">→</span>
+                  Caracterização de Materiais
                 </Link>
               </h3>
               <p>Avaliação de propriedades físicas, químicas, térmicas e mecânicas de materiais.</p>
@@ -120,7 +119,7 @@ export default function HomePage() {
             <article>
               <h3>
                 <Link href="/projeto-de-p-e-d/">
-                  Pesquisa e Desenvolvimento <span aria-hidden="true">→</span>
+                  Pesquisa e Desenvolvimento
                 </Link>
               </h3>
               <p>Pesquisa aplicada, avaliação de estruturas e desenvolvimento de compósitos.</p>
@@ -128,7 +127,7 @@ export default function HomePage() {
             <article>
               <h3>
                 <Link href="/cursos/">
-                  Cursos e Capacitação <span aria-hidden="true">→</span>
+                  Cursos e Capacitação
                 </Link>
               </h3>
               <p>Formação e capacitação técnica na área de materiais e processos de fabricação.</p>
@@ -167,10 +166,10 @@ export default function HomePage() {
         </div>
         <nav aria-label="Qualidade e serviços laboratoriais">
           <Link className="text-link" href="/gestao-da-qualidade/">
-            Qualidade e imparcialidade →
+            Qualidade e imparcialidade
           </Link>
           <Link className="text-link" href="/como-solicitar-servicos/">
-            Como contratar ensaios →
+            Como contratar ensaios
           </Link>
         </nav>
       </section>
@@ -182,13 +181,13 @@ export default function HomePage() {
         </div>
         <div className={styles.researchLinks}>
           <Link href="/projetos/">
-            Projetos <span aria-hidden="true">→</span>
+            Projetos
           </Link>
           <Link href="/publicacoes/">
-            Publicações <span aria-hidden="true">→</span>
+            Publicações
           </Link>
           <Link href="/parceiros/">
-            Parceiros <span aria-hidden="true">→</span>
+            Parceiros
           </Link>
         </div>
       </section>
@@ -200,7 +199,7 @@ export default function HomePage() {
               <h2 id="titulo-noticias">Notícias</h2>
             </div>
             <Link className="text-link" href="/ultimas-noticias/">
-              Todas as notícias <span aria-hidden="true">→</span>
+              Todas as notícias
             </Link>
           </div>
           <div className={styles.newsSpread}>
@@ -221,7 +220,7 @@ export default function HomePage() {
                     }).format(new Date(feature.date))}
                   </time>
                   <h3>
-                    {feature.title} <span aria-hidden="true">→</span>
+                    {feature.title}
                   </h3>
                 </Link>
               </article>
@@ -233,7 +232,6 @@ export default function HomePage() {
                   <h3>
                     <Link href={`/${item.path}`}>
                       {item.title}
-                      <span aria-hidden="true">→</span>
                     </Link>
                   </h3>
                 </article>

@@ -140,11 +140,6 @@
   font-size: 0.7rem;
   font-weight: 400;
 }
-.quickGrid b {
-  margin-left: auto;
-  color: var(--teal);
-  font-size: 1.2rem;
-}
 .infrastructure {
   padding-block: 96px;
   display: grid;
@@ -186,7 +181,7 @@
 }
 .labList > a {
   display: grid;
-  grid-template-columns: 24px 1fr 20px;
+  grid-template-columns: 24px minmax(0, 1fr);
   align-items: center;
   gap: 20px;
   padding-block: 25px;
@@ -196,9 +191,6 @@
   text-decoration: none;
 }
 .labList > a:hover {
-  color: var(--teal);
-}
-.labList > a > span:last-child {
   color: var(--teal);
 }
 .index {
@@ -279,9 +271,6 @@
 .researchLinks a:hover {
   color: var(--teal);
 }
-.researchLinks span {
-  color: var(--teal);
-}
 .news {
   padding-block: 72px 80px;
   border-top: 1px solid var(--line);
@@ -319,9 +308,6 @@
   text-decoration: none;
 }
 .newsList a:hover {
-  color: var(--teal);
-}
-.newsList a span {
   color: var(--teal);
 }
 @media (max-width: 1100px) {
@@ -582,10 +568,6 @@
   text-underline-offset: 0.2em;
 }
 
-.servicesList h3 span {
-  color: var(--teal);
-  flex-shrink: 0;
-}
 
 .servicesList p {
   margin-top: 10px;
