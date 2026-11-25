@@ -6,14 +6,13 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   if (!isArchiveCategory(slug)) notFound();
   const title = archiveCategories[slug];
+  const backPath =
+    slug === 'eventos' ? '/eventos/' : slug === 'cursos' ? '/cursos/' : '/ultimas-noticias/';
   return (
     <>
       <div className="page-heading">
         <div className="container">
-          <Link
-            className="text-link"
-            href={slug === 'eventos' ? '/eventos/' : slug === 'cursos' ? '/cursos/' : '/ultimas-noticias/'}
-          >
+          <Link className="text-link" href={backPath}>
             ← Voltar
           </Link>
           <h1>{title}</h1>

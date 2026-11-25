@@ -391,7 +391,7 @@ test('busca local por texto e tipo mantém resultados dentro do site', async ({ 
   const main = page.getByRole('main');
   await expect(main).toContainText('Digite uma palavra-chave para começar a busca.');
   const olderNewsLink = main.getByRole('link', { name: 'Ver notícias anteriores' });
-  await expect(olderNewsLink).toHaveAttribute('href', '/acervo-historico/');
+  await expect(olderNewsLink).toHaveAttribute('href', '/ultimas-noticias/');
   await expect(main).not.toContainText('explorar o acervo histórico');
   const form = page.getByRole('search');
   await form.getByRole('searchbox', { name: 'O que deseja encontrar?' }).fill('analise termica');
@@ -411,8 +411,6 @@ test('busca local por texto e tipo mantém resultados dentro do site', async ({ 
 });
 
 test('anúncios de cursos sem conteúdo não são publicados', async ({ page, request }) => {
-  await page.goto('/acervo-historico/');
-  await expect(page.getByRole('main').getByText('Em breve!', { exact: true })).toHaveCount(0);
   await page.goto('/cursos/');
   await expect(page.getByRole('main')).not.toContainText('Em breve!');
   await page.goto('/category/cursos/');
@@ -441,26 +439,16 @@ test('Cursos apresenta formação institucional sem anunciar turmas não confirm
   await expect(section.getByRole('link')).toHaveCount(0);
 });
 
-test('acervo histórico filtra por ano e categoria sem apagar publicações', async ({ page }) => {
-  await page.goto('/acervo-historico/');
-  const main = page.getByRole('main');
-  await expect(main.getByRole('heading', { name: 'Publicações anteriores' })).toBeVisible();
-  await expect(main).toContainText('Confira nossas notícias, eventos, cursos e atividades.');
-  await expect(main.getByRole('link', { name: /busque por assunto/ })).toHaveAttribute(
-    'href',
-    '/busca/',
-  );
-  await expect(main).not.toContainText('As referências a integrantes');
-  await expect(page.getByRole('heading', { name: '18 publicações encontradas' })).toBeVisible();
-  await page.getByRole('combobox', { name: 'Ano' }).selectOption('2019');
-  await page.getByRole('button', { name: 'Filtrar' }).click();
-  await expect(page.getByRole('heading', { name: '1 publicação encontrada' })).toBeVisible();
-  await expect(page.getByRole('main').getByRole('article')).toHaveCount(1);
-  await page.getByRole('combobox', { name: 'Ano' }).selectOption('');
-  await page.getByRole('combobox', { name: 'Categoria' }).selectOption('eventos');
-  await page.getByRole('button', { name: 'Filtrar' }).click();
-  await expect(page.getByRole('heading', { name: '4 publicações encontradas' })).toBeVisible();
-  await expect(page.getByRole('main').getByRole('article')).toHaveCount(4);
+test('páginas removidas não aparecem na navegação nem na busca', async ({ request, page }) => {
+  for (const path of ['/acervo-historico/', '/modernizacao-2026/']) {
+    expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(404);
+  }
+  for (const path of ['/', '/busca/', '/ultimas-noticias/', '/eventos/', '/projetos/']) {
+    await page.goto(path);
+    await expect(page.locator('a[href="/acervo-historico/"]')).toHaveCount(0);
+    await expect(page.locator('a[href="/modernizacao-2026/"]')).toHaveCount(0);
+    await expect(page.locator('#titulo-modernizacao')).toHaveCount(0);
+  }
 });
 
 test('Projetos e Publicações preservam os conteúdos', async ({ page }) => {
@@ -633,7 +621,6 @@ test('páginas institucionais não exibem referências a documentos internos', a
   for (const path of [
     '/como-solicitar-servicos/',
     '/gestao-da-qualidade/',
-    '/modernizacao-2026/',
   ]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
@@ -1347,7 +1334,6 @@ test('conteúdo institucional não expõe mensagens de migração ao visitante',
     '/parceiros/',
     '/publicacoes/',
     '/author/ntc-adm/',
-    '/modernizacao-2026/',
   ]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
@@ -1709,12 +1695,10 @@ test('páginas internas não exibem barras de atalhos redundantes no encerrament
     '/projetos/',
     '/publicacoes/',
     '/contato/',
-    '/acervo-historico/',
     '/author/ntc-adm/',
     '/2018/02/16/',
     '/como-solicitar-servicos/',
     '/gestao-da-qualidade/',
-    '/modernizacao-2026/',
   ];
   for (const path of paths) {
     const response = await request.get(path);
@@ -1759,8 +1743,6 @@ test('páginas técnicas, institucionais e editoriais usam modelos adequados', a
   ).toHaveCount(4);
   await page.goto('/gestao-da-qualidade/');
   await expect(page.locator('[data-presentation="principles"] > section')).toHaveCount(4);
-  await page.goto('/modernizacao-2026/');
-  await expect(page.locator('[data-presentation="programme"] > section')).toHaveCount(4);
   await page.goto('/publicacoes/');
   await expect(
     page.getByRole('region', { name: 'Publicações científicas do NTC' }).getByRole('article'),
@@ -1777,7 +1759,6 @@ test('modelos representativos mantêm leitura móvel sem rolagem horizontal', as
     '/parceiros/',
     '/projetos/',
     '/como-solicitar-servicos/',
-    '/acervo-historico/',
     '/busca/',
     '/contato/',
   ]) {

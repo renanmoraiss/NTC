@@ -48,7 +48,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
     action: { label: 'Conhecer a política da qualidade', href: '/gestao-da-qualidade/' },
   },
   equipamentos: {
-    kicker: 'Infraestrutura · informações de 2026',
+    kicker: 'Infraestrutura laboratorial',
     intro:
       'O NTC dispõe de seis laboratórios físicos para caracterização térmica, manutenção, prototipagem 3D, ensaios mecânicos e processamento de compósitos, além de recursos de uso comum.',
     sections: [
@@ -87,7 +87,7 @@ export const editorialPages: Readonly<Record<string, EditorialPage>> = {
     action: { label: 'Como solicitar ensaios', href: '/como-solicitar-servicos/' },
   },
   'processamento-e-fabricacao': {
-    kicker: 'Laboratórios · atualização 2026',
+    kicker: 'Laboratórios · fabricação de compósitos',
     intro:
       'A fabricação e o processamento de compósitos fazem parte do histórico de atuação do NTC e se relacionam à elaboração de protótipos, dispositivos e componentes de pesquisa e ensaio.',
     sections: [

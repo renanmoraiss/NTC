@@ -10,12 +10,7 @@ import { navigationDestinations } from '@/lib/navigation';
 const root = resolve(process.cwd(), '..');
 const readJson = (file: string) => JSON.parse(readFileSync(resolve(root, file), 'utf8'));
 
-const newPages = [
-  'gestao-da-qualidade',
-  'como-solicitar-servicos',
-  'modernizacao-2026',
-  'acervo-historico',
-];
+const newPages = ['gestao-da-qualidade', 'como-solicitar-servicos'];
 const originalSlugs = [
   'quem-somos',
   'equipamentos',
@@ -42,13 +37,19 @@ describe('atualização de conteúdo 2026 e cobertura original', () => {
       expect(item?.sections.length).toBeGreaterThan(0);
     }
   });
-  it('disponibiliza as quatro páginas novas em rotas próprias', () => {
+  it('disponibiliza as duas páginas complementares em rotas próprias', () => {
     for (const slug of newPages) {
       expect(existsSync(resolve(root, `web/src/app/${slug}/page.tsx`)), slug).toBe(true);
     }
     expect(navigationDestinations.some((x) => x.href === '/gestao-da-qualidade/')).toBe(true);
     expect(navigationDestinations.some((x) => x.href === '/como-solicitar-servicos/')).toBe(true);
   });
+  it('não mantém arquivos de rota das páginas removidas', () => {
+    for (const slug of ['acervo-historico', 'modernizacao-2026']) {
+      expect(existsSync(resolve(root, `web/src/app/${slug}/page.tsx`))).toBe(false);
+    }
+  });
+
   it('preserva as 18 publicações com conteúdo e exclui os seis anúncios vazios', () => {
     expect(archivePosts()).toHaveLength(18);
     expect(archivePosts('eventos')).toHaveLength(4);
