@@ -13,6 +13,7 @@ import {
 } from '../../src/lib/records';
 import { currentTeam } from '../../src/lib/current-team';
 import { isLaboratorySlug } from '../../src/lib/laboratory-pages';
+import { physicalLaboratories, laboratoryHref } from '../../src/lib/report-infrastructure';
 
 // Páginas e caminhos de navegação pertencem ao novo repositório.
 const { pages: localContentPages } = JSON.parse(
@@ -1855,4 +1856,22 @@ test('menu utiliza ícone de pesquisa acessível, sem o texto antigo Busca', asy
   await expect(mobileSearch).toBeVisible();
   await mobileSearch.click();
   await expect(page).toHaveURL(/\/busca\/$/);
+});
+
+test('inventário do relatório apresenta os seis espaços e fotografias locais', async ({
+  request,
+}) => {
+  const equipment = load(await (await request.get('/equipamentos/')).text());
+  expect(equipment('#physical-labs-title').length).toBe(1);
+  expect(equipment('#software-title').length).toBe(1);
+  for (const lab of physicalLaboratories) {
+    const response = await request.get(laboratoryHref(lab));
+    expect(response.status(), lab.slug).toBe(200);
+    const $ = load(await response.text());
+    expect($('main h1').text()).toContain(lab.code);
+    expect($('section[aria-labelledby="lab-equipment"] article').length).toBe(lab.equipment.length);
+    expect($('main img[src*="/images/relatorio-ntc/"]').length).toBe(
+      lab.equipment.length + lab.photos.length,
+    );
+  }
 });

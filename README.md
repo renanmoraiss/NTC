@@ -39,6 +39,8 @@ npm.cmd run audit:policy
 
 A auditoria de dependências tem exceção temporária documentada em [política picomatch](docs/security/picomatch-excecao-temporaria.md) até 17/12/2026. A exceção não representa correção da vulnerabilidade.
 
+Consulte também a [conciliação com o relatório fotográfico](docs/architecture/relatorio-fotografico-ntc.md) e as instruções de importação das imagens antes de aprovar a atualização.
+
 ## Publicação
 
 O site novo **não foi implantado** no domínio oficial por esta mudança. O projeto está com `noindex` e exige revisão de hospedagem, DNS, formulários, segurança, permissões de uso de conteúdo e aprovação institucional antes de publicação. Nenhum merge ou deploy é automático.
