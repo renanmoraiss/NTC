@@ -40,7 +40,8 @@ function requireCleanAudit(label, args) {
   const { report, status } = runAudit(args);
   const check = assessAudit(report);
   if (!check.safe || status !== 0) {
-    throw new Error(label + ' BLOQUEADA: ' + [...check.failures, 'status npm: ' + status].join('; '));
+    const details = [...check.failures, 'status npm: ' + status].join('; ');
+    throw new Error(label + ' BLOQUEADA: ' + details);
   }
 }
 
