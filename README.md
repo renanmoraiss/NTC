@@ -37,7 +37,7 @@ npm.cmd run audit:policy
 
 `npm run check` inclui lint, Prettier, TypeScript, Vitest, segredos, rotas, integridade de conteúdo, independência técnica e controles de CI. O Playwright usa o servidor local e bloqueia acessos automáticos a outras origens. Os testes devem ser executados antes do merge; a falha de faturamento do GitHub Actions não significa aprovação dos testes.
 
-A auditoria de dependências tem exceção temporária documentada em [política picomatch](docs/security/picomatch-excecao-temporaria.md) até 17/12/2026. A exceção não representa correção da vulnerabilidade.
+A auditoria de dependências bloqueia qualquer vulnerabilidade conhecida em produção ou desenvolvimento, sem exceções. O [registro histórico do picomatch](docs/security/picomatch-excecao-temporaria.md) documenta a política anterior.
 
 Consulte também a [conciliação com o relatório fotográfico](docs/architecture/relatorio-fotografico-ntc.md) e as instruções de importação das imagens antes de aprovar a atualização.
 

@@ -7,4 +7,4 @@
 - [ ] Homologar comportamento de contato por e-mail e decidir se haverá serviço próprio de envio.
 - [ ] Configurar hospedagem própria, DNS, HTTPS, cache/CDN, segurança, indexação e redirecionamentos somente com autorização.
 - [ ] Resolver bloqueio de faturamento do GitHub Actions e exigir checks remotos efetivos antes do merge.
-- [ ] Manter política temporária de dependências monitorada até a data de expiração documentada.
+- [ ] Manter auditoria de dependências sem exceções e revisar novos avisos e overrides.

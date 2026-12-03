@@ -24,3 +24,7 @@ npm.cmd run test:e2e
 Interromper se qualquer comando falhar. Revisar o diff do manifesto e lockfile, especialmente novos nós, integridade, versões e flags dev. Não usar force, legacy-peer-deps, desabilitar auditoria ou editar hashes à mão. Caso o registry ainda reporte novos avisos, registrar seus identificadores e tratar separadamente. Nenhuma atualização está comprovada até o lockfile ser gerado pelo npm e os checks passarem.
 
 A falha independente do Dependabot (run 47163676606) foi de inicialização do contêiner do atualizador. Não confundir com o bloqueio de segurança do Quality.
+
+## Resultado da correção
+
+O PR #57 foi integrado em 03/12/2026 no commit f304ca4. O comando de atualização explícita `npm update cross-spawn minimatch --package-lock-only --ignore-scripts --prefer-online` materializou os overrides no lockfile. A auditoria local registrou zero vulnerabilidades conhecidas; 197 testes locais passaram. A execução [Quality 47185955065](https://github.com/renanmoraiss/NTC-Website/actions/runs/47185955065) passou em Linux e Windows, incluindo instalação, build, auditoria e E2E. A retirada da exceção é uma alteração separada, sem mudanças de versões.
