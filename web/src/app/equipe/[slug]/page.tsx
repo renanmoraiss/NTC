@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { canonicalMetadata } from '@/lib/publication-policy';
 import { notFound } from 'next/navigation';
 import CurrentTeamProfile from '@/components/current-team-profile';
 import { currentTeam } from '@/lib/current-team';
@@ -11,9 +12,10 @@ export async function generateMetadata({ params }: CurrentMemberPageProps): Prom
   return member
     ? {
         title: member.name,
+        ...canonicalMetadata(`/equipe/${member.slug}/`),
         description: `Contato e perfis acadêmicos de ${member.name}, integrante do NTC/UNIFEI.`,
       }
-    : {};
+    : { robots: { index: false, follow: false } };
 }
 
 export default async function CurrentMemberPage({ params }: CurrentMemberPageProps) {

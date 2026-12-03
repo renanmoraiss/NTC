@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
+import { canonicalMetadata } from '@/lib/publication-policy';
 import Link from 'next/link';
 import { institution } from '@/lib/institutional-content';
 import styles from './page.module.css';
 import ContactRequestForm from '@/components/contact-request-form';
 import TechnicalVisual from '@/components/technical-visual';
 
-export const metadata: Metadata = { title: 'Contato' };
+export const metadata: Metadata = {
+  title: 'Contato',
+  ...canonicalMetadata('/contato/'),
+};
 
 export default function ContactPage() {
   return (
