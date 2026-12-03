@@ -3,7 +3,10 @@ import Link from 'next/link';
 import { searchLocalContent, type SearchKind } from '@/lib/search';
 import styles from '@/styles/archive-tools.module.css';
 
-export const metadata: Metadata = { title: 'Busca no NTC' };
+export const metadata: Metadata = {
+  title: 'Busca no NTC',
+  robots: { index: false, follow: false, nocache: true },
+};
 
 type Props = {
   searchParams: Promise<{ q?: string | string[]; tipo?: string | string[] }>;

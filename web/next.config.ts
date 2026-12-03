@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { noIndexHeader, publicationOrigin } from './src/lib/publication-policy';
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -13,7 +14,7 @@ const nextConfig: NextConfig = {
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-          { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
+          ...(publicationOrigin() ? [] : [{ key: 'X-Robots-Tag', value: noIndexHeader }]),
         ],
       },
     ];
