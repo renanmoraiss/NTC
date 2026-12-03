@@ -34,7 +34,8 @@ describe('publicação institucional', () => {
 
   it('normaliza caminhos internos sem aceitar parâmetros nem origem externa', () => {
     expect(canonicalUrl('/', approved.NTC_PUBLIC_ORIGIN)).toBe('https://ntc.eng.br/');
-    expect(canonicalUrl('/contato', approved.NTC_PUBLIC_ORIGIN)).toBe('https://ntc.eng.br/contato/');
+    const contactUrl = canonicalUrl('/contato', approved.NTC_PUBLIC_ORIGIN);
+    expect(contactUrl).toBe('https://ntc.eng.br/contato/');
     for (const path of ['//example.org/', '/../', '/busca/?q=x', 'https://example.org/']) {
       expect(canonicalUrl(path, approved.NTC_PUBLIC_ORIGIN)).toBeUndefined();
     }
