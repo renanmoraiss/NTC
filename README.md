@@ -49,4 +49,4 @@ Consulte [arquitetura autônoma](docs/architecture/site-autonomo.md), [modelos d
 
 Conteúdo hospedado localmente e licença/titularidade são coisas distintas: autorizações de imagens, textos e marcas devem ser verificadas antes do lançamento.
 
-A evolução para um CMS próprio está documentada em [NTC Website 2.0](docs/architecture/ntc-cms-roadmap.md). Consulte também o [procedimento de publicação controlada](docs/architecture/publicacao-producao.md). Nenhum CMS foi instalado nesta primeira etapa.
+A evolução para um CMS próprio está documentada em [NTC Website 2.0](docs/architecture/ntc-cms-roadmap.md). Consulte também o [procedimento de publicação controlada](docs/architecture/publicacao-producao.md). O CMS ainda não integra o site público. A [prova de conceito isolada](docs/architecture/cms-foundation-poc.md) valida os pré-requisitos antes da integração.
