@@ -1,9 +1,13 @@
 import Image from 'next/image';
+import type { Metadata } from 'next';
+import { canonicalMetadata } from '@/lib/publication-policy';
 import { newsArchivePosts } from '@/lib/archive';
 import { extractPostArticle } from '@/lib/post-article';
 import Link from 'next/link';
 import { homeContent, institution } from '@/lib/institutional-content';
 import styles from './page.module.css';
+
+export const metadata: Metadata = canonicalMetadata('/');
 
 export default function HomePage() {
   const feature = newsArchivePosts().find(

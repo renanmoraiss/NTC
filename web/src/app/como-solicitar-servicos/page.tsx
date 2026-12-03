@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
+import { canonicalMetadata } from '@/lib/publication-policy';
 import CuratedPage from '@/components/curated-page';
 import ServiceRequestForm from '@/components/service-request-form';
 
-export const metadata: Metadata = { title: 'Como Solicitar Serviços' };
+export const metadata: Metadata = {
+  title: 'Como Solicitar Serviços',
+  ...canonicalMetadata('/como-solicitar-servicos/'),
+};
 
 export default function HowToPage() {
   return (

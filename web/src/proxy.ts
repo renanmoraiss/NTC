@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { isPrivatePath, isPublicRequest, noIndexHeader } from '@/lib/publication-policy';
 
 export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
@@ -21,8 +22,11 @@ export function proxy(request: NextRequest) {
   const response = NextResponse.next({ request: { headers } });
   response.headers.set('Content-Security-Policy', csp);
   response.headers.set('Cache-Control', 'private, no-store');
+  if (!isPublicRequest(request.headers.get('host')) || isPrivatePath(request.nextUrl.pathname)) {
+    response.headers.set('X-Robots-Tag', noIndexHeader);
+  }
   return response;
 }
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|images/|favicon.ico|robots.txt).*)'],
+  matcher: ['/((?!_next/static|_next/image|images/|favicon.ico).*)'],
 };

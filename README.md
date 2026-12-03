@@ -48,3 +48,5 @@ O site novo **não foi implantado** no domínio oficial por esta mudança. O pro
 Consulte [arquitetura autônoma](docs/architecture/site-autonomo.md), [modelos de ameaça](docs/security/modelo-ameacas.md) e [pendências de homologação](docs/pendencias.md).
 
 Conteúdo hospedado localmente e licença/titularidade são coisas distintas: autorizações de imagens, textos e marcas devem ser verificadas antes do lançamento.
+
+A evolução para um CMS próprio está documentada em [NTC Website 2.0](docs/architecture/ntc-cms-roadmap.md). Consulte também o [procedimento de publicação controlada](docs/architecture/publicacao-producao.md). Nenhum CMS foi instalado nesta primeira etapa.

@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
+import { canonicalMetadata } from '@/lib/publication-policy';
 import CuratedPage from '@/components/curated-page';
 
-export const metadata: Metadata = { title: 'Gestão da Qualidade e Imparcialidade' };
+export const metadata: Metadata = {
+  title: 'Gestão da Qualidade e Imparcialidade',
+  ...canonicalMetadata('/gestao-da-qualidade/'),
+};
 
 export default function QualityPage() {
   return (
