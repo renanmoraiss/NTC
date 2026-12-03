@@ -1,6 +1,6 @@
 # Exceção temporária e controlada — picomatch (CVE-2026-112366)
 
-**Estado:** exceção temporária **aprovada pelo mantenedor e integrada na `main` em 17/11/2026**, via [PR #18](https://github.com/renanmoraiss/NTC-Website/pull/18). **Não é correção do pacote vulnerável.**
+**Registro histórico:** exceção aprovada em 17/11/2026 via [PR #18](https://github.com/renanmoraiss/NTC-Website/pull/18). Após a auditoria limpa do [PR #57](https://github.com/renanmoraiss/NTC-Website/pull/57), a política deste PR remove a exceção, sem afirmar que houve patch de picomatch. As seções abaixo preservam o contexto da decisão original; não constituem autorização vigente.
 
 - Identificador único: [GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf), [CVE-2026-112366](https://nvd.nist.gov/vuln/detail/CVE-2026-112366).
 - Data da análise: 17/11/2026. **Expiração obrigatória: 17/12/2026, 00:00 UTC.**
