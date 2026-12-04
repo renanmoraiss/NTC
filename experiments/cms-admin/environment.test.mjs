@@ -4,7 +4,8 @@ import { adminOrigin, isLocalAdminRequest, readAdminEnvironment } from './enviro
 
 const valid = {
   NTC_CMS_ADMIN_POC: '1',
-  NTC_CMS_ADMIN_DATABASE_URL: 'postgresql://ntc_cms_admin_poc:example@127.0.0.1:5432/ntc_cms_admin_poc',
+  NTC_CMS_ADMIN_DATABASE_URL:
+    'postgresql://ntc_cms_admin_poc:example@127.0.0.1:5432/ntc_cms_admin_poc',
   NTC_CMS_ADMIN_SECRET: 'a'.repeat(64),
 };
 
@@ -20,20 +21,56 @@ for (const [name, changes] of [
   ['sem segredo', { NTC_CMS_ADMIN_SECRET: '' }],
   ['segredo inválido', { NTC_CMS_ADMIN_SECRET: 'abc' }],
   ['URL ausente', { NTC_CMS_ADMIN_DATABASE_URL: undefined }],
-  ['URL remota', { NTC_CMS_ADMIN_DATABASE_URL: valid.NTC_CMS_ADMIN_DATABASE_URL.replace('127.0.0.1', 'example.com') }],
-  ['porta incorreta', { NTC_CMS_ADMIN_DATABASE_URL: valid.NTC_CMS_ADMIN_DATABASE_URL.replace('5432', '5433') }],
-  ['banco da fase 02A', { NTC_CMS_ADMIN_DATABASE_URL: valid.NTC_CMS_ADMIN_DATABASE_URL.replaceAll('ntc_cms_admin_poc', 'ntc_cms_poc') }],
-  ['usuário privilegiado', { NTC_CMS_ADMIN_DATABASE_URL: valid.NTC_CMS_ADMIN_DATABASE_URL.replace('ntc_cms_admin_poc:', 'postgres:') }],
-  ['sem senha', { NTC_CMS_ADMIN_DATABASE_URL: valid.NTC_CMS_ADMIN_DATABASE_URL.replace(':example@', '@') }],
-  ['parâmetros extras', { NTC_CMS_ADMIN_DATABASE_URL: valid.NTC_CMS_ADMIN_DATABASE_URL + '?sslmode=disable' }],
+  [
+    'URL remota',
+    {
+      NTC_CMS_ADMIN_DATABASE_URL: valid.NTC_CMS_ADMIN_DATABASE_URL.replace(
+        '127.0.0.1',
+        'example.com',
+      ),
+    },
+  ],
+  [
+    'porta incorreta',
+    { NTC_CMS_ADMIN_DATABASE_URL: valid.NTC_CMS_ADMIN_DATABASE_URL.replace('5432', '5433') },
+  ],
+  [
+    'banco da fase 02A',
+    {
+      NTC_CMS_ADMIN_DATABASE_URL: valid.NTC_CMS_ADMIN_DATABASE_URL.replaceAll(
+        'ntc_cms_admin_poc',
+        'ntc_cms_poc',
+      ),
+    },
+  ],
+  [
+    'usuário privilegiado',
+    {
+      NTC_CMS_ADMIN_DATABASE_URL: valid.NTC_CMS_ADMIN_DATABASE_URL.replace(
+        'ntc_cms_admin_poc:',
+        'postgres:',
+      ),
+    },
+  ],
+  [
+    'sem senha',
+    { NTC_CMS_ADMIN_DATABASE_URL: valid.NTC_CMS_ADMIN_DATABASE_URL.replace(':example@', '@') },
+  ],
+  [
+    'parâmetros extras',
+    { NTC_CMS_ADMIN_DATABASE_URL: valid.NTC_CMS_ADMIN_DATABASE_URL + '?sslmode=disable' },
+  ],
   ['fragmento', { NTC_CMS_ADMIN_DATABASE_URL: valid.NTC_CMS_ADMIN_DATABASE_URL + '#x' }],
 ]) {
   test('nega ambiente ' + name, () => {
-    assert.throws(() => readAdminEnvironment({ ...valid, ...changes }), (error) => {
-      assert.ok(!error.message.includes('example@'));
-      assert.ok(!error.message.includes(valid.NTC_CMS_ADMIN_SECRET));
-      return true;
-    });
+    assert.throws(
+      () => readAdminEnvironment({ ...valid, ...changes }),
+      (error) => {
+        assert.ok(!error.message.includes('example@'));
+        assert.ok(!error.message.includes(valid.NTC_CMS_ADMIN_SECRET));
+        return true;
+      },
+    );
   });
 }
 

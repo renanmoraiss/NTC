@@ -1,12 +1,12 @@
 # CMS Foundation — painel administrativo experimental (02B)
 
-Estado: infraestrutura inicial, aguardando instalação, testes reais de navegador e revisão. Não autorizada para deploy.
+Estado: painel experimental validado localmente. Homologação do PR pendente. Não autorizado para deploy.
 
 ## Decisão e limites
 
 Reutilizar o manifesto e lockfile aprovados na fase 02A e a migration inicial, em uma aplicação Next.js separada em `.local/cms-admin`. A separação é temporária para validação; a arquitetura alvo continua um monólito modular. Nenhuma rota, dependência ou conteúdo é introduzido em `web`.
 
-As rotas e o layout seguem o [template blank do Payload v3.94.2](https://github.com/payloadcms/payload/tree/v3.94.2/templates/blank/src/app/(payload)), adaptados para JavaScript para não alterar a árvore de dependências nesta etapa. O import map inicial usa CollectionCards do template. GraphQL permanece desabilitado. Não há editor rico, uploads, conteúdo real ou integração editorial.
+As rotas e o layout seguem o [template blank do Payload v3.94.2](<https://github.com/payloadcms/payload/tree/v3.94.2/templates/blank/src/app/(payload)>), adaptados para JavaScript para não alterar a árvore de dependências nesta etapa. O import map inicial usa CollectionCards do template. GraphQL permanece desabilitado. Não há editor rico, uploads, conteúdo real ou integração editorial.
 
 O painel usa o usuário padrão do Payload nesta experiência. A autenticação definitiva, RBAC, MFA, controle de sessões, auditoria, CSP administrativa e proteção contra abuso pertencem às fases seguintes. Não usar contas, senhas ou dados institucionais. O adaptador padrão de e-mail pode escrever mensagens no console; não testar recuperação de senha com dados reais.
 
@@ -55,6 +55,7 @@ Não sobrescrever role ou banco existente. Criar `.env` somente na pasta experim
 npm.cmd run migrate
 npm.cmd run migrate:status
 npm.cmd run generate:importmap
+npm.cmd run generate:types
 npm.cmd run dev
 ```
 
@@ -67,3 +68,23 @@ Instalação estrita e auditoria limpa; migration inicial em banco vazio sem pus
 ## Pendência de segurança da 02A
 
 O manifesto compartilhado utiliza DOMPurify 3.5.0, após o bloqueio de GHSA-hrxw-jjj6-2g2j no CI. A atualização pontual foi aprovada no Windows e os três jobs do PR #60 e da main passaram. Manter a auditoria sem exceções.
+
+## Evidências locais da fase 02B
+
+- Instalação estrita com 277 pacotes e auditoria sem vulnerabilidades reportadas.
+- 25 testes unitários aprovados.
+- Migration inicial aplicada em banco administrativo exclusivo.
+- Geração do import map e dos tipos validada.
+- Painel Next.js e Payload renderizado com Turbopack no Windows.
+- Criação de usuário experimental, login, logout e persistência após atualização da página validados.
+- 13 testes HTTP de acesso anônimo, origem, host e cabeçalhos aprovados.
+
+O CLI utiliza PAYLOAD_CONFIG_PATH explícito para evitar a descoberta automática baseada em tsconfig.json. A configuração usa caminhos resolvidos a partir do diretório de execução para compatibilidade com Turbopack.
+
+Para repetir os testes HTTP, mantenha o painel em execução e execute, na raiz do repositório:
+
+```powershell
+npm.cmd run test:cms-admin:http
+```
+
+A validação não equivale à homologação de segurança para produção. MFA, RBAC, revogação de sessões e proteção contra abuso permanecem pendentes.

@@ -1,4 +1,4 @@
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig } from 'payload';
 import { adminOrigin, readAdminEnvironment } from './environment.mjs';
@@ -11,7 +11,7 @@ export default buildConfig({
   cors: [adminOrigin],
   csrf: [adminOrigin],
   admin: {
-    importMap: { baseDir: import.meta.dirname },
+    importMap: { baseDir: process.cwd() },
   },
   graphQL: { disable: true },
   collections: [
@@ -28,8 +28,8 @@ export default buildConfig({
   ],
   db: postgresAdapter({
     pool: { connectionString, max: 2, connectionTimeoutMillis: 5000 },
-    migrationDir: fileURLToPath(new URL('./migrations', import.meta.url)),
+    migrationDir: resolve(process.cwd(), 'migrations'),
     push: false,
   }),
-  typescript: { outputFile: fileURLToPath(new URL('./payload-types.ts', import.meta.url)) },
+  typescript: { outputFile: resolve(process.cwd(), 'payload-types.ts') },
 });

@@ -17,9 +17,10 @@ if (existsSync(target)) {
 const manifest = JSON.parse(readFileSync(join(foundation, 'package.template.json'), 'utf8'));
 manifest.scripts = {
   test: 'node --test environment.test.mjs',
-  migrate: 'payload migrate',
-  'migrate:status': 'payload migrate:status',
-  'generate:importmap': 'payload generate:importmap',
+  migrate: 'node --env-file=.env payload-cli.mjs migrate',
+  'migrate:status': 'node --env-file=.env payload-cli.mjs migrate:status',
+  'generate:importmap': 'node --env-file=.env payload-cli.mjs generate:importmap',
+  'generate:types': 'node --env-file=.env payload-cli.mjs generate:types',
   dev: 'node --env-file=.env start-admin.mjs',
 };
 
@@ -32,6 +33,7 @@ for (const name of [
   'jsconfig.json',
   'proxy.js',
   'start-admin.mjs',
+  'payload-cli.mjs',
   '.env.example',
 ]) {
   copyFileSync(join(source, name), join(target, name));
