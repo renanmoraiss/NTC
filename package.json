@@ -20,14 +20,16 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:secrets": "node scripts/check-secrets.mjs",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run check:secrets && npm run check:coverage && npm run check:content && npm run check:independence && npm run test:cms-foundation && npm run test:audit-policy && npm run test:workflow-security",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run check:secrets && npm run check:coverage && npm run check:content && npm run check:independence && npm run test:cms-foundation && npm run test:cms-admin && npm run test:audit-policy && npm run test:workflow-security",
     "check:coverage": "node scripts/check-coverage-2026.mjs",
     "test:cms-foundation": "node --test experiments/cms-foundation/environment.test.mjs",
     "test:audit-policy": "node --test scripts/security/audit-policy.test.mjs",
     "test:workflow-security": "node --test scripts/security/github-actions-guard.test.mjs && node scripts/security/github-actions-guard.mjs",
     "audit:policy": "node scripts/audit-dependencies.mjs",
     "check:content": "node scripts/check-local-content.mjs",
-    "check:independence": "node scripts/check-site-independence.mjs"
+    "check:independence": "node scripts/check-site-independence.mjs",
+    "test:cms-admin": "node --test experiments/cms-admin/environment.test.mjs",
+    "test:cms-admin:http": "node --test experiments/cms-admin/http-smoke.mjs"
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {
