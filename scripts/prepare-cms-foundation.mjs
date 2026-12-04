@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, existsSync } from 'node:fs';
+import { copyFileSync, mkdirSync, existsSync, cpSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
@@ -13,6 +13,12 @@ if (existsSync(target)) {
   throw new Error('A pasta local já existe. Preserve o lockfile e as migrações antes de recriar.');
 }
 
+for (const name of ['package-lock.json', 'migrations/index.ts']) {
+  if (!existsSync(join(source, name))) {
+    throw new Error('Artefatos revisados da PoC ausentes: ' + name);
+  }
+}
+
 mkdirSync(target, { recursive: true });
 for (const name of [
   'environment.mjs',
@@ -25,4 +31,6 @@ for (const name of [
   copyFileSync(join(source, name), join(target, name));
 }
 copyFileSync(join(source, 'package.template.json'), join(target, 'package.json'));
+copyFileSync(join(source, 'package-lock.json'), join(target, 'package-lock.json'));
+cpSync(join(source, 'migrations'), join(target, 'migrations'), { recursive: true });
 console.log('PoC preparada em .local/cms-foundation. Nenhuma dependência instalada.');

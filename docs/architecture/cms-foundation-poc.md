@@ -21,10 +21,10 @@ node --version
 npm.cmd --version
 node scripts/prepare-cms-foundation.mjs
 Set-Location -LiteralPath .local/cms-foundation
-npm.cmd install --package-lock-only --ignore-scripts --engine-strict --strict-peer-deps --workspaces=false
 npm.cmd audit --package-lock-only --audit-level=info
 npm.cmd ci --engine-strict --strict-peer-deps --workspaces=false
-npm.cmd ls payload @payloadcms/next @payloadcms/db-postgres next react react-dom graphql
+npm.cmd ls --all
+npm.cmd audit --audit-level=info
 npm.cmd test
 ```
 
@@ -32,24 +32,24 @@ Interromper ao primeiro erro. Não usar force, legacy-peer-deps, relaxamento de 
 
 ## Etapa B — PostgreSQL local descartável
 
-Somente após aprovação da etapa A, criar um banco novo e exclusivo `ntc_cms_poc` e um usuário de mesmo nome, sem privilégios de superusuário, criação de roles ou outros bancos. Não reutilizar o banco de outro projeto. Usar PostgreSQL nativo local em 127.0.0.1:5432. Em `psql`, como administrador, executar separadamente:
+Somente após aprovação da etapa A, criar um banco novo e exclusivo `ntc_cms_poc` e um usuário de mesmo nome, sem privilégios de superusuário, criação de roles ou outros bancos. Não reutilizar o banco de outro projeto. Restringir `listen_addresses` a `127.0.0.1` e confirmar a configuração após reiniciar a instância local. Usar PostgreSQL nativo local em 127.0.0.1:5432. Em `psql`, como administrador, executar separadamente:
 
 ```sql
-CREATE ROLE ntc_cms_poc LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
+CREATE ROLE ntc_cms_poc LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
 ```
 
 Definir a senha com o comando interativo `\password ntc_cms_poc`, sem incluí-la no histórico de comandos. Criar o banco:
 
 ```sql
 CREATE DATABASE ntc_cms_poc OWNER ntc_cms_poc;
+REVOKE ALL ON DATABASE ntc_cms_poc FROM PUBLIC;
 ```
 
 Se o banco ou role já existir, não sobrescrever nem reutilizar sem revisar. Copiar `.env.example` para `.env` na pasta experimental e preencher `NTC_CMS_POC_DATABASE_URL` com a URL PostgreSQL do usuário e banco descartáveis, usando senha codificada para URL. Não enviar o arquivo ou sua senha.
 
-O adaptador usa `push: false`. Gerar e revisar a migração antes de aplicar. Executar somente na pasta experimental:
+O adaptador usa `push: false`. A migração inicial revisada deve ser copiada pelo preparador junto com o lockfile; não regenerá-la em cada instalação. Executar somente na pasta experimental:
 
 ```powershell
-npm.cmd run migrate:create
 npm.cmd run migrate
 npm.cmd run migrate:status
 npm.cmd run smoke
@@ -66,3 +66,11 @@ O smoke deve criar, ler, atualizar e excluir registro sintético, negar leitura 
 - Preservar os testes, a segurança, o design e o conteúdo publicados. A identidade e o fluxo editorial serão implementados em fases próprias.
 
 Nenhum teste de banco ou de compatibilidade executado nesta etapa pode ser presumido como aprovado antes de evidência real.
+
+## Evidência local de 2026-12-03
+
+Relatos de execução do mantenedor no Windows: Node 24.23.0, npm 11.21.3 e PostgreSQL 18.7. A resolução inicial apresentou sete avisos moderados derivados de dois avisos primários. Overrides restritos a Monaco/DOMPurify 3.4.18 e core-utils/esbuild 0.25.12, com regeneração do lockfile, resultaram em zero vulnerabilidades reportadas. A comparação registrou a retirada de 23 nós do esbuild 0.18.20 e a atualização do DOMPurify; nenhuma outra alteração de versão ou integridade foi reportada. A instalação estrita, a árvore instalada, a auditoria completa, 13 testes de configuração e a transformação TypeScript pelas duas versões instaladas do esbuild foram aprovadas localmente.
+
+A migration 20261203_215050_foundation foi gerada, revisada e aplicada em banco vazio (batch 1). Dois testes CRUD, incluindo negação de leitura sem override de acesso, passaram. A consulta final confirmou nove tabelas, zero registros em foundation_probes, users e users_sessions, e uma migration registrada. O banco usa role sem privilégios administrativos globais, acesso local e revogação de PUBLIC no banco experimental.
+
+Limitações: o npm avisou sobre scripts de instalação do esbuild ainda sem política allowScripts explícita e sobre dependências descontinuadas do Drizzle. A transformação básica e as migrations não substituem revisão desses scripts, testes de autenticação, integração Next.js ou homologação administrativa. A evidência é local, fornecida pelo mantenedor; não equivale a execução do banco no CI. O lockfile e os três arquivos gerados da migration devem ser incorporados a este PR antes de aprovar a reprodução. Nenhum segredo, backup, arquivo .env ou node_modules deve ser incluído.
