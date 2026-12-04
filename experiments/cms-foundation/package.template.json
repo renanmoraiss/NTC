@@ -1,0 +1,37 @@
+{
+  "name": "ntc-cms-foundation-poc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.22.3 <25",
+    "npm": ">=11 <12"
+  },
+  "scripts": {
+    "test": "node --test environment.test.mjs",
+    "migrate:create": "payload migrate:create foundation",
+    "migrate": "payload migrate",
+    "migrate:status": "payload migrate:status",
+    "smoke": "node --env-file=.env smoke.mjs"
+  },
+  "dependencies": {
+    "@payloadcms/db-postgres": "3.94.2",
+    "@payloadcms/next": "3.94.2",
+    "graphql": "^16.8.1",
+    "next": "16.4.6",
+    "payload": "3.94.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "overrides": {
+    "monaco-editor": {
+      "dompurify": "3.5.0"
+    },
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
+  },
+  "allowScripts": {
+    "esbuild": false
+  }
+}

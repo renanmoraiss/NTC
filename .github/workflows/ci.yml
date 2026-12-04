@@ -75,3 +75,32 @@ jobs:
             web/test-results/
             artifacts/
           retention-days: 14
+
+  cms-foundation:
+    name: CMS foundation (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.23.0
+      - run: node --version
+      - run: npm --version
+      - run: node scripts/prepare-cms-foundation.mjs
+      - run: npm ci --engine-strict --strict-peer-deps --strict-allow-scripts --workspaces=false
+        working-directory: .local/cms-foundation
+      - run: npm install-scripts ls
+        working-directory: .local/cms-foundation
+      - run: npm audit --audit-level=info
+        working-directory: .local/cms-foundation
+      - run: npm test
+        working-directory: .local/cms-foundation
+      - name: Verificar esbuild sem scripts de instalação
+        run: >-
+          node -e "for (const p of ['esbuild','./node_modules/tsx/node_modules/esbuild']) {
+          const e = require(p); console.log('ESBUILD:', e.version);
+          console.log(e.transformSync('const value: number = 42;', { loader: 'ts' }).code); }"
+        working-directory: .local/cms-foundation
