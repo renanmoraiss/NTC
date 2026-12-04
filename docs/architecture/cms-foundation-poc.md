@@ -4,7 +4,7 @@ Estado: implementação experimental, sem integração ao frontend e sem autoriz
 
 ## Decisão técnica
 
-Testar Payload 3.94.2, adaptador PostgreSQL da mesma versão, Next 16.4.6 e React/React DOM 19.3.1. Não adotar a linha 4 em beta. O manifesto upstream de Payload 3.94.2 exige Node 24.22.3 ou posterior da linha 24; manter npm 11. A faixa de GraphQL 16 atende ao peer declarado e será fixada no lockfile experimental.
+Testar Payload 3.94.2, adaptador PostgreSQL da mesma versão, Next 16.4.6 e React/React DOM 19.3.1. Não adotar a linha 4 em beta. O manifesto upstream de Payload 3.94.2 exige Node 24.22.3 ou posterior da linha 24; manter npm 11. A faixa de GraphQL 16 atende ao peer declarado e está fixada no lockfile experimental.
 
 Referências: [instalação](https://payloadcms.com/docs/getting-started/installation), [manifesto versionado](https://github.com/payloadcms/payload/blob/v3.94.2/packages/next/package.json), [migrations](https://payloadcms.com/docs/database/migrations) e [Node 24.22.3](https://nodejs.org/en/blog/release/v24.22.3/).
 
@@ -22,13 +22,14 @@ npm.cmd --version
 node scripts/prepare-cms-foundation.mjs
 Set-Location -LiteralPath .local/cms-foundation
 npm.cmd audit --package-lock-only --audit-level=info
-npm.cmd ci --engine-strict --strict-peer-deps --workspaces=false
+npm.cmd ci --engine-strict --strict-peer-deps --strict-allow-scripts --workspaces=false
+npm.cmd install-scripts ls
 npm.cmd ls --all
 npm.cmd audit --audit-level=info
 npm.cmd test
 ```
 
-Interromper ao primeiro erro. Não usar force, legacy-peer-deps, relaxamento de engines ou exceções de auditoria. O lockfile experimental deve ser revisado antes de executar scripts de dependências; não copiar automaticamente para o workspace público.
+Interromper ao primeiro erro. Não usar force, legacy-peer-deps, relaxamento de engines ou exceções de auditoria. O lockfile experimental é versionado. Não copiar automaticamente para o workspace público. O manifesto nega os scripts de instalação do esbuild; a instalação deve usar `--strict-allow-scripts` e não apresentar scripts não revisados. Não conceder permissões adicionais sem revisão.
 
 ## Etapa B — PostgreSQL local descartável
 
@@ -73,4 +74,14 @@ Relatos de execução do mantenedor no Windows: Node 24.23.0, npm 11.21.3 e Post
 
 A migration 20261203_215050_foundation foi gerada, revisada e aplicada em banco vazio (batch 1). Dois testes CRUD, incluindo negação de leitura sem override de acesso, passaram. A consulta final confirmou nove tabelas, zero registros em foundation_probes, users e users_sessions, e uma migration registrada. O banco usa role sem privilégios administrativos globais, acesso local e revogação de PUBLIC no banco experimental.
 
-Limitações: o npm avisou sobre scripts de instalação do esbuild ainda sem política allowScripts explícita e sobre dependências descontinuadas do Drizzle. A transformação básica e as migrations não substituem revisão desses scripts, testes de autenticação, integração Next.js ou homologação administrativa. A evidência é local, fornecida pelo mantenedor; não equivale a execução do banco no CI. O lockfile e os três arquivos gerados da migration devem ser incorporados a este PR antes de aprovar a reprodução. Nenhum segredo, backup, arquivo .env ou node_modules deve ser incluído.
+O manifesto passou a negar explicitamente os scripts de instalação de esbuild. Uma segunda instalação limpa no Windows, com lockfile idêntico, `--engine-strict`, `--strict-peer-deps` e `--strict-allow-scripts`, instalou 277 pacotes, apresentou zero vulnerabilidades e nenhum script não revisado. Os 13 testes de configuração e a transformação TypeScript com esbuild 0.25.12 e 0.28.2 passaram. O histórico da migration foi reconhecido, nova execução de migrate não aplicou outra migration e dois smoke tests adicionais passaram no mesmo banco descartável. A configuração temporária foi removida ao final.
+
+O mantenedor confirmou a igualdade SHA-256 dos quatro artefatos copiados e a equivalência do manifesto e da formatação Prettier dos três arquivos de migration. A limpeza posterior de espaços e tabulações no SQL gerado foi necessária para o `git diff --cached --check`. O commit `fdfbbfd` versionou o manifesto, lockfile e migrations. A inspeção remota confirmou as versões corrigidas, os campos de integridade das dependências e as nove tabelas do snapshot e da migration.
+
+As verificações locais do site passaram: lint, formato, typecheck, 86 testes Vitest, 13 testes da PoC, 15 testes de auditoria, sete testes de segurança do workflow, verificações de conteúdo e segredos, auditoria e build. A primeira execução E2E teve 94/95 testes aprovados, com falha de navegação em Equipamentos. Sem mudanças no site ou nos timeouts, dez repetições isoladas e uma nova suíte completa (95/95) passaram sem retries. A causa da falha inicial não foi determinada; a evidência foi preservada localmente.
+
+## CI e limitações
+
+O job CMS foundation (Linux) prepara a PoC a partir dos artefatos versionados, instala com política estrita, audita as dependências, executa os testes de configuração e verifica a transformação TypeScript pelas duas versões de esbuild. Não usa credenciais nem executa migrations ou smoke contra banco no CI. A validação do banco acima é local, fornecida pelo mantenedor. O resultado do job deve ser consultado no commit final, não presumido.
+
+Permanecem avisos de dependências descontinuadas do Drizzle. Os testes CRUD não constituem homologação da autenticação, segurança de produção, persistência entre processos ou integração administrativa do Next.js. Não usar migrations destrutivas ou introduzir segredos, backups, `.env` ou `node_modules` no Git.
