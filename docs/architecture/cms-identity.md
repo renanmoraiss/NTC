@@ -12,13 +12,13 @@ A identidade é institucional, com um único domínio de autorização do NTC. N
 
 Os papéis iniciais são administrador (`administrator`), editor (`editor`) e autor (`author`). Uma capacidade só pode ser considerada após a autenticação, confirmação da sessão vigente, conta ativa e MFA satisfeito. O ator normalizado e a autoria do recurso são carregados pelo servidor; nunca aceitar esses valores diretamente de parâmetros, cookies não validados ou corpo de requisição.
 
-| Capacidade | Administrador | Editor | Autor |
-| --- | --- | --- | --- |
-| Acessar painel e criar rascunho | Sim | Sim | Sim |
-| Convidar, alterar papel, suspender conta | Sim | Não | Não |
-| Revogar sessão de outro usuário, ler auditoria | Sim | Não | Não |
-| Ler, editar e submeter rascunho | Todos | Todos | Próprios |
-| Decidir revisão e publicar | Sim | Sim | Não |
+| Capacidade                                     | Administrador | Editor | Autor    |
+| ---------------------------------------------- | ------------- | ------ | -------- |
+| Acessar painel e criar rascunho                | Sim           | Sim    | Sim      |
+| Convidar, alterar papel, suspender conta       | Sim           | Não    | Não      |
+| Revogar sessão de outro usuário, ler auditoria | Sim           | Não    | Não      |
+| Ler, editar e submeter rascunho                | Todos         | Todos  | Próprios |
+| Decidir revisão e publicar                     | Sim           | Sim    | Não      |
 
 A matriz é uma proposta inicial para revisão do mantenedor. O módulo puro `authorization.mjs` verifica capacidades, não executa operações. A autorização de um rascunho exige autoria válida mesmo para administradores. Capacidade editorial não implica aprovação de uma transição: estado do conteúdo, revisão, conflitos e publicação serão definidos na fase editorial. Criação deve atribuir autoria no servidor; alteração de autoria não é permitida por essa matriz.
 
