@@ -1,6 +1,6 @@
 # CMS Foundation — painel administrativo experimental (02B)
 
-Estado: painel experimental validado localmente. Homologação do PR pendente. Não autorizado para deploy.
+Estado: fase 02B integrada pela PR #61; CI pós-merge aprovado. Reprodução independente da preparação ainda sem evidência. Não autorizado para deploy.
 
 ## Decisão e limites
 

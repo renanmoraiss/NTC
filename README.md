@@ -52,3 +52,5 @@ Conteúdo hospedado localmente e licença/titularidade são coisas distintas: au
 A evolução para um CMS próprio está documentada em [NTC Website 2.0](docs/architecture/ntc-cms-roadmap.md). Consulte também o [procedimento de publicação controlada](docs/architecture/publicacao-producao.md). O CMS ainda não integra o site público. A [prova de conceito isolada](docs/architecture/cms-foundation-poc.md) valida os pré-requisitos antes da integração.
 
 A [integração administrativa experimental](docs/architecture/cms-admin-poc.md) mantém o painel fora do workspace público até a validação local e a fase de identidade.
+
+O [contrato de identidade e autorização](docs/architecture/cms-identity.md) inicia a fase 03, sem modificar o painel experimental ou o site público.
