@@ -85,3 +85,7 @@ As verificações locais do site passaram: lint, formato, typecheck, 86 testes V
 O job CMS foundation (Linux) prepara a PoC a partir dos artefatos versionados, instala com política estrita, audita as dependências, executa os testes de configuração e verifica a transformação TypeScript pelas duas versões de esbuild. Não usa credenciais nem executa migrations ou smoke contra banco no CI. A validação do banco acima é local, fornecida pelo mantenedor. O resultado do job deve ser consultado no commit final, não presumido.
 
 Permanecem avisos de dependências descontinuadas do Drizzle. Os testes CRUD não constituem homologação da autenticação, segurança de produção, persistência entre processos ou integração administrativa do Next.js. Não usar migrations destrutivas ou introduzir segredos, backups, `.env` ou `node_modules` no Git.
+
+## Encerramento da fase 02A
+
+O advisory [GHSA-hrxw-jjj6-2g2j](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j) bloqueou a auditoria Linux com DOMPurify 3.4.18. A atualização pontual para 3.5.0 (`bdf8649`) alterou apenas esse pacote no lockfile e o override correspondente. A instalação estrita, auditoria e 13 testes locais passaram. Os três jobs do PR #60 e da main pós-merge (`67bdc85`) foram aprovados. A fase 02A está concluída no escopo da prova de conceito; a [fase 02B](cms-admin-poc.md) mantém o painel isolado até homologação.
