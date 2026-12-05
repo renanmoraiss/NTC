@@ -60,9 +60,6 @@ LANGUAGE plpgsql
 VOLATILE
 SET search_path = pg_catalog
 AS $function$
-DECLARE
-  previous_admin integer := 0;
-  next_admin integer;
 BEGIN
   IF TG_OP = 'DELETE' THEN
     RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = 'Exclusão de identidade não permitida.';
@@ -84,9 +81,6 @@ BEGIN
       RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = 'Transição de identidade inválida.';
     END IF;
 
-    previous_admin := CASE
-      WHEN OLD.role = 'administrator' AND OLD.status = 'active' THEN 1 ELSE 0
-    END;
     NEW.security_version := OLD.security_version + CASE
       WHEN NEW.role IS DISTINCT FROM OLD.role OR NEW.status IS DISTINCT FROM OLD.status
         THEN 1 ELSE 0
@@ -98,6 +92,31 @@ BEGIN
     NEW.updated_at := NEW.created_at;
   END IF;
 
+  RETURN NEW;
+END;
+$function$;
+
+CREATE TRIGGER account_guard
+BEFORE INSERT OR UPDATE OR DELETE ON ntc_identity.accounts
+FOR EACH ROW EXECUTE FUNCTION ntc_identity.guard_account();
+
+-- AFTER garante que INSERT ... ON CONFLICT DO NOTHING não contabilize
+-- uma linha que não foi criada; UPSERT contabiliza apenas a alteração efetiva.
+CREATE FUNCTION ntc_identity.count_active_administrators()
+RETURNS trigger
+LANGUAGE plpgsql
+VOLATILE
+SET search_path = pg_catalog
+AS $function$
+DECLARE
+  previous_admin integer := 0;
+  next_admin integer;
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    previous_admin := CASE
+      WHEN OLD.role = 'administrator' AND OLD.status = 'active' THEN 1 ELSE 0
+    END;
+  END IF;
   next_admin := CASE
     WHEN NEW.role = 'administrator' AND NEW.status = 'active' THEN 1 ELSE 0
   END;
@@ -114,13 +133,13 @@ BEGIN
     RAISE EXCEPTION USING ERRCODE = '23514',
       MESSAGE = 'Ao menos um administrador ativo deve permanecer.';
   END IF;
-  RETURN NEW;
+  RETURN NULL;
 END;
 $function$;
 
-CREATE TRIGGER account_guard
-BEFORE INSERT OR UPDATE OR DELETE ON ntc_identity.accounts
-FOR EACH ROW EXECUTE FUNCTION ntc_identity.guard_account();
+CREATE TRIGGER account_count
+AFTER INSERT OR UPDATE ON ntc_identity.accounts
+FOR EACH ROW EXECUTE FUNCTION ntc_identity.count_active_administrators();
 
 CREATE FUNCTION ntc_identity.deny_truncate()
 RETURNS trigger

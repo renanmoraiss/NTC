@@ -68,6 +68,19 @@ BEGIN
   END;
   RAISE NOTICE 'OK: unicidade e e-mail canônico';
 
+  INSERT INTO ntc_identity.accounts (email, role, status)
+  VALUES ('admin@ntc.example', 'administrator', 'active')
+  ON CONFLICT (email) DO NOTHING;
+  INSERT INTO ntc_identity.accounts (email, role, status)
+  VALUES ('admin@ntc.example', 'administrator', 'active')
+  ON CONFLICT (email) DO UPDATE SET role = EXCLUDED.role;
+  IF NOT EXISTS (
+    SELECT 1 FROM ntc_identity.control WHERE singleton AND active_administrators = 1
+  ) THEN
+    RAISE EXCEPTION 'UPSERT alterou indevidamente o contador.';
+  END IF;
+  RAISE NOTICE 'OK: conflitos de inserção não duplicam o contador';
+
   BEGIN
     INSERT INTO ntc_identity.accounts (email, role, status)
     VALUES ('bad@ntc.example', 'root', 'active');
