@@ -1,6 +1,6 @@
 # CMS — identidade e acesso (Fase 03)
 
-Estado: 03A, contrato de autorização isolado. Não integrado ao painel, não autorizado para produção.
+Estado: 03A integrada; 03B.1 inicia persistência experimental. Não integrado ao painel, não autorizado para produção.
 
 ## Base e escopo
 
@@ -38,7 +38,7 @@ Nenhuma capacidade autoriza leitura de hashes, segredos MFA, tokens, códigos de
 
 03A: contrato puro de capacidades e testes de negação e autoria, sem mudanças no banco ou runtime.
 
-03B: esquema de identidade e provisionamento, autorização integrada e migrations em banco isolado; testes de duplicidade, elevação de privilégio e último administrador.
+03B: esquema de identidade e provisionamento, autorização integrada e migrations em banco isolado; testes de duplicidade, elevação de privilégio e último administrador. A [entrega 03B.1](cms-identity-persistence.md) inicia o esquema e suas invariantes, antes da integração ao runtime.
 
 03C: MFA, desafios, recuperação e proteção contra abuso; testes de consumo concorrente e replay.
 
