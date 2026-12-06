@@ -50,6 +50,7 @@ test('sem resolvedor real, nem usuário nativo ou contexto forjado autorizam', a
     assert.equal(await boundary.authorize(req, action, draftId), false);
   }
   assert.equal(await boundary.adminAccess({ req }), false);
+  assert.equal(await boundary.adminAccess(null), false);
 });
 
 test('erro de verificação falha fechado sem propagar detalhes', async () => {
@@ -71,6 +72,13 @@ for (const [name, alter] of [
   ['versão obsoleta', (v) => (v.session.securityVersion = '2')],
   ['versão numérica', (v) => (v.account.securityVersion = 1)],
   ['versão zero', (v) => (v.account.securityVersion = '0')],
+  [
+    'versão não canônica',
+    (v) => {
+      v.account.securityVersion = '1\n';
+      v.session.securityVersion = '1\n';
+    },
+  ],
   ['versão fora do bigint', (v) => (v.account.securityVersion = '9999999999999999999')],
   ['revogada', (v) => (v.session.revokedAt = Date.now())],
   ['revogação ausente', (v) => delete v.session.revokedAt],

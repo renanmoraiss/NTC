@@ -12,7 +12,8 @@ function isVersion(value) {
   return (
     typeof value === 'string' &&
     version.test(value) &&
-    BigInt(value) <= 9223372036854775807n
+    BigInt(value) <= 9223372036854775807n &&
+    BigInt(value).toString() === value
   );
 }
 
@@ -79,6 +80,6 @@ export function createPayloadAuthorization({
 
   return {
     authorize,
-    adminAccess: ({ req } = {}) => authorize(req, 'admin.access'),
+    adminAccess: (args) => authorize(args?.req, 'admin.access'),
   };
 }
