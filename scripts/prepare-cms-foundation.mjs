@@ -30,6 +30,16 @@ for (const name of [
 ]) {
   copyFileSync(join(source, name), join(target, name));
 }
+// Reproduz também a fronteira fechada usando a instalação fixada do framework.
+const identity = join(root, 'experiments', 'cms-identity');
+for (const name of [
+  'authorization.mjs',
+  'payload-authorization.mjs',
+  'payload-closed-boundary.mjs',
+  'payload-framework.test.mjs',
+]) {
+  copyFileSync(join(identity, name), join(target, name));
+}
 copyFileSync(join(source, 'package.template.json'), join(target, 'package.json'));
 copyFileSync(join(source, 'package-lock.json'), join(target, 'package-lock.json'));
 cpSync(join(source, 'migrations'), join(target, 'migrations'), { recursive: true });

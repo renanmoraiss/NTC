@@ -98,6 +98,11 @@ jobs:
         working-directory: .local/cms-foundation
       - run: npm test
         working-directory: .local/cms-foundation
+      - name: Validar fronteira RBAC no Payload real sem banco
+        run: node --test payload-framework.test.mjs
+        working-directory: .local/cms-foundation
+        env:
+          PAYLOAD_DISABLE_DEPENDENCY_CHECKER: 'true'
       - name: Verificar esbuild sem scripts de instalação
         run: >-
           node -e "for (const p of ['esbuild','./node_modules/tsx/node_modules/esbuild']) {

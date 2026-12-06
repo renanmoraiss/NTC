@@ -13,9 +13,11 @@ export function createClosedPayloadBoundary() {
       {
         slug: 'identity-projections',
         endpoints: false,
+        admin: { useAsTitle: 'identityId' },
         auth: {
           disableLocalStrategy: true,
           useAPIKey: false,
+          useSessions: false,
           strategies: [
             {
               name: 'ntc-identity-closed',

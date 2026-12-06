@@ -1,6 +1,6 @@
 # CMS — fronteira de autorização Payload (03B.3A)
 
-Estado: implementação experimental, validação pendente. O painel 02B continua isolado e não é um painel RBAC.
+Estado: 113 testes de identidade e 354 testes de regressão aprovados no Windows; PR #67 integrada com CI pós-merge 47688246743 aprovado. O painel 02B continua isolado e não é um painel RBAC.
 
 ## Decisão
 
@@ -31,6 +31,6 @@ Não expor a Local API bruta a entradas de usuário; em operações autorizadas 
 
 ## Ordem de integração
 
-03B.3A: adaptador e contrato de configuração fechada, testes de negação. 03B.3B: verificar configuração sanitizada do Payload e integração isolada sem acesso administrativo. 03C/03D: MFA, credenciais e sessões reais, revalidação transacional, auditoria, logins PostgreSQL restritos e testes integrados. A ativação de acesso real depende dessas garantias; não usar flags de desenvolvimento ou usuários sintéticos para simular MFA no runtime.
+03B.3A: adaptador e contrato de configuração fechada, testes de negação. 03B.3B: [verificar configuração sanitizada do Payload](cms-payload-framework.md) e integração isolada sem acesso administrativo. 03C/03D: MFA, credenciais e sessões reais, revalidação transacional, auditoria, logins PostgreSQL restritos e testes integrados. A ativação de acesso real depende dessas garantias; não usar flags de desenvolvimento ou usuários sintéticos para simular MFA no runtime.
 
 Executar `npm run test:cms-identity` e as quatro verificações de regressão do repositório. Nenhuma migration, dependência ou alteração de configuração do painel 02B nesta etapa.
