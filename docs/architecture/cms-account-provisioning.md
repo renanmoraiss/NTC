@@ -1,10 +1,10 @@
 # CMS — provisionamento por convite (03B.2A)
 
-Estado: migration 002, 84 testes Node.js e testes SQL sequenciais aprovados localmente; CI do primeiro commit aprovado. Testes concorrentes implementados, execução pendente. Sem integração ao painel ou deploy.
+Estado: migration 002, 84 testes Node.js e testes SQL sequenciais aprovados localmente; 12 cenários concorrentes e homologação local aprovados; PR #65 incorporada com CI pós-merge aprovado. Sem integração ao painel ou deploy.
 
 ## Contrato inicial
 
-O operador autorizado emite um convite para e-mail canônico e papel fixo de autor ou editor. A criação de novos administradores será tratada por fluxo explícito de elevação de privilégio. O token contém 32 bytes aleatórios de `node:crypto`, codificados em 64 caracteres hexadecimais minúsculos. O banco recebe e armazena somente SHA-256 dos bytes decodificados. Na aceitação, calcula o verificador internamente. Não usar o verificador como token. Não confundir este mecanismo com hashing de senhas humanas.
+O operador autorizado emite um convite para e-mail canônico e papel fixo de autor ou editor. A criação de novos administradores será tratada por fluxo explícito de elevação de privilégio. O token contém 32 bytes aleatórios de `node:crypto`, codificados em 64 caracteres hexadecimais minúsculos. Na emissão, o banco recebe e armazena somente SHA-256 dos bytes decodificados. Na aceitação, recebe o token e calcula o verificador internamente. Não usar o verificador como token. Não confundir este mecanismo com hashing de senhas humanas.
 
 O prazo inicial é de 24 horas, contado pelo relógio do PostgreSQL. Um e-mail tem no máximo um convite não consumido e não revogado, inclusive quando expirado. Para reemitir, revogar o anterior e gerar novo token. O token consumido não pode ser reutilizado nem revogado. A conta é criada somente no consumo, com papel e e-mail definidos na emissão. O estado ativo não comprova login, propriedade do e-mail por si só ou MFA.
 
@@ -20,4 +20,4 @@ Na raiz do repositório, executar `npm run test:cms-identity`. Aplicar a migrati
 
 O runner `concurrency.mjs` agora reproduz as migrations 001 e 002 em esquema temporário exclusivo. Além dos cinco cenários de identidade, valida consumo duplo, rollback do primeiro consumidor, revogação e consumo em ambas as ordens, expiração durante bloqueio no contador, suspensão do emissor e emissão duplicada por administradores distintos. Verifica bloqueio efetivo, SQLSTATE, estado e vínculo da identidade, e preserva o esquema original vazio. A expiração usa fixture sintética de dez segundos e exige que o bloqueio seja observado antes do prazo; não altera a regra de 24 horas.
 
-Executar com a mesma role `ntc_cms_identity_poc`, usando o procedimento de credencial em memória descrito em [persistência de identidade](cms-identity-persistence.md). Não reaplicar migrations. A execução dos 12 cenários, a homologação local do site e o CI deste commit permanecem pendentes.
+Executar com a mesma role `ntc_cms_identity_poc`, usando o procedimento de credencial em memória descrito em [persistência de identidade](cms-identity-persistence.md). Não reaplicar migrations. Os 12 cenários e 325 testes de regressão foram aprovados localmente. CI pós-merge 47676714418 aprovado. A separação de privilégios prossegue na [entrega 03B.2C](cms-database-privileges.md).
