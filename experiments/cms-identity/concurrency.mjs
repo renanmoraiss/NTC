@@ -145,7 +145,10 @@ async function race(first, second, { rollback = false, state, message } = {}) {
     holder,
     'primeira transação aberta',
   );
-  const waiter = start(waiterName, 'BEGIN ISOLATION LEVEL READ COMMITTED;\n' + second + '\nCOMMIT;');
+  const waiter = start(
+    waiterName,
+    'BEGIN ISOLATION LEVEL READ COMMITTED;\n' + second + '\nCOMMIT;',
+  );
   await waitFor(
     "SELECT EXISTS (SELECT 1 FROM pg_stat_activity w JOIN pg_stat_activity h ON h.pid = ANY(pg_blocking_pids(w.pid)) WHERE w.application_name = '" +
       waiterName +
@@ -163,9 +166,9 @@ async function race(first, second, { rollback = false, state, message } = {}) {
 
 const accounts = schema + '.accounts';
 const control = schema + '.control';
-const bootstrap = (email) => "SELECT " + schema + ".bootstrap_admin('" + email + "');";
+const bootstrap = (email) => 'SELECT ' + schema + ".bootstrap_admin('" + email + "');";
 const insert = (email, role = 'administrator') =>
-  "INSERT INTO " +
+  'INSERT INTO ' +
   accounts +
   " (email, role, status) VALUES ('" +
   email +
@@ -173,7 +176,7 @@ const insert = (email, role = 'administrator') =>
   role +
   "', 'active');";
 const update = (email, assignment) =>
-  "UPDATE " + accounts + " SET " + assignment + " WHERE email = '" + email + "';";
+  'UPDATE ' + accounts + ' SET ' + assignment + " WHERE email = '" + email + "';";
 const a = 'race-a@ntc.example';
 const b = 'race-b@ntc.example';
 const duplicate = 'race-duplicate@ntc.example';
@@ -220,7 +223,7 @@ async function assertAccount(email, role, status, version) {
 async function assertOriginalEmpty() {
   assert.equal(
     await query(
-      "SELECT (SELECT count(*) FROM ntc_identity.accounts) = 0 AND EXISTS (SELECT 1 FROM ntc_identity.control WHERE singleton AND NOT initialized AND active_administrators = 0);",
+      'SELECT (SELECT count(*) FROM ntc_identity.accounts) = 0 AND EXISTS (SELECT 1 FROM ntc_identity.control WHERE singleton AND NOT initialized AND active_administrators = 0);',
     ),
     't',
     'O esquema original deve estar vazio; não alterar dados existentes.',
