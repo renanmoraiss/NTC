@@ -6,12 +6,12 @@ Estado: migration 003 e testes implementados, execução local pendente. Sem int
 
 O banco e o esquema continuam sob propriedade de `ntc_cms_identity_poc`. A migration cria duas roles de capacidade NOLOGIN, sem senha, sem associação a outras roles, sem CONNECT e sem privilégios administrativos:
 
-| Capacidade | Proprietário | Emissor | Consumidor |
-| --- | --- | --- | --- |
-| DDL e acesso direto aos dados | Sim | Não | Não |
-| Bootstrap | Sim | Não | Não |
-| Emissão e revogação | Sim | Sim | Não |
-| Consumo | Sim | Não | Sim |
+| Capacidade                    | Proprietário | Emissor | Consumidor |
+| ----------------------------- | ------------ | ------- | ---------- |
+| DDL e acesso direto aos dados | Sim          | Não     | Não        |
+| Bootstrap                     | Sim          | Não     | Não        |
+| Emissão e revogação           | Sim          | Sim     | Não        |
+| Consumo                       | Sim          | Não     | Sim        |
 
 Emissor: `ntc_cms_identity_issuer_poc`. Consumidor: `ntc_cms_identity_consumer_poc`. As duas roles são globais ao cluster, com nomes exclusivos; nenhuma é concedida a um login nesta etapa.
 
