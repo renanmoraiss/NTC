@@ -1,6 +1,6 @@
 # CMS — separação de privilégios (03B.2C)
 
-Estado: migration 003 e testes implementados, execução local pendente. Sem integração ao painel ou deploy.
+Estado: migration 003, testes de privilégios simulados e 325 testes de regressão aprovados no Windows; PR #66 integrada com CI pós-merge 47685582599 aprovado. Sem integração ao painel ou deploy.
 
 ## Fronteira experimental
 
