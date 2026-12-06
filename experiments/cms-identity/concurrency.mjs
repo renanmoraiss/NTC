@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
+import { createInvitationToken } from './invitation-token.mjs';
 
 const database = 'ntc_cms_identity_poc';
 const [flag, psql] = process.argv.slice(2);
@@ -22,6 +23,9 @@ const schema = 'ntc_identity_test_' + runId;
 const migration = readFileSync(new URL('./sql/001_identity.sql', import.meta.url), 'utf8');
 assert.ok(migration.includes('CREATE SCHEMA ntc_identity;'));
 const isolatedMigration = migration.replace(/\bntc_identity\b/g, schema);
+const invitationMigration = readFileSync(new URL('./sql/002_invitations.sql', import.meta.url), 'utf8');
+const isolatedInvitationMigration = invitationMigration.replace(/\bntc_identity\b/g, schema);
+assert.ok(!/\bntc_identity\b/.test(isolatedInvitationMigration));
 assert.ok(!/\bntc_identity\b/.test(isolatedMigration));
 const guard = migration.slice(migration.indexOf('DO $guard$'), migration.indexOf('CREATE SCHEMA'));
 assert.ok(guard.startsWith('DO $guard$') && guard.includes('$guard$;'));
@@ -132,7 +136,7 @@ async function waitFor(sql, task, reason) {
   throw new Error('Barreira concorrente não observada: ' + reason);
 }
 
-async function race(first, second, { rollback = false, state, message } = {}) {
+async function race(first, second, { rollback = false, state, message, beforeRelease } = {}) {
   const holderName = app('holder');
   const waiterName = app('waiter');
   const holder = start(holderName, 'BEGIN ISOLATION LEVEL READ COMMITTED;\n' + first, true);
@@ -158,6 +162,7 @@ async function race(first, second, { rollback = false, state, message } = {}) {
     waiter,
     'segunda transação bloqueada pela primeira',
   );
+  if (beforeRelease) await beforeRelease();
   holder.child.stdin.end(rollback ? 'ROLLBACK;\n' : 'COMMIT;\n');
   verifyResult(await holder.done);
   verifyResult(await waiter.done, state, message);
@@ -223,11 +228,158 @@ async function assertAccount(email, role, status, version) {
 async function assertOriginalEmpty() {
   assert.equal(
     await query(
-      'SELECT (SELECT count(*) FROM ntc_identity.accounts) = 0 AND EXISTS (SELECT 1 FROM ntc_identity.control WHERE singleton AND NOT initialized AND active_administrators = 0);',
+      'SELECT (SELECT count(*) FROM ntc_identity.accounts) = 0 AND (SELECT count(*) FROM ntc_identity.invitations) = 0 AND EXISTS (SELECT 1 FROM ntc_identity.control WHERE singleton AND NOT initialized AND active_administrators = 0);',
     ),
     't',
     'O esquema original deve estar vazio; não alterar dados existentes.',
   );
+}
+
+const invitations = schema + '.invitations';
+const unavailable = { state: '23514', message: 'Convite indisponível.' };
+const actor = (email) => '(SELECT id FROM ' + accounts + " WHERE email = '" + email + "')";
+const invitation = (email) =>
+  '(SELECT id FROM ' + invitations + " WHERE email = '" + email + "')";
+function issue(email, version, target, role, verifier) {
+  return (
+    'SELECT ' +
+    schema +
+    '.issue_invitation(' +
+    actor(email) +
+    ', ' +
+    version +
+    ", '" +
+    target +
+    "', '" +
+    role +
+    "', decode('" +
+    verifier +
+    "', 'hex'));"
+  );
+}
+const consume = (token) => 'SELECT ' + schema + ".consume_invitation('" + token + "');";
+function revoke(email, version, target) {
+  return (
+    'SELECT ' +
+    schema +
+    '.revoke_invitation(' +
+    actor(email) +
+    ', ' +
+    version +
+    ', ' +
+    invitation(target) +
+    ');'
+  );
+}
+
+async function assertInvitation(email, expected, role = 'author') {
+  const result = await query(
+    "SELECT i.role || '|' || CASE WHEN i.consumed_at IS NOT NULL THEN 'consumed' WHEN i.revoked_at IS NOT NULL THEN 'revoked' ELSE 'pending' END || '|' || (SELECT count(*) FROM " +
+      accounts +
+      " a WHERE a.email = i.email) || '|' || (i.consumed_account_id IS NOT NULL AND EXISTS (SELECT 1 FROM " +
+      accounts +
+      " a WHERE a.id = i.consumed_account_id AND a.email = i.email AND a.role = i.role AND a.status = 'active' AND a.security_version = 1)) FROM " +
+      invitations +
+      " i WHERE i.email = '" +
+      email +
+      "';",
+  );
+  assert.equal(
+    result,
+    [
+      role,
+      expected,
+      expected === 'consumed' ? '1' : '0',
+      expected === 'consumed' ? 'true' : 'false',
+    ].join('|'),
+    'Estado do convite ou vínculo com identidade divergente.',
+  );
+}
+
+async function testInvitations() {
+  // Fixtures: administrador A versão 3 e B versão 4 (autor) após os cinco testes anteriores.
+  await query(update(b, "role = 'administrator'"));
+  const target = (n) => 'invite-race-' + n + '@ntc.example';
+  const tokens = Array.from({ length: 8 }, () => createInvitationToken());
+  const prepare = async (n, role = 'author') => {
+    await query(issue(a, 3, target(n), role, tokens[n - 1].verifier));
+    await assertInvitation(target(n), 'pending', role);
+    return consume(tokens[n - 1].token);
+  };
+
+  console.log('6. Consumo duplo do mesmo token');
+  const first = await prepare(1);
+  await race(first, first, unavailable);
+  await assertInvitation(target(1), 'consumed');
+
+  console.log('7. Rollback do primeiro consumidor');
+  const second = await prepare(2, 'editor');
+  await race(second, second, { rollback: true });
+  await assertInvitation(target(2), 'consumed', 'editor');
+
+  console.log('8. Revogação vence consumo concorrente');
+  const third = await prepare(3);
+  await race(revoke(b, 5, target(3)), third, unavailable);
+  await assertInvitation(target(3), 'revoked');
+
+  console.log('9. Consumo vence revogação concorrente');
+  const fourth = await prepare(4);
+  await race(fourth, revoke(b, 5, target(4)), unavailable);
+  await assertInvitation(target(4), 'consumed');
+
+  console.log('10. Expiração durante espera pelo contador de administradores');
+  const fifth = await prepare(5);
+  // Fixture exclusiva: aproxima a expiração sem alterar a regra de 24 horas.
+  await query(
+    'WITH deadline AS (SELECT clock_timestamp() + interval \'10 seconds\' AS value) UPDATE ' +
+      invitations +
+      " SET expires_at = deadline.value, issued_at = deadline.value - interval '24 hours' FROM deadline WHERE email = '" +
+      target(5) +
+      "';",
+  );
+  await race('SELECT 1 FROM ' + control + ' WHERE singleton FOR UPDATE;', fifth, {
+    ...unavailable,
+    beforeRelease: async () => {
+      // Só passa se a segunda conexão já estava bloqueada antes da expiração.
+      const remaining =
+        'SELECT expires_at > clock_timestamp() FROM ' +
+        invitations +
+        " WHERE email = '" +
+        target(5) +
+        "';";
+      assert.equal(await query(remaining), 't', 'Convite expirou antes da barreira.');
+      await query(
+        'SELECT pg_sleep(greatest(0, extract(epoch FROM expires_at - clock_timestamp())) + 0.1) FROM ' +
+          invitations +
+          " WHERE email = '" +
+          target(5) +
+          "';",
+      );
+      assert.equal(await query(remaining), 'f');
+    },
+  });
+  await assertInvitation(target(5), 'pending');
+
+  console.log('11. Suspensão do emissor vence consumo concorrente');
+  const sixth = await prepare(6);
+  await race(update(a, suspend), sixth, unavailable);
+  await assertInvitation(target(6), 'pending');
+  await query(update(a, "status = 'active'"));
+  verifyResult(await start(app('observer'), sixth).done, unavailable.state, unavailable.message);
+  await assertInvitation(target(6), 'pending');
+
+  console.log('12. Dois administradores emitem convite para o mesmo e-mail');
+  await race(
+    issue(a, 5, target(7), 'author', tokens[6].verifier),
+    issue(b, 5, target(7), 'editor', tokens[7].verifier),
+    { state: '23505', message: 'invitation_pending_email' },
+  );
+  await assertInvitation(target(7), 'pending');
+  await query(consume(tokens[6].token));
+  await assertInvitation(target(7), 'consumed');
+  await assertCounts(7, 2);
+  assert.equal(await query('SELECT count(*) FROM ' + invitations + ';'), '7');
+  console.log('7/7 cenários concorrentes de convites aprovados.');
 }
 
 let created = false;
@@ -237,6 +389,7 @@ try {
   console.log('Esquema de teste exclusivo: ' + schema);
   await query(isolatedMigration);
   created = true;
+  await query(isolatedInvitationMigration);
 
   console.log('1. Bootstrap duplo com commit do vencedor');
   await race(bootstrap(a), bootstrap(b), {
@@ -274,7 +427,9 @@ try {
   });
   await assertCounts(3, 1);
   await assertAccount(duplicate, 'author', 'active', 1);
-  console.log('5/5 cenários concorrentes aprovados.');
+  console.log('5/5 cenários concorrentes de identidade aprovados.');
+  await testInvitations();
+  console.log('12/12 cenários concorrentes aprovados.');
 } finally {
   for (const task of children) {
     task.child.stdin.destroy();

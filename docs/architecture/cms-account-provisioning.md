@@ -1,6 +1,6 @@
 # CMS — provisionamento por convite (03B.2A)
 
-Estado: implementação experimental, testes de banco pendentes. Sem integração ao painel ou deploy.
+Estado: migration 002, 84 testes Node.js e testes SQL sequenciais aprovados localmente; CI do primeiro commit aprovado. Testes concorrentes implementados, execução pendente. Sem integração ao painel ou deploy.
 
 ## Contrato inicial
 
@@ -18,4 +18,6 @@ A migration 002 é aditiva, de execução única e exige o esquema experimental 
 
 Na raiz do repositório, executar `npm run test:cms-identity`. Aplicar a migration 002 somente no banco local `ntc_cms_identity_poc` já migrado pela 001; executar `002_invitations_test.sql` com a mesma role. Os testes usam tokens sintéticos e rollback. Não reaplicar a 001 ou 002 depois de sucesso. O CI não executa PostgreSQL nesta revisão.
 
-A homologação concorrente deverá cobrir consumo duplo, rollback do primeiro consumidor, revogação contra consumo, expiração após bloqueio e alteração de versão do emissor. A homologação local do site e o CI permanecem obrigatórios.
+O runner `concurrency.mjs` agora reproduz as migrations 001 e 002 em esquema temporário exclusivo. Além dos cinco cenários de identidade, valida consumo duplo, rollback do primeiro consumidor, revogação e consumo em ambas as ordens, expiração durante bloqueio no contador, suspensão do emissor e emissão duplicada por administradores distintos. Verifica bloqueio efetivo, SQLSTATE, estado e vínculo da identidade, e preserva o esquema original vazio. A expiração usa fixture sintética de dez segundos e exige que o bloqueio seja observado antes do prazo; não altera a regra de 24 horas.
+
+Executar com a mesma role `ntc_cms_identity_poc`, usando o procedimento de credencial em memória descrito em [persistência de identidade](cms-identity-persistence.md). Não reaplicar migrations. A execução dos 12 cenários, a homologação local do site e o CI deste commit permanecem pendentes.
