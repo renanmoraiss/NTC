@@ -1,6 +1,6 @@
 # CMS — persistência de identidade (03B.1)
 
-Estado: migration 001 e testes sequenciais aprovados localmente no PostgreSQL 18.7 (06/12/2026); testes concorrentes adicionados, execução pendente. Sem integração ao painel 02B e sem autorização de deploy.
+Estado: migration 001 e testes sequenciais aprovados localmente no PostgreSQL 18.7 (06/12/2026); cinco cenários concorrentes aprovados em 06/12/2026; PR #64 incorporada, CI pós-merge aprovado. Sem integração ao painel 02B e sem autorização de deploy.
 
 ## Decisão
 
@@ -60,6 +60,6 @@ try {
 }
 ```
 
-O CI atual não executa estes scripts contra PostgreSQL. Os cinco cenários concorrentes, a homologação local e os checks do site continuam pendentes nesta revisão.
+O CI atual não executa estes scripts contra PostgreSQL. Os cinco cenários concorrentes e a homologação local do site foram aprovados; CI pós-merge 47620943532 aprovado. A evidência de concorrência cobre somente os cenários executados.
 
 Referência técnica: [isolamento de transações no PostgreSQL 18](https://www.postgresql.org/docs/18/transaction-iso.html).
