@@ -23,7 +23,10 @@ const schema = 'ntc_identity_test_' + runId;
 const migration = readFileSync(new URL('./sql/001_identity.sql', import.meta.url), 'utf8');
 assert.ok(migration.includes('CREATE SCHEMA ntc_identity;'));
 const isolatedMigration = migration.replace(/\bntc_identity\b/g, schema);
-const invitationMigration = readFileSync(new URL('./sql/002_invitations.sql', import.meta.url), 'utf8');
+const invitationMigration = readFileSync(
+  new URL('./sql/002_invitations.sql', import.meta.url),
+  'utf8',
+);
 const isolatedInvitationMigration = invitationMigration.replace(/\bntc_identity\b/g, schema);
 assert.ok(!/\bntc_identity\b/.test(isolatedInvitationMigration));
 assert.ok(!/\bntc_identity\b/.test(isolatedMigration));
@@ -238,8 +241,7 @@ async function assertOriginalEmpty() {
 const invitations = schema + '.invitations';
 const unavailable = { state: '23514', message: 'Convite indisponível.' };
 const actor = (email) => '(SELECT id FROM ' + accounts + " WHERE email = '" + email + "')";
-const invitation = (email) =>
-  '(SELECT id FROM ' + invitations + " WHERE email = '" + email + "')";
+const invitation = (email) => '(SELECT id FROM ' + invitations + " WHERE email = '" + email + "')";
 function issue(email, version, target, role, verifier) {
   return (
     'SELECT ' +
@@ -331,7 +333,7 @@ async function testInvitations() {
   const fifth = await prepare(5);
   // Fixture exclusiva: aproxima a expiração sem alterar a regra de 24 horas.
   await query(
-    'WITH deadline AS (SELECT clock_timestamp() + interval \'10 seconds\' AS value) UPDATE ' +
+    "WITH deadline AS (SELECT clock_timestamp() + interval '10 seconds' AS value) UPDATE " +
       invitations +
       " SET expires_at = deadline.value, issued_at = deadline.value - interval '24 hours' FROM deadline WHERE email = '" +
       target(5) +
