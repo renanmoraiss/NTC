@@ -48,6 +48,7 @@ Cenários: bootstrap duplo; suspensão e rebaixamento concorrentes em ambas as o
 Executar na raiz do repositório com a senha da role `ntc_cms_identity_poc` em memória, nunca na linha de comando ou no Git:
 
 ```powershell
+if (Test-Path Env:PGPASSWORD) { throw 'PGPASSWORD ja definido; use outro terminal.' }
 $credential = Read-Host 'Senha ntc_cms_identity_poc' -AsSecureString
 try {
     $env:PGPASSWORD = [System.Net.NetworkCredential]::new('', $credential).Password

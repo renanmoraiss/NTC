@@ -26,9 +26,7 @@ assert.ok(!/\bntc_identity\b/.test(isolatedMigration));
 const guard = migration.slice(migration.indexOf('DO $guard$'), migration.indexOf('CREATE SCHEMA'));
 assert.ok(guard.startsWith('DO $guard$') && guard.includes('$guard$;'));
 
-const env = Object.fromEntries(
-  Object.entries(process.env).filter(([key]) => !/^PG/i.test(key)),
-);
+const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^PG/i.test(key)));
 env.PGPASSWORD = process.env.PGPASSWORD;
 delete process.env.PGPASSWORD;
 env.PGCONNECT_TIMEOUT = '5';
@@ -141,7 +139,9 @@ async function race(first, second, { rollback = false, state, message } = {}) {
   await waitFor(
     "SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE application_name = '" +
       holderName +
-      "' AND state = 'idle in transaction');",
+      "' AND state = 'idle in transaction' AND btrim(query) = '" +
+      first.replaceAll("'", "''") +
+      "');",
     holder,
     'primeira transação aberta',
   );
@@ -165,7 +165,13 @@ const accounts = schema + '.accounts';
 const control = schema + '.control';
 const bootstrap = (email) => "SELECT " + schema + ".bootstrap_admin('" + email + "');";
 const insert = (email, role = 'administrator') =>
-  "INSERT INTO " + accounts + " (email, role, status) VALUES ('" + email + "', '" + role + "', 'active');";
+  "INSERT INTO " +
+  accounts +
+  " (email, role, status) VALUES ('" +
+  email +
+  "', '" +
+  role +
+  "', 'active');";
 const update = (email, assignment) =>
   "UPDATE " + accounts + " SET " + assignment + " WHERE email = '" + email + "';";
 const a = 'race-a@ntc.example';
@@ -278,10 +284,7 @@ try {
       // Não remove o banco, o esquema original ou dados de outras execuções.
       await query('DROP SCHEMA ' + schema + ' CASCADE;');
       await assertOriginalEmpty();
-      assert.equal(
-        await query("SELECT to_regnamespace('" + schema + "') IS NULL;"),
-        't',
-      );
+      assert.equal(await query("SELECT to_regnamespace('" + schema + "') IS NULL;"), 't');
       console.log('Esquema temporário removido; ntc_identity permanece vazio.');
     }
   } finally {
