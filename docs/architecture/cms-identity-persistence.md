@@ -1,6 +1,6 @@
 # CMS — persistência de identidade (03B.1)
 
-Estado: implementação inicial em SQL, validação PostgreSQL pendente. Sem integração ao painel 02B e sem autorização de deploy.
+Estado: migration 001 e testes sequenciais aprovados localmente no PostgreSQL 18.7 (06/12/2026); testes concorrentes adicionados, execução pendente. Sem integração ao painel 02B e sem autorização de deploy.
 
 ## Decisão
 
@@ -39,6 +39,26 @@ Interromper se a migration falhar. Não aplicar em outro banco e não apagar um 
 
 ## Evidência necessária
 
-Aplicação da migration, testes transacionais e confirmação de esquema vazio após rollback. Depois, executar teste concorrente real com conexões independentes, incluindo bootstrap duplo e duas tentativas de suspensão/rebaixamento dos últimos administradores; provar contador consistente e que a última conta permanece ativa. Os testes SQL desta entrega são sequenciais e não demonstram concorrência real. O CI atual não executa estes scripts contra PostgreSQL. A homologação local e os checks do site continuam obrigatórios.
+A migration 001 e os testes sequenciais foram executados com sucesso pelo mantenedor. O rollback preservou o esquema vazio. O runner de concorrência usa conexões psql independentes, confirma bloqueio real em pg_blocking_pids antes de liberar a primeira transação e verifica SQLSTATE, estado das contas, versões e contador. Não usa apenas atrasos para presumir concorrência.
+
+O runner cria um esquema de nome aleatório no mesmo banco experimental, reproduzindo a migration com apenas a substituição do namespace. O esquema original precisa estar vazio e permanece intacto. Há commits reais no esquema temporário, removido no final apenas se criado com sucesso pelo runner. Interrupção abrupta pode deixar um esquema de teste; não remover automaticamente esquemas de outras execuções. Não executar simultaneamente com outra atividade no banco experimental.
+
+Cenários: bootstrap duplo; suspensão e rebaixamento concorrentes em ambas as ordens; rollback do primeiro escritor; unicidade de e-mail concorrente. O teste usa READ COMMITTED, não comprova todos os níveis de isolamento ou segurança do runtime.
+
+Executar na raiz do repositório com a senha da role `ntc_cms_identity_poc` em memória, nunca na linha de comando ou no Git:
+
+```powershell
+$credential = Read-Host 'Senha ntc_cms_identity_poc' -AsSecureString
+try {
+    $env:PGPASSWORD = [System.Net.NetworkCredential]::new('', $credential).Password
+    node experiments/cms-identity/concurrency.mjs --local-poc 'C:\Program Files\PostgreSQL\18-dev\bin\psql.exe'
+    if ($LASTEXITCODE -ne 0) { throw 'Concorrencia reprovada.' }
+} finally {
+    Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue
+    $credential.Dispose()
+}
+```
+
+O CI atual não executa estes scripts contra PostgreSQL. Os cinco cenários concorrentes, a homologação local e os checks do site continuam pendentes nesta revisão.
 
 Referência técnica: [isolamento de transações no PostgreSQL 18](https://www.postgresql.org/docs/18/transaction-iso.html).
