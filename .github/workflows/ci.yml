@@ -49,6 +49,7 @@ jobs:
     outputs:
       evidence-id: ${{ steps.windows-evidence.outputs.artifact-id }}
       partners-id: ${{ steps.partners-evidence.outputs.artifact-id }}
+      about-id: ${{ steps.about-evidence.outputs.artifact-id }}
     name: Navigation and browser regression (Windows)
     runs-on: windows-latest
     timeout-minutes: 30
@@ -98,6 +99,7 @@ jobs:
         run: npx playwright test --grep "aba Quem Somos abre" --repeat-each=5
         working-directory: web
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: about-evidence
         if: always() && (steps.about-repeat.outcome == 'success' || steps.about-repeat.outcome == 'failure')
         with:
           name: browser-evidence-windows-about
@@ -108,6 +110,8 @@ jobs:
           retention-days: 14
 
   cms-foundation:
+    outputs:
+      persistence-id: ${{ steps.cms-persistence-evidence.outputs.artifact-id }}
     name: CMS foundation (Linux)
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -140,6 +144,28 @@ jobs:
           const e = require(p); console.log('ESBUILD:', e.version);
           console.log(e.transformSync('const value: number = 42;', { loader: 'ts' }).code); }"
         working-directory: .local/cms-foundation
+
+      - name: Verificar guard e sintaxe do teste de persistência
+        run: |
+          bash -n scripts/ci/cms-persistence.sh
+          set +e
+          NTC_CMS_PERSISTENCE_CI=0 bash scripts/ci/cms-persistence.sh
+          status=$?
+          set -e
+          test "$status" -eq 64
+      - name: Validar persistência real do Payload
+        id: cms-persistence
+        run: bash scripts/ci/cms-persistence.sh
+        env:
+          NTC_CMS_PERSISTENCE_CI: '1'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: cms-persistence-evidence
+        if: always() && (steps.cms-persistence.outcome == 'success' || steps.cms-persistence.outcome == 'failure')
+        with:
+          name: cms-persistence-evidence
+          path: ${{ runner.temp }}/ntc-cms-persistence.txt
+          if-no-files-found: error
+          retention-days: 14
 
   postgres-infrastructure:
     outputs:
@@ -216,3 +242,5 @@ jobs:
           NTC_WINDOWS_ARTIFACT: ${{ needs.windows-e2e.outputs.evidence-id }}
           NTC_PARTNERS_ARTIFACT: ${{ needs.windows-e2e.outputs.partners-id }}
           NTC_POSTGRES_ARTIFACT: ${{ needs.postgres-infrastructure.outputs.evidence-id }}
+          NTC_ABOUT_ARTIFACT: ${{ needs.windows-e2e.outputs.about-id }}
+          NTC_CMS_PERSISTENCE_ARTIFACT: ${{ needs.cms-foundation.outputs.persistence-id }}

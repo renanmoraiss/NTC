@@ -25,6 +25,7 @@ for (const name of [
   'environment.test.mjs',
   'payload.config.js',
   'smoke.mjs',
+  'ci-persistence.mjs',
   'tsconfig.json',
   '.env.example',
 ]) {

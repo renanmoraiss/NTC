@@ -8,6 +8,7 @@ const { connectionString } = readProbeEnvironment();
 
 export default buildConfig({
   secret: randomBytes(32).toString('hex'),
+  telemetry: false,
   admin: { disable: true },
   graphQL: { disable: true },
   collections: [
