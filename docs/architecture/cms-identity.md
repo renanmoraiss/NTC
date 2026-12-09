@@ -40,7 +40,7 @@ Nenhuma capacidade autoriza leitura de hashes, segredos MFA, tokens, códigos de
 
 03B: esquema de identidade e provisionamento, autorização integrada e migrations em banco isolado; testes de duplicidade, elevação de privilégio e último administrador. A [entrega 03B.1](cms-identity-persistence.md) inicia o esquema e suas invariantes, antes da integração ao runtime. A [entrega 03B.2A](cms-account-provisioning.md) adiciona convites. A [entrega 03B.2C](cms-database-privileges.md) separa capacidades de banco. A [entrega 03B.3A](cms-payload-rbac.md) prepara o adaptador e a configuração fechada. A [entrega 03B.3B](cms-payload-framework.md) verifica o processamento pelo framework.
 
-03C: MFA, desafios, recuperação e proteção contra abuso; testes de consumo concorrente e replay. A [entrega 03C.1](cms-mfa-totp.md) define as primitivas HOTP/TOTP sem autorização de sessão. Após homologar EA.7, retomar 03C.2: persistência e invariantes do MFA, incluindo prevenção de replay atômica; não conectar ao painel antes de validar as fronteiras de segurança.
+03C: MFA, desafios, recuperação e proteção contra abuso; testes de consumo concorrente e replay. A [entrega 03C.1](cms-mfa-totp.md) define as primitivas HOTP/TOTP sem autorização de sessão. EA.7 foi homologada no PR #82. A [03C.2A](cms-mfa-persistence.md) acrescenta envelope criptográfico, persistência e consumo atômico do contador; não conectar ao painel antes de validar desafios, autorização, privilégios e limites de abuso.
 
 03D: sessões e revogação, auditoria e testes integrados; decidir integração com autenticação do Payload após avaliar suas extensões e caminhos de bypass.
 

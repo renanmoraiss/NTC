@@ -285,6 +285,17 @@ echo 'OK: roles de capacidade e grants persistidos após rollback dos testes.'
 mark capability-acl
 echo 'EA.3: 3 migrations, 22 grupos de testes SQL, 9 rejeições esperadas e 3 verificações de estado aprovados.'
 
+# 03C.2A: fatores MFA; manter as três migrations anteriores e suas evidências.
+reject_sql_file "$database" postgres 004_totp_factors.sql P0001
+reject_sql_file postgres "$database" 004_totp_factors.sql P0001
+run_sql_file "$database" 004_totp_factors.sql 0
+reject_sql_file "$database" "$database" 004_totp_factors.sql 42P07
+run_sql_file "$database" 004_totp_factors_test.sql 6
+verify_empty 004
+[[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.totp_factors)')" == t ]]
+mark migration-004
+echo '03C.2A: migration MFA e seis grupos SQL aprovados.'
+
 # EA.4: processos Node no runner; cada sessão psql no mesmo contêiner isolado.
 runner="$(cd -- "$sql_dir/.." && pwd -P)/concurrency.mjs"
 if output="$(PGPASSWORD="$owner_password" node "$runner" --ci-poc "$container")"; then
@@ -294,12 +305,15 @@ else
   echo 'Falha na suíte de concorrência PostgreSQL.' >&2
   exit 1
 fi
-[[ "$(grep -c '^  Bloqueio real observado; resultado das duas conexões conferido\.$' <<< "$output" || true)" == 12 ]]
-grep -Fxq '12/12 cenários concorrentes aprovados.' <<< "$output"
+[[ "$(grep -c '^  Bloqueio real observado; resultado das duas conexões conferido\.$' <<< "$output" || true)" == 17 ]]
+grep -Fxq '12/12 cenários concorrentes de identidade e convites aprovados.' <<< "$output"
+grep -Fxq '5/5 cenários concorrentes de MFA aprovados.' <<< "$output"
+grep -Fxq '17/17 cenários concorrentes aprovados.' <<< "$output"
 grep -Fxq 'Esquema temporário removido; ntc_identity permanece vazio.' <<< "$output"
 mark concurrency
 verify_empty concurrency
+[[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.totp_factors)')" == t ]]
 mark empty-schema
 [[ "$(sql_as "$database" "$database" -c "SELECT NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname ~ '^ntc_identity_test_')")" == t ]]
 mark temporary-schema
-echo 'EA.4: 12 cenários concorrentes, 12 bloqueios reais e limpeza independente aprovados.'
+echo '03C.2A: 17 cenários concorrentes, 17 bloqueios reais e limpeza independente aprovados.'

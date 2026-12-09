@@ -21,6 +21,9 @@ const invitationMigration = readFileSync(
 const isolatedInvitationMigration = invitationMigration.replace(/\bntc_identity\b/g, schema);
 assert.ok(!/\bntc_identity\b/.test(isolatedInvitationMigration));
 assert.ok(!/\bntc_identity\b/.test(isolatedMigration));
+const mfaMigration = readFileSync(new URL('./sql/004_totp_factors.sql', import.meta.url), 'utf8');
+const isolatedMfaMigration = mfaMigration.replace(/\bntc_identity\b/g, schema);
+assert.ok(!/\bntc_identity\b/.test(isolatedMfaMigration));
 const guard = migration.slice(migration.indexOf('DO $guard$'), migration.indexOf('CREATE SCHEMA'));
 assert.ok(guard.startsWith('DO $guard$') && guard.includes('$guard$;'));
 
@@ -223,7 +226,7 @@ async function assertAccount(email, role, status, version) {
 async function assertOriginalEmpty() {
   assert.equal(
     await query(
-      'SELECT (SELECT count(*) FROM ntc_identity.accounts) = 0 AND (SELECT count(*) FROM ntc_identity.invitations) = 0 AND EXISTS (SELECT 1 FROM ntc_identity.control WHERE singleton AND NOT initialized AND active_administrators = 0);',
+      'SELECT (SELECT count(*) FROM ntc_identity.accounts) = 0 AND (SELECT count(*) FROM ntc_identity.invitations) = 0 AND (SELECT count(*) FROM ntc_identity.totp_factors) = 0 AND EXISTS (SELECT 1 FROM ntc_identity.control WHERE singleton AND NOT initialized AND active_administrators = 0);',
     ),
     't',
     'O esquema original deve estar vazio; não alterar dados existentes.',
@@ -376,6 +379,86 @@ async function testInvitations() {
   console.log('7/7 cenários concorrentes de convites aprovados.');
 }
 
+async function testMfa() {
+  // Cada cenário utiliza conta/fator próprios e nonce distinto. A janela é do servidor.
+  const factors = schema + '.totp_factors';
+  const prepare = async (n) => {
+    const email = 'mfa-race-' + n + '@ntc.example';
+    await query(insert(email, 'author'));
+    const factor = await query('SELECT gen_random_uuid();');
+    const nonce = n.toString(16).padStart(24, '0');
+    await query(
+      'SELECT ' +
+        schema +
+        '.enroll_totp(' +
+        actor(email) +
+        ", 1, '" +
+        factor +
+        "', 1, decode('" +
+        nonce +
+        "', 'hex'), decode(repeat('02', 20), 'hex'), decode(repeat('03', 16), 'hex'));",
+    );
+    const step = BigInt(await query('SELECT floor(extract(epoch FROM clock_timestamp()) / 30);'));
+    const accept = (counter, activate = false) =>
+      'SELECT ' +
+      schema +
+      '.accept_totp_step(' +
+      actor(email) +
+      ", 1, '" +
+      factor +
+      "', " +
+      counter +
+      ', ' +
+      activate +
+      ');';
+    const revoke = 'SELECT ' + schema + '.revoke_totp(' + actor(email) + ", 1, '" + factor + "');";
+    const verify = async (state, counter) => {
+      assert.equal(
+        await query(
+          "SELECT state || '|' || coalesce(last_accepted_timestep::text, 'null') FROM " +
+            factors +
+            " WHERE id = '" +
+            factor +
+            "';",
+        ),
+        state + '|' + counter,
+      );
+    };
+    return { email, step, accept, revoke, verify };
+  };
+  const denied = { state: '23514', message: 'Fator MFA indisponível.' };
+
+  console.log('13. Ativação concorrente do mesmo fator');
+  const first = await prepare(1);
+  await race(first.accept(first.step, true), first.accept(first.step, true), denied);
+  await first.verify('active', first.step);
+
+  console.log('14. Consumo concorrente do mesmo contador');
+  const second = await prepare(2);
+  await query(second.accept(second.step, true));
+  await race(second.accept(second.step + 1n), second.accept(second.step + 1n), denied);
+  await second.verify('active', second.step + 1n);
+
+  console.log('15. Rollback do primeiro consumidor MFA');
+  const third = await prepare(3);
+  await query(third.accept(third.step, true));
+  await race(third.accept(third.step + 1n), third.accept(third.step + 1n), { rollback: true });
+  await third.verify('active', third.step + 1n);
+
+  console.log('16. Revogação vence consumo concorrente');
+  const fourth = await prepare(4);
+  await query(fourth.accept(fourth.step, true));
+  await race(fourth.revoke, fourth.accept(fourth.step + 1n), denied);
+  await fourth.verify('revoked', fourth.step);
+
+  console.log('17. Suspensão vence consumo concorrente');
+  const fifth = await prepare(5);
+  await query(fifth.accept(fifth.step, true));
+  await race(update(fifth.email, suspend), fifth.accept(fifth.step + 1n), denied);
+  await fifth.verify('active', fifth.step);
+  console.log('5/5 cenários concorrentes de MFA aprovados.');
+}
+
 let created = false;
 try {
   await query(guard);
@@ -384,6 +467,7 @@ try {
   await query(isolatedMigration);
   created = true;
   await query(isolatedInvitationMigration);
+  await query(isolatedMfaMigration);
 
   console.log('1. Bootstrap duplo com commit do vencedor');
   await race(bootstrap(a), bootstrap(b), {
@@ -423,7 +507,9 @@ try {
   await assertAccount(duplicate, 'author', 'active', 1);
   console.log('5/5 cenários concorrentes de identidade aprovados.');
   await testInvitations();
-  console.log('12/12 cenários concorrentes aprovados.');
+  console.log('12/12 cenários concorrentes de identidade e convites aprovados.');
+  await testMfa();
+  console.log('17/17 cenários concorrentes aprovados.');
 } finally {
   for (const task of children) {
     task.child.stdin.destroy();
