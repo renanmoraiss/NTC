@@ -14,7 +14,8 @@ export const stages = Object.freeze([
   ['migration-003', 'Migration 003 e testes'],
   ['capability-acl', 'Roles e grants persistidos'],
   ['migration-004', 'Migration 004 e testes MFA'],
-  ['concurrency', 'Dezessete cenários e bloqueios reais'],
+  ['migration-005', 'Migration 005 e testes de desafios MFA'],
+  ['concurrency', 'Vinte cenários e bloqueios reais'],
   ['empty-schema', 'Estado original vazio'],
   ['temporary-schema', 'Ausência de esquemas temporários'],
   ['cleanup', 'Remoção do contêiner e volumes'],
@@ -72,16 +73,17 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
     postgresVersion: passed.has('server') ? '18.7' : null,
     checks,
     counts: {
-      migrations: [1, 2, 3, 4].filter((n) => passed.has('migration-00' + n)).length,
+      migrations: [1, 2, 3, 4, 5].filter((n) => passed.has('migration-00' + n)).length,
       sqlGroups:
         (passed.has('migration-001') ? 9 : 0) +
         (passed.has('migration-002') ? 7 : 0) +
         (passed.has('migration-003') ? 6 : 0) +
-        (passed.has('migration-004') ? 6 : 0),
-      expectedRejections: [1, 2, 3, 4].filter((n) => passed.has('migration-00' + n)).length * 3,
-      migrationStateChecks: [1, 2, 3, 4].filter((n) => passed.has('migration-00' + n)).length,
-      concurrencyScenarios: passed.has('concurrency') ? 17 : 0,
-      observedLocks: passed.has('concurrency') ? 17 : 0,
+        (passed.has('migration-004') ? 6 : 0) +
+        (passed.has('migration-005') ? 6 : 0),
+      expectedRejections: [1, 2, 3, 4, 5].filter((n) => passed.has('migration-00' + n)).length * 3,
+      migrationStateChecks: [1, 2, 3, 4, 5].filter((n) => passed.has('migration-00' + n)).length,
+      concurrencyScenarios: passed.has('concurrency') ? 20 : 0,
+      observedLocks: passed.has('concurrency') ? 20 : 0,
     },
   };
 }

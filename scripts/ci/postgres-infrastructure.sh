@@ -296,6 +296,16 @@ verify_empty 004
 mark migration-004
 echo '03C.2A: migration MFA e seis grupos SQL aprovados.'
 
+# 03C.2B.1: desafios MFA e consumo atômico.
+reject_sql_file "$database" postgres 005_mfa_challenges.sql P0001
+reject_sql_file postgres "$database" 005_mfa_challenges.sql P0001
+run_sql_file "$database" 005_mfa_challenges.sql 0
+reject_sql_file "$database" "$database" 005_mfa_challenges.sql 42P07
+run_sql_file "$database" 005_mfa_challenges_test.sql 6
+verify_empty 005
+[[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_challenges) AND NOT EXISTS (SELECT 1 FROM ntc_identity.totp_factors)')" == t ]]
+mark migration-005
+
 # EA.4: processos Node no runner; cada sessão psql no mesmo contêiner isolado.
 runner="$(cd -- "$sql_dir/.." && pwd -P)/concurrency.mjs"
 if output="$(PGPASSWORD="$owner_password" node "$runner" --ci-poc "$container")"; then
@@ -305,15 +315,17 @@ else
   echo 'Falha na suíte de concorrência PostgreSQL.' >&2
   exit 1
 fi
-[[ "$(grep -c '^  Bloqueio real observado; resultado das duas conexões conferido\.$' <<< "$output" || true)" == 17 ]]
+[[ "$(grep -c '^  Bloqueio real observado; resultado das duas conexões conferido\.$' <<< "$output" || true)" == 20 ]]
 grep -Fxq '12/12 cenários concorrentes de identidade e convites aprovados.' <<< "$output"
 grep -Fxq '5/5 cenários concorrentes de MFA aprovados.' <<< "$output"
-grep -Fxq '17/17 cenários concorrentes aprovados.' <<< "$output"
+grep -Fxq '3/3 cenários concorrentes de desafios MFA aprovados.' <<< "$output"
+grep -Fxq '20/20 cenários concorrentes aprovados.' <<< "$output"
 grep -Fxq 'Esquema temporário removido; ntc_identity permanece vazio.' <<< "$output"
 mark concurrency
 verify_empty concurrency
 [[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.totp_factors)')" == t ]]
+[[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_challenges)')" == t ]]
 mark empty-schema
 [[ "$(sql_as "$database" "$database" -c "SELECT NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname ~ '^ntc_identity_test_')")" == t ]]
 mark temporary-schema
-echo '03C.2A: 17 cenários concorrentes, 17 bloqueios reais e limpeza independente aprovados.'
+echo '03C.2B.1: 20 cenários concorrentes, 20 bloqueios reais e limpeza independente aprovados.'
