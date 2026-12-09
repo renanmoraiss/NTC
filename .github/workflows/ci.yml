@@ -63,9 +63,6 @@ jobs:
       - run: npx playwright install chromium
         working-directory: web
       - run: npm run test:e2e
-      - name: Repetir navegação de Parceiros no Windows
-        run: npx playwright test --grep "aba Parceiros abre" --repeat-each=5
-        working-directory: web
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -74,6 +71,18 @@ jobs:
             web/playwright-report/
             web/test-results/
             artifacts/
+          retention-days: 14
+      - name: Repetir navegação de Parceiros no Windows
+        id: partner-repeat
+        run: npx playwright test --grep "aba Parceiros abre" --repeat-each=5
+        working-directory: web
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && (steps.partner-repeat.outcome == 'success' || steps.partner-repeat.outcome == 'failure')
+        with:
+          name: browser-evidence-windows-partners
+          path: |
+            web/playwright-report/
+            web/test-results/
           retention-days: 14
 
   cms-foundation:

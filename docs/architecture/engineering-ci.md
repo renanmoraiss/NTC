@@ -1,0 +1,38 @@
+# Engenharia — homologação automatizada (EA.1)
+
+Política proposta ao mantenedor neste PR; entra em vigor somente após sua aprovação e merge. Não altera a publicação oficial nem autoriza merge automático.
+
+## Decisão e cobertura
+
+O CI existente já executa check, build, audit:policy e a suíte Playwright nos runners hospedados Linux e Windows. CMS Foundation roda a instalação isolada, auditoria, testes do ambiente e integração real com o Payload sem banco. A duplicação de comandos pesados no computador pessoal deixa de ser obrigatória quando a execução remota fornece evidência equivalente e completa.
+
+| Job obrigatório                             | Evidência                                       |
+| ------------------------------------------- | ----------------------------------------------- |
+| quality                                     | Check, build, auditoria e Playwright Linux       |
+| Navigation and browser regression (Windows) | Check, build, auditoria e Playwright Windows     |
+| CMS foundation (Linux)                      | Instalação, auditoria, testes e Payload isolado  |
+
+A regressão de navegador usa zero retries automáticos em ambos os sistemas e localmente. A repetição intencional de cinco execuções de Parceiros permanece. Preservar o relatório principal Windows antes da repetição e publicar a evidência adicional separadamente, inclusive em falha. Os artefatos de navegador têm retenção de 14 dias; não incluir credenciais ou dados reais.
+
+## Critério de aprovação
+
+- Registrar URL da execução, commit do PR, base revisada, conclusão dos jobs e contagem das suítes. Conferir se os resultados correspondem ao código proposto e à base atual (não confundir SHA de head do PR com o merge sintético testado pelo evento pull_request).
+- Exigir todos os jobs obrigatórios concluídos com success, etapas e suítes previstas executadas sem falhas ou skips não justificados. Não aceitar execução cancelada, neutral, em andamento, bloqueada por cobrança ou desatualizada. Se a base ou o head mudar, revalidar a combinação atual.
+- Investigar falhas intermitentes, preservar evidências e registrar motivo de qualquer nova execução. Uma reexecução verde não apaga a falha anterior. Não aumentar timeouts, retirar testes ou tolerar vulnerabilidades para obter aprovação.
+- O mantenedor revisa o diff, as evidências, a documentação e faz o merge. Conferir o CI do commit efetivo na main depois do merge. Não alterar regras de proteção do repositório nesta entrega; a política é um critério de revisão, não uma garantia de enforcement pelo GitHub.
+- Se o CI não oferecer evidência equivalente, manter os comandos Windows descritos no README e exigir os testes específicos do cenário. Se runners estiverem indisponíveis, não substituir silenciosamente checks obrigatórios por execução parcial nem declarar CI aprovado.
+
+## Cobertura ainda não automatizada
+
+A suíte atual não executa migrations 001/002/003, SQL de privilégios nem os 12 cenários de concorrência em PostgreSQL real. Os smoke tests HTTP do painel e a persistência do Payload também exigem evidência específica. Até a incorporação e validação desses testes no CI, manter os procedimentos locais documentados para alterações que os afetem. Validação visual, institucional e publicação permanecem decisões humanas. Não usar banco, senhas, e-mails ou contas de produção.
+
+## Próximas entregas
+
+1. EA.2: provisionamento reproduzível de PostgreSQL descartável e isolado em runner hospedado, sem acesso ao computador do mantenedor.
+2. EA.3: executar migrations e testes SQL com roles separadas e dados sintéticos, verificar rollback e negar destinos não autorizados.
+3. EA.4: executar testes concorrentes com conexões independentes e evidência de bloqueio efetivo.
+4. EA.5: registrar versões, resultados, evidências e diagnósticos, sem divulgar segredos.
+5. EA.6: consolidar checks obrigatórios, smoke tests e validação pós-merge; revisar proteção da main com autorização do mantenedor.
+6. EA.7: revisar a política após demonstrar equivalência da cobertura PostgreSQL e HTTP.
+
+Nenhuma etapa reduz requisitos de segurança, modifica o site público ou permite deploy. A aprovação desta política não equivale à conclusão das etapas futuras.
