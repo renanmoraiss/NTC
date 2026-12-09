@@ -113,3 +113,11 @@ test('CI exige SQLSTATE específico nas rejeições de migrations', () => {
   assert.match(script, /ERROR:  \$state:/);
   assert.equal(script.match(/^verify_empty 00[123]$/gm)?.length, 3);
 });
+
+test('CI exige a suíte concorrente completa após as migrations', () => {
+  const script = readFileSync(new URL('../ci/postgres-infrastructure.sh', import.meta.url), 'utf8');
+  assert.ok(script.indexOf('verify_empty 003') < script.indexOf('--ci-poc "$container"'));
+  assert.match(script, /12\/12 cenários concorrentes aprovados/);
+  assert.match(script, /verify_empty concurrency/);
+  assert.match(workflow, /node --test experiments\/cms-identity\/concurrency-transport.test.mjs/);
+});

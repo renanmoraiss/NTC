@@ -4,19 +4,10 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createInvitationToken } from './invitation-token.mjs';
+import { concurrencyTransport } from './concurrency-transport.mjs';
 
 const database = 'ntc_cms_identity_poc';
-const [flag, psql] = process.argv.slice(2);
-if (
-  process.argv.length !== 4 ||
-  flag !== '--local-poc' ||
-  !psql ||
-  !process.env.PGPASSWORD ||
-  process.env.CI ||
-  process.env.VERCEL
-) {
-  throw new Error('Teste local explícito exige caminho do psql e credencial em memória.');
-}
+const transport = concurrencyTransport(process.argv.slice(2), process.env, process.platform);
 
 const runId = randomBytes(8).toString('hex');
 const schema = 'ntc_identity_test_' + runId;
@@ -33,7 +24,7 @@ assert.ok(!/\bntc_identity\b/.test(isolatedMigration));
 const guard = migration.slice(migration.indexOf('DO $guard$'), migration.indexOf('CREATE SCHEMA'));
 assert.ok(guard.startsWith('DO $guard$') && guard.includes('$guard$;'));
 
-const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^PG/i.test(key)));
+const env = transport.env;
 env.PGPASSWORD = process.env.PGPASSWORD;
 delete process.env.PGPASSWORD;
 env.PGCONNECT_TIMEOUT = '5';
@@ -42,8 +33,9 @@ const children = new Set();
 
 function start(name, sql, keepOpen = false) {
   const child = spawn(
-    psql,
+    transport.command,
     [
+      ...transport.prefix,
       '-X',
       '-w',
       '-q',
