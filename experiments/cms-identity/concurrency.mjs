@@ -464,12 +464,13 @@ async function testMfa() {
   await fifth.verify('active', fifth.step);
   console.log('5/5 cenários concorrentes de MFA aprovados.');
 
-  const challenge = async (fixture, n) => {
+  const challenge = async (fixture, n, purpose = 'enrollment') => {
     const id = await query('SELECT gen_random_uuid();');
     const account = actor(fixture.email);
     const verifier = n.toString(16).padStart(64, '0');
-    await query(`SELECT ${schema}.issue_mfa_challenge(${account}, 1, '${fixture.factor}', '${id}', 'enrollment', decode('${verifier}', 'hex'));`);
-    const consume = `SELECT ${schema}.consume_mfa_challenge(${account}, 1, '${fixture.factor}', '${id}', 'enrollment', decode('${verifier}', 'hex'), ${fixture.step});`;
+    const step = purpose === 'enrollment' ? fixture.step : fixture.step + 1n;
+    await query(`SELECT ${schema}.issue_mfa_challenge(${account}, 1, '${fixture.factor}', '${id}', '${purpose}', decode('${verifier}', 'hex'));`);
+    const consume = `SELECT ${schema}.consume_mfa_challenge(${account}, 1, '${fixture.factor}', '${id}', '${purpose}', decode('${verifier}', 'hex'), ${step});`;
     const verify = async (consumed) => {
       assert.equal(
         await query(
@@ -500,12 +501,13 @@ async function testMfa() {
 
   console.log('20. Desafios diferentes não reutilizam o mesmo contador');
   const eighth = await prepare(8);
-  const thirdChallenge = await challenge(eighth, 3);
-  const fourthChallenge = await challenge(eighth, 4);
+  await query(eighth.accept(eighth.step, true));
+  const thirdChallenge = await challenge(eighth, 3, 'authentication');
+  const fourthChallenge = await challenge(eighth, 4, 'authentication');
   await race(thirdChallenge.consume, fourthChallenge.consume, denied);
   await thirdChallenge.verify(true);
   await fourthChallenge.verify(false);
-  await eighth.verify('active', eighth.step);
+  await eighth.verify('active', eighth.step + 1n);
   console.log('3/3 cenários concorrentes de desafios MFA aprovados.');
 }
 

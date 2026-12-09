@@ -32,10 +32,13 @@ DECLARE
   authentication uuid := gen_random_uuid();
   expired uuid := gen_random_uuid();
   stale uuid := gen_random_uuid();
+  revoked uuid := gen_random_uuid();
+  editor_factor uuid := gen_random_uuid();
   v bytea := decode(repeat('11', 32), 'hex');
   w bytea := decode(repeat('22', 32), 'hex');
   x bytea := decode(repeat('33', 32), 'hex');
   y bytea := decode(repeat('44', 32), 'hex');
+  z bytea := decode(repeat('55', 32), 'hex');
   step bigint;
 BEGIN
   IF EXISTS (SELECT 1 FROM ntc_identity.accounts)
@@ -110,9 +113,6 @@ BEGIN
     RAISE EXCEPTION 'Replay do contador em outro desafio aceito.';
   EXCEPTION WHEN check_violation THEN NULL;
   END;
-  PERFORM ntc_identity.consume_mfa_challenge(admin, 1, factor, authentication, 'authentication', w, step + 1);
-  RAISE NOTICE 'OK: ativação e autenticação consomem desafio e contador juntos';
-
   INSERT INTO ntc_identity.mfa_challenges (
     id, account_id, factor_id, security_version, purpose, verifier, created_at, expires_at
   ) VALUES (expired, admin, factor, 1, 'authentication', x,
@@ -122,16 +122,36 @@ BEGIN
     RAISE EXCEPTION 'Desafio expirado aceito.';
   EXCEPTION WHEN check_violation THEN NULL;
   END;
-  PERFORM ntc_identity.issue_mfa_challenge(admin, 1, factor, stale, 'authentication', y);
-  PERFORM ntc_identity.revoke_totp(admin, 1, factor);
+  PERFORM ntc_identity.consume_mfa_challenge(admin, 1, factor, authentication, 'authentication', w, step + 1);
+  RAISE NOTICE 'OK: ativação e autenticação consomem desafio e contador juntos';
+
+  PERFORM ntc_identity.enroll_totp(editor, 1, editor_factor, 1, decode(repeat('04', 12), 'hex'),
+    decode(repeat('02', 20), 'hex'), decode(repeat('03', 16), 'hex'));
+  step := floor(extract(epoch FROM clock_timestamp()) / 30)::bigint;
+  PERFORM ntc_identity.accept_totp_step(editor, 1, editor_factor, step, true);
+  PERFORM ntc_identity.issue_mfa_challenge(editor, 1, editor_factor, stale, 'authentication', y);
+  UPDATE ntc_identity.accounts SET role = 'author' WHERE id = editor;
   BEGIN
-    PERFORM ntc_identity.consume_mfa_challenge(admin, 1, factor, stale, 'authentication', y, step + 1);
+    PERFORM ntc_identity.consume_mfa_challenge(editor, 1, editor_factor, stale, 'authentication', y, step + 1);
+    RAISE EXCEPTION 'Versão obsoleta da conta aceita.';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    PERFORM ntc_identity.consume_mfa_challenge(editor, 2, editor_factor, stale, 'authentication', y, step + 1);
+    RAISE EXCEPTION 'Desafio de versão obsoleta aceito.';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  PERFORM ntc_identity.issue_mfa_challenge(editor, 2, editor_factor, revoked, 'authentication', z);
+  PERFORM ntc_identity.revoke_totp(editor, 2, editor_factor);
+  BEGIN
+    PERFORM ntc_identity.consume_mfa_challenge(editor, 2, editor_factor, revoked, 'authentication', z, step + 1);
     RAISE EXCEPTION 'Desafio de fator revogado aceito.';
   EXCEPTION WHEN check_violation THEN NULL;
   END;
-  IF EXISTS (SELECT 1 FROM ntc_identity.mfa_challenges WHERE id IN (expired, stale) AND consumed_at IS NOT NULL)
+  IF EXISTS (SELECT 1 FROM ntc_identity.mfa_challenges
+    WHERE id IN (expired, stale, revoked) AND consumed_at IS NOT NULL)
   THEN RAISE EXCEPTION 'Desafio indisponível consumido.'; END IF;
-  RAISE NOTICE 'OK: expiração e revogação impedem consumo';
+  RAISE NOTICE 'OK: expiração, versão e revogação impedem consumo';
 
   BEGIN
     UPDATE ntc_identity.mfa_challenges SET consumed_at = NULL WHERE id = enrollment;
