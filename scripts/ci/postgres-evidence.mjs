@@ -1,0 +1,148 @@
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const stages = Object.freeze([
+  ['network', 'Isolamento do contêiner'],
+  ['server', 'PostgreSQL 18.7 e conexão TCP'],
+  ['owner', 'Proprietário sem privilégios administrativos'],
+  ['database-acl', 'ACL inicial do banco'],
+  ['wrong-password', 'Rejeição de senha incorreta'],
+  ['role-denial', 'Operação administrativa recusada'],
+  ['migration-001', 'Migration 001 e testes'],
+  ['migration-002', 'Migration 002 e testes'],
+  ['migration-003', 'Migration 003 e testes'],
+  ['capability-acl', 'Roles e grants persistidos'],
+  ['concurrency', 'Doze cenários e bloqueios reais'],
+  ['empty-schema', 'Estado original vazio'],
+  ['temporary-schema', 'Ausência de esquemas temporários'],
+  ['cleanup', 'Remoção do contêiner e volumes'],
+]);
+
+function requireMatch(value, pattern) {
+  if (typeof value !== 'string' || !pattern.test(value)) {
+    throw new Error('Metadado de CI inválido.');
+  }
+  return value;
+}
+
+export function buildReport({ journal, outcome, environment, nodeVersion }) {
+  const event = requireMatch(environment.GITHUB_EVENT_NAME, /^(pull_request|push)$/);
+  const metadata = {
+    repository: requireMatch(environment.GITHUB_REPOSITORY, /^[\w.-]+\/[\w.-]+$/),
+    event,
+    testedSha: requireMatch(environment.GITHUB_SHA, /^[a-f0-9]{40}$/),
+    runId: requireMatch(environment.GITHUB_RUN_ID, /^[1-9][0-9]*$/),
+    runAttempt: requireMatch(environment.GITHUB_RUN_ATTEMPT, /^[1-9][0-9]*$/),
+    node: requireMatch(nodeVersion, /^v24\.\d+\.\d+$/),
+    prHeadSha:
+      event === 'pull_request'
+        ? requireMatch(environment.NTC_PR_HEAD_SHA, /^[a-f0-9]{40}$/)
+        : null,
+    prBaseSha:
+      event === 'pull_request'
+        ? requireMatch(environment.NTC_PR_BASE_SHA, /^[a-f0-9]{40}$/)
+        : null,
+  };
+  requireMatch(outcome, /^(success|failure|cancelled|skipped)$/);
+
+  // Somente um prefixo ordenado dos marcos fixos é aceito.
+  // A limpeza pode ocorrer após uma falha em qualquer etapa.
+  const lines = journal === '' ? [] : journal.replace(/\n$/, '').split('\n');
+  const cleaned = lines.at(-1) === 'cleanup';
+  const completed = cleaned ? lines.slice(0, -1) : lines;
+  const valid =
+    completed.length < stages.length &&
+    completed.every((id, index) => id === stages[index][0]);
+  const complete = valid && cleaned && completed.length === stages.length - 1;
+  const status = !valid || (outcome === 'success' && !complete) ? 'invalid' : outcome;
+
+  // Nunca incluir texto do journal, stderr, SQL, identificadores de fixtures ou env integral.
+  const passed = new Set(valid ? [...completed, ...(cleaned ? ['cleanup'] : [])] : []);
+  const checks = stages.map(([id, label]) => ({
+    id,
+    label,
+    status: passed.has(id) ? 'passed' : 'not-confirmed',
+  }));
+  return {
+    schemaVersion: 1,
+    scope: 'postgres-infrastructure',
+    ...metadata,
+    status,
+    executionOutcome: outcome,
+    journalValid: valid,
+    postgresVersion: passed.has('server') ? '18.7' : null,
+    checks,
+    counts: {
+      migrations: [1, 2, 3].filter((n) => passed.has('migration-00' + n)).length,
+      sqlGroups:
+        (passed.has('migration-001') ? 9 : 0) +
+        (passed.has('migration-002') ? 7 : 0) +
+        (passed.has('migration-003') ? 6 : 0),
+      expectedRejections: [1, 2, 3].filter((n) => passed.has('migration-00' + n)).length * 3,
+      migrationStateChecks: [1, 2, 3].filter((n) => passed.has('migration-00' + n)).length,
+      concurrencyScenarios: passed.has('concurrency') ? 12 : 0,
+      observedLocks: passed.has('concurrency') ? 12 : 0,
+    },
+  };
+}
+
+export function renderMarkdown(report) {
+  return [
+    '# PostgreSQL — evidências de homologação',
+    '',
+    'Escopo: somente o job PostgreSQL infrastructure (Linux).',
+    '',
+    '- Resultado: ' + report.status,
+    '- Execução: ' + report.runId + ' / tentativa ' + report.runAttempt,
+    '- Commit testado: ' + report.testedSha,
+    '- Head do PR: ' + (report.prHeadSha ?? 'não aplicável'),
+    '- Base do PR: ' + (report.prBaseSha ?? 'não aplicável'),
+    '- Node: ' + report.node,
+    '- PostgreSQL: ' + (report.postgresVersion ?? 'não confirmado'),
+    '',
+    '| Verificação | Resultado |',
+    '| --- | --- |',
+    ...report.checks.map((check) => '| ' + check.label + ' | ' + check.status + ' |'),
+    '',
+    'Contagens confirmadas:',
+    '',
+    ...Object.entries(report.counts).map(([key, count]) => '- ' + key + ': ' + count),
+    '',
+    'Etapas não confirmadas não equivalem a aprovação. Consulte os logs do CI para diagnóstico.',
+    '',
+  ].join('\n');
+}
+
+function main() {
+  if (
+    process.env.CI !== 'true' ||
+    process.env.GITHUB_ACTIONS !== 'true' ||
+    process.env.RUNNER_ENVIRONMENT !== 'github-hosted' ||
+    process.env.RUNNER_OS !== 'Linux' ||
+    !process.env.RUNNER_TEMP ||
+    !process.env.GITHUB_STEP_SUMMARY
+  ) {
+    throw new Error('Relatório exclusivo do CI hospedado.');
+  }
+  const journalPath = join(process.env.RUNNER_TEMP, 'ntc-postgres-journal.txt');
+  const reportPath = join(process.env.RUNNER_TEMP, 'ntc-postgres-report');
+  const report = buildReport({
+    journal: existsSync(journalPath) ? readFileSync(journalPath, 'utf8') : '',
+    outcome: process.env.NTC_POSTGRES_OUTCOME,
+    environment: process.env,
+    nodeVersion: process.version,
+  });
+  mkdirSync(reportPath, { mode: 0o700, recursive: true });
+  const markdown = renderMarkdown(report);
+  writeFileSync(join(reportPath, 'report.json'), JSON.stringify(report, null, 2) + '\n', {
+    mode: 0o600,
+  });
+  writeFileSync(join(reportPath, 'report.md'), markdown, { mode: 0o600 });
+  writeFileSync(process.env.GITHUB_STEP_SUMMARY, markdown, { flag: 'a' });
+  if (report.status === 'invalid') process.exitCode = 1;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
+}

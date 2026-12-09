@@ -11,6 +11,12 @@ if [[ "${CI:-}" != true || "${GITHUB_ACTIONS:-}" != true ||
   exit 64
 fi
 
+journal="${RUNNER_TEMP:?}/ntc-postgres-journal.txt"
+: > "$journal"
+mark() {
+  printf '%s\n' "$1" >> "$journal"
+}
+
 unset DOCKER_HOST DOCKER_CONTEXT
 image='postgres:18.7-alpine3.25@sha256:21972f924ebcc8ab732377382b38f1c8e192ec060c4a6e52fe6f593ee9b52272'
 database='ntc_cms_identity_poc'
@@ -32,6 +38,7 @@ cleanup() {
   if [[ -n "$container" ]]; then
     if docker_cmd rm -fv "$container" >/dev/null; then
       echo 'OK: contêiner e volumes anônimos removidos.'
+      if ! mark cleanup; then status=1; fi
     else
       echo 'Falha na remoção do contêiner de teste.' >&2
       status=1
@@ -65,6 +72,7 @@ container="$(POSTGRES_PASSWORD="$admin_password" docker_cmd create \
 [[ "$(docker_cmd inspect --format '{{len .HostConfig.Binds}}' "$container")" == 0 ]]
 [[ "$(docker_cmd inspect --format '{{range .Mounts}}{{.Type}}:{{.Destination}}{{end}}' "$container")" == 'volume:/var/lib/postgresql' ]]
 echo 'OK: rede desativada, sem portas publicadas, sem bind mount e sem modo privilegiado.'
+mark network
 docker_cmd start "$container" >/dev/null
 
 psql_run() {
@@ -88,6 +96,7 @@ done
 [[ "$(PGPASSWORD="$admin_password" psql_run postgres postgres -c 'SHOW listen_addresses')" == 127.0.0.1 ]]
 [[ "$(PGPASSWORD="$admin_password" psql_run postgres postgres -c 'SHOW server_encoding')" == UTF8 ]]
 echo 'OK: PostgreSQL 18.7, UTF8 e loopback autenticado.'
+mark server
 
 # Somente valores hexadecimais gerados acima entram no SQL, por stdin.
 # Não imprimir SQL nem saída de erro que possa conter a senha.
@@ -113,6 +122,7 @@ SQL
 )"
 [[ "$identity" == t ]]
 echo 'OK: conexão real do proprietário sem privilégios administrativos.'
+mark owner
 
 acl="$(PGPASSWORD="$admin_password" psql_run postgres "$database" <<'SQL'
 SELECT datdba = 'ntc_cms_identity_poc'::regrole
@@ -130,6 +140,7 @@ SQL
 )"
 [[ "$acl" == t ]]
 echo 'OK: banco exclusivo, PUBLIC revogado, sem memberships e sem schema de identidade.'
+mark database-acl
 
 # A senha do administrador não autentica o proprietário.
 if rejected="$(PGPASSWORD="$admin_password" psql_run "$database" "$database" -c 'SELECT 1' 2>&1)"; then
@@ -138,6 +149,7 @@ if rejected="$(PGPASSWORD="$admin_password" psql_run "$database" "$database" -c 
 fi
 [[ "$rejected" == *'password authentication failed'* ]]
 echo 'OK: credencial incorreta rejeitada.'
+mark wrong-password
 unset rejected
 
 PGPASSWORD="$owner_password" psql_run "$database" "$database" <<'SQL'
@@ -153,6 +165,7 @@ END;
 $verify$;
 SQL
 echo 'OK: criação de role recusada ao proprietário.'
+mark role-denial
 echo 'Infraestrutura PostgreSQL descartável validada.'
 
 # EA.3: arquivos originais, transmitidos por stdin; nenhum bind mount.
@@ -223,6 +236,7 @@ run_sql_file "$database" 001_identity.sql 0
 reject_sql_file "$database" "$database" 001_identity.sql 42P06
 run_sql_file "$database" 001_identity_test.sql 9
 verify_empty 001
+mark migration-001
 
 reject_sql_file "$database" postgres 002_invitations.sql P0001
 reject_sql_file postgres "$database" 002_invitations.sql P0001
@@ -230,6 +244,7 @@ run_sql_file "$database" 002_invitations.sql 0
 reject_sql_file "$database" "$database" 002_invitations.sql 42P07
 run_sql_file "$database" 002_invitations_test.sql 7
 verify_empty 002
+mark migration-002
 
 reject_sql_file postgres postgres 003_privileges.sql P0001
 reject_sql_file "$database" "$database" 003_privileges.sql P0001
@@ -237,6 +252,7 @@ run_sql_file postgres 003_privileges.sql 1
 reject_sql_file postgres "$database" 003_privileges.sql 42710
 run_sql_file postgres 003_privileges_test.sql 6
 verify_empty 003
+mark migration-003
 
 # A sessão administrativa simulada no teste 003 não substitui logins reais.
 # Conferir por conexão separada as duas roles NOLOGIN e os grants persistidos.
@@ -266,6 +282,7 @@ SQL
 )"
 [[ "$result" == t ]]
 echo 'OK: roles de capacidade e grants persistidos após rollback dos testes.'
+mark capability-acl
 echo 'EA.3: 3 migrations, 22 grupos de testes SQL, 9 rejeições esperadas e 3 verificações de estado aprovados.'
 
 # EA.4: processos Node no runner; cada sessão psql no mesmo contêiner isolado.
@@ -280,6 +297,9 @@ fi
 [[ "$(grep -c '^  Bloqueio real observado; resultado das duas conexões conferido\.$' <<< "$output" || true)" == 12 ]]
 grep -Fxq '12/12 cenários concorrentes aprovados.' <<< "$output"
 grep -Fxq 'Esquema temporário removido; ntc_identity permanece vazio.' <<< "$output"
+mark concurrency
 verify_empty concurrency
+mark empty-schema
 [[ "$(sql_as "$database" "$database" -c "SELECT NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname ~ '^ntc_identity_test_')")" == t ]]
+mark temporary-schema
 echo 'EA.4: 12 cenários concorrentes, 12 bloqueios reais e limpeza independente aprovados.'
