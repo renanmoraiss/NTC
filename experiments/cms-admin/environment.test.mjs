@@ -99,3 +99,47 @@ for (const [name, method, headers, env] of [
     assert.equal(request(method, headers, env), false);
   });
 }
+
+const hosted = {
+  ...valid,
+  CI: 'true',
+  GITHUB_ACTIONS: 'true',
+  RUNNER_ENVIRONMENT: 'github-hosted',
+  RUNNER_OS: 'Linux',
+  NTC_CMS_ADMIN_HTTP_CI: '1',
+};
+
+test('autoriza somente o modo CI hospedado explicitamente habilitado', () => {
+  assert.equal(readAdminEnvironment(hosted).secret, valid.NTC_CMS_ADMIN_SECRET);
+  assert.equal(request('GET', {}, hosted), true);
+  assert.equal(request('POST', { origin: adminOrigin }, hosted), true);
+  assert.equal(request('POST', {}, hosted), false);
+  assert.equal(request('GET', { host: 'example.com' }, hosted), false);
+});
+
+test('modo CI parcial, self-hosted, Vercel ou sem flag permanece fechado', () => {
+  for (const changes of [
+    { CI: undefined },
+    { GITHUB_ACTIONS: undefined },
+    { RUNNER_ENVIRONMENT: 'self-hosted' },
+    { RUNNER_OS: 'Windows' },
+    { NTC_CMS_ADMIN_HTTP_CI: '0' },
+    { VERCEL: '1' },
+    { NTC_CMS_ADMIN_POC: '0' },
+  ]) {
+    const environment = { ...hosted, ...changes };
+    assert.throws(() => readAdminEnvironment(environment));
+    assert.equal(request('GET', {}, environment), false);
+  }
+  assert.throws(() => readAdminEnvironment({ ...valid, NTC_CMS_ADMIN_HTTP_CI: '1' }));
+});
+
+test('modo CI não relaxa a validação de URL e segredo', () => {
+  for (const changes of [
+    { NTC_CMS_ADMIN_DATABASE_URL: valid.NTC_CMS_ADMIN_DATABASE_URL + '?sslmode=disable' },
+    { NTC_CMS_ADMIN_DATABASE_URL: valid.NTC_CMS_ADMIN_DATABASE_URL.replace('5432', '5433') },
+    { NTC_CMS_ADMIN_SECRET: 'invalid' },
+  ]) {
+    assert.throws(() => readAdminEnvironment({ ...hosted, ...changes }));
+  }
+});

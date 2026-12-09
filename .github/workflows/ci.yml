@@ -218,10 +218,54 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  cms-admin-http:
+    name: CMS admin HTTP (Linux)
+    outputs:
+      http-id: ${{ steps.cms-http-evidence.outputs.artifact-id }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.23.0
+      - run: node scripts/prepare-cms-admin.mjs
+      - run: npm ci --engine-strict --strict-peer-deps --strict-allow-scripts --workspaces=false
+        working-directory: .local/cms-admin
+      - run: npm install-scripts ls
+        working-directory: .local/cms-admin
+      - run: npm audit --audit-level=info
+        working-directory: .local/cms-admin
+      - run: npm test
+        working-directory: .local/cms-admin
+      - name: Verificar guard e sintaxe HTTP
+        run: |
+          bash -n scripts/ci/cms-admin-http.sh
+          set +e
+          NTC_CMS_ADMIN_HTTP_CI=0 bash scripts/ci/cms-admin-http.sh
+          status=$?
+          set -e
+          test "$status" -eq 64
+      - name: Executar painel e testes HTTP reais
+        id: cms-http
+        run: bash scripts/ci/cms-admin-http.sh
+        env:
+          NTC_CMS_ADMIN_HTTP_CI: '1'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: cms-http-evidence
+        if: always() && (steps.cms-http.outcome == 'success' || steps.cms-http.outcome == 'failure')
+        with:
+          name: cms-admin-http-evidence
+          path: ${{ runner.temp }}/ntc-cms-admin-http.txt
+          if-no-files-found: error
+          retention-days: 14
+
   mandatory-quality-gate:
     name: Mandatory quality gate
     if: ${{ always() }}
-    needs: [quality, windows-e2e, cms-foundation, postgres-infrastructure]
+    needs: [quality, windows-e2e, cms-foundation, postgres-infrastructure, cms-admin-http]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -244,3 +288,5 @@ jobs:
           NTC_POSTGRES_ARTIFACT: ${{ needs.postgres-infrastructure.outputs.evidence-id }}
           NTC_ABOUT_ARTIFACT: ${{ needs.windows-e2e.outputs.about-id }}
           NTC_CMS_PERSISTENCE_ARTIFACT: ${{ needs.cms-foundation.outputs.persistence-id }}
+          NTC_CMS_HTTP_RESULT: ${{ needs.cms-admin-http.result }}
+          NTC_CMS_HTTP_ARTIFACT: ${{ needs.cms-admin-http.outputs.http-id }}

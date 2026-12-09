@@ -1,6 +1,6 @@
 # Engenharia — persistência real do Payload (EA.6B)
 
-Estado: implementação em homologação. Reutiliza a PoC da fase 02A, seu lockfile, adaptador Payload 3.94.2 e migration versionada. Não muda SQL, conteúdo institucional, runtime do site, identidade ou proteção da main.
+Estado: integrada no PR #80, CI pós-merge 48331533031 aprovado. Reutiliza a PoC da fase 02A, seu lockfile, adaptador Payload 3.94.2 e migration versionada. Não muda SQL, conteúdo institucional, runtime do site, identidade ou proteção da main.
 
 ## Isolamento
 

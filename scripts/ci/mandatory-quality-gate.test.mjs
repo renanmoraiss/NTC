@@ -7,19 +7,21 @@ const valid = {
   NTC_WINDOWS_RESULT: 'success',
   NTC_CMS_RESULT: 'success',
   NTC_POSTGRES_RESULT: 'success',
+  NTC_CMS_HTTP_RESULT: 'success',
   NTC_LINUX_ARTIFACT: '101',
   NTC_WINDOWS_ARTIFACT: '102',
   NTC_PARTNERS_ARTIFACT: '103',
   NTC_POSTGRES_ARTIFACT: '104',
   NTC_ABOUT_ARTIFACT: '105',
   NTC_CMS_PERSISTENCE_ARTIFACT: '106',
+  NTC_CMS_HTTP_ARTIFACT: '107',
 };
 
-test('gate aceita quatro jobs e seis artefatos distintos', () => {
+test('gate aceita cinco jobs e sete artefatos distintos', () => {
   const result = evaluateGate(valid);
   assert.equal(result.passed, true);
-  assert.equal(result.jobs.length, 4);
-  assert.equal(result.artifacts.length, 6);
+  assert.equal(result.jobs.length, 5);
+  assert.equal(result.artifacts.length, 7);
 });
 
 test('qualquer job ausente, cancelado, ignorado ou reprovado bloqueia o gate', () => {

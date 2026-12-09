@@ -136,12 +136,23 @@ test('relatório PostgreSQL é gerado e publicado mesmo quando a execução falh
 test('gate final depende de todos os jobs e não ignora falhas', () => {
   const gate = workflow.slice(workflow.indexOf('  mandatory-quality-gate:'));
   assert.match(gate, /if: \$\{\{ always\(\) \}\}/);
-  assert.match(gate, /needs: \[quality, windows-e2e, cms-foundation, postgres-infrastructure\]/);
+  assert.ok(
+    gate.includes(
+      'needs: [quality, windows-e2e, cms-foundation, postgres-infrastructure, cms-admin-http]',
+    ),
+  );
   assert.match(gate, /run: node scripts\/ci\/mandatory-quality-gate.mjs/);
-  for (const name of ['quality', 'windows-e2e', 'cms-foundation', 'postgres-infrastructure']) {
+  for (const name of [
+    'quality',
+    'windows-e2e',
+    'cms-foundation',
+    'postgres-infrastructure',
+    'cms-admin-http',
+  ]) {
     assert.ok(gate.includes('needs.' + name + '.result'));
   }
   assert.deepEqual(gate.match(/needs\.[a-z0-9-]+\.outputs\.[a-z0-9-]+/g)?.sort(), [
+    'needs.cms-admin-http.outputs.http-id',
     'needs.cms-foundation.outputs.persistence-id',
     'needs.postgres-infrastructure.outputs.evidence-id',
     'needs.quality.outputs.evidence-id',
@@ -195,4 +206,30 @@ test('CMS exige execução real e publica evidência separada', () => {
   assert.match(cms, /NTC_CMS_PERSISTENCE_CI: '1'/);
   assert.match(cms, /name: cms-persistence-evidence/);
   assert.match(cms, /if-no-files-found: error/);
+});
+
+test('painel HTTP usa job hospedado, instalação estrita e evidência obrigatória', () => {
+  const job = workflow.slice(
+    workflow.indexOf('  cms-admin-http:'),
+    workflow.indexOf('  mandatory-quality-gate:'),
+  );
+  assert.match(job, /runs-on: ubuntu-latest/);
+  assert.match(job, /node scripts\/prepare-cms-admin.mjs/);
+  assert.match(job, /--strict-allow-scripts --workspaces=false/);
+  assert.match(job, /npm audit --audit-level=info/);
+  assert.match(job, /NTC_CMS_ADMIN_HTTP_CI=0 bash scripts\/ci\/cms-admin-http.sh/);
+  assert.match(job, /NTC_CMS_ADMIN_HTTP_CI: '1'/);
+  assert.match(job, /name: cms-admin-http-evidence/);
+  assert.match(job, /if-no-files-found: error/);
+});
+
+test('painel HTTP preserva smoke original, loopback, autenticação e cleanup', () => {
+  const script = readFileSync(new URL('../ci/cms-admin-http.sh', import.meta.url), 'utf8');
+  assert.match(script, /--publish 127\.0\.0\.1:5432:5432/);
+  assert.match(script, /ntc_cms_admin_poc/);
+  assert.match(script, /setsid node start-admin.mjs/);
+  assert.match(script, /timeout 300s node --test http-smoke.mjs/);
+  assert.match(script, /timeout 300s node ci-auth-smoke.mjs/);
+  assert.match(script, /docker_cmd rm -fv "\$container"/);
+  assert.doesNotMatch(script, /migrate:(?:fresh|reset|down)/);
 });

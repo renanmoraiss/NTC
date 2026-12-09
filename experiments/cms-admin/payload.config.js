@@ -7,6 +7,7 @@ const { connectionString, secret } = readAdminEnvironment();
 
 export default buildConfig({
   secret,
+  telemetry: false,
   serverURL: adminOrigin,
   cors: [adminOrigin],
   csrf: [adminOrigin],

@@ -1,6 +1,6 @@
 # CMS Foundation — painel administrativo experimental (02B)
 
-Estado: fase 02B integrada pela PR #61; CI pós-merge aprovado. Reprodução independente da preparação ainda sem evidência. Não autorizado para deploy.
+Estado: fase 02B integrada pela PR #61; CI pós-merge aprovado. A [EA.6C](engineering-cms-admin-http.md) automatiza a reprodução independente e os smoke tests HTTP, em homologação. Não autorizado para deploy.
 
 ## Decisão e limites
 
@@ -12,12 +12,12 @@ O painel usa o usuário padrão do Payload nesta experiência. A autenticação 
 
 ## Isolamento
 
-- Flag explícita, recusa de CI/Vercel e segredo local persistente de 32 bytes aleatórios, hexadecimal.
+- Flag explícita, recusa de CI não autorizado e Vercel e segredo local persistente de 32 bytes aleatórios, hexadecimal.
 - Servidor de desenvolvimento vinculado a 127.0.0.1:3200; não expor por túnel, proxy externo ou rede.
 - Banco e role exclusivos `ntc_cms_admin_poc`, nunca o banco da 02A ou outro projeto. Reutilização do esquema deve ser confirmada por migration e smoke local.
 - Verificação de Host, Origin e requisições cross-site no proxy do Next; mutações exigem origem exata. É defesa adicional, não uma barreira contra outros processos locais nem substituto de autenticação.
 - Noindex, no-store nas respostas do proxy, proteção contra framing. A política CSP do site não é modificada.
-- Coleção sintética continua negando CRUD sem autorização interna. O fluxo nativo de primeiro usuário só pode ser testado no ambiente local e descartável.
+- Coleção sintética continua negando CRUD sem autorização interna. O fluxo nativo de primeiro usuário permanece experimental; a EA.6C usa fixture por Local API em banco descartável, sem testar bootstrap HTTP.
 
 ## Preparar a aplicação
 

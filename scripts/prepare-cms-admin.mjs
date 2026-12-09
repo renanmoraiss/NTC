@@ -34,6 +34,9 @@ for (const name of [
   'proxy.js',
   'start-admin.mjs',
   'payload-cli.mjs',
+  'http-smoke.mjs',
+  'ci-seed.mjs',
+  'ci-auth-smoke.mjs',
   '.env.example',
 ]) {
   copyFileSync(join(source, name), join(target, name));

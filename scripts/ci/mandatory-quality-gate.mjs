@@ -7,6 +7,7 @@ const jobs = [
   ['windows-e2e', 'NTC_WINDOWS_RESULT'],
   ['cms-foundation', 'NTC_CMS_RESULT'],
   ['postgres-infrastructure', 'NTC_POSTGRES_RESULT'],
+  ['cms-admin-http', 'NTC_CMS_HTTP_RESULT'],
 ];
 
 const artifacts = [
@@ -16,6 +17,7 @@ const artifacts = [
   ['postgres-evidence', 'NTC_POSTGRES_ARTIFACT'],
   ['browser-evidence-windows-about', 'NTC_ABOUT_ARTIFACT'],
   ['cms-persistence-evidence', 'NTC_CMS_PERSISTENCE_ARTIFACT'],
+  ['cms-admin-http-evidence', 'NTC_CMS_HTTP_ARTIFACT'],
 ];
 
 export function evaluateGate(environment) {

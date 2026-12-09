@@ -1,9 +1,21 @@
 export const adminOrigin = 'http://127.0.0.1:3200';
 const databaseName = 'ntc_cms_admin_poc';
 
+export function isAdminEnvironmentAllowed(env = process.env) {
+  if (env.NTC_CMS_ADMIN_POC !== '1' || env.VERCEL) return false;
+  if (!env.CI && !env.GITHUB_ACTIONS && !env.NTC_CMS_ADMIN_HTTP_CI) return true;
+  return (
+    env.CI === 'true' &&
+    env.GITHUB_ACTIONS === 'true' &&
+    env.RUNNER_ENVIRONMENT === 'github-hosted' &&
+    env.RUNNER_OS === 'Linux' &&
+    env.NTC_CMS_ADMIN_HTTP_CI === '1'
+  );
+}
+
 export function readAdminEnvironment(env = process.env) {
-  if (env.NTC_CMS_ADMIN_POC !== '1' || env.VERCEL || env.CI) {
-    throw new Error('Painel experimental autorizado somente para execução local explícita.');
+  if (!isAdminEnvironmentAllowed(env)) {
+    throw new Error('Painel experimental exige ambiente local ou CI descartável autorizado.');
   }
 
   let url;
@@ -37,7 +49,7 @@ export function readAdminEnvironment(env = process.env) {
 // Defesa adicional contra DNS rebinding e requisições de outras origens.
 // Não substitui autenticação nem autoriza a publicação deste experimento.
 export function isLocalAdminRequest(method, headers, env = process.env) {
-  if (env.NTC_CMS_ADMIN_POC !== '1' || env.VERCEL || env.CI) return false;
+  if (!isAdminEnvironmentAllowed(env)) return false;
   if (headers.get('host') !== '127.0.0.1:3200') return false;
   const forwardedHost = headers.get('x-forwarded-host');
   if (forwardedHost && forwardedHost !== '127.0.0.1:3200') return false;
