@@ -36,6 +36,7 @@ function NavigationLink({
 }) {
   return (
     <Link
+      prefetch={false}
       href={destination.href}
       onClick={onNavigate}
       aria-current={
@@ -150,6 +151,7 @@ export default function SiteHeader() {
       </div>
       <div className={styles.main}>
         <Link
+          prefetch={false}
           href="/"
           className={styles.brand}
           onClick={closeNavigation}
@@ -172,6 +174,7 @@ export default function SiteHeader() {
           <ul className={styles.navigationList}>
             <li>
               <Link
+                prefetch={false}
                 href="/"
                 aria-current={pathname === '/' ? 'page' : undefined}
                 onClick={closeNavigation}
@@ -231,6 +234,7 @@ export default function SiteHeader() {
             ))}
             <li>
               <Link
+                prefetch={false}
                 href="/busca/"
                 className={styles.searchLink}
                 aria-label="Pesquisar no site"
@@ -256,6 +260,7 @@ export default function SiteHeader() {
             </li>
             <li>
               <Link
+                prefetch={false}
                 href="/contato/"
                 className={styles.contact}
                 aria-current={
@@ -300,6 +305,7 @@ export default function SiteHeader() {
             <ul className={styles.mobileList}>
               <li>
                 <Link
+                  prefetch={false}
                   href="/"
                   onClick={closeNavigation}
                   aria-current={pathname === '/' ? 'page' : undefined}
@@ -353,6 +359,7 @@ export default function SiteHeader() {
               ))}
               <li>
                 <Link
+                  prefetch={false}
                   href="/busca/"
                   className={styles.mobileSearch}
                   aria-current={
@@ -379,6 +386,7 @@ export default function SiteHeader() {
               </li>
               <li>
                 <Link
+                  prefetch={false}
                   href="/contato/"
                   className={styles.mobileContact}
                   aria-current={

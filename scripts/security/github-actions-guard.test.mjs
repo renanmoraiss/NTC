@@ -132,3 +132,41 @@ test('relatório PostgreSQL é gerado e publicado mesmo quando a execução falh
   assert.match(job, /ntc-postgres-report\/report.md/);
   assert.match(job, /if-no-files-found: error/);
 });
+
+test('gate final depende de todos os jobs e não ignora falhas', () => {
+  const gate = workflow.slice(workflow.indexOf('  mandatory-quality-gate:'));
+  assert.match(gate, /if: \$\{\{ always\(\) \}\}/);
+  assert.match(gate, /needs: \[quality, windows-e2e, cms-foundation, postgres-infrastructure\]/);
+  assert.match(gate, /run: node scripts\/ci\/mandatory-quality-gate.mjs/);
+  for (const name of ['quality', 'windows-e2e', 'cms-foundation', 'postgres-infrastructure']) {
+    assert.ok(gate.includes('needs.' + name + '.result'));
+  }
+  assert.deepEqual(gate.match(/needs\.[a-z0-9-]+\.outputs\.[a-z0-9-]+/g)?.sort(), [
+    'needs.postgres-infrastructure.outputs.evidence-id',
+    'needs.quality.outputs.evidence-id',
+    'needs.windows-e2e.outputs.evidence-id',
+    'needs.windows-e2e.outputs.partners-id',
+  ]);
+  assert.doesNotMatch(gate, /continue-on-error/);
+});
+
+test('verificação de conteúdo PostgreSQL antecede a publicação', () => {
+  const job = workflow.slice(workflow.indexOf('  postgres-infrastructure:'));
+  const generate = job.indexOf('run: node scripts/ci/postgres-evidence.mjs');
+  const verify = job.indexOf('run: node scripts/ci/verify-postgres-evidence.mjs');
+  const upload = job.indexOf('id: postgres-evidence');
+  assert.ok(generate >= 0 && verify > generate && upload > verify);
+});
+
+test('repete Quem Somos no Windows e preserva os relatórios anteriores', () => {
+  const windows = workflow.slice(
+    workflow.indexOf('  windows-e2e:'),
+    workflow.indexOf('  cms-foundation:'),
+  );
+  const partners = windows.indexOf('name: browser-evidence-windows-partners');
+  const repeat = windows.indexOf('id: about-repeat');
+  const evidence = windows.indexOf('name: browser-evidence-windows-about');
+  assert.ok(partners >= 0 && repeat > partners && evidence > repeat);
+  assert.match(windows, /--grep "aba Quem Somos abre" --repeat-each=5/);
+  assert.match(windows, /if-no-files-found: error/);
+});

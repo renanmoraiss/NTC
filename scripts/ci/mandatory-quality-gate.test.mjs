@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { evaluateGate } from './mandatory-quality-gate.mjs';
+
+const valid = {
+  NTC_LINUX_RESULT: 'success',
+  NTC_WINDOWS_RESULT: 'success',
+  NTC_CMS_RESULT: 'success',
+  NTC_POSTGRES_RESULT: 'success',
+  NTC_LINUX_ARTIFACT: '101',
+  NTC_WINDOWS_ARTIFACT: '102',
+  NTC_PARTNERS_ARTIFACT: '103',
+  NTC_POSTGRES_ARTIFACT: '104',
+};
+
+test('gate aceita quatro jobs e quatro artefatos distintos', () => {
+  const result = evaluateGate(valid);
+  assert.equal(result.passed, true);
+  assert.equal(result.jobs.length, 4);
+  assert.equal(result.artifacts.length, 4);
+});
+
+test('qualquer job ausente, cancelado, ignorado ou reprovado bloqueia o gate', () => {
+  for (const key of Object.keys(valid).filter((name) => name.endsWith('_RESULT'))) {
+    for (const value of ['', undefined, 'failure', 'cancelled', 'skipped', 'neutral']) {
+      assert.equal(evaluateGate({ ...valid, [key]: value }).passed, false);
+    }
+  }
+});
+
+test('cada artefato é obrigatório e exige identificador válido', () => {
+  for (const key of Object.keys(valid).filter((name) => name.endsWith('_ARTIFACT'))) {
+    for (const value of ['', undefined, '0', '-1', 'arbitrary-text']) {
+      assert.equal(evaluateGate({ ...valid, [key]: value }).passed, false);
+    }
+  }
+});
+
+test('IDs de artefatos repetidos não satisfazem o gate', () => {
+  const result = evaluateGate({ ...valid, NTC_POSTGRES_ARTIFACT: valid.NTC_LINUX_ARTIFACT });
+  assert.equal(result.passed, false);
+  assert.equal(result.artifacts.filter((item) => !item.passed).length, 2);
+});
+
+test('gate não reproduz valores arbitrários do ambiente', () => {
+  const result = evaluateGate({ ...valid, NTC_CMS_RESULT: 'sensitive-sentinel' });
+  assert.equal(result.passed, false);
+  assert.ok(!JSON.stringify(result).includes('sensitive-sentinel'));
+});

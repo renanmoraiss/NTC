@@ -1,6 +1,6 @@
 # Engenharia — evidências PostgreSQL (EA.5)
 
-Estado: implementação em homologação. Escopo restrito ao job PostgreSQL infrastructure (Linux), sem alterar SQL, fixtures, timeouts, dependências, imagem ou runtime. Os relatórios de navegador continuam separados; o resultado deste relatório não representa aprovação do workflow inteiro.
+Estado: integrada no PR #78, CI pós-merge 48321618316 aprovado. Escopo restrito ao job PostgreSQL infrastructure (Linux), sem alterar SQL, fixtures, timeouts, dependências, imagem ou runtime. Os relatórios de navegador continuam separados; o resultado deste relatório não representa aprovação do workflow inteiro.
 
 ## Contrato
 
