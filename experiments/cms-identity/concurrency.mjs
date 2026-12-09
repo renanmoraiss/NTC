@@ -469,13 +469,14 @@ async function testMfa() {
     const account = actor(fixture.email);
     const verifier = n.toString(16).padStart(64, '0');
     const step = purpose === 'enrollment' ? fixture.step : fixture.step + 1n;
-    await query(`SELECT ${schema}.issue_mfa_challenge(${account}, 1, '${fixture.factor}', '${id}', '${purpose}', decode('${verifier}', 'hex'));`);
-    const consume = `SELECT ${schema}.consume_mfa_challenge(${account}, 1, '${fixture.factor}', '${id}', '${purpose}', decode('${verifier}', 'hex'), ${step});`;
+    const args = `${account}, 1, '${fixture.factor}', '${id}', '${purpose}'`;
+    const token = `decode('${verifier}', 'hex')`;
+    await query(`SELECT ${schema}.issue_mfa_challenge(${args}, ${token});`);
+    const consume = `SELECT ${schema}.consume_mfa_challenge(${args}, ${token}, ${step});`;
+    const table = schema + '.mfa_challenges';
     const verify = async (consumed) => {
       assert.equal(
-        await query(
-          `SELECT consumed_at IS NOT NULL FROM ${schema}.mfa_challenges WHERE id = '${id}';`,
-        ),
+        await query(`SELECT consumed_at IS NOT NULL FROM ${table} WHERE id = '${id}';`),
         consumed ? 't' : 'f',
       );
     };
