@@ -141,7 +141,12 @@ test('gate final depende de todos os jobs e não ignora falhas', () => {
   for (const name of ['quality', 'windows-e2e', 'cms-foundation', 'postgres-infrastructure']) {
     assert.ok(gate.includes('needs.' + name + '.result'));
   }
-  assert.equal(gate.match(/needs\.[a-z-]+\.outputs\.[a-z-]+/g)?.length, 4);
+  assert.deepEqual(gate.match(/needs\.[a-z0-9-]+\.outputs\.[a-z0-9-]+/g)?.sort(), [
+    'needs.postgres-infrastructure.outputs.evidence-id',
+    'needs.quality.outputs.evidence-id',
+    'needs.windows-e2e.outputs.evidence-id',
+    'needs.windows-e2e.outputs.partners-id',
+  ]);
   assert.doesNotMatch(gate, /continue-on-error/);
 });
 
