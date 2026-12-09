@@ -153,4 +153,117 @@ END;
 $verify$;
 SQL
 echo 'OK: criação de role recusada ao proprietário.'
-echo 'Infraestrutura PostgreSQL descartável validada; migrations não executadas.'
+echo 'Infraestrutura PostgreSQL descartável validada.'
+
+# EA.3: arquivos originais, transmitidos por stdin; nenhum bind mount.
+sql_dir="$(cd -- "$(dirname -- "$0")/../../experiments/cms-identity/sql" && pwd -P)"
+
+sql_as() {
+  local role="$1" target="$2"
+  shift 2
+  case "$role" in
+    postgres) PGPASSWORD="$admin_password" psql_run "$role" "$target" "$@" ;;
+    ntc_cms_identity_poc) PGPASSWORD="$owner_password" psql_run "$role" "$target" "$@" ;;
+    *) return 64 ;;
+  esac
+}
+
+run_sql_file() {
+  local role="$1" file="$2" expected="$3" output count
+  if ! output="$(sql_as "$role" "$database" -f - < "$sql_dir/$file" 2>&1 >/dev/null)"; then
+    printf 'SQL reprovado: %s\n%s\n' "$file" "$output" >&2
+    exit 1
+  fi
+  count="$(grep -c 'NOTICE:  OK:' <<< "$output" || true)"
+  [[ "$count" == "$expected" ]] || {
+    printf 'Quantidade de evidências inesperada em %s: %s (esperado %s).\n' "$file" "$count" "$expected" >&2
+    exit 1
+  }
+  if [[ "$count" != 0 ]]; then
+    printf '%s\n' "$output"
+  fi
+  printf 'OK: %s (%s; %s grupos de evidências).\n' "$file" "$role" "$count"
+}
+
+reject_sql_file() {
+  local role="$1" target="$2" file="$3" state="$4" output status
+  if output="$(sql_as "$role" "$target" -v VERBOSITY=verbose -f - < "$sql_dir/$file" 2>&1 >/dev/null)"; then
+    printf 'SQL indevidamente aceito: %s (%s/%s).\n' "$file" "$role" "$target" >&2
+    exit 1
+  else
+    status=$?
+  fi
+  if [[ "$status" != 3 || "$output" != *"ERROR:  $state:"* ]]; then
+    printf 'Rejeição inesperada: %s (exit %s; SQLSTATE esperado %s).\n%s\n' "$file" "$status" "$state" "$output" >&2
+    exit 1
+  fi
+  printf 'OK: %s rejeitada (%s/%s; SQLSTATE %s).\n' "$file" "$role" "$target" "$state"
+}
+
+verify_empty() {
+  local stage="$1" result
+  result="$(sql_as "$database" "$database" <<'SQL'
+SELECT count(*) = 1
+  AND bool_and(singleton AND NOT initialized AND active_administrators = 0)
+  AND NOT EXISTS (SELECT 1 FROM ntc_identity.accounts)
+FROM ntc_identity.control;
+SQL
+)"
+  [[ "$result" == t ]]
+  if [[ "$stage" != 001 ]]; then
+    [[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.invitations)')" == t ]]
+  fi
+  printf 'OK: estado vazio confirmado por nova conexão após %s.\n' "$stage"
+}
+
+# Cada guard original deve rejeitar outro banco e outra role.
+reject_sql_file "$database" postgres 001_identity.sql P0001
+reject_sql_file postgres "$database" 001_identity.sql P0001
+run_sql_file "$database" 001_identity.sql 0
+reject_sql_file "$database" "$database" 001_identity.sql 42P06
+run_sql_file "$database" 001_identity_test.sql 9
+verify_empty 001
+
+reject_sql_file "$database" postgres 002_invitations.sql P0001
+reject_sql_file postgres "$database" 002_invitations.sql P0001
+run_sql_file "$database" 002_invitations.sql 0
+reject_sql_file "$database" "$database" 002_invitations.sql 42P07
+run_sql_file "$database" 002_invitations_test.sql 7
+verify_empty 002
+
+reject_sql_file postgres postgres 003_privileges.sql P0001
+reject_sql_file "$database" "$database" 003_privileges.sql P0001
+run_sql_file postgres 003_privileges.sql 1
+reject_sql_file postgres "$database" 003_privileges.sql 42710
+run_sql_file postgres 003_privileges_test.sql 6
+verify_empty 003
+
+# A sessão administrativa simulada no teste 003 não substitui logins reais.
+# Conferir por conexão separada as duas roles NOLOGIN e os grants persistidos.
+result="$(sql_as postgres "$database" <<'SQL'
+SELECT count(*) = 2
+  AND bool_and(NOT rolcanlogin AND NOT rolinherit AND NOT rolsuper
+    AND NOT rolcreatedb AND NOT rolcreaterole AND NOT rolreplication AND NOT rolbypassrls)
+  AND NOT EXISTS (
+    SELECT 1 FROM pg_auth_members
+    WHERE roleid IN ('ntc_cms_identity_issuer_poc'::regrole, 'ntc_cms_identity_consumer_poc'::regrole)
+       OR member IN ('ntc_cms_identity_issuer_poc'::regrole, 'ntc_cms_identity_consumer_poc'::regrole)
+  )
+  AND has_function_privilege('ntc_cms_identity_issuer_poc',
+    'ntc_identity.issue_invitation(uuid,bigint,text,text,bytea)', 'EXECUTE')
+  AND has_function_privilege('ntc_cms_identity_issuer_poc',
+    'ntc_identity.revoke_invitation(uuid,bigint,uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('ntc_cms_identity_issuer_poc',
+    'ntc_identity.consume_invitation(text)', 'EXECUTE')
+  AND has_function_privilege('ntc_cms_identity_consumer_poc',
+    'ntc_identity.consume_invitation(text)', 'EXECUTE')
+  AND NOT has_function_privilege('ntc_cms_identity_consumer_poc',
+    'ntc_identity.issue_invitation(uuid,bigint,text,text,bytea)', 'EXECUTE')
+  AND NOT has_function_privilege('ntc_cms_identity_consumer_poc',
+    'ntc_identity.revoke_invitation(uuid,bigint,uuid)', 'EXECUTE')
+FROM pg_roles WHERE rolname IN ('ntc_cms_identity_issuer_poc', 'ntc_cms_identity_consumer_poc');
+SQL
+)"
+[[ "$result" == t ]]
+echo 'OK: roles de capacidade e grants persistidos após rollback dos testes.'
+echo 'EA.3: 3 migrations, 22 grupos de testes SQL, 9 rejeições esperadas e 3 verificações de estado aprovados.'

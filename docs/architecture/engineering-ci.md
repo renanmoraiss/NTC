@@ -1,6 +1,6 @@
 # Engenharia — homologação automatizada (EA.1)
 
-Política aprovada no PR #74, com CI pós-merge 48274403995 aprovado. EA.2 acrescenta a infraestrutura PostgreSQL descartável; a validação dessa entrega depende de seu CI. Não altera a publicação oficial nem autoriza merge automático.
+Política aprovada no PR #74, com CI pós-merge 48274403995 aprovado. EA.2 integrada no PR #75, CI pós-merge 48277755877 aprovado. EA.3 acrescenta migrations e testes SQL ao mesmo job; depende da homologação desta entrega. Não altera a publicação oficial nem autoriza merge automático.
 
 ## Decisão e cobertura
 
@@ -11,7 +11,7 @@ O CI existente já executa check, build, audit:policy e a suíte Playwright nos 
 | quality                                     | Check, build, auditoria e Playwright Linux      |
 | Navigation and browser regression (Windows) | Check, build, auditoria e Playwright Windows    |
 | CMS foundation (Linux)                      | Instalação, auditoria, testes e Payload isolado |
-| PostgreSQL infrastructure (Linux)           | Provisionamento e verificações de isolamento    |
+| PostgreSQL infrastructure (Linux)           | Provisionamento, isolamento, migrations e SQL   |
 
 A regressão de navegador usa zero retries automáticos em ambos os sistemas e localmente. A repetição intencional de cinco execuções de Parceiros permanece. Preservar o relatório principal Windows antes da repetição e publicar a evidência adicional separadamente, inclusive em falha. Os artefatos de navegador têm retenção de 14 dias; não incluir credenciais ou dados reais.
 
@@ -25,12 +25,12 @@ A regressão de navegador usa zero retries automáticos em ambos os sistemas e l
 
 ## Cobertura ainda não automatizada
 
-A suíte atual não executa migrations 001/002/003, SQL de privilégios nem os 12 cenários de concorrência em PostgreSQL real. Os smoke tests HTTP do painel e a persistência do Payload também exigem evidência específica. Até a incorporação e validação desses testes no CI, manter os procedimentos locais documentados para alterações que os afetem. Validação visual, institucional e publicação permanecem decisões humanas. Não usar banco, senhas, e-mails ou contas de produção.
+EA.3 incorpora migrations 001/002/003 e seus testes SQL, incluindo privilégios, no PostgreSQL descartável Linux. A equivalência remota dessas rotinas depende da aprovação do CI; não substitui cenários específicos de Windows ou logins reais das futuras roles de runtime. Os 12 cenários de concorrência em PostgreSQL real ainda não são automatizados. Os smoke tests HTTP do painel e a persistência do Payload também exigem evidência específica. Até a incorporação e validação desses testes no CI, manter os procedimentos locais documentados para alterações que os afetem. Validação visual, institucional e publicação permanecem decisões humanas. Não usar banco, senhas, e-mails ou contas de produção.
 
 ## Próximas entregas
 
-1. EA.2: [infraestrutura PostgreSQL descartável](engineering-postgres-ci.md), em homologação; não executa migrations.
-2. EA.3: executar migrations e testes SQL com roles separadas e dados sintéticos, verificar rollback e negar destinos não autorizados.
+1. EA.2: [infraestrutura PostgreSQL descartável](engineering-postgres-ci.md), integrada no PR #75.
+2. EA.3: [migrations e testes SQL automatizados](engineering-postgres-migrations.md), em homologação.
 3. EA.4: executar testes concorrentes com conexões independentes e evidência de bloqueio efetivo.
 4. EA.5: registrar versões, resultados, evidências e diagnósticos, sem divulgar segredos.
 5. EA.6: consolidar checks obrigatórios, smoke tests e validação pós-merge; revisar proteção da main com autorização do mantenedor.

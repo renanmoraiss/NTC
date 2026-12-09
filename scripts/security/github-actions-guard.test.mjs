@@ -83,3 +83,33 @@ test('infraestrutura PostgreSQL usa imagem fixada e rede isolada', () => {
   assert.match(script, /docker_cmd rm -fv "\$container"/);
   assert.match(script, /--auth-host=scram-sha-256/);
 });
+
+test('CI executa as seis rotinas SQL originais na ordem e role esperadas', () => {
+  const script = readFileSync(new URL('../ci/postgres-infrastructure.sh', import.meta.url), 'utf8');
+  const expected = [
+    'run_sql_file "$database" 001_identity.sql 0',
+    'run_sql_file "$database" 001_identity_test.sql 9',
+    'run_sql_file "$database" 002_invitations.sql 0',
+    'run_sql_file "$database" 002_invitations_test.sql 7',
+    'run_sql_file postgres 003_privileges.sql 1',
+    'run_sql_file postgres 003_privileges_test.sql 6',
+  ];
+  let previous = -1;
+  for (const step of expected) {
+    const position = script.indexOf(step);
+    assert.ok(position > previous, step);
+    previous = position;
+  }
+  assert.match(script, /-f - < "\$sql_dir\/\$file"/);
+});
+
+test('CI exige SQLSTATE específico nas rejeições de migrations', () => {
+  const script = readFileSync(new URL('../ci/postgres-infrastructure.sh', import.meta.url), 'utf8');
+  assert.equal(script.match(/^reject_sql_file /gm)?.length, 9);
+  for (const state of ['42P06', '42P07', '42710']) {
+    assert.match(script, new RegExp('^reject_sql_file .* ' + state + '$', 'm'));
+  }
+  assert.match(script, /-v VERBOSITY=verbose/);
+  assert.match(script, /ERROR:  \$state:/);
+  assert.equal(script.match(/^verify_empty 00[123]$/gm)?.length, 3);
+});
