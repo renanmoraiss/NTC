@@ -14,8 +14,14 @@ Iniciar o wrapper original do Next.js em grupo de processos próprio, verificar 
 
 A suíte adicional verifica renderização HTML da rota /admin/login, recusa de senha incorreta, login REST real, cookie HttpOnly, reconhecimento de sessão via /api/users/me, negação de leitura da coleção fechada mesmo autenticado, logout e rejeição do cookie anterior. Não seguir redirects externos nem imprimir cookies, tokens, corpos de resposta ou senhas nos relatórios. Verificar por psql que a conta sintética única permanece, sem probes nem sessões. Remover processos do servidor, contêiner e volume no trap; falha de limpeza reprova o job. Cancelamento abrupto pode impedir cleanup, portanto ausência de evidência não aprova.
 
-O relatório contém somente marcos fixos, SHA testado, run ID e tentativa. Preservar evidência parcial em falha tratável, retenção 14 dias. O gate exige os cinco jobs de validação e sete IDs de artefatos distintos, incluindo cms-admin-http-evidence. Três testes adicionais de ambiente e dois de configuração protegem a integração.
+O relatório contém somente marcos fixos, SHA testado, run ID e tentativa. Preservar evidência parcial em falha tratável, retenção 14 dias. O gate exige os cinco jobs de validação e sete IDs de artefatos distintos, incluindo cms-admin-http-evidence. Três testes adicionais de ambiente, dois de configuração e dois de atributos de cookie protegem a integração.
 
 ## Limites
 
 Teste HTTP real, não teste visual do painel com navegador. Não testa cadastro nativo de primeiro usuário, recuperação de senha, renovação, múltiplos dispositivos, MFA, RBAC definitivo ou segurança de produção. Não modificar migrations, dependências, configuração do domínio ou proteção da main. Exigir seis jobs completos no PR e pós-merge. EA.7 consolida a política após homologação.
+
+## Incidente da primeira homologação
+
+Execução 48350816093, commit 139b74495b0609f4fc7927505404bf412da36253: os quatro jobs anteriores passaram. O novo job aprovou migration, fixture, servidor, 13 testes HTTP originais, renderização do login, rejeição de senha incorreta e login HTTP 200. A asserção de HttpOnly falhou. O [código versionado do Payload 3.94.2](https://github.com/payloadcms/payload/blob/v3.94.2/packages/payload/src/auth/cookies.ts) confirma que o gerador serializa o atributo como HttpOnly=true. O teste anterior aceitava apenas o atributo sem valor.
+
+Corrigir a interpretação para aceitar ambos os formatos, sem aceitar atributo ausente, nomes semelhantes, valores arbitrários ou HttpOnly=false. Dois testes unitários usam exclusivamente cookies sintéticos. Não alterar a autenticação do framework, os timeouts, a exigência de cookie HttpOnly ou o teste de reutilização após logout. Os cenários posteriores à asserção ainda exigem homologação real. A primeira execução permanece reprovada e a limpeza foi confirmada nos logs.

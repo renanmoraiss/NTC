@@ -37,6 +37,7 @@ for (const name of [
   'http-smoke.mjs',
   'ci-seed.mjs',
   'ci-auth-smoke.mjs',
+  'cookie-attributes.mjs',
   '.env.example',
 ]) {
   copyFileSync(join(source, name), join(target, name));

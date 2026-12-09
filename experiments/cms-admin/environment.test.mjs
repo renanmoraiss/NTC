@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { hasHttpOnlyAttribute } from './cookie-attributes.mjs';
 import { adminOrigin, isLocalAdminRequest, readAdminEnvironment } from './environment.mjs';
 
 const valid = {
@@ -141,5 +142,26 @@ test('modo CI não relaxa a validação de URL e segredo', () => {
     { NTC_CMS_ADMIN_SECRET: 'invalid' },
   ]) {
     assert.throws(() => readAdminEnvironment({ ...hosted, ...changes }));
+  }
+});
+
+test('reconhece HttpOnly padrão e serialização do Payload 3.94.2', () => {
+  for (const value of ['HttpOnly', 'HttpOnly=true', 'httponly=TRUE']) {
+    assert.equal(hasHttpOnlyAttribute('payload-token=fixture; Path=/; ' + value), true);
+  }
+});
+
+test('não confunde valores, nomes ou atributos inválidos com HttpOnly', () => {
+  for (const value of [
+    undefined,
+    '',
+    'payload-token=HttpOnly',
+    'payload-token=fixture; Path=/HttpOnly',
+    'payload-token=fixture; NotHttpOnly',
+    'payload-token=fixture; HttpOnly=false',
+    'payload-token=fixture; HttpOnly=',
+    'payload-token=fixture; HttpOnlyExtra=true',
+  ]) {
+    assert.equal(hasHttpOnlyAttribute(value), false);
   }
 });

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { readAdminEnvironment } from './environment.mjs';
+import { hasHttpOnlyAttribute } from './cookie-attributes.mjs';
 
 const origin = 'http://127.0.0.1:3200';
 const email = 'cms-ci@example.invalid';
@@ -76,7 +77,7 @@ const sessionCookie = login.headers['set-cookie']?.find((value) =>
   value.startsWith('payload-token='),
 );
 assert.ok(typeof sessionCookie === 'string', 'Cookie de sessão ausente.');
-assert.ok(/;\s*HttpOnly(?:;|$)/i.test(sessionCookie), 'Cookie sem HttpOnly.');
+assert.ok(hasHttpOnlyAttribute(sessionCookie), 'Cookie sem HttpOnly.');
 const cookie = sessionCookie.split(';', 1)[0];
 assert.ok(cookie.length > 'payload-token='.length, 'Cookie vazio.');
 const me = await request('/api/users/me', { cookie });
