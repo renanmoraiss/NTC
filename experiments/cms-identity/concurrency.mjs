@@ -24,6 +24,12 @@ assert.ok(!/\bntc_identity\b/.test(isolatedMigration));
 const mfaMigration = readFileSync(new URL('./sql/004_totp_factors.sql', import.meta.url), 'utf8');
 const isolatedMfaMigration = mfaMigration.replace(/\bntc_identity\b/g, schema);
 assert.ok(!/\bntc_identity\b/.test(isolatedMfaMigration));
+const challengeMigration = readFileSync(
+  new URL('./sql/005_mfa_challenges.sql', import.meta.url),
+  'utf8',
+);
+const isolatedChallengeMigration = challengeMigration.replace(/\bntc_identity\b/g, schema);
+assert.ok(!/\bntc_identity\b/.test(isolatedChallengeMigration));
 const guard = migration.slice(migration.indexOf('DO $guard$'), migration.indexOf('CREATE SCHEMA'));
 assert.ok(guard.startsWith('DO $guard$') && guard.includes('$guard$;'));
 
@@ -226,7 +232,7 @@ async function assertAccount(email, role, status, version) {
 async function assertOriginalEmpty() {
   assert.equal(
     await query(
-      'SELECT (SELECT count(*) FROM ntc_identity.accounts) = 0 AND (SELECT count(*) FROM ntc_identity.invitations) = 0 AND (SELECT count(*) FROM ntc_identity.totp_factors) = 0 AND EXISTS (SELECT 1 FROM ntc_identity.control WHERE singleton AND NOT initialized AND active_administrators = 0);',
+      'SELECT (SELECT count(*) FROM ntc_identity.accounts) = 0 AND (SELECT count(*) FROM ntc_identity.invitations) = 0 AND (SELECT count(*) FROM ntc_identity.totp_factors) = 0 AND (SELECT count(*) FROM ntc_identity.mfa_challenges) = 0 AND EXISTS (SELECT 1 FROM ntc_identity.control WHERE singleton AND NOT initialized AND active_administrators = 0);',
     ),
     't',
     'O esquema original deve estar vazio; não alterar dados existentes.',
@@ -424,7 +430,7 @@ async function testMfa() {
         state + '|' + counter,
       );
     };
-    return { email, step, accept, revoke, verify };
+    return { email, factor, step, accept, revoke, verify };
   };
   const denied = { state: '23514', message: 'Fator MFA indisponível.' };
 
@@ -457,6 +463,50 @@ async function testMfa() {
   await race(update(fifth.email, suspend), fifth.accept(fifth.step + 1n), denied);
   await fifth.verify('active', fifth.step);
   console.log('5/5 cenários concorrentes de MFA aprovados.');
+
+  const challenge = async (fixture, n) => {
+    const id = await query('SELECT gen_random_uuid();');
+    const account = actor(fixture.email);
+    const verifier = n.toString(16).padStart(64, '0');
+    await query(`SELECT ${schema}.issue_mfa_challenge(${account}, 1, '${fixture.factor}', '${id}', 'enrollment', decode('${verifier}', 'hex'));`);
+    const consume = `SELECT ${schema}.consume_mfa_challenge(${account}, 1, '${fixture.factor}', '${id}', 'enrollment', decode('${verifier}', 'hex'), ${fixture.step});`;
+    const verify = async (consumed) => {
+      assert.equal(
+        await query(
+          `SELECT consumed_at IS NOT NULL FROM ${schema}.mfa_challenges WHERE id = '${id}';`,
+        ),
+        consumed ? 't' : 'f',
+      );
+    };
+    return { consume, verify };
+  };
+
+  console.log('18. Consumo concorrente do mesmo desafio');
+  const sixth = await prepare(6);
+  const firstChallenge = await challenge(sixth, 1);
+  await race(firstChallenge.consume, firstChallenge.consume, {
+    state: '23514',
+    message: 'Desafio MFA indisponível.',
+  });
+  await firstChallenge.verify(true);
+  await sixth.verify('active', sixth.step);
+
+  console.log('19. Rollback do consumo de desafio');
+  const seventh = await prepare(7);
+  const secondChallenge = await challenge(seventh, 2);
+  await race(secondChallenge.consume, secondChallenge.consume, { rollback: true });
+  await secondChallenge.verify(true);
+  await seventh.verify('active', seventh.step);
+
+  console.log('20. Desafios diferentes não reutilizam o mesmo contador');
+  const eighth = await prepare(8);
+  const thirdChallenge = await challenge(eighth, 3);
+  const fourthChallenge = await challenge(eighth, 4);
+  await race(thirdChallenge.consume, fourthChallenge.consume, denied);
+  await thirdChallenge.verify(true);
+  await fourthChallenge.verify(false);
+  await eighth.verify('active', eighth.step);
+  console.log('3/3 cenários concorrentes de desafios MFA aprovados.');
 }
 
 let created = false;
@@ -468,6 +518,7 @@ try {
   created = true;
   await query(isolatedInvitationMigration);
   await query(isolatedMfaMigration);
+  await query(isolatedChallengeMigration);
 
   console.log('1. Bootstrap duplo com commit do vencedor');
   await race(bootstrap(a), bootstrap(b), {
@@ -509,7 +560,7 @@ try {
   await testInvitations();
   console.log('12/12 cenários concorrentes de identidade e convites aprovados.');
   await testMfa();
-  console.log('17/17 cenários concorrentes aprovados.');
+  console.log('20/20 cenários concorrentes aprovados.');
 } finally {
   for (const task of children) {
     task.child.stdin.destroy();
