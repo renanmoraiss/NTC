@@ -35,15 +35,13 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
     runId: requireMatch(environment.GITHUB_RUN_ID, /^[1-9][0-9]*$/),
     runAttempt: requireMatch(environment.GITHUB_RUN_ATTEMPT, /^[1-9][0-9]*$/),
     node: requireMatch(nodeVersion, /^v24\.\d+\.\d+$/),
-    prHeadSha:
-      event === 'pull_request'
-        ? requireMatch(environment.NTC_PR_HEAD_SHA, /^[a-f0-9]{40}$/)
-        : null,
-    prBaseSha:
-      event === 'pull_request'
-        ? requireMatch(environment.NTC_PR_BASE_SHA, /^[a-f0-9]{40}$/)
-        : null,
+    prHeadSha: null,
+    prBaseSha: null,
   };
+  if (event === 'pull_request') {
+    metadata.prHeadSha = requireMatch(environment.NTC_PR_HEAD_SHA, /^[a-f0-9]{40}$/);
+    metadata.prBaseSha = requireMatch(environment.NTC_PR_BASE_SHA, /^[a-f0-9]{40}$/);
+  }
   requireMatch(outcome, /^(success|failure|cancelled|skipped)$/);
 
   // Somente um prefixo ordenado dos marcos fixos é aceito.
@@ -52,8 +50,7 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
   const cleaned = lines.at(-1) === 'cleanup';
   const completed = cleaned ? lines.slice(0, -1) : lines;
   const valid =
-    completed.length < stages.length &&
-    completed.every((id, index) => id === stages[index][0]);
+    completed.length < stages.length && completed.every((id, index) => id === stages[index][0]);
   const complete = valid && cleaned && completed.length === stages.length - 1;
   const status = !valid || (outcome === 'success' && !complete) ? 'invalid' : outcome;
 
