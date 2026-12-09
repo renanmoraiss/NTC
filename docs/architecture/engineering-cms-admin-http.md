@@ -1,6 +1,6 @@
 # Engenharia — painel administrativo HTTP (EA.6C)
 
-Estado: implementação em homologação. Job CMS admin HTTP (Linux) separado, com instalação estrita do manifesto e lockfile existentes e auditoria sem exceções. Não integrar o painel ao site nem autorizar deploy.
+Estado: integrada no PR #81, CI do PR 48352722543 e CI pós-merge 48355070371 aprovados. Job CMS admin HTTP (Linux) separado, com instalação estrita do manifesto e lockfile existentes e auditoria sem exceções. Não integrar o painel ao site nem autorizar deploy.
 
 ## Ambiente
 
@@ -24,4 +24,4 @@ Teste HTTP real, não teste visual do painel com navegador. Não testa cadastro 
 
 Execução 48350816093, commit 139b74495b0609f4fc7927505404bf412da36253: os quatro jobs anteriores passaram. O novo job aprovou migration, fixture, servidor, 13 testes HTTP originais, renderização do login, rejeição de senha incorreta e login HTTP 200. A asserção de HttpOnly falhou. O [código versionado do Payload 3.94.2](https://github.com/payloadcms/payload/blob/v3.94.2/packages/payload/src/auth/cookies.ts) confirma que o gerador serializa o atributo como HttpOnly=true. O teste anterior aceitava apenas o atributo sem valor.
 
-Corrigir a interpretação para aceitar ambos os formatos, sem aceitar atributo ausente, nomes semelhantes, valores arbitrários ou HttpOnly=false. Dois testes unitários usam exclusivamente cookies sintéticos. Não alterar a autenticação do framework, os timeouts, a exigência de cookie HttpOnly ou o teste de reutilização após logout. Os cenários posteriores à asserção ainda exigem homologação real. A primeira execução permanece reprovada e a limpeza foi confirmada nos logs.
+Corrigir a interpretação para aceitar ambos os formatos, sem aceitar atributo ausente, nomes semelhantes, valores arbitrários ou HttpOnly=false. Dois testes unitários usam exclusivamente cookies sintéticos. Não alterar a autenticação do framework, os timeouts, a exigência de cookie HttpOnly ou o teste de reutilização após logout. Os cenários posteriores à asserção foram homologados nas execuções 48352722543 e 48355070371, incluindo logout, rejeição do cookie anterior, estado SQL final e cleanup. A primeira execução permanece reprovada e a limpeza foi confirmada nos logs.

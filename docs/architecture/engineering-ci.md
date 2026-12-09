@@ -1,39 +1,72 @@
-# Engenharia — homologação automatizada (EA.1)
+# Engenharia — política consolidada de homologação (EA.7)
 
-Política aprovada no PR #74, com CI pós-merge 48274403995 aprovado. EA.2 integrada no PR #75, CI pós-merge 48277755877 aprovado. EA.3 integrada no PR #76, CI pós-merge 48280854879 aprovado. EA.4 integrada no PR #77, CI pós-merge 48317072393 aprovado. EA.5 integrada no PR #78, CI pós-merge 48321618316 aprovado. EA.6A integrada no PR #79, CI pós-merge 48327521646 aprovado. EA.6B integrada no PR #80, CI pós-merge 48331533031 aprovado. EA.6C acrescenta o job administrativo HTTP; depende da homologação desta entrega. Não altera a publicação oficial nem autoriza merge automático.
+Estado: consolidação em homologação. A infraestrutura EA.1–EA.6C está integrada. Referência inicial: main 5a925cce0b1ee3a6748edce94bc5ef63024d6bf8, execução [48355070371](https://github.com/renanmoraiss/NTC-Website/actions/runs/48355070371), seis jobs aprovados e sete artefatos publicados. Esta referência histórica não substitui a validação de um commit posterior.
 
-## Decisão e cobertura
+## Decisão e responsabilidades
 
-O CI existente já executa check, build, audit:policy e a suíte Playwright nos runners hospedados Linux e Windows. CMS Foundation roda a instalação isolada, auditoria, testes do ambiente integração real com o Payload sem banco e persistência real. CMS admin HTTP prepara e testa o painel experimental em banco separado. A duplicação de comandos pesados no computador pessoal deixa de ser obrigatória quando a execução remota fornece evidência equivalente e completa.
+O GitHub Actions é a fonte primária de homologação automatizada. O agente pode implementar, consultar checks, investigar falhas e preparar PRs; o mantenedor revisa o diff e as evidências, decide a aprovação e faz o merge. A repetição local de uma suíte não é obrigatória quando o CI oferece evidência equivalente, completa e atual. Não exigir instalação local de Docker para usar essa infraestrutura. Testes locais permanecem complementares para cenários não cobertos, em especial diferenças de ambiente e validação visual.
 
-| Job obrigatório                             | Evidência                                       |
-| ------------------------------------------- | ----------------------------------------------- |
-| quality                                     | Check, build, auditoria e Playwright Linux      |
-| Navigation and browser regression (Windows) | Check, build, auditoria e Playwright Windows    |
-| CMS foundation (Linux)                      | Instalação, auditoria, testes e Payload isolado |
-| PostgreSQL infrastructure (Linux)           | Provisionamento, migrations, SQL e concorrência |
+A política é vinculante para a revisão do projeto, mas não constitui enforcement administrativo. Em 2026-12-09, a API do GitHub retornou protected=false para main. Nenhuma regra de proteção, ruleset, permissão ou configuração de merge será alterada sem autorização separada do mantenedor. Recomenda-se avaliar, conforme disponibilidade do plano, proteção de main com checks obrigatórios, base atualizada e vedação de force push e exclusão; não exigir aprovação impossível de obter em um projeto com mantenedor único. Não habilitar auto-merge. Esta entrega não altera o site público nem autoriza deploy.
 
-A regressão de navegador usa zero retries automáticos em ambos os sistemas e localmente. A repetição intencional de cinco execuções de Parceiros permanece; acrescentar cinco execuções de Quem Somos no Windows, preservando evidências separadas. Preservar o relatório principal Windows antes da repetição e publicar a evidência adicional separadamente, inclusive em falha. Preservar o relatório de Parceiros antes da repetição de Quem Somos. Os artefatos de navegador têm retenção de 14 dias; não incluir credenciais ou dados reais.
+## Matriz de cobertura
 
-## Critério de aprovação
+| Job obrigatório                             | Cobertura homologada na referência                                                                                                                                     |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| quality                                     | Linux: check, build, auditoria completa e 95 testes Playwright                                                                                                         |
+| Navigation and browser regression (Windows) | Check, build, auditoria e 95 testes Playwright; cinco repetições de Parceiros e cinco de Quem Somos                                                                    |
+| CMS foundation (Linux)                      | Instalação estrita, auditoria, 13 testes de ambiente, 26 testes do framework sem banco; migration original, dois smokes e três processos independentes de persistência |
+| PostgreSQL infrastructure (Linux)           | Três migrations de identidade, 22 grupos SQL, nove rejeições esperadas, 12 cenários concorrentes e 12 bloqueios observados; integridade e cleanup                      |
+| CMS admin HTTP (Linux)                      | Instalação estrita, auditoria, 30 testes de configuração, migration, 13 testes HTTP e fluxo nativo de login, cookie, logout e rejeição do cookie anterior              |
+| Mandatory quality gate                      | Cinco resultados success e sete IDs distintos de artefatos                                                                                                             |
 
-- Registrar URL da execução, commit do PR, base revisada, conclusão dos jobs e contagem das suítes. Conferir se os resultados correspondem ao código proposto e à base atual (não confundir SHA de head do PR com o merge sintético testado pelo evento pull_request).
-- Exigir os cinco jobs de validação e o Mandatory quality gate concluídos com success, etapas e suítes previstas executadas sem falhas ou skips não justificados. Não aceitar execução cancelada, neutral, em andamento, bloqueada por cobrança ou desatualizada. Se a base ou o head mudar, revalidar a combinação atual.
-- Investigar falhas intermitentes, preservar evidências e registrar motivo de qualquer nova execução. Uma reexecução verde não apaga a falha anterior. Não aumentar timeouts, retirar testes ou tolerar vulnerabilidades para obter aprovação.
-- O mantenedor revisa o diff, as evidências, a documentação e faz o merge. Conferir o CI do commit efetivo na main depois do merge. Não alterar regras de proteção do repositório nesta entrega; a política é um critério de revisão, não uma garantia de enforcement pelo GitHub.
-- Se o CI não oferecer evidência equivalente, manter os comandos Windows descritos no README e exigir os testes específicos do cenário. Se runners estiverem indisponíveis, não substituir silenciosamente checks obrigatórios por execução parcial nem declarar CI aprovado.
+As contagens acima descrevem a referência de homologação, não limites máximos para novas entregas. Testes repetidos em Linux e Windows, grupos SQL e cenários de integração não devem ser somados como se fossem casos unitários únicos. Registrar contagens por suíte, plataforma e cenário. Preservar a cobertura ao evoluir o código.
 
-## Cobertura ainda não automatizada
+## Evidências obrigatórias
 
-EA.3 incorpora migrations 001/002/003 e seus testes SQL, incluindo privilégios, no PostgreSQL descartável Linux. A equivalência remota dessas rotinas foi validada; não substitui cenários específicos de Windows ou logins reais das futuras roles de runtime. EA.4 incorporou e homologou os 12 cenários concorrentes em PostgreSQL real. EA.6B homologou migrations e persistência real do Payload. EA.6C incorpora os smoke tests HTTP do painel e autenticação sintética; a equivalência depende da homologação. Até a incorporação e validação desses testes no CI, manter os procedimentos locais documentados para alterações que os afetem. Validação visual, institucional e publicação permanecem decisões humanas. Não usar banco, senhas, e-mails ou contas de produção.
+- browser-evidence: navegador Linux.
+- browser-evidence-windows: suíte principal Windows.
+- browser-evidence-windows-partners: cinco repetições de Parceiros.
+- browser-evidence-windows-about: cinco repetições de Quem Somos.
+- postgres-evidence: JSON e Markdown verificados antes do upload.
+- cms-persistence-evidence: marcos de persistência e descarte.
+- cms-admin-http-evidence: marcos de execução administrativa e descarte.
 
-## Próximas entregas
+Retenção de 14 dias. O gate confere resultados dos jobs e IDs retornados pelo upload; não reabre todos os ZIPs e não é atestação criptográfica. Conferir logs e, quando necessário, baixar os artefatos para investigação. Registrar metadados e resultados não sensíveis da revisão antes de expirarem os artefatos; não versionar traces brutos, credenciais, fixtures de autenticação ou dumps.
 
-1. EA.2: [infraestrutura PostgreSQL descartável](engineering-postgres-ci.md), integrada no PR #75.
-2. EA.3: [migrations e testes SQL automatizados](engineering-postgres-migrations.md), integrada no PR #76.
-3. EA.4: [concorrência automatizada](engineering-postgres-concurrency.md), integrada no PR #77.
-4. EA.5: [evidências estruturadas PostgreSQL](engineering-postgres-evidence.md), integrada no PR #78.
-5. EA.6: [gate consolidado](engineering-quality-gate.md) (EA.6A, integrada no PR #79), [persistência do Payload](engineering-payload-persistence.md) (EA.6B, integrada no PR #80) e [HTTP](engineering-cms-admin-http.md) (EA.6C, em homologação); revisar proteção da main com autorização do mantenedor.
-6. EA.7: revisar a política após demonstrar equivalência da cobertura PostgreSQL e HTTP.
+## Procedimento de revisão e merge
 
-Nenhuma etapa reduz requisitos de segurança, modifica o site público ou permite deploy. A aprovação desta política não equivale à conclusão das etapas futuras.
+1. Ler AGENTS.md, README.md e a arquitetura relevante. Conferir main, head do PR, diff e escopo. Manter alterações pequenas, revisáveis e sem dependências ou privilégios não aprovados.
+2. Executar os checks previstos no workflow do evento pull_request. Conferir o head, a base atual, o SHA realmente testado (pode ser merge sintético), ID e tentativa da execução.
+3. Exigir os seis jobs concluídos com success e as sete evidências obrigatórias. Conferir etapas e suítes previstas; não aceitar falha, cancelamento, skip obrigatório, neutral, resultado obsoleto ou ausência de execução. Conferir logs de auditoria sem vulnerabilidades conhecidas e descarte dos ambientes experimentais.
+4. Registrar resultados por suíte, limitações e evidências complementares de cenários novos. Se houver lacuna, adicionar testes antes da aprovação ou manter a entrega bloqueada. Se head ou base mudar, revalidar a combinação atual.
+5. O mantenedor revisa e faz o merge. Validar a execução push correspondente ao commit efetivo de main, com os mesmos critérios. Uma execução verde anterior não homologa outro commit.
+
+## Tratamento de falhas
+
+Preservar a execução original e identificar job, etapa, teste, SHA e causa observada. Distinguir falha funcional, teste incorreto, vulnerabilidade, infraestrutura e intermitência; não presumir causa raiz. Inspecionar traces quando disponíveis, sem divulgar segredos. Corrigir na mesma branch quando o escopo permitir; caso contrário, separar o trabalho. Documentar a justificativa de reexecução. Uma execução verde não apaga a falha anterior.
+
+Não aumentar timeouts, remover testes, habilitar retries ou tolerar vulnerabilidades para obter aprovação. Playwright mantém retries zero e as repetições deliberadas são verificações adicionais, não tentativas para esconder uma falha. Não usar continue-on-error nos checks obrigatórios. Bloqueios por faturamento ou indisponibilidade de runner permanecem bloqueios. Em falha pós-merge, interromper novas entregas dependentes, investigar e preparar correção ou proposta de reversão para revisão humana; não reescrever main.
+
+## Segurança e isolamento
+
+Actions fixadas por SHA, checkout sem persistir credenciais, token com contents: read. Instalações experimentais estritas e lockfiles revisados; auditoria de produção e desenvolvimento sem exceções de severidade. Não confundir auditoria npm com auditoria de imagens, segurança completa ou ausência de vulnerabilidades desconhecidas.
+
+Usar três bancos descartáveis distintos: ntc_cms_identity_poc, ntc_cms_poc e ntc_cms_admin_poc. PostgreSQL 18.7 fixado por digest, sem bind mounts, sem modo privilegiado. Identidade usa network none; os dois experimentos Payload exigem TCP restrito ao loopback do runner. Guards de ambiente evitam uso acidental, mas não autenticam o runner nem isolam processos privilegiados. Credenciais sintéticas efêmeras, sem arquivos .env em Git. Nunca acessar o PostgreSQL local do mantenedor pelo CI, nem usar contas ou dados institucionais. Cleanup tratado como requisito de sucesso; cancelamento abrupto pode impedir descarte e evidência.
+
+## Cobertura complementar e próximos passos
+
+A equivalência automatizada abrange os cenários da matriz, não todas as funcionalidades futuras. Ainda exigem evidência própria: identidade e MFA definitivos, TOTP com consumo atômico e prevenção de replay, recuperação de uso único, sessões e revogação, auditoria, logins das futuras roles de runtime, rate limiting e ataques concorrentes, migrações de dados existentes, carga, backup e restauração, validação visual e acessibilidade do painel, fluxos editoriais e armazenamento de mídia. O painel HTTP experimental não demonstra segurança de produção, bootstrap nativo, recuperação de senha ou RBAC definitivo.
+
+A aprovação institucional de conteúdo, direitos de mídia, publicação, DNS, HTTPS e plano de reversão continua humana. Após homologar EA.7, retomar 03C.2, com persistência e invariantes de MFA antes de integrar autenticação real. Cada nova operação sensível deve ter testes positivos, negativos e concorrentes quando aplicáveis; preservar o contrato fechado por padrão. Nenhuma etapa desta política autoriza produção.
+
+## Histórico das entregas
+
+- EA.1: PR #74, CI 48274403995 — arquitetura e critérios de homologação.
+- EA.2: PR #75, CI 48277755877 — [PostgreSQL descartável](engineering-postgres-ci.md).
+- EA.3: PR #76, CI 48280854879 — [migrations e SQL](engineering-postgres-migrations.md).
+- EA.4: PR #77, CI 48317072393 — [concorrência real](engineering-postgres-concurrency.md).
+- EA.5: PR #78, CI 48321618316 — [evidências](engineering-postgres-evidence.md).
+- EA.6A: PR #79, CI 48327521646 — [gate](engineering-quality-gate.md).
+- EA.6B: PR #80, CI 48331533031 — [persistência Payload](engineering-payload-persistence.md).
+- EA.6C: PR #81, CI 48355070371 — [painel HTTP](engineering-cms-admin-http.md).
+- EA.7: consolidação em homologação neste PR.

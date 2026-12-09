@@ -30,4 +30,4 @@ Papéis iniciais: administrador, editor e autor. Acesso negado por padrão; auto
 
 Cada entrega usa branch, PR e revisão do mantenedor. A primeira etapa não altera o CMS anterior, DNS, design ou conteúdo. Os testes de independência permanecem válidos até a integração aprovada do CMS próprio. Bloqueios de segurança devem ser resolvidos antes do merge.
 
-Entre 03C.1 e 03C.2, a frente transversal de [engenharia e homologação automatizada](engineering-ci.md) estabelece a equivalência de CI e prepara a futura automação de PostgreSQL, sem antecipar a integração do CMS ao runtime.
+Entre 03C.1 e 03C.2, a frente transversal de [engenharia e homologação automatizada](engineering-ci.md) estabeleceu a equivalência de CI para as suítes existentes, migrations, concorrência PostgreSQL, persistência Payload e HTTP administrativo. EA.7 consolida a política antes de retomar 03C.2; não antecipa a integração do CMS ao runtime.

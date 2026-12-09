@@ -233,3 +233,24 @@ test('painel HTTP preserva smoke original, loopback, autenticação e cleanup', 
   assert.match(script, /docker_cmd rm -fv "\$container"/);
   assert.doesNotMatch(script, /migrate:(?:fresh|reset|down)/);
 });
+
+test('política consolidada registra todos os jobs e artefatos atuais', () => {
+  const policy = readFileSync(
+    new URL('../../docs/architecture/engineering-ci.md', import.meta.url),
+    'utf8',
+  );
+  const jobIds = workflow.match(/^  [a-z0-9-]+:\n(?=    (?:name|outputs|runs-on):)/gm) ?? [];
+  const names = workflow.match(/^    name: .+$/gm) ?? [];
+  const artifacts =
+    workflow.match(/^          name: (?:browser-evidence|postgres-evidence|cms-).*$/gm) ?? [];
+  assert.equal(jobIds.length, 6);
+  assert.equal(names.length, 5);
+  assert.equal(artifacts.length, 7);
+  assert.ok(policy.includes('| quality '));
+  for (const name of names) {
+    assert.ok(policy.includes('| ' + name.trim().slice(6) + ' '));
+  }
+  for (const artifact of artifacts) {
+    assert.ok(policy.includes('- ' + artifact.trim().slice(6) + ':'));
+  }
+});
