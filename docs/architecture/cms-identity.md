@@ -1,6 +1,6 @@
 # CMS — identidade e acesso (Fase 03)
 
-Estado: 03A, 03B.1, 03B.2A/B/C e 03B.3A integradas; 03B.3B inicia validação no framework. Não integrado ao painel, não autorizado para produção.
+Estado: 03A, 03B.1, 03B.2A/B/C e 03B.3A e 03B.3B integradas; 03C.1 inicia os fundamentos criptográficos do MFA. Não integrado ao painel, não autorizado para produção.
 
 ## Base e escopo
 
@@ -40,7 +40,7 @@ Nenhuma capacidade autoriza leitura de hashes, segredos MFA, tokens, códigos de
 
 03B: esquema de identidade e provisionamento, autorização integrada e migrations em banco isolado; testes de duplicidade, elevação de privilégio e último administrador. A [entrega 03B.1](cms-identity-persistence.md) inicia o esquema e suas invariantes, antes da integração ao runtime. A [entrega 03B.2A](cms-account-provisioning.md) adiciona convites. A [entrega 03B.2C](cms-database-privileges.md) separa capacidades de banco. A [entrega 03B.3A](cms-payload-rbac.md) prepara o adaptador e a configuração fechada. A [entrega 03B.3B](cms-payload-framework.md) verifica o processamento pelo framework.
 
-03C: MFA, desafios, recuperação e proteção contra abuso; testes de consumo concorrente e replay.
+03C: MFA, desafios, recuperação e proteção contra abuso; testes de consumo concorrente e replay. A [entrega 03C.1](cms-mfa-totp.md) define as primitivas HOTP/TOTP sem autorização de sessão.
 
 03D: sessões e revogação, auditoria e testes integrados; decidir integração com autenticação do Payload após avaliar suas extensões e caminhos de bypass.
 
