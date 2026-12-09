@@ -121,3 +121,14 @@ test('CI exige a suíte concorrente completa após as migrations', () => {
   assert.match(script, /verify_empty concurrency/);
   assert.match(workflow, /node --test experiments\/cms-identity\/concurrency-transport.test.mjs/);
 });
+
+test('relatório PostgreSQL é gerado e publicado mesmo quando a execução falha', () => {
+  const job = workflow.slice(workflow.indexOf('  postgres-infrastructure:'));
+  assert.match(job, /id: postgres-execution/);
+  assert.match(job, /if: always\(\)\n        run: node scripts\/ci\/postgres-evidence.mjs/);
+  assert.match(job, /NTC_POSTGRES_OUTCOME: \$\{\{ steps.postgres-execution.outcome \}\}/);
+  assert.match(job, /if: always\(\)\n        with:\n          name: postgres-evidence/);
+  assert.match(job, /ntc-postgres-report\/report.json/);
+  assert.match(job, /ntc-postgres-report\/report.md/);
+  assert.match(job, /if-no-files-found: error/);
+});

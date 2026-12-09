@@ -1,6 +1,6 @@
 # Engenharia — concorrência PostgreSQL automatizada (EA.4)
 
-Estado: implementação em homologação. Reutiliza o contêiner isolado da EA.2 e o esquema original vazio após a EA.3. Não altera migrations, funções SQL, imagem, dependências npm ou runtime.
+Estado: integrada no PR #77, CI pós-merge 48317072393 aprovado. Reutiliza o contêiner isolado da EA.2 e o esquema original vazio após a EA.3. Não altera migrations, funções SQL, imagem, dependências npm ou runtime.
 
 ## Transporte
 
