@@ -267,3 +267,19 @@ SQL
 [[ "$result" == t ]]
 echo 'OK: roles de capacidade e grants persistidos após rollback dos testes.'
 echo 'EA.3: 3 migrations, 22 grupos de testes SQL, 9 rejeições esperadas e 3 verificações de estado aprovados.'
+
+# EA.4: processos Node no runner; cada sessão psql no mesmo contêiner isolado.
+runner="$(cd -- "$sql_dir/.." && pwd -P)/concurrency.mjs"
+if output="$(PGPASSWORD="$owner_password" node "$runner" --ci-poc "$container")"; then
+  printf '%s\n' "$output"
+else
+  printf '%s\n' "$output"
+  echo 'Falha na suíte de concorrência PostgreSQL.' >&2
+  exit 1
+fi
+[[ "$(grep -c '^  Bloqueio real observado; resultado das duas conexões conferido\.$' <<< "$output" || true)" == 12 ]]
+grep -Fxq '12/12 cenários concorrentes aprovados.' <<< "$output"
+grep -Fxq 'Esquema temporário removido; ntc_identity permanece vazio.' <<< "$output"
+verify_empty concurrency
+[[ "$(sql_as "$database" "$database" -c "SELECT NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname ~ '^ntc_identity_test_')")" == t ]]
+echo 'EA.4: 12 cenários concorrentes, 12 bloqueios reais e limpeza independente aprovados.'

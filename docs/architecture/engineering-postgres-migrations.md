@@ -1,6 +1,6 @@
 # Engenharia — migrations PostgreSQL automatizadas (EA.3)
 
-Estado: implementação em homologação. Estende o job PostgreSQL infrastructure (Linux) da EA.2, sem alterar os arquivos SQL existentes, o runner local, a imagem fixada, dependências ou runtime.
+Estado: integrada no PR #76, CI pós-merge 48280854879 aprovado. Estende o job PostgreSQL infrastructure (Linux) da EA.2, sem alterar os arquivos SQL existentes, o runner local, a imagem fixada, dependências ou runtime.
 
 ## Execução
 
@@ -26,6 +26,6 @@ Após cada teste SQL, uma conexão nova verifica singleton de controle único e 
 
 Os 22 grupos de notices representam grupos de verificações SQL, não 22 casos unitários independentes. Nove rejeições esperadas e três verificações de estado são evidências adicionais; não somar indiscriminadamente às suítes Node/Playwright.
 
-O teste 003 simula as roles por SET LOCAL SESSION AUTHORIZATION em uma conexão autenticada como postgres, não é login real das futuras roles de runtime. As migrations permanecem de execução única, não são idempotentes, e este teste não valida atualização de um banco com dados reais. Os testes não comprovam todas as possibilidades de rollback, ataques, isolamento em outros sistemas operacionais ou concorrência. A EA.4 incorporará o runner de concorrência em ambiente descartável. Os testes HTTP e a persistência do Payload permanecem pendentes.
+O teste 003 simula as roles por SET LOCAL SESSION AUTHORIZATION em uma conexão autenticada como postgres, não é login real das futuras roles de runtime. As migrations permanecem de execução única, não são idempotentes, e este teste não valida atualização de um banco com dados reais. Os testes não comprovam todas as possibilidades de rollback, ataques, isolamento em outros sistemas operacionais ou concorrência. A [EA.4](engineering-postgres-concurrency.md) incorpora o runner de concorrência em ambiente descartável. Os testes HTTP e a persistência do Payload permanecem pendentes.
 
 Os quatro jobs precisam passar para aprovar o PR. A substituição de repetição local vale somente para os cenários efetivamente cobertos; não executar novamente as migrations nos bancos do mantenedor. A imagem continua restrita ao CI, não aprovada para produção.
