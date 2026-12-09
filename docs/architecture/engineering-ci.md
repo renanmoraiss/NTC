@@ -8,9 +8,9 @@ O CI existente já executa check, build, audit:policy e a suíte Playwright nos 
 
 | Job obrigatório                             | Evidência                                       |
 | ------------------------------------------- | ----------------------------------------------- |
-| quality                                     | Check, build, auditoria e Playwright Linux       |
-| Navigation and browser regression (Windows) | Check, build, auditoria e Playwright Windows     |
-| CMS foundation (Linux)                      | Instalação, auditoria, testes e Payload isolado  |
+| quality                                     | Check, build, auditoria e Playwright Linux      |
+| Navigation and browser regression (Windows) | Check, build, auditoria e Playwright Windows    |
+| CMS foundation (Linux)                      | Instalação, auditoria, testes e Payload isolado |
 
 A regressão de navegador usa zero retries automáticos em ambos os sistemas e localmente. A repetição intencional de cinco execuções de Parceiros permanece. Preservar o relatório principal Windows antes da repetição e publicar a evidência adicional separadamente, inclusive em falha. Os artefatos de navegador têm retenção de 14 dias; não incluir credenciais ou dados reais.
 
