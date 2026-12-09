@@ -11,13 +11,15 @@ const valid = {
   NTC_WINDOWS_ARTIFACT: '102',
   NTC_PARTNERS_ARTIFACT: '103',
   NTC_POSTGRES_ARTIFACT: '104',
+  NTC_ABOUT_ARTIFACT: '105',
+  NTC_CMS_PERSISTENCE_ARTIFACT: '106',
 };
 
-test('gate aceita quatro jobs e quatro artefatos distintos', () => {
+test('gate aceita quatro jobs e seis artefatos distintos', () => {
   const result = evaluateGate(valid);
   assert.equal(result.passed, true);
   assert.equal(result.jobs.length, 4);
-  assert.equal(result.artifacts.length, 4);
+  assert.equal(result.artifacts.length, 6);
 });
 
 test('qualquer job ausente, cancelado, ignorado ou reprovado bloqueia o gate', () => {

@@ -1,6 +1,6 @@
 # Engenharia — gate consolidado (EA.6A)
 
-Estado: implementação em homologação. Primeira entrega da EA.6. Sem alterações de runtime, migrations, dependências, imagem, DNS ou permissões do repositório.
+Estado: integrada no PR #79, CI pós-merge 48327521646 aprovado. Primeira entrega da EA.6. Sem alterações de runtime, migrations, dependências, imagem, DNS ou permissões do repositório.
 
 ## Contrato do gate
 
@@ -22,4 +22,4 @@ Na revisão inicial da EA.6A, a API do GitHub indicou protected=false e required
 
 ## Validação e próximos passos
 
-Cinco testes unitários do gate, quatro do verificador de relatórios e dois testes de configuração complementam as suítes existentes. A aprovação exige cinco jobs completos no PR e na main. EA.6B tratará persistência real do Payload e EA.6C os smoke tests HTTP; ainda não são cobertos pelo gate atual. A consolidação final será EA.7.
+Cinco testes unitários do gate, quatro do verificador de relatórios e dois testes de configuração complementam as suítes existentes. A aprovação exige cinco jobs completos no PR e na main. A [EA.6B](engineering-payload-persistence.md) acrescenta a persistência e dois IDs obrigatórios ao gate; EA.6C tratará HTTP. A consolidação final será EA.7.

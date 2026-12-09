@@ -82,7 +82,7 @@ As verificações locais do site passaram: lint, formato, typecheck, 86 testes V
 
 ## CI e limitações
 
-O job CMS foundation (Linux) prepara a PoC a partir dos artefatos versionados, instala com política estrita, audita as dependências, executa os testes de configuração e verifica a transformação TypeScript pelas duas versões de esbuild. Não usa credenciais nem executa migrations ou smoke contra banco no CI. A validação do banco acima é local, fornecida pelo mantenedor. O resultado do job deve ser consultado no commit final, não presumido.
+O job CMS foundation (Linux) prepara a PoC a partir dos artefatos versionados, instala com política estrita, audita as dependências, executa os testes de configuração e verifica a transformação TypeScript pelas duas versões de esbuild. A [EA.6B](engineering-payload-persistence.md) acrescenta migrations e smoke contra banco descartável no CI, em homologação. A validação histórica acima é local, fornecida pelo mantenedor. O resultado do job deve ser consultado no commit final, não presumido.
 
 Permanecem avisos de dependências descontinuadas do Drizzle. Os testes CRUD não constituem homologação da autenticação, segurança de produção, persistência entre processos ou integração administrativa do Next.js. Não usar migrations destrutivas ou introduzir segredos, backups, `.env` ou `node_modules` no Git.
 

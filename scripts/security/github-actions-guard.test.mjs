@@ -142,8 +142,10 @@ test('gate final depende de todos os jobs e não ignora falhas', () => {
     assert.ok(gate.includes('needs.' + name + '.result'));
   }
   assert.deepEqual(gate.match(/needs\.[a-z0-9-]+\.outputs\.[a-z0-9-]+/g)?.sort(), [
+    'needs.cms-foundation.outputs.persistence-id',
     'needs.postgres-infrastructure.outputs.evidence-id',
     'needs.quality.outputs.evidence-id',
+    'needs.windows-e2e.outputs.about-id',
     'needs.windows-e2e.outputs.evidence-id',
     'needs.windows-e2e.outputs.partners-id',
   ]);
@@ -169,4 +171,28 @@ test('repete Quem Somos no Windows e preserva os relatórios anteriores', () => 
   assert.ok(partners >= 0 && repeat > partners && evidence > repeat);
   assert.match(windows, /--grep "aba Quem Somos abre" --repeat-each=5/);
   assert.match(windows, /if-no-files-found: error/);
+});
+
+test('persistência do CMS preserva guard, migrations e isolamento de loopback', () => {
+  const script = readFileSync(new URL('../ci/cms-persistence.sh', import.meta.url), 'utf8');
+  assert.match(script, /--publish 127\.0\.0\.1:5432:5432/);
+  assert.match(script, /docker_cmd rm -fv "\$container"/);
+  assert.equal(script.match(/^timeout 90s npm run migrate$/gm)?.length, 2);
+  assert.equal(script.match(/^timeout 90s node smoke.mjs$/gm)?.length, 2);
+  for (const stage of ['create', 'update', 'delete']) {
+    assert.ok(script.includes('timeout 90s node ci-persistence.mjs ' + stage));
+  }
+  assert.doesNotMatch(script, /migrate:(?:fresh|reset|down)/);
+});
+
+test('CMS exige execução real e publica evidência separada', () => {
+  const cms = workflow.slice(
+    workflow.indexOf('  cms-foundation:'),
+    workflow.indexOf('  postgres-infrastructure:'),
+  );
+  assert.match(cms, /NTC_CMS_PERSISTENCE_CI=0 bash scripts\/ci\/cms-persistence.sh/);
+  assert.match(cms, /run: bash scripts\/ci\/cms-persistence.sh/);
+  assert.match(cms, /NTC_CMS_PERSISTENCE_CI: '1'/);
+  assert.match(cms, /name: cms-persistence-evidence/);
+  assert.match(cms, /if-no-files-found: error/);
 });

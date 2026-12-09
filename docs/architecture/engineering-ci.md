@@ -1,6 +1,6 @@
 # Engenharia — homologação automatizada (EA.1)
 
-Política aprovada no PR #74, com CI pós-merge 48274403995 aprovado. EA.2 integrada no PR #75, CI pós-merge 48277755877 aprovado. EA.3 integrada no PR #76, CI pós-merge 48280854879 aprovado. EA.4 integrada no PR #77, CI pós-merge 48317072393 aprovado. EA.5 integrada no PR #78, CI pós-merge 48321618316 aprovado. EA.6A acrescenta o gate consolidado e a verificação de relatórios; depende da homologação desta entrega. Não altera a publicação oficial nem autoriza merge automático.
+Política aprovada no PR #74, com CI pós-merge 48274403995 aprovado. EA.2 integrada no PR #75, CI pós-merge 48277755877 aprovado. EA.3 integrada no PR #76, CI pós-merge 48280854879 aprovado. EA.4 integrada no PR #77, CI pós-merge 48317072393 aprovado. EA.5 integrada no PR #78, CI pós-merge 48321618316 aprovado. EA.6A integrada no PR #79, CI pós-merge 48327521646 aprovado. EA.6B acrescenta persistência real do Payload ao job CMS; depende da homologação desta entrega. Não altera a publicação oficial nem autoriza merge automático.
 
 ## Decisão e cobertura
 
@@ -25,7 +25,7 @@ A regressão de navegador usa zero retries automáticos em ambos os sistemas e l
 
 ## Cobertura ainda não automatizada
 
-EA.3 incorpora migrations 001/002/003 e seus testes SQL, incluindo privilégios, no PostgreSQL descartável Linux. A equivalência remota dessas rotinas foi validada; não substitui cenários específicos de Windows ou logins reais das futuras roles de runtime. EA.4 incorporou e homologou os 12 cenários concorrentes em PostgreSQL real. Os smoke tests HTTP do painel e a persistência do Payload também exigem evidência específica. Até a incorporação e validação desses testes no CI, manter os procedimentos locais documentados para alterações que os afetem. Validação visual, institucional e publicação permanecem decisões humanas. Não usar banco, senhas, e-mails ou contas de produção.
+EA.3 incorpora migrations 001/002/003 e seus testes SQL, incluindo privilégios, no PostgreSQL descartável Linux. A equivalência remota dessas rotinas foi validada; não substitui cenários específicos de Windows ou logins reais das futuras roles de runtime. EA.4 incorporou e homologou os 12 cenários concorrentes em PostgreSQL real. EA.6B incorpora migrations e persistência real do Payload em ambiente descartável; a equivalência depende da homologação. Os smoke tests HTTP do painel ainda exigem evidência específica. Até a incorporação e validação desses testes no CI, manter os procedimentos locais documentados para alterações que os afetem. Validação visual, institucional e publicação permanecem decisões humanas. Não usar banco, senhas, e-mails ou contas de produção.
 
 ## Próximas entregas
 
@@ -33,7 +33,7 @@ EA.3 incorpora migrations 001/002/003 e seus testes SQL, incluindo privilégios,
 2. EA.3: [migrations e testes SQL automatizados](engineering-postgres-migrations.md), integrada no PR #76.
 3. EA.4: [concorrência automatizada](engineering-postgres-concurrency.md), integrada no PR #77.
 4. EA.5: [evidências estruturadas PostgreSQL](engineering-postgres-evidence.md), integrada no PR #78.
-5. EA.6: [gate consolidado](engineering-quality-gate.md) (EA.6A, em homologação), smoke tests de persistência (EA.6B) e HTTP (EA.6C); revisar proteção da main com autorização do mantenedor.
+5. EA.6: [gate consolidado](engineering-quality-gate.md) (EA.6A, integrada no PR #79), [persistência do Payload](engineering-payload-persistence.md) (EA.6B, em homologação) e HTTP (EA.6C); revisar proteção da main com autorização do mantenedor.
 6. EA.7: revisar a política após demonstrar equivalência da cobertura PostgreSQL e HTTP.
 
 Nenhuma etapa reduz requisitos de segurança, modifica o site público ou permite deploy. A aprovação desta política não equivale à conclusão das etapas futuras.

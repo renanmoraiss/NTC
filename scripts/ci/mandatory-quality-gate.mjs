@@ -14,6 +14,8 @@ const artifacts = [
   ['browser-evidence-windows', 'NTC_WINDOWS_ARTIFACT'],
   ['browser-evidence-windows-partners', 'NTC_PARTNERS_ARTIFACT'],
   ['postgres-evidence', 'NTC_POSTGRES_ARTIFACT'],
+  ['browser-evidence-windows-about', 'NTC_ABOUT_ARTIFACT'],
+  ['cms-persistence-evidence', 'NTC_CMS_PERSISTENCE_ARTIFACT'],
 ];
 
 export function evaluateGate(environment) {
