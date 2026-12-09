@@ -140,10 +140,17 @@ fi
 echo 'OK: credencial incorreta rejeitada.'
 unset rejected
 
-if PGPASSWORD="$owner_password" psql_run "$database" "$database" \
-  -c 'CREATE ROLE ntc_ci_forbidden' >/dev/null 2>&1; then
-  echo 'Role de aplicação criou role indevidamente.' >&2
-  exit 1
-fi
+PGPASSWORD="$owner_password" psql_run "$database" "$database" <<'SQL'
+DO $verify$
+BEGIN
+  BEGIN
+    CREATE ROLE ntc_ci_forbidden;
+    RAISE EXCEPTION 'Role de aplicação criou role indevidamente.';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+END;
+$verify$;
+SQL
 echo 'OK: criação de role recusada ao proprietário.'
 echo 'Infraestrutura PostgreSQL descartável validada; migrations não executadas.'
