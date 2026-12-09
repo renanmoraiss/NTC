@@ -4,7 +4,7 @@ Estado: integrada no PR #79, CI pós-merge 48327521646 aprovado. Primeira entreg
 
 ## Contrato do gate
 
-O job Mandatory quality gate depende de quality, windows-e2e, cms-foundation e postgres-infrastructure. Executa após todos, inclusive quando houver falha, se o runner permitir. Exige resultado success de cada dependência e quatro IDs de artefatos distintos, retornados pelas respectivas etapas de upload da mesma execução: browser-evidence, browser-evidence-windows, browser-evidence-windows-partners e postgres-evidence.
+Na entrega original EA.6A, o job Mandatory quality gate dependia de quality, windows-e2e, cms-foundation e postgres-infrastructure. Executa após todos, inclusive quando houver falha, se o runner permitir. Exigia resultado success de cada dependência e quatro IDs de artefatos distintos, retornados pelas respectivas etapas de upload da mesma execução: browser-evidence, browser-evidence-windows, browser-evidence-windows-partners e postgres-evidence.
 
 IDs ausentes, inválidos ou duplicados reprovam o gate. Falha, cancelamento, skip ou resultado desconhecido de qualquer job também reprova. O resumo do gate registra nomes fixos e estados confirmados, não imprime valores arbitrários. Um cancelamento global pode impedir o gate; não aceitar ausência de resultado como aprovação.
 
@@ -22,4 +22,4 @@ Na revisão inicial da EA.6A, a API do GitHub indicou protected=false e required
 
 ## Validação e próximos passos
 
-Cinco testes unitários do gate, quatro do verificador de relatórios e dois testes de configuração complementam as suítes existentes. A aprovação exige cinco jobs completos no PR e na main. A [EA.6B](engineering-payload-persistence.md) acrescenta a persistência e dois IDs obrigatórios ao gate; EA.6C tratará HTTP. A consolidação final será EA.7.
+Cinco testes unitários do gate, quatro do verificador de relatórios e dois testes de configuração complementam as suítes existentes. A EA.6A exigia cinco jobs completos. A [EA.6B](engineering-payload-persistence.md) acrescentou persistência e dois IDs obrigatórios; a [EA.6C](engineering-cms-admin-http.md) acrescentou o job HTTP e mais um ID. O contrato atual exige cinco dependências, seis jobs no total e sete artefatos, conforme a [política consolidada](engineering-ci.md).

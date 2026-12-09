@@ -1,6 +1,6 @@
 # CMS Foundation — painel administrativo experimental (02B)
 
-Estado: fase 02B integrada pela PR #61; CI pós-merge aprovado. A [EA.6C](engineering-cms-admin-http.md) automatiza a reprodução independente e os smoke tests HTTP, em homologação. Não autorizado para deploy.
+Estado: fase 02B integrada pela PR #61; CI pós-merge aprovado. A [EA.6C](engineering-cms-admin-http.md) homologou a reprodução independente em Linux, os 13 smoke tests HTTP e o fluxo nativo de autenticação (PR #81). Não autorizado para deploy.
 
 ## Decisão e limites
 
@@ -14,7 +14,7 @@ O painel usa o usuário padrão do Payload nesta experiência. A autenticação 
 
 - Flag explícita, recusa de CI não autorizado e Vercel e segredo local persistente de 32 bytes aleatórios, hexadecimal.
 - Servidor de desenvolvimento vinculado a 127.0.0.1:3200; não expor por túnel, proxy externo ou rede.
-- Banco e role exclusivos `ntc_cms_admin_poc`, nunca o banco da 02A ou outro projeto. Reutilização do esquema deve ser confirmada por migration e smoke local.
+- Banco e role exclusivos `ntc_cms_admin_poc`, nunca o banco da 02A ou outro projeto. Reutilização do esquema deve ser confirmada por migration e smoke; a equivalência remota cobre o cenário descartável homologado.
 - Verificação de Host, Origin e requisições cross-site no proxy do Next; mutações exigem origem exata. É defesa adicional, não uma barreira contra outros processos locais nem substituto de autenticação.
 - Noindex, no-store nas respostas do proxy, proteção contra framing. A política CSP do site não é modificada.
 - Coleção sintética continua negando CRUD sem autorização interna. O fluxo nativo de primeiro usuário permanece experimental; a EA.6C usa fixture por Local API em banco descartável, sem testar bootstrap HTTP.
@@ -81,7 +81,7 @@ O manifesto compartilhado utiliza DOMPurify 3.5.0, após o bloqueio de GHSA-hrxw
 
 O CLI utiliza PAYLOAD_CONFIG_PATH explícito para evitar a descoberta automática baseada em tsconfig.json. A configuração usa caminhos resolvidos a partir do diretório de execução para compatibilidade com Turbopack.
 
-Para repetir os testes HTTP, mantenha o painel em execução e execute, na raiz do repositório:
+Para investigação ou validação local complementar, mantenha o painel em execução e execute, na raiz do repositório:
 
 ```powershell
 npm.cmd run test:cms-admin:http

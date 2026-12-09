@@ -35,7 +35,7 @@ npm.cmd run test:e2e
 npm.cmd run audit:policy
 ```
 
-`npm run check` inclui lint, Prettier, TypeScript, Vitest, segredos, rotas, integridade de conteúdo, independência técnica e controles de CI. O Playwright usa o servidor local e bloqueia acessos automáticos a outras origens. A [política de homologação automatizada](docs/architecture/engineering-ci.md) define quando o CI substitui a repetição local e quais verificações continuam exigindo evidência complementar. Uma falha de faturamento ou execução do GitHub Actions não significa aprovação dos testes.
+`npm run check` inclui lint, Prettier, TypeScript, Vitest, segredos, rotas, integridade de conteúdo, independência técnica e controles de CI. O Playwright usa o servidor local e bloqueia acessos automáticos a outras origens. A [política de homologação automatizada](docs/architecture/engineering-ci.md) define quando o CI substitui a repetição local e quais verificações continuam exigindo evidência complementar. O CI executa seis jobs e exige sete artefatos; não é necessário repetir localmente cenários equivalentes já homologados no commit e base atuais. Uma falha de faturamento ou execução do GitHub Actions não significa aprovação dos testes.
 
 A auditoria de dependências bloqueia qualquer vulnerabilidade conhecida em produção ou desenvolvimento, sem exceções. O [registro histórico do picomatch](docs/security/picomatch-excecao-temporaria.md) documenta a política anterior.
 
@@ -51,6 +51,6 @@ Conteúdo hospedado localmente e licença/titularidade são coisas distintas: au
 
 A evolução para um CMS próprio está documentada em [NTC Website 2.0](docs/architecture/ntc-cms-roadmap.md). Consulte também o [procedimento de publicação controlada](docs/architecture/publicacao-producao.md). O CMS ainda não integra o site público. A [prova de conceito isolada](docs/architecture/cms-foundation-poc.md) valida os pré-requisitos antes da integração.
 
-A [integração administrativa experimental](docs/architecture/cms-admin-poc.md) mantém o painel fora do workspace público até a validação local e a fase de identidade.
+A [integração administrativa experimental](docs/architecture/cms-admin-poc.md) mantém o painel fora do workspace público até a integração aprovada da fase de identidade; os smoke tests HTTP e a autenticação nativa experimental já foram homologados em CI.
 
 O [contrato de identidade e autorização](docs/architecture/cms-identity.md) inicia a fase 03, sem modificar o painel experimental ou o site público.
