@@ -66,3 +66,20 @@ test('preserva evidência Windows da suíte principal antes de repetir Parceiros
   assert.ok(suite >= 0 && primary > suite && repeat > primary && secondary > repeat);
   assert.match(windows, /--repeat-each=5/);
 });
+
+test('infraestrutura PostgreSQL roda somente em job hospedado com timeout', () => {
+  const job = workflow.slice(workflow.indexOf('  postgres-infrastructure:'));
+  assert.match(job, /^    runs-on: ubuntu-latest$/m);
+  assert.match(job, /^    timeout-minutes: 10$/m);
+  assert.match(job, /NTC_POSTGRES_CI: '1'/);
+  assert.match(job, /NTC_POSTGRES_CI=0 bash scripts\/ci\/postgres-infrastructure.sh/);
+});
+
+test('infraestrutura PostgreSQL usa imagem fixada e rede isolada', () => {
+  const script = readFileSync(new URL('../ci/postgres-infrastructure.sh', import.meta.url), 'utf8');
+  assert.match(script, /postgres:18\.7-alpine3\.25@sha256:[a-f0-9]{64}'/);
+  assert.match(script, /--network none/);
+  assert.match(script, /--host unix:\/\/\/var\/run\/docker\.sock/);
+  assert.match(script, /docker_cmd rm -fv "\$container"/);
+  assert.match(script, /--auth-host=scram-sha-256/);
+});

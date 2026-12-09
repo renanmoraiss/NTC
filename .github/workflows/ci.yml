@@ -118,3 +118,24 @@ jobs:
           const e = require(p); console.log('ESBUILD:', e.version);
           console.log(e.transformSync('const value: number = 42;', { loader: 'ts' }).code); }"
         working-directory: .local/cms-foundation
+
+  postgres-infrastructure:
+    name: PostgreSQL infrastructure (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verificar sintaxe e recusa fora do modo autorizado
+        run: |
+          bash -n scripts/ci/postgres-infrastructure.sh
+          set +e
+          NTC_POSTGRES_CI=0 bash scripts/ci/postgres-infrastructure.sh
+          status=$?
+          set -e
+          test "$status" -eq 64
+      - name: Provisionar e validar PostgreSQL descartável
+        run: bash scripts/ci/postgres-infrastructure.sh
+        env:
+          NTC_POSTGRES_CI: '1'

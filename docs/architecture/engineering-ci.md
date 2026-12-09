@@ -1,6 +1,6 @@
 # Engenharia — homologação automatizada (EA.1)
 
-Política proposta ao mantenedor neste PR; entra em vigor somente após sua aprovação e merge. Não altera a publicação oficial nem autoriza merge automático.
+Política aprovada no PR #74, com CI pós-merge 48274403995 aprovado. EA.2 acrescenta a infraestrutura PostgreSQL descartável; a validação dessa entrega depende de seu CI. Não altera a publicação oficial nem autoriza merge automático.
 
 ## Decisão e cobertura
 
@@ -11,6 +11,7 @@ O CI existente já executa check, build, audit:policy e a suíte Playwright nos 
 | quality                                     | Check, build, auditoria e Playwright Linux      |
 | Navigation and browser regression (Windows) | Check, build, auditoria e Playwright Windows    |
 | CMS foundation (Linux)                      | Instalação, auditoria, testes e Payload isolado |
+| PostgreSQL infrastructure (Linux)           | Provisionamento e verificações de isolamento    |
 
 A regressão de navegador usa zero retries automáticos em ambos os sistemas e localmente. A repetição intencional de cinco execuções de Parceiros permanece. Preservar o relatório principal Windows antes da repetição e publicar a evidência adicional separadamente, inclusive em falha. Os artefatos de navegador têm retenção de 14 dias; não incluir credenciais ou dados reais.
 
@@ -28,7 +29,7 @@ A suíte atual não executa migrations 001/002/003, SQL de privilégios nem os 1
 
 ## Próximas entregas
 
-1. EA.2: provisionamento reproduzível de PostgreSQL descartável e isolado em runner hospedado, sem acesso ao computador do mantenedor.
+1. EA.2: [infraestrutura PostgreSQL descartável](engineering-postgres-ci.md), em homologação; não executa migrations.
 2. EA.3: executar migrations e testes SQL com roles separadas e dados sintéticos, verificar rollback e negar destinos não autorizados.
 3. EA.4: executar testes concorrentes com conexões independentes e evidência de bloqueio efetivo.
 4. EA.5: registrar versões, resultados, evidências e diagnósticos, sem divulgar segredos.
