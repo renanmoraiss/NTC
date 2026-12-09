@@ -12,6 +12,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   quality:
+    outputs:
+      evidence-id: ${{ steps.linux-evidence.outputs.artifact-id }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -33,6 +35,7 @@ jobs:
         working-directory: web
       - run: npm run test:e2e
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: linux-evidence
         if: always()
         with:
           name: browser-evidence
@@ -43,6 +46,9 @@ jobs:
           retention-days: 14
 
   windows-e2e:
+    outputs:
+      evidence-id: ${{ steps.windows-evidence.outputs.artifact-id }}
+      partners-id: ${{ steps.partners-evidence.outputs.artifact-id }}
     name: Navigation and browser regression (Windows)
     runs-on: windows-latest
     timeout-minutes: 30
@@ -64,6 +70,7 @@ jobs:
         working-directory: web
       - run: npm run test:e2e
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: windows-evidence
         if: always()
         with:
           name: browser-evidence-windows
@@ -77,6 +84,7 @@ jobs:
         run: npx playwright test --grep "aba Parceiros abre" --repeat-each=5
         working-directory: web
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: partners-evidence
         if: always() && (steps.partner-repeat.outcome == 'success' || steps.partner-repeat.outcome == 'failure')
         with:
           name: browser-evidence-windows-partners
@@ -120,6 +128,8 @@ jobs:
         working-directory: .local/cms-foundation
 
   postgres-infrastructure:
+    outputs:
+      evidence-id: ${{ steps.postgres-evidence.outputs.artifact-id }}
     name: PostgreSQL infrastructure (Linux)
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -130,7 +140,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24.23.0
-      - run: node --test experiments/cms-identity/concurrency-transport.test.mjs scripts/ci/postgres-evidence.test.mjs
+      - run: node --test experiments/cms-identity/concurrency-transport.test.mjs scripts/ci/postgres-evidence.test.mjs scripts/ci/verify-postgres-evidence.test.mjs
       - name: Verificar sintaxe e recusa fora do modo autorizado
         run: |
           bash -n scripts/ci/postgres-infrastructure.sh
@@ -152,7 +162,13 @@ jobs:
           NTC_POSTGRES_OUTCOME: ${{ steps.postgres-execution.outcome }}
           NTC_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           NTC_PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      - name: Conferir conteúdo dos relatórios PostgreSQL
+        run: node scripts/ci/verify-postgres-evidence.mjs
+        env:
+          NTC_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          NTC_PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: postgres-evidence
         if: always()
         with:
           name: postgres-evidence
@@ -161,3 +177,28 @@ jobs:
             ${{ runner.temp }}/ntc-postgres-report/report.md
           if-no-files-found: error
           retention-days: 14
+
+  mandatory-quality-gate:
+    name: Mandatory quality gate
+    if: ${{ always() }}
+    needs: [quality, windows-e2e, cms-foundation, postgres-infrastructure]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.23.0
+      - run: node --test scripts/ci/mandatory-quality-gate.test.mjs
+      - run: node scripts/ci/mandatory-quality-gate.mjs
+        env:
+          NTC_LINUX_RESULT: ${{ needs.quality.result }}
+          NTC_WINDOWS_RESULT: ${{ needs.windows-e2e.result }}
+          NTC_CMS_RESULT: ${{ needs.cms-foundation.result }}
+          NTC_POSTGRES_RESULT: ${{ needs.postgres-infrastructure.result }}
+          NTC_LINUX_ARTIFACT: ${{ needs.quality.outputs.evidence-id }}
+          NTC_WINDOWS_ARTIFACT: ${{ needs.windows-e2e.outputs.evidence-id }}
+          NTC_PARTNERS_ARTIFACT: ${{ needs.windows-e2e.outputs.partners-id }}
+          NTC_POSTGRES_ARTIFACT: ${{ needs.postgres-infrastructure.outputs.evidence-id }}
