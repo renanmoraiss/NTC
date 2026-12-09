@@ -157,3 +157,16 @@ test('verificação de conteúdo PostgreSQL antecede a publicação', () => {
   const upload = job.indexOf('id: postgres-evidence');
   assert.ok(generate >= 0 && verify > generate && upload > verify);
 });
+
+test('repete Quem Somos no Windows e preserva os relatórios anteriores', () => {
+  const windows = workflow.slice(
+    workflow.indexOf('  windows-e2e:'),
+    workflow.indexOf('  cms-foundation:'),
+  );
+  const partners = windows.indexOf('name: browser-evidence-windows-partners');
+  const repeat = windows.indexOf('id: about-repeat');
+  const evidence = windows.indexOf('name: browser-evidence-windows-about');
+  assert.ok(partners >= 0 && repeat > partners && evidence > repeat);
+  assert.match(windows, /--grep "aba Quem Somos abre" --repeat-each=5/);
+  assert.match(windows, /if-no-files-found: error/);
+});

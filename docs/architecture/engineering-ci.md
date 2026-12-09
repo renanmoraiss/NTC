@@ -13,7 +13,7 @@ O CI existente já executa check, build, audit:policy e a suíte Playwright nos 
 | CMS foundation (Linux)                      | Instalação, auditoria, testes e Payload isolado |
 | PostgreSQL infrastructure (Linux)           | Provisionamento, migrations, SQL e concorrência |
 
-A regressão de navegador usa zero retries automáticos em ambos os sistemas e localmente. A repetição intencional de cinco execuções de Parceiros permanece. Preservar o relatório principal Windows antes da repetição e publicar a evidência adicional separadamente, inclusive em falha. Os artefatos de navegador têm retenção de 14 dias; não incluir credenciais ou dados reais.
+A regressão de navegador usa zero retries automáticos em ambos os sistemas e localmente. A repetição intencional de cinco execuções de Parceiros permanece; acrescentar cinco execuções de Quem Somos no Windows, preservando evidências separadas. Preservar o relatório principal Windows antes da repetição e publicar a evidência adicional separadamente, inclusive em falha. Preservar o relatório de Parceiros antes da repetição de Quem Somos. Os artefatos de navegador têm retenção de 14 dias; não incluir credenciais ou dados reais.
 
 ## Critério de aprovação
 
