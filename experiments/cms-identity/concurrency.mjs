@@ -411,8 +411,7 @@ async function testMfa() {
       ', ' +
       activate +
       ');';
-    const revoke =
-      'SELECT ' + schema + '.revoke_totp(' + actor(email) + ", 1, '" + factor + "');";
+    const revoke = 'SELECT ' + schema + '.revoke_totp(' + actor(email) + ", 1, '" + factor + "');";
     const verify = async (state, counter) => {
       assert.equal(
         await query(
