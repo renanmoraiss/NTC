@@ -47,3 +47,22 @@ test('bloqueia triggers privilegiados', () => {
   );
   assert.notDeepEqual(validateWorkflowSecurity(changed), []);
 });
+
+test('regressão de navegador não mascara falhas com retries automáticos', () => {
+  const config = readFileSync(new URL('../../web/playwright.config.ts', import.meta.url), 'utf8');
+  assert.match(config, /^  retries: 0,$/m);
+  assert.equal(workflow.match(/^      - run: npm run test:e2e$/gm)?.length, 2);
+});
+
+test('preserva evidência Windows da suíte principal antes de repetir Parceiros', () => {
+  const start = workflow.indexOf('  windows-e2e:');
+  const end = workflow.indexOf('  cms-foundation:');
+  assert.ok(start >= 0 && end > start);
+  const windows = workflow.slice(start, end);
+  const suite = windows.indexOf('- run: npm run test:e2e');
+  const primary = windows.indexOf('name: browser-evidence-windows\n');
+  const repeat = windows.indexOf('id: partner-repeat');
+  const secondary = windows.indexOf('name: browser-evidence-windows-partners\n');
+  assert.ok(suite >= 0 && primary > suite && repeat > primary && secondary > repeat);
+  assert.match(windows, /--repeat-each=5/);
+});
