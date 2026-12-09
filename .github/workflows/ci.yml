@@ -135,7 +135,7 @@ jobs:
           status=$?
           set -e
           test "$status" -eq 64
-      - name: Provisionar e validar PostgreSQL descartável
+      - name: Provisionar PostgreSQL e validar migrations SQL
         run: bash scripts/ci/postgres-infrastructure.sh
         env:
           NTC_POSTGRES_CI: '1'
