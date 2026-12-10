@@ -20,4 +20,4 @@ Manter oito migrations, 53 grupos SQL, 24 rejeições, 25 bloqueios e cenários 
 
 ## Pendências
 
-Provedor real de material exclusivo com identidade verificável, recuperação de backup, retenção, driver, grants de inscrição e prova primária. Recuperação de MFA, limitação de abuso, sessões e auditoria permanecem pendentes. Não utilizar em produção.
+A etapa [03C.2B.3B.3A](cms-mfa-key-recovery.md) introduz a barreira local de recuperação e inventário. Provedor real de material exclusivo com identidade verificável, reconciliação externa, política de retenção, driver, grants de inscrição e prova primária permanecem pendentes. Recuperação de MFA, limitação de abuso, sessões e auditoria permanecem pendentes. Não utilizar em produção.

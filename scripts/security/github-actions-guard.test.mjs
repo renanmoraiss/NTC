@@ -84,7 +84,7 @@ test('infraestrutura PostgreSQL usa imagem fixada e rede isolada', () => {
   assert.match(script, /--auth-host=scram-sha-256/);
 });
 
-test('CI executa as dezesseis rotinas SQL na ordem e role esperadas', () => {
+test('CI executa as dezoito rotinas SQL na ordem e role esperadas', () => {
   const script = readFileSync(new URL('../ci/postgres-infrastructure.sh', import.meta.url), 'utf8');
   const expected = [
     'run_sql_file "$database" 001_identity.sql 0',
@@ -103,6 +103,8 @@ test('CI executa as dezesseis rotinas SQL na ordem e role esperadas', () => {
     'run_sql_file "$database" 007_mfa_key_registry_test.sql 6',
     'run_sql_file "$database" 008_mfa_enrollment.sql 0',
     'run_sql_file "$database" 008_mfa_enrollment_test.sql 6',
+    'run_sql_file "$database" 009_mfa_key_recovery.sql 0',
+    'run_sql_file "$database" 009_mfa_key_recovery_test.sql 6',
   ];
   let previous = -1;
   for (const step of expected) {
@@ -115,21 +117,22 @@ test('CI executa as dezesseis rotinas SQL na ordem e role esperadas', () => {
 
 test('CI exige SQLSTATE específico nas rejeições de migrations', () => {
   const script = readFileSync(new URL('../ci/postgres-infrastructure.sh', import.meta.url), 'utf8');
-  assert.equal(script.match(/^reject_sql_file /gm)?.length, 24);
-  for (const state of ['42P06', '42P07', '42710']) {
+  assert.equal(script.match(/^reject_sql_file /gm)?.length, 27);
+  for (const state of ['42P06', '42P07', '42710', '42701']) {
     assert.match(script, new RegExp('^reject_sql_file .* ' + state + '$', 'm'));
   }
   assert.match(script, /-v VERBOSITY=verbose/);
   assert.match(script, /ERROR:  \$state:/);
-  assert.equal(script.match(/^verify_empty 00[12345678]$/gm)?.length, 8);
+  assert.equal(script.match(/^verify_empty 00[123456789]$/gm)?.length, 9);
 });
 
 test('CI exige a suíte concorrente completa após as migrations', () => {
   const script = readFileSync(new URL('../ci/postgres-infrastructure.sh', import.meta.url), 'utf8');
-  assert.ok(script.indexOf('verify_empty 008') < script.indexOf('--ci-poc "$container"'));
+  assert.ok(script.indexOf('verify_empty 009') < script.indexOf('--ci-poc "$container"'));
   assert.match(script, /20\/20 cenários concorrentes aprovados/);
   assert.match(script, /23\/23 cenários concorrentes aprovados/);
   assert.match(script, /25\/25 cenários concorrentes aprovados/);
+  assert.match(script, /27\/27 cenários concorrentes aprovados/);
   assert.match(script, /verify_empty concurrency/);
   assert.match(script, /^mark mfa-verifier$/m);
   assert.match(script, /^mark mfa-enrollment-service$/m);
