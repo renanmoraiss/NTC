@@ -18,7 +18,8 @@ export const stages = Object.freeze([
   ['migration-006', 'Migration 006 e testes de capacidades MFA'],
   ['migration-007', 'Migration 007 e testes de registro de chaves'],
   ['migration-008', 'Migration 008 e testes de inscrição MFA'],
-  ['concurrency', 'Vinte e cinco cenários e bloqueios reais'],
+  ['migration-009', 'Migration 009 e testes de recuperação de chaves'],
+  ['concurrency', 'Vinte e sete cenários e bloqueios reais'],
   ['mfa-verifier', 'Seis verificações criptográficas integradas'],
   ['mfa-enrollment-service', 'Três verificações de inscrição Node integrada'],
   ['empty-schema', 'Estado original vazio'],
@@ -68,7 +69,8 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
     label,
     status: passed.has(id) ? 'passed' : 'not-confirmed',
   }));
-  const migrations = [1, 2, 3, 4, 5, 6, 7, 8].filter((n) => passed.has('migration-00' + n)).length;
+  const migrationIds = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const migrations = migrationIds.filter((n) => passed.has('migration-00' + n)).length;
   return {
     schemaVersion: 1,
     scope: 'postgres-infrastructure',
@@ -88,13 +90,15 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
         (passed.has('migration-005') ? 6 : 0) +
         (passed.has('migration-006') ? 7 : 0) +
         (passed.has('migration-007') ? 6 : 0) +
-        (passed.has('migration-008') ? 6 : 0),
+        (passed.has('migration-008') ? 6 : 0) +
+        (passed.has('migration-009') ? 6 : 0),
       expectedRejections: migrations * 3,
       migrationStateChecks: migrations,
-      concurrencyScenarios: passed.has('concurrency') ? 25 : 0,
-      observedLocks: passed.has('concurrency') ? 25 : 0,
+      concurrencyScenarios: passed.has('concurrency') ? 27 : 0,
+      observedLocks: passed.has('concurrency') ? 27 : 0,
       keyRegistryConcurrencyScenarios: passed.has('concurrency') ? 3 : 0,
       enrollmentConcurrencyScenarios: passed.has('concurrency') ? 2 : 0,
+      keyRecoveryConcurrencyScenarios: passed.has('concurrency') ? 2 : 0,
       mfaIntegrationScenarios: passed.has('mfa-verifier') ? 6 : 0,
       enrollmentServiceScenarios: passed.has('mfa-enrollment-service') ? 3 : 0,
     },

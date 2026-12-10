@@ -56,6 +56,12 @@ const enrollmentMigration = readFileSync(
 );
 const isolatedEnrollment = enrollmentMigration.replace(/\bntc_identity\b/g, schema);
 assert.ok(!/\bntc_identity\b/.test(isolatedEnrollment));
+const recoveryMigration = readFileSync(
+  new URL('./sql/009_mfa_key_recovery.sql', import.meta.url),
+  'utf8',
+);
+const isolatedRecovery = recoveryMigration.replace(/\bntc_identity\b/g, schema);
+assert.ok(!/\bntc_identity\b/.test(isolatedRecovery));
 const guard = migration.slice(migration.indexOf('DO $guard$'), migration.indexOf('CREATE SCHEMA'));
 assert.ok(guard.startsWith('DO $guard$') && guard.includes('$guard$;'));
 
@@ -273,6 +279,12 @@ async function assertOriginalEmpty() {
   assert.equal(await query('SELECT count(*) FROM ntc_identity.mfa_key_control;'), '1');
   assert.equal(
     await query('SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_enrollment_reservations);'),
+    't',
+  );
+  assert.equal(
+    await query(
+      'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_key_recoveries) AND EXISTS (SELECT 1 FROM ntc_identity.mfa_key_control WHERE singleton AND NOT recovery_blocked AND recovery_epoch = 0 AND last_recovery_floor = 0);',
+    ),
     't',
   );
 }
@@ -844,6 +856,52 @@ async function testEnrollmentService() {
   }
 }
 
+async function testKeyRecovery() {
+  const email = 'mfa-recovery@ntc.example';
+  await query(insert(email, 'author'));
+  const account = await query('SELECT ' + actor(email) + ';');
+  const uuid = () => query('SELECT gen_random_uuid();');
+  const key = await query('SELECT key_id FROM ' + schema + '.mfa_key_versions WHERE version = 5;');
+  const next = await uuid();
+  const other = await uuid();
+  const factor = await uuid();
+  const ticket = await uuid();
+  const controlTable = schema + '.mfa_key_control';
+  const history = schema + '.mfa_key_recoveries';
+  const versions = schema + '.mfa_key_versions';
+  await query(
+    `SELECT * FROM ${schema}.reserve_mfa_enrollment('${ticket}', '${account}', 1, '${factor}');`,
+  );
+  const publish = `SELECT ${schema}.publish_mfa_enrollment('${ticket}', '${account}', 1, '${factor}', 5, '${key}', decode(repeat('01', 12), 'hex'), decode(repeat('02', 20), 'hex'), decode(repeat('03', 16), 'hex'));`;
+  console.log('26. Bloqueio de recuperação vence publicação concorrente');
+  await race(`SELECT ${schema}.begin_mfa_key_recovery();`, publish, {
+    state: '23514',
+    message: 'Inscrição MFA indisponível.',
+  });
+  assert.equal(await query(`SELECT recovery_blocked FROM ${controlTable};`), 't');
+  assert.equal(
+    await query(`SELECT count(*) FROM ${schema}.totp_factors WHERE id = '${factor}';`),
+    '0',
+  );
+  console.log('27. Duas conclusões disputam o mesmo epoch de recuperação');
+  const complete = (id) => `SELECT ${schema}.complete_mfa_key_recovery(1, 20, '${id}');`;
+  await race(complete(next), complete(other), {
+    state: '23514',
+    message: 'Recuperação MFA indisponível.',
+  });
+  assert.equal(await query(`SELECT recovery_blocked FROM ${controlTable};`), 'f');
+  assert.equal(await query(`SELECT version FROM ${versions} WHERE state = 'active';`), '21');
+  assert.equal(
+    await query(`SELECT count(*) FROM ${history} WHERE completed_at IS NOT NULL;`),
+    '1',
+  );
+  assert.equal(
+    await query(`SELECT state || '|' || reserved_uses FROM ${versions} WHERE version = 5;`),
+    'decrypt_only|1',
+  );
+  console.log('2/2 cenários concorrentes de recuperação de chaves aprovados.');
+}
+
 let created = false;
 try {
   await query(guard);
@@ -857,6 +915,7 @@ try {
   await query(isolatedPrepare);
   await query(isolatedKeyMigration);
   await query(isolatedEnrollment);
+  await query(isolatedRecovery);
 
   console.log('1. Bootstrap duplo com commit do vencedor');
   await race(bootstrap(a), bootstrap(b), {
@@ -905,6 +964,8 @@ try {
   await testEnrollmentPublication();
   console.log('25/25 cenários concorrentes aprovados.');
   await testEnrollmentService();
+  await testKeyRecovery();
+  console.log('27/27 cenários concorrentes aprovados.');
 } finally {
   for (const task of children) {
     task.child.stdin.destroy();
