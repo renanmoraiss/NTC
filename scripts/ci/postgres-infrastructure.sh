@@ -316,6 +316,16 @@ verify_empty 006
 [[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_challenges) AND NOT EXISTS (SELECT 1 FROM ntc_identity.totp_factors)')" == t ]]
 mark migration-006
 
+# 03C.2B.3B.1: registro e orçamento de uso, sem material criptográfico.
+reject_sql_file "$database" postgres 007_mfa_key_registry.sql P0001
+reject_sql_file postgres "$database" 007_mfa_key_registry.sql P0001
+run_sql_file "$database" 007_mfa_key_registry.sql 0
+reject_sql_file "$database" "$database" 007_mfa_key_registry.sql 42P07
+run_sql_file "$database" 007_mfa_key_registry_test.sql 6
+verify_empty 007
+[[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_key_versions) AND (SELECT count(*) FROM ntc_identity.mfa_key_control WHERE singleton) = 1')" == t ]]
+mark migration-007
+
 # EA.4: processos Node no runner; cada sessão psql no mesmo contêiner isolado.
 runner="$(cd -- "$sql_dir/.." && pwd -P)/concurrency.mjs"
 if output="$(PGPASSWORD="$owner_password" node "$runner" --ci-poc "$container")"; then
@@ -325,11 +335,13 @@ else
   echo 'Falha na suíte de concorrência PostgreSQL.' >&2
   exit 1
 fi
-[[ "$(grep -c '^  Bloqueio real observado; resultado das duas conexões conferido\.$' <<< "$output" || true)" == 20 ]]
+[[ "$(grep -c '^  Bloqueio real observado; resultado das duas conexões conferido\.$' <<< "$output" || true)" == 23 ]]
 grep -Fxq '12/12 cenários concorrentes de identidade e convites aprovados.' <<< "$output"
 grep -Fxq '5/5 cenários concorrentes de MFA aprovados.' <<< "$output"
 grep -Fxq '3/3 cenários concorrentes de desafios MFA aprovados.' <<< "$output"
 grep -Fxq '20/20 cenários concorrentes aprovados.' <<< "$output"
+grep -Fxq '3/3 cenários concorrentes de registro de chaves aprovados.' <<< "$output"
+grep -Fxq '23/23 cenários concorrentes aprovados.' <<< "$output"
 grep -Fxq 'Esquema temporário removido; ntc_identity permanece vazio.' <<< "$output"
 mark concurrency
 [[ "$(grep -c '^OK MFA integrado:' <<< "$output" || true)" == 6 ]]
@@ -337,7 +349,8 @@ mark mfa-verifier
 verify_empty concurrency
 [[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.totp_factors)')" == t ]]
 [[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_challenges)')" == t ]]
+[[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_key_versions) AND (SELECT count(*) FROM ntc_identity.mfa_key_control WHERE singleton) = 1')" == t ]]
 mark empty-schema
 [[ "$(sql_as "$database" "$database" -c "SELECT NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname ~ '^ntc_identity_test_')")" == t ]]
 mark temporary-schema
-echo '03C.2B.1: 20 cenários concorrentes, 20 bloqueios reais e limpeza independente aprovados.'
+echo '03C.2B.3B.1: 23 cenários concorrentes, 23 bloqueios reais e limpeza independente aprovados.'

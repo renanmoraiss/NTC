@@ -43,6 +43,9 @@ const isolatedPrepare = prepareFunction
   .split('-- END MFA PREPARE FUNCTION')[0]
   .replace(/\bntc_identity\b/g, schema);
 assert.ok(!/\bntc_identity\b/.test(isolatedPrepare));
+const keyMigration = readFileSync(new URL('./sql/007_mfa_key_registry.sql', import.meta.url), 'utf8');
+const isolatedKeyMigration = keyMigration.replace(/\bntc_identity\b/g, schema);
+assert.ok(!/\bntc_identity\b/.test(isolatedKeyMigration));
 const guard = migration.slice(migration.indexOf('DO $guard$'), migration.indexOf('CREATE SCHEMA'));
 assert.ok(guard.startsWith('DO $guard$') && guard.includes('$guard$;'));
 
@@ -253,6 +256,11 @@ async function assertOriginalEmpty() {
     't',
     'O esquema original deve estar vazio; não alterar dados existentes.',
   );
+  assert.equal(
+    await query('SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_key_versions);'),
+    't',
+  );
+  assert.equal(await query('SELECT count(*) FROM ntc_identity.mfa_key_control;'), '1');
 }
 
 const invitations = schema + '.invitations';
@@ -652,6 +660,38 @@ async function testMfaVerifier() {
   }
 }
 
+async function testKeyRegistry() {
+  const table = schema + '.mfa_key_versions';
+  const key = await query('SELECT gen_random_uuid();');
+  const next = await query('SELECT gen_random_uuid();');
+  const other = await query('SELECT gen_random_uuid();');
+  const rotate = (version, id) => `SELECT ${schema}.rotate_mfa_key(${version}, '${id}');`;
+  const reserve = (version, id) => `SELECT ${schema}.reserve_mfa_key_use(${version}, '${id}');`;
+  const denied = { state: '23514', message: 'Registro de chave MFA indisponível.' };
+  const status = async (version, expected) => {
+    const sql = `SELECT state || '|' || reserved_uses FROM ${table} WHERE version = ${version};`;
+    assert.equal(await query(sql), expected);
+  };
+
+  await query(rotate(0, key));
+  await query(`UPDATE ${table} SET reserved_uses = 1048575 WHERE version = 1;`);
+  console.log('21. Duas reservas disputam o último uso da chave');
+  await race(reserve(1, key), reserve(1, key), denied);
+  await status(1, 'active|1048576');
+
+  console.log('22. Duas rotações disputam a mesma versão esperada');
+  await race(rotate(1, next), rotate(1, other), denied);
+  await status(1, 'decrypt_only|1048576');
+  await status(2, 'active|0');
+
+  console.log('23. Rotação vence reserva concorrente com versão anterior');
+  await race(rotate(2, other), reserve(2, next), denied);
+  await status(2, 'decrypt_only|0');
+  await status(3, 'active|0');
+  assert.equal(await query(`SELECT count(*) FROM ${table};`), '3');
+  console.log('3/3 cenários concorrentes de registro de chaves aprovados.');
+}
+
 let created = false;
 try {
   await query(guard);
@@ -663,6 +703,7 @@ try {
   await query(isolatedMfaMigration);
   await query(isolatedChallengeMigration);
   await query(isolatedPrepare);
+  await query(isolatedKeyMigration);
 
   console.log('1. Bootstrap duplo com commit do vencedor');
   await race(bootstrap(a), bootstrap(b), {
@@ -706,6 +747,8 @@ try {
   await testMfa();
   console.log('20/20 cenários concorrentes aprovados.');
   await testMfaVerifier();
+  await testKeyRegistry();
+  console.log('23/23 cenários concorrentes aprovados.');
 } finally {
   for (const task of children) {
     task.child.stdin.destroy();

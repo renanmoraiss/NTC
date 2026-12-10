@@ -21,4 +21,4 @@ Sete grupos SQL adicionais simulam as identidades efetivas com SESSION AUTHORIZA
 
 Critérios: seis migrations, 41 grupos SQL, 18 rejeições, 20 cenários concorrentes e bloqueios, seis integrações criptográficas, seis jobs e sete artefatos. Nenhum requisito anterior removido.
 
-03C.2B.3B deverá tratar provedor e ciclo de vida de chaves, orçamento de nonce, rotação e recuperação. Driver dedicado, credenciais reais, autenticação primária, rate limiting, sessões e auditoria permanecem pendentes. Não alterar fatores existentes nem conectar ao painel.
+A etapa [03C.2B.3B.1](cms-mfa-key-registry.md) introduz o registro de versões e o orçamento de usos. O provedor, a integração da reserva com a cifragem e a recuperação serão tratados separadamente. Driver dedicado, credenciais reais, autenticação primária, rate limiting, sessões e auditoria permanecem pendentes. Não alterar fatores existentes nem conectar ao painel.
