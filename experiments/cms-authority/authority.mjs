@@ -67,14 +67,12 @@ function snapshotInventory(inventory) {
 }
 
 async function inspect(client, token, snapshot) {
-  const control = await client.query(
-    'SELECT high_water AS floor FROM ntc_authority.control WHERE singleton AND active_version IS NULL AND attempt = $1 AND candidate_version IS NULL FOR UPDATE',
-    [token],
-  );
+  const control = await client.query('SELECT ntc_authority.lock_recovery($1) AS floor', [token]);
   const floor = one(control).floor;
   if (!Number.isInteger(floor) || floor < 0 || floor >= maxVersion) throw unavailable();
   const result = await client.query(
-    'SELECT version, key_id AS "keyId" FROM ntc_authority.key_versions ORDER BY version',
+    'SELECT version, key_id AS "keyId" FROM ntc_authority.recovery_inventory($1) ORDER BY version',
+    [token],
   );
   if (!Array.isArray(result?.rows) || result.rows.length !== floor) throw unavailable();
   for (let i = 0; i < result.rows.length; i += 1) {
@@ -90,12 +88,9 @@ async function inspect(client, token, snapshot) {
 // Adaptador experimental de metadados. connect entrega conexão exclusiva;
 // provisionKey cria material novo, exclusivo, não habilitado para cifragem.
 // Nunca repetir provisionamento ou operações cujo COMMIT ficou incerto.
-export function createDurableMfaAuthority({ connect, provisionKey }) {
+export function createMfaRecoveryAuthority({ connect, provisionKey }) {
   const run = (execute) => transaction(connect, execute);
   return Object.freeze({
-    async fence() {
-      await run(async (client) => one(await client.query('SELECT ntc_authority.fence()')));
-    },
     async claim() {
       return run(async (client) => {
         const token = one(await client.query('SELECT ntc_authority.claim() AS token')).token;
@@ -136,6 +131,22 @@ export function createDurableMfaAuthority({ connect, provisionKey }) {
         one(result);
       });
     },
+  });
+}
+
+export function createMfaFenceAuthority({ connect }) {
+  return Object.freeze({
+    async fence() {
+      await transaction(connect, async (client) => {
+        one(await client.query('SELECT ntc_authority.fence()'));
+      });
+    },
+  });
+}
+
+export function createMfaUsageAuthority({ connect }) {
+  const run = (execute) => transaction(connect, execute);
+  return Object.freeze({
     async reserveUse(binding) {
       const { keyVersion, keyId } = binding ?? {};
       if (!isVersion(keyVersion) || !isUuid(keyId)) throw unavailable();

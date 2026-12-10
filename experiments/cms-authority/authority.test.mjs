@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
-import { createDurableMfaAuthority } from './authority.mjs';
+import {
+  createMfaFenceAuthority,
+  createMfaRecoveryAuthority,
+  createMfaUsageAuthority,
+} from './authority.mjs';
 
 function fixture(fault) {
   const token = randomUUID();
@@ -48,7 +52,7 @@ function fixture(fault) {
       },
     };
   };
-  const authority = createDurableMfaAuthority({
+  const recovery = createMfaRecoveryAuthority({
     connect,
     provisionKey: async (request) => {
       assert.deepEqual(request, { version: 3 });
@@ -59,6 +63,11 @@ function fixture(fault) {
       return fresh;
     },
   });
+  const authority = {
+    ...recovery,
+    ...createMfaFenceAuthority({ connect }),
+    ...createMfaUsageAuthority({ connect }),
+  };
   return { authority, token, fresh, inventory, events, provisions: () => provisions };
 }
 
@@ -124,4 +133,17 @@ test('ativação com commit incerto não retorna sucesso', async () => {
   const f = fixture('1:loss');
   await assert.rejects(f.authority.activate(f.token, { version: 3, keyId: f.fresh }));
   assert.ok(f.events.includes('1:release:true'));
+});
+
+test('capacidades Node expõem somente os métodos de sua responsabilidade', () => {
+  const connect = () => {
+    throw new Error('Não deve conectar.');
+  };
+  const recovery = createMfaRecoveryAuthority({ connect });
+  const fence = createMfaFenceAuthority({ connect });
+  const usage = createMfaUsageAuthority({ connect });
+  assert.deepEqual(Object.keys(recovery).sort(), ['activate', 'claim', 'stage']);
+  assert.deepEqual(Object.keys(fence), ['fence']);
+  assert.deepEqual(Object.keys(usage), ['reserveUse']);
+  assert.ok([recovery, fence, usage].every(Object.isFrozen));
 });

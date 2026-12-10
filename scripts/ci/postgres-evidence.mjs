@@ -27,6 +27,8 @@ export const stages = Object.freeze([
   ['temporary-schema', 'Ausência de esquemas temporários'],
   ['authority-metadata', 'Banco independente de metadados e seis grupos SQL'],
   ['authority-restart', 'Persistência da autoridade após reinicialização'],
+  ['authority-capabilities', 'Migration de capacidades e quatro grupos SQL'],
+  ['authority-login-denials', 'Três logins e dezenove negações reais de privilégios'],
   ['authority-adapter', 'Quatro verificações do adaptador durável integrado'],
   ['cleanup', 'Remoção do contêiner e volumes'],
 ]);
@@ -106,9 +108,16 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
       mfaIntegrationScenarios: passed.has('mfa-verifier') ? 6 : 0,
       enrollmentServiceScenarios: passed.has('mfa-enrollment-service') ? 3 : 0,
       keyReconciliationScenarios: passed.has('mfa-key-reconciliation') ? 3 : 0,
-      authorityMigrations: passed.has('authority-metadata') ? 1 : 0,
-      authoritySqlGroups: passed.has('authority-metadata') ? 6 : 0,
-      authorityRejections: passed.has('authority-metadata') ? 3 : 0,
+      authorityMigrations:
+        (passed.has('authority-metadata') ? 1 : 0) +
+        (passed.has('authority-capabilities') ? 1 : 0),
+      authoritySqlGroups:
+        (passed.has('authority-metadata') ? 6 : 0) +
+        (passed.has('authority-capabilities') ? 4 : 0),
+      authorityRejections:
+        (passed.has('authority-metadata') ? 3 : 0) +
+        (passed.has('authority-capabilities') ? 3 : 0),
+      authorityLoginDenials: passed.has('authority-login-denials') ? 19 : 0,
       authorityRestartChecks: passed.has('authority-restart') ? 1 : 0,
       authorityAdapterScenarios: passed.has('authority-adapter') ? 4 : 0,
       authorityAdapterConcurrentScenarios: passed.has('authority-adapter') ? 2 : 0,
