@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { test } from 'node:test';
-import { createMfaChallengeToken, mfaChallengeVerifier, verifyMfaChallenge } from './mfa-verifier.mjs';
+import {
+  createMfaChallengeToken,
+  mfaChallengeVerifier,
+  verifyMfaChallenge,
+} from './mfa-verifier.mjs';
 import { sealTotpSecret } from './totp-envelope.mjs';
 import { hotp, matchTotpTimeStep } from './totp.mjs';
 

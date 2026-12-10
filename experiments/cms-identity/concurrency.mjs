@@ -550,7 +550,8 @@ function fixtureClient() {
             .map((line) => JSON.parse(line));
           for (const row of rows) {
             for (const field of ['nonce', 'ciphertext', 'auth_tag']) {
-              if (typeof row[field] === 'string') row[field] = Buffer.from(row[field].slice(2), 'hex');
+              if (typeof row[field] === 'string')
+                row[field] = Buffer.from(row[field].slice(2), 'hex');
             }
           }
           return { rows };
