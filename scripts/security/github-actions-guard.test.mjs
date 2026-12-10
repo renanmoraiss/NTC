@@ -123,6 +123,7 @@ test('CI exige a suíte concorrente completa após as migrations', () => {
   assert.ok(script.indexOf('verify_empty 005') < script.indexOf('--ci-poc "$container"'));
   assert.match(script, /20\/20 cenários concorrentes aprovados/);
   assert.match(script, /verify_empty concurrency/);
+  assert.match(script, /^mark mfa-verifier$/m);
   assert.match(workflow, /node --test experiments\/cms-identity\/concurrency-transport.test.mjs/);
 });
 

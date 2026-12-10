@@ -5,6 +5,9 @@ import { readFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createInvitationToken } from './invitation-token.mjs';
 import { concurrencyTransport } from './concurrency-transport.mjs';
+import { createMfaChallengeToken, verifyMfaChallenge } from './mfa-verifier.mjs';
+import { sealTotpSecret } from './totp-envelope.mjs';
+import { hotp } from './totp.mjs';
 
 const database = 'ntc_cms_identity_poc';
 const transport = concurrencyTransport(process.argv.slice(2), process.env, process.platform);
@@ -100,6 +103,9 @@ function start(name, sql, keepOpen = false) {
   const task = {
     child,
     done,
+    get stdout() {
+      return stdout;
+    },
     get finished() {
       return finished;
     },
@@ -512,6 +518,129 @@ async function testMfa() {
   console.log('3/3 cenários concorrentes de desafios MFA aprovados.');
 }
 
+// Adaptador exclusivo das fixtures psql, não é driver de produção.
+// Apenas literais de tipos conhecidos e schema aleatório; sem entrada HTTP.
+function fixtureClient() {
+  const task = start(app('mfa-verifier'), '', true);
+  let sequence = 0;
+  return {
+    async query(sql, values = []) {
+      const literal = (value) => {
+        if (Buffer.isBuffer(value)) return "decode('" + value.toString('hex') + "', 'hex')";
+        assert.match(value, /^(?:[0-9a-f-]{36}|[0-9]+|enrollment|authentication)$/);
+        return "'" + value + "'";
+      };
+      const bound = sql
+        .replaceAll('ntc_identity.', schema + '.')
+        .replace(/\$(\d+)/g, (_, n) => literal(values[Number(n) - 1]));
+      const marker = 'ntc_fixture_end_' + ++sequence;
+      const select = bound.startsWith('SELECT ');
+      const statement = select ? 'SELECT row_to_json(q) FROM (' + bound + ') q;' : bound + ';';
+      const offset = task.stdout.length;
+      task.child.stdin.write(statement + '\n\\echo ' + marker + '\n');
+      const deadline = Date.now() + 12000;
+      while (!task.finished && Date.now() < deadline) {
+        const output = task.stdout.slice(offset);
+        if (output.includes(marker + '\n')) {
+          const rows = output
+            .split(marker)[0]
+            .trim()
+            .split('\n')
+            .filter(Boolean)
+            .map((line) => JSON.parse(line));
+          for (const row of rows) {
+            for (const field of ['nonce', 'ciphertext', 'auth_tag']) {
+              if (typeof row[field] === 'string') row[field] = Buffer.from(row[field].slice(2), 'hex');
+            }
+          }
+          return { rows };
+        }
+        await delay(20);
+      }
+      throw new Error('Consulta da fixture indisponível.');
+    },
+    release() {
+      task.child.stdin.end();
+    },
+  };
+}
+
+async function testMfaVerifier() {
+  const email = 'mfa-verifier@ntc.example';
+  await query(insert(email, 'author'));
+  const accountId = await query('SELECT ' + actor(email) + ';');
+  const factorId = await query('SELECT gen_random_uuid();');
+  const challengeId = await query('SELECT gen_random_uuid();');
+  const context = { accountId, factorId, challengeId, securityVersion: 1n, purpose: 'enrollment' };
+  const key = randomBytes(32);
+  const secret = randomBytes(20);
+  const envelope = sealTotpSecret(secret, key, { accountId, factorId, keyVersion: 1 });
+  const hex = (buffer) => "decode('" + buffer.toString('hex') + "', 'hex')";
+  const { token, verifier } = createMfaChallengeToken();
+  const args = `'${accountId}', 1, '${factorId}'`;
+  const cipher = [envelope.nonce, envelope.ciphertext, envelope.authTag].map(hex).join(', ');
+  await query(`SELECT ${schema}.enroll_totp(${args}, 1, ${cipher});`);
+  const challengeArgs = `${args}, '${challengeId}', 'enrollment', ${hex(verifier)}`;
+  await query(`SELECT ${schema}.issue_mfa_challenge(${challengeArgs});`);
+  const dependencies = { connect: async () => fixtureClient(), getKey: () => key };
+  const table = schema + '.mfa_challenges';
+  const factorTable = schema + '.totp_factors';
+  const check = async (consumed, state) => {
+    assert.equal(
+      await query(`SELECT consumed_at IS NOT NULL FROM ${table} WHERE id = '${challengeId}';`),
+      consumed ? 't' : 'f',
+    );
+    assert.equal(await query(`SELECT state FROM ${factorTable} WHERE id = '${factorId}';`), state);
+  };
+  try {
+    const now = Number(await query('SELECT floor(extract(epoch FROM clock_timestamp()) * 1000);'));
+    const step = BigInt(Math.floor(now / 30000));
+    const code = hotp(secret, step);
+    let invalid = '000000';
+    while ([-1n, 0n, 1n, 2n].some((offset) => hotp(secret, step + offset) === invalid)) {
+      invalid = String(Number(invalid) + 1).padStart(6, '0');
+    }
+    await assert.rejects(verifyMfaChallenge(dependencies, context, token, invalid));
+    await check(false, 'pending');
+    console.log('OK MFA integrado: código incorreto não consome');
+    await assert.rejects(
+      verifyMfaChallenge(dependencies, context, createMfaChallengeToken().token, code),
+    );
+    await check(false, 'pending');
+    console.log('OK MFA integrado: token incorreto não consome');
+    await assert.rejects(
+      verifyMfaChallenge({ ...dependencies, getKey: () => Buffer.alloc(32) }, context, token, code),
+    );
+    await check(false, 'pending');
+    console.log('OK MFA integrado: chave incorreta não consome');
+    const rollback = {
+      ...dependencies,
+      connect: async () => {
+        const client = fixtureClient();
+        return {
+          ...client,
+          async query(sql, values) {
+            if (sql === 'COMMIT') throw new Error('Falha sintética antes do commit.');
+            return client.query(sql, values);
+          },
+        };
+      },
+    };
+    await assert.rejects(verifyMfaChallenge(rollback, context, token, code));
+    await check(false, 'pending');
+    console.log('OK MFA integrado: rollback preserva desafio e fator');
+    assert.equal(await verifyMfaChallenge(dependencies, context, token, code), true);
+    await check(true, 'active');
+    console.log('OK MFA integrado: prova real ativa e consome');
+    await assert.rejects(verifyMfaChallenge(dependencies, context, token, code));
+    await check(true, 'active');
+    console.log('OK MFA integrado: replay recusado');
+  } finally {
+    secret.fill(0);
+    key.fill(0);
+  }
+}
+
 let created = false;
 try {
   await query(guard);
@@ -564,6 +693,7 @@ try {
   console.log('12/12 cenários concorrentes de identidade e convites aprovados.');
   await testMfa();
   console.log('20/20 cenários concorrentes aprovados.');
+  await testMfaVerifier();
 } finally {
   for (const task of children) {
     task.child.stdin.destroy();

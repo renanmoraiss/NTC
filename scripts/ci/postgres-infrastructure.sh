@@ -322,6 +322,8 @@ grep -Fxq '3/3 cenários concorrentes de desafios MFA aprovados.' <<< "$output"
 grep -Fxq '20/20 cenários concorrentes aprovados.' <<< "$output"
 grep -Fxq 'Esquema temporário removido; ntc_identity permanece vazio.' <<< "$output"
 mark concurrency
+[[ "$(grep -c '^OK MFA integrado:' <<< "$output" || true)" == 6 ]]
+mark mfa-verifier
 verify_empty concurrency
 [[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.totp_factors)')" == t ]]
 [[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_challenges)')" == t ]]
