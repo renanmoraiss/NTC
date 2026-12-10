@@ -56,11 +56,14 @@ BEGIN
     RAISE EXCEPTION 'Reserva sem chave ativa.';
   EXCEPTION WHEN check_violation THEN NULL;
   END;
-  IF ntc_identity.rotate_mfa_key(0, first_key) <> 1
-    OR ntc_identity.reserve_mfa_key_use(1, first_key) <> 1
-    OR ntc_identity.reserve_mfa_key_use(1, first_key) <> 2
-  THEN
-    RAISE EXCEPTION 'Bootstrap ou reservas divergentes.';
+  IF ntc_identity.rotate_mfa_key(0, first_key) <> 1 THEN
+    RAISE EXCEPTION 'Bootstrap divergente.';
+  END IF;
+  IF ntc_identity.reserve_mfa_key_use(1, first_key) <> 1 THEN
+    RAISE EXCEPTION 'Primeira reserva divergente.';
+  END IF;
+  IF ntc_identity.reserve_mfa_key_use(1, first_key) <> 2 THEN
+    RAISE EXCEPTION 'Segunda reserva divergente.';
   END IF;
   RAISE NOTICE 'OK: bootstrap único e reservas monotônicas';
 

@@ -43,7 +43,10 @@ const isolatedPrepare = prepareFunction
   .split('-- END MFA PREPARE FUNCTION')[0]
   .replace(/\bntc_identity\b/g, schema);
 assert.ok(!/\bntc_identity\b/.test(isolatedPrepare));
-const keyMigration = readFileSync(new URL('./sql/007_mfa_key_registry.sql', import.meta.url), 'utf8');
+const keyMigration = readFileSync(
+  new URL('./sql/007_mfa_key_registry.sql', import.meta.url),
+  'utf8',
+);
 const isolatedKeyMigration = keyMigration.replace(/\bntc_identity\b/g, schema);
 assert.ok(!/\bntc_identity\b/.test(isolatedKeyMigration));
 const guard = migration.slice(migration.indexOf('DO $guard$'), migration.indexOf('CREATE SCHEMA'));
