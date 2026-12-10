@@ -57,7 +57,7 @@ const externalRequests = new WeakMap<Page, string[]>();
 // Inspeciona o HTML da resposta sem navegação, hidratação ou execução de scripts.
 // O conteúdo de template é inerte e nunca é inserido no documento.
 async function inspectHtml(page: Page, html: string, selectors: string[]) {
-  return page.evaluate(
+  const result = await page.evaluate(
     ({ html, selectors }) => {
       const template = document.createElement('template');
       template.innerHTML = html;
@@ -75,6 +75,13 @@ async function inspectHtml(page: Page, html: string, selectors: string[]) {
     },
     { html, selectors },
   );
+  return (selector: string) => {
+    const elements = result[selector];
+    if (!Object.hasOwn(result, selector) || !elements) {
+      throw new Error('Seletor não solicitado na inspeção HTML: ' + selector);
+    }
+    return elements;
+  };
 }
 
 function combinedText(elements: { text: string }[]) {
@@ -105,6 +112,33 @@ test.afterEach(async ({ page }) => {
   expect(externalRequests.get(page), 'O site não pode requisitar serviços de outra origem').toEqual(
     [],
   );
+});
+
+test('inspeção de HTML preserva conteúdo e atributos sem executar recursos', async ({ page }) => {
+  const source = [
+    '<!doctype html><html><head><meta name="generator" content="NTC"></head><body>',
+    '<main><h1>NTC &amp; UNIFEI</h1><section><h2>A</h2><h2>B</h2></section>',
+    '<img src="https://example.invalid/fixture.png" alt="Retrato">',
+    '<script>document.body.dataset.inspectionExecuted = "yes";</script>',
+    '</main></body></html>',
+  ].join('');
+  const html = await inspectHtml(page, source, [
+    'meta[name="generator"]',
+    'main h1',
+    'main section h2',
+    'main img',
+    'main form',
+  ]);
+  expect(html('meta[name="generator"]')[0]?.attrs.content).toBe('NTC');
+  expect(combinedText(html('main h1'))).toBe('NTC & UNIFEI');
+  expect(html('main section h2').map(({ text }) => text)).toEqual(['A', 'B']);
+  expect(html('main img')[0]?.attrs.alt).toBe('Retrato');
+  expect(html('main img')[0]?.attrs.src).toBe('https://example.invalid/fixture.png');
+  expect(html('main form')).toEqual([]);
+  expect(() => html('main a')).toThrow('Seletor não solicitado');
+  expect(await page.locator('main').count()).toBe(0);
+  expect(await page.locator('body').getAttribute('data-inspection-executed')).toBeNull();
+  expect(externalRequests.get(page)).toEqual([]);
 });
 
 test('Home apresenta foto principal sem legenda e cabeçalho com tipografia legível', async ({
@@ -209,13 +243,13 @@ test('todos os 82 caminhos da aplicação respondem corretamente sem sistemas ex
       resourceSelector,
       'meta[name="generator"]',
     ]);
-    expect(combinedText(html['main h1']).trim().length, originalPath).toBeGreaterThan(0);
-    const content = combinedText(html.main).replace(/\s+/g, ' ').trim();
+    expect(combinedText(html('main h1')).trim().length, originalPath).toBeGreaterThan(0);
+    const content = combinedText(html('main')).replace(/\s+/g, ' ').trim();
     expect(content.length, originalPath).toBeGreaterThan(20);
     expect(content, originalPath).not.toMatch(
       /site anterior|site antigo|site original|versão anterior do site|dados migrados|prévia local/i,
     );
-    const oldCmsResources = html[resourceSelector].filter(({ attrs }) => {
+    const oldCmsResources = html(resourceSelector).filter(({ attrs }) => {
       const target = attrs.href ?? attrs.src ?? attrs.action ?? '';
       return (
         /^(?:https?:)?\/\/(?:www\.)?ntc\.eng\.br(?:\/|$)/i.test(target) ||
@@ -224,7 +258,7 @@ test('todos os 82 caminhos da aplicação respondem corretamente sem sistemas ex
     });
     expect(oldCmsResources.length, originalPath).toBe(0);
     expect(
-      html['meta[name="generator"]'].some(({ attrs }) => /WordPress/i.test(attrs.content ?? '')),
+      html('meta[name="generator"]').some(({ attrs }) => /WordPress/i.test(attrs.content ?? '')),
       originalPath,
     ).toBe(false);
   }
@@ -661,16 +695,16 @@ test('páginas institucionais não exibem referências a documentos internos', a
       'main section h2',
       'main nav[aria-label="Conteúdo relacionado"] a',
     ]);
-    const content = combinedText(html.main).replace(/\s+/g, ' ');
+    const content = combinedText(html('main')).replace(/\s+/g, ' ');
     expect(content, path).not.toMatch(/Base informativa:|Referências:\s/);
     expect(content, path).not.toContain('documentação fornecida');
     expect(content, path).not.toContain('relatório de acompanhamento');
     expect(content, path).not.toMatch(
       /NTC–POL–00[12]|Organização da Documentação para Credenciamento/,
     );
-    expect(combinedText(html['main h1']).length, path).toBeGreaterThan(5);
-    expect(html['main section h2'].length, path).toBeGreaterThan(0);
-    expect(html['main nav[aria-label="Conteúdo relacionado"] a'].length, path).toBe(0);
+    expect(combinedText(html('main h1')).length, path).toBeGreaterThan(5);
+    expect(html('main section h2').length, path).toBeGreaterThan(0);
+    expect(html('main nav[aria-label="Conteúdo relacionado"] a').length, path).toBe(0);
   }
 });
 
@@ -694,16 +728,16 @@ test('todas as páginas publicadas respondem localmente com título e conteúdo'
       'main form',
       'main a[href*="www.ntc.eng.br"]',
     ]);
-    expect(combinedText(html['main h1']), content.localPath).toBe(content.title);
-    expect(combinedText(html.main).length, content.localPath).toBeGreaterThan(
+    expect(combinedText(html('main h1')), content.localPath).toBe(content.title);
+    expect(combinedText(html('main')).length, content.localPath).toBeGreaterThan(
       content.title.length + 20,
     );
     const hasContactForm =
       !['caracterizacao-de-materiais', 'projeto-de-p-e-d'].includes(content.slug) &&
       !isLaboratorySlug(content.slug) &&
       content.forms.some((form) => form.kind === 'contact');
-    expect(html['main form'].length, content.localPath).toBe(hasContactForm ? 1 : 0);
-    expect(html['main a[href*="www.ntc.eng.br"]'].length, content.localPath).toBe(0);
+    expect(html('main form').length, content.localPath).toBe(hasContactForm ? 1 : 0);
+    expect(html('main a[href*="www.ntc.eng.br"]').length, content.localPath).toBe(0);
   }
 });
 
@@ -1405,7 +1439,7 @@ test('conteúdo institucional não expõe mensagens de migração ao visitante',
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
     const html = await inspectHtml(page, await response.text(), ['main']);
-    const text = combinedText(html.main).replace(/\s+/g, ' ').trim();
+    const text = combinedText(html('main')).replace(/\s+/g, ' ').trim();
     expect(text, path).not.toMatch(
       /site anterior|site antigo|site original|versão anterior do site|dados migrados|antes de publicação definitiva|prévia local/i,
     );
@@ -1475,24 +1509,24 @@ test('perfis usam avatar pequeno com inicial, sem foto genérica', async ({ requ
       profile + ' [role="img"]',
       profile + ' h2',
     ]);
-    expect(html[profile].length, person.slug).toBe(1);
+    expect(html(profile).length, person.slug).toBe(1);
     const activeMember = currentTeam.find((member) => member.name === person.name);
     if (activeMember) {
-      const image = html[profile + ' img'];
+      const image = html(profile + ' img');
       expect(image.length, person.slug).toBe(1);
-      expect(image[0].attrs.alt).toBe(`Foto de ${activeMember.name}`);
-      expect(image[0].attrs.src).toContain(`${activeMember.slug}.webp`);
-      expect(html[profile + ' [role="img"]'].length).toBe(0);
+      expect(image[0]?.attrs.alt).toBe(`Foto de ${activeMember.name}`);
+      expect(image[0]?.attrs.src).toContain(`${activeMember.slug}.webp`);
+      expect(html(profile + ' [role="img"]').length).toBe(0);
     } else {
-      expect(html[profile + ' img'].length, person.slug).toBe(0);
-      const avatar = html[profile + ' [role="img"]'];
+      expect(html(profile + ' img').length, person.slug).toBe(0);
+      const avatar = html(profile + ' [role="img"]');
       expect(avatar.length, person.slug).toBe(1);
       expect(combinedText(avatar).trim(), person.slug).toBe(
         person.name.trim().charAt(0).toLocaleUpperCase('pt-BR'),
       );
-      expect(avatar[0].attrs['aria-label'], person.slug).toContain(person.name);
+      expect(avatar[0]?.attrs['aria-label'], person.slug).toContain(person.name);
     }
-    expect(combinedText(html[profile + ' h2']), person.slug).toContain('Apresentação');
+    expect(combinedText(html(profile + ' h2')), person.slug).toContain('Apresentação');
   }
 
   await page.setViewportSize({ width: 320, height: 800 });
@@ -1553,21 +1587,21 @@ test('fotos, ordem e perfis individuais da equipe atual estão consistentes', as
       profile + ' a[href^="mailto:"]',
       profile + ' a[aria-label^="Currículo Lattes de"]',
     ]);
-    expect(combinedText(html['main h1']).trim(), member.slug).toBe(member.name);
-    const portrait = html[profile + ' img'];
+    expect(combinedText(html('main h1')).trim(), member.slug).toBe(member.name);
+    const portrait = html(profile + ' img');
     expect(portrait.length, member.slug).toBe(1);
-    expect(portrait[0].attrs.alt, member.slug).toBe(`Foto de ${member.name}`);
-    expect(portrait[0].attrs.src, member.slug).toContain(`${member.slug}.webp`);
-    const hrefs = html['a[href]'].map(({ attrs }) => attrs.href);
+    expect(portrait[0]?.attrs.alt, member.slug).toBe(`Foto de ${member.name}`);
+    expect(portrait[0]?.attrs.src, member.slug).toContain(`${member.slug}.webp`);
+    const hrefs = html('a[href]').map(({ attrs }) => attrs.href);
     if (member.email) {
       expect(hrefs, member.slug).toContain(`mailto:${member.email}`);
     } else {
-      expect(html[profile + ' a[href^="mailto:"]'].length, member.slug).toBe(0);
+      expect(html(profile + ' a[href^="mailto:"]').length, member.slug).toBe(0);
     }
     if (member.lattes) {
       expect(hrefs, member.slug).toContain(member.lattes);
     } else {
-      expect(html[profile + ' a[aria-label^="Currículo Lattes de"]'].length).toBe(0);
+      expect(html(profile + ' a[aria-label^="Currículo Lattes de"]').length).toBe(0);
     }
     if (member.linkedin) {
       expect(hrefs, member.slug).toContain(member.linkedin);
@@ -1758,15 +1792,15 @@ test('todas as notícias históricas exibem artigo limpo, sem comentários ou au
       'main header time',
       'main nav[aria-label="Navegação da página"]',
     ]);
-    expect(html['main h1'][0]?.text.trim(), post.slug).toBe(post.title);
-    expect(html[article].length, post.slug).toBe(1);
-    expect(html[article + ' figure img'][0]?.attrs.src, post.slug).toBeTruthy();
-    expect(combinedText(html[article]).trim().length, post.slug).toBeGreaterThan(50);
-    expect(html['main header time'].length, post.slug).toBe(1);
-    expect(combinedText(html.main), post.slug).not.toMatch(
+    expect(html('main h1')[0]?.text.trim(), post.slug).toBe(post.title);
+    expect(html(article).length, post.slug).toBe(1);
+    expect(html(article + ' figure img')[0]?.attrs.src, post.slug).toBeTruthy();
+    expect(combinedText(html(article)).trim().length, post.slug).toBeGreaterThan(50);
+    expect(html('main header time').length, post.slug).toBe(1);
+    expect(combinedText(html('main')), post.slug).not.toMatch(
       /Deixe um comentário|Cancelar resposta|Categories:|Category:|Autor:|Related Posts|Navegação de post:/,
     );
-    expect(html['main nav[aria-label="Navegação da página"]'].length, post.slug).toBe(0);
+    expect(html('main nav[aria-label="Navegação da página"]').length, post.slug).toBe(0);
   }
 
   await page.setViewportSize({ width: 375, height: 812 });
@@ -1803,10 +1837,10 @@ test('páginas internas não exibem barras de atalhos redundantes no encerrament
       'main nav[aria-label="Conteúdo relacionado"]',
       'main a',
     ]);
-    expect(html['main nav[aria-label="Navegação da página"]'].length, path).toBe(0);
-    expect(html['main nav[aria-label="Conteúdo relacionado"]'].length, path).toBe(0);
+    expect(html('main nav[aria-label="Navegação da página"]').length, path).toBe(0);
+    expect(html('main nav[aria-label="Conteúdo relacionado"]').length, path).toBe(0);
     expect(
-      html['main a'].filter(({ text }) => text.trim() === 'Entre em contato →').length,
+      html('main a').filter(({ text }) => text.trim() === 'Entre em contato →').length,
       path,
     ).toBe(0);
   }
@@ -1944,8 +1978,8 @@ test('laboratórios físicos têm apresentação concisa e responsiva', async ({
     '#physical-labs-title',
     '#software-title',
   ]);
-  expect(equipment['#physical-labs-title'].length).toBe(1);
-  expect(equipment['#software-title'].length).toBe(1);
+  expect(equipment('#physical-labs-title').length).toBe(1);
+  expect(equipment('#software-title').length).toBe(1);
   await page.goto('/');
   const directory = page.locator('#laboratorios');
   const services = page.locator('section[aria-labelledby="servicos-title"]');
