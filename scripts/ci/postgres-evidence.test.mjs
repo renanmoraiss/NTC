@@ -41,6 +41,9 @@ test('relatório completo distingue commit testado e head do PR', () => {
     authoritySqlGroups: 6,
     authorityRejections: 3,
     authorityRestartChecks: 1,
+    authorityAdapterScenarios: 4,
+    authorityAdapterConcurrentScenarios: 2,
+    authorityAdapterObservedLocks: 1,
   });
   assert.ok(result.checks.every((check) => check.status === 'passed'));
 });

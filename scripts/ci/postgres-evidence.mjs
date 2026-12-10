@@ -27,6 +27,7 @@ export const stages = Object.freeze([
   ['temporary-schema', 'Ausência de esquemas temporários'],
   ['authority-metadata', 'Banco independente de metadados e seis grupos SQL'],
   ['authority-restart', 'Persistência da autoridade após reinicialização'],
+  ['authority-adapter', 'Quatro verificações do adaptador durável integrado'],
   ['cleanup', 'Remoção do contêiner e volumes'],
 ]);
 
@@ -109,6 +110,9 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
       authoritySqlGroups: passed.has('authority-metadata') ? 6 : 0,
       authorityRejections: passed.has('authority-metadata') ? 3 : 0,
       authorityRestartChecks: passed.has('authority-restart') ? 1 : 0,
+      authorityAdapterScenarios: passed.has('authority-adapter') ? 4 : 0,
+      authorityAdapterConcurrentScenarios: passed.has('authority-adapter') ? 2 : 0,
+      authorityAdapterObservedLocks: passed.has('authority-adapter') ? 1 : 0,
     },
   };
 }
