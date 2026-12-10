@@ -33,6 +33,16 @@ const challengeMigration = readFileSync(
 );
 const isolatedChallengeMigration = challengeMigration.replace(/\bntc_identity\b/g, schema);
 assert.ok(!/\bntc_identity\b/.test(isolatedChallengeMigration));
+const capabilityMigration = readFileSync(
+  new URL('./sql/006_mfa_capabilities.sql', import.meta.url),
+  'utf8',
+);
+const prepareFunction = capabilityMigration.split('-- BEGIN MFA PREPARE FUNCTION')[1];
+assert.ok(prepareFunction?.includes('-- END MFA PREPARE FUNCTION'));
+const isolatedPrepare = prepareFunction
+  .split('-- END MFA PREPARE FUNCTION')[0]
+  .replace(/\bntc_identity\b/g, schema);
+assert.ok(!/\bntc_identity\b/.test(isolatedPrepare));
 const guard = migration.slice(migration.indexOf('DO $guard$'), migration.indexOf('CREATE SCHEMA'));
 assert.ok(guard.startsWith('DO $guard$') && guard.includes('$guard$;'));
 
@@ -652,6 +662,7 @@ try {
   await query(isolatedInvitationMigration);
   await query(isolatedMfaMigration);
   await query(isolatedChallengeMigration);
+  await query(isolatedPrepare);
 
   console.log('1. Bootstrap duplo com commit do vencedor');
   await race(bootstrap(a), bootstrap(b), {

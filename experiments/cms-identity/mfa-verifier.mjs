@@ -59,22 +59,10 @@ export async function verifyMfaChallenge({ connect, getKey }, context, token, co
     await client.query("SET LOCAL lock_timeout = '5s'");
     await client.query("SET LOCAL statement_timeout = '10s'");
     await client.query("SET LOCAL idle_in_transaction_session_timeout = '10s'");
-    await client.query('SELECT ntc_identity.require_totp_account($1, $2)', args.slice(0, 2));
     const factor = one(
       await client.query(
-        'SELECT key_version, nonce, ciphertext, auth_tag FROM ntc_identity.totp_factors WHERE account_id = $1 AND id = $2 FOR UPDATE',
-        [accountId, factorId],
-      ),
-    );
-    one(
-      await client.query(
-        'SELECT id FROM ntc_identity.mfa_challenges WHERE account_id = $1 AND security_version = $2 AND factor_id = $3 AND id = $4 AND purpose = $5 AND verifier = $6 AND consumed_at IS NULL FOR UPDATE',
+        'SELECT * FROM ntc_identity.prepare_mfa_verification($1, $2, $3, $4, $5, $6)',
         args,
-      ),
-    );
-    const clock = one(
-      await client.query(
-        'SELECT floor(extract(epoch FROM clock_timestamp()) * 1000)::text AS now_ms',
       ),
     );
     const suppliedKey = getKey(factor.key_version);
@@ -85,7 +73,7 @@ export async function verifyMfaChallenge({ connect, getKey }, context, token, co
       key,
       { accountId, factorId, keyVersion: factor.key_version },
     );
-    const step = matchTotpTimeStep(secret, code, Number(clock.now_ms));
+    const step = matchTotpTimeStep(secret, code, Number(factor.now_ms));
     if (step === null) throw unavailable();
     await client.query('SELECT ntc_identity.consume_mfa_challenge($1, $2, $3, $4, $5, $6, $7)', [
       ...args,
