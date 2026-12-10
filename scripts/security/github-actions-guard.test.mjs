@@ -132,6 +132,7 @@ test('CI exige a suíte concorrente completa após as migrations', () => {
   assert.match(script, /25\/25 cenários concorrentes aprovados/);
   assert.match(script, /verify_empty concurrency/);
   assert.match(script, /^mark mfa-verifier$/m);
+  assert.match(script, /^mark mfa-enrollment-service$/m);
   assert.match(workflow, /node --test experiments\/cms-identity\/concurrency-transport.test.mjs/);
 });
 
