@@ -27,6 +27,8 @@ export const stages = Object.freeze([
   ['temporary-schema', 'Ausência de esquemas temporários'],
   ['authority-metadata', 'Banco independente de metadados e seis grupos SQL'],
   ['authority-restart', 'Persistência da autoridade após reinicialização'],
+  ['authority-capabilities', 'Migration de capacidades e quatro grupos SQL'],
+  ['authority-login-denials', 'Três logins e dezenove negações reais de privilégios'],
   ['authority-adapter', 'Quatro verificações do adaptador durável integrado'],
   ['cleanup', 'Remoção do contêiner e volumes'],
 ]);
@@ -75,6 +77,8 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
   }));
   const migrationIds = [1, 2, 3, 4, 5, 6, 7, 8, 9];
   const migrations = migrationIds.filter((n) => passed.has('migration-00' + n)).length;
+  const authorityMetadata = Number(passed.has('authority-metadata'));
+  const authorityCapabilities = Number(passed.has('authority-capabilities'));
   return {
     schemaVersion: 1,
     scope: 'postgres-infrastructure',
@@ -106,9 +110,10 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
       mfaIntegrationScenarios: passed.has('mfa-verifier') ? 6 : 0,
       enrollmentServiceScenarios: passed.has('mfa-enrollment-service') ? 3 : 0,
       keyReconciliationScenarios: passed.has('mfa-key-reconciliation') ? 3 : 0,
-      authorityMigrations: passed.has('authority-metadata') ? 1 : 0,
-      authoritySqlGroups: passed.has('authority-metadata') ? 6 : 0,
-      authorityRejections: passed.has('authority-metadata') ? 3 : 0,
+      authorityMigrations: authorityMetadata + authorityCapabilities,
+      authoritySqlGroups: authorityMetadata * 6 + authorityCapabilities * 4,
+      authorityRejections: (authorityMetadata + authorityCapabilities) * 3,
+      authorityLoginDenials: passed.has('authority-login-denials') ? 19 : 0,
       authorityRestartChecks: passed.has('authority-restart') ? 1 : 0,
       authorityAdapterScenarios: passed.has('authority-adapter') ? 4 : 0,
       authorityAdapterConcurrentScenarios: passed.has('authority-adapter') ? 2 : 0,

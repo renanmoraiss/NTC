@@ -15,3 +15,11 @@ Desabilitar prefetch automático nos links do cabeçalho (desktop e mobile), man
 Preservar a suíte completa sem retries, o relatório Windows principal e as cinco repetições de Parceiros. Depois delas, executar cinco repetições de Quem Somos e publicar seu relatório separado, inclusive em falha; ausência de arquivos reprova o upload. O gate continua exigindo os quatro jobs e os quatro IDs anteriores; a nova evidência é obrigatória pelo sucesso do job Windows.
 
 Não declarar causa raiz resolvida ou homologação concluída antes de observar o resultado completo no novo commit e na main pós-merge. A execução anterior permanece registrada como falha.
+
+## Recorrência — Parceiros no PR #94
+
+Commit 7ba44e4980475b7378d38818f9867b8e14f171a3, execução 48626729932, job Windows 149439375439, artefato browser-evidence-windows-partners 16446187332. Quatro das cinco repetições passaram; uma permaneceu na Home. O trace registra GET direto de Parceiros com HTTP 200 em 86,252 ms e requisição RSC de navegação com HTTP 200 em 26.052,084 ms, dos quais 26.035,628 ms no recebimento. Doze requisições de prefetch RSC anteriores constam do trace. O limite existente de 15 segundos não foi satisfeito. O PostgreSQL, a suíte Linux e os demais jobs de CMS passaram.
+
+Para eliminar a dependência do transporte RSC nesse caminho de navegação, os links compartilhados das abas institucionais e submenus do cabeçalho desktop/mobile passam a usar âncoras HTML nativas. Preservar href, aria-current, estilos e handlers de fechamento, além dos demais links do cabeçalho e das transições internas do conteúdo. A escolha recarrega o documento nas abas institucionais, com possível custo de tráfego e reidratação; não altera conteúdo ou URL. Não significa que a origem da lentidão do RSC foi eliminada.
+
+A regressão de cada aba passa a exigir evidência de requisição de navegação do documento principal, além da URL, título e aria-current já exigidos. Manter todas as cinco repetições de Parceiros e Quem Somos, zero retries, os timeouts originais e os sete artefatos obrigatórios. Não declarar a correção homologada antes de aprovação completa do CI.

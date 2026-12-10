@@ -44,7 +44,7 @@ cleanup() {
       status=1
     fi
   fi
-  unset admin_password owner_password authority_password PGPASSWORD
+  unset admin_password owner_password authority_password fence_password recovery_password usage_password PGPASSWORD
   exit "$status"
 }
 trap cleanup EXIT
@@ -466,8 +466,95 @@ verify_empty authority-restart
 echo 'OK autoridade: histórico, versão e orçamento preservados após reinicialização'
 mark authority-restart
 
+# Capacidade SQL criada por operador; as roles de capacidade permanecem NOLOGIN.
+authority_admin() {
+  PGPASSWORD="$admin_password" psql_run postgres "$authority_database" "$@"
+}
+if rejected="$(PGPASSWORD="$admin_password" psql_run postgres postgres -v VERBOSITY=verbose -f - < "$authority_dir/002_authority_capabilities.sql" 2>&1)"; then
+  echo 'Guard de banco da migration de capacidades falhou.' >&2
+  exit 1
+fi
+[[ "$rejected" == *'ERROR:  P0001:'* ]]
+if rejected="$(authority_sql -v VERBOSITY=verbose -f - < "$authority_dir/002_authority_capabilities.sql" 2>&1)"; then
+  echo 'Guard de role da migration de capacidades falhou.' >&2
+  exit 1
+fi
+[[ "$rejected" == *'ERROR:  P0001:'* ]]
+authority_admin -f - < "$authority_dir/002_authority_capabilities.sql"
+if rejected="$(authority_admin -v VERBOSITY=verbose -f - < "$authority_dir/002_authority_capabilities.sql" 2>&1)"; then
+  echo 'Migration de capacidades repetida indevidamente.' >&2
+  exit 1
+fi
+[[ "$rejected" == *'ERROR:  42710:'* ]]
+unset rejected
+if ! authority_output="$(authority_admin -f - < "$authority_dir/002_authority_capabilities_test.sql" 2>&1 >/dev/null)"; then
+  printf 'Matriz de capacidades reprovada.\n%s\n' "$authority_output" >&2
+  exit 1
+fi
+[[ "$(grep -c 'NOTICE:  OK:' <<< "$authority_output" || true)" == 4 ]]
+printf '%s\n' "$authority_output"
+mark authority-capabilities
+
+# Logins descartáveis com uma única membership herdada e sem SET ROLE.
+fence_password="$(openssl rand -hex 32)"
+recovery_password="$(openssl rand -hex 32)"
+usage_password="$(openssl rand -hex 32)"
+for password in "$fence_password" "$recovery_password" "$usage_password"; do
+  [[ "$password" =~ ^[a-f0-9]{64}$ ]]
+  echo "::add-mask::$password"
+done
+unset password
+[[ "$(printf '%s\n' "$admin_password" "$owner_password" "$authority_password" "$fence_password" "$recovery_password" "$usage_password" | sort -u | wc -l)" == 6 ]]
+if ! {
+  printf "CREATE ROLE ntc_authority_fence_login_poc LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '%s';\n" "$fence_password"
+  printf "CREATE ROLE ntc_authority_recovery_login_poc LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '%s';\n" "$recovery_password"
+  printf "CREATE ROLE ntc_authority_usage_login_poc LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '%s';\n" "$usage_password"
+  printf '%s\n' 'GRANT ntc_authority_fence_poc TO ntc_authority_fence_login_poc WITH INHERIT TRUE, SET FALSE;'
+  printf '%s\n' 'GRANT ntc_authority_recovery_poc TO ntc_authority_recovery_login_poc WITH INHERIT TRUE, SET FALSE;'
+  printf '%s\n' 'GRANT ntc_authority_usage_poc TO ntc_authority_usage_login_poc WITH INHERIT TRUE, SET FALSE;'
+} | authority_admin >/dev/null 2>&1; then
+  echo 'Falha ao provisionar logins de capacidades.' >&2
+  exit 1
+fi
+
+capability_sql() {
+  local capability="$1"
+  shift
+  case "$capability" in
+    fence) PGPASSWORD="$fence_password" psql_run ntc_authority_fence_login_poc "$authority_database" "$@" ;;
+    recovery) PGPASSWORD="$recovery_password" psql_run ntc_authority_recovery_login_poc "$authority_database" "$@" ;;
+    usage) PGPASSWORD="$usage_password" psql_run ntc_authority_usage_login_poc "$authority_database" "$@" ;;
+    *) return 64 ;;
+  esac
+}
+reject_capability() {
+  local capability="$1" sql="$2" output
+  if output="$(capability_sql "$capability" -v VERBOSITY=verbose -c "$sql" 2>&1)"; then
+    echo 'Operação não autorizada aceita pela capacidade.' >&2
+    exit 1
+  fi
+  [[ "$output" == *'ERROR:  42501:'* ]]
+}
+
+for capability in fence recovery usage; do
+  [[ "$(capability_sql "$capability" -c "SELECT current_user = 'ntc_authority_${capability}_login_poc' AND session_user = current_user AND NOT has_database_privilege(current_user, 'ntc_cms_identity_poc', 'CONNECT')")" == t ]]
+  reject_capability "$capability" 'SELECT * FROM ntc_authority.control'
+  reject_capability "$capability" 'UPDATE ntc_authority.key_versions SET reserved_uses = 0'
+  reject_capability "$capability" 'SET ROLE ntc_cms_authority_poc'
+  reject_capability "$capability" 'CREATE TEMP TABLE denied_fixture(id integer)'
+done
+reject_capability fence 'SELECT ntc_authority.claim()'
+reject_capability fence 'SELECT ntc_authority.reserve_use(3, gen_random_uuid())'
+reject_capability recovery 'SELECT ntc_authority.fence()'
+reject_capability recovery 'SELECT ntc_authority.reserve_use(3, gen_random_uuid())'
+reject_capability usage 'SELECT ntc_authority.fence()'
+reject_capability usage 'SELECT ntc_authority.claim()'
+reject_capability usage 'SELECT ntc_authority.recovery_inventory(gen_random_uuid())'
+echo 'OK autoridade: três logins autenticados e 19 rejeições reais de privilégios'
+mark authority-login-denials
+
 authority_runner="$(cd -- "$authority_dir/.." && pwd -P)/authority-integration.mjs"
-if authority_output="$(PGPASSWORD="$owner_password" NTC_AUTHORITY_POC_PASSWORD="$authority_password" node "$authority_runner" --ci-poc "$container")"; then
+if authority_output="$(PGPASSWORD="$owner_password" NTC_AUTHORITY_POC_PASSWORD="$authority_password" NTC_AUTHORITY_FENCE_PASSWORD="$fence_password" NTC_AUTHORITY_RECOVERY_PASSWORD="$recovery_password" NTC_AUTHORITY_USAGE_PASSWORD="$usage_password" node "$authority_runner" --ci-poc "$container")"; then
   printf '%s\n' "$authority_output"
 else
   printf '%s\n' "$authority_output"
@@ -481,5 +568,5 @@ verify_empty authority-adapter
 [[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_key_versions) AND NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_key_recoveries)')" == t ]]
 [[ "$(sql_as "$database" "$database" -c "SELECT NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname ~ '^ntc_identity_test_')")" == t ]]
 mark authority-adapter
-unset authority_password
+unset authority_password fence_password recovery_password usage_password
 echo '03C.2B.3B.3A: 27 cenários concorrentes, 27 bloqueios reais e limpeza independente aprovados.'

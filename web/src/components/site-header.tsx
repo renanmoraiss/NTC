@@ -35,8 +35,8 @@ function NavigationLink({
   pathname: string;
 }) {
   return (
-    <Link
-      prefetch={false}
+    // Navegação institucional por documento: não depende do transporte RSC.
+    <a
       href={destination.href}
       onClick={onNavigate}
       aria-current={
@@ -44,7 +44,7 @@ function NavigationLink({
       }
     >
       {destination.label}
-    </Link>
+    </a>
   );
 }
 

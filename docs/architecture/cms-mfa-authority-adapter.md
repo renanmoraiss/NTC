@@ -16,4 +16,4 @@ Dezesseis testes Node verificam inventário, ordem de provisionamento, confirma�
 
 ## Limites
 
-O SQL ainda usa o proprietário experimental. Não há credencial de runtime, custódia de material, autorização de cifragem no provedor, proteção contra split brain distribuído ou independência física de infraestrutura. O inventário completo é lido em cada estágio; dimensionamento e retenção devem ser tratados antes de produção. A próxima etapa deve estabelecer capacidades mínimas separadas e integrar o provedor com material novo, autorização de uso e reconciliação de falhas.
+A etapa [03C.2B.3B.4C](cms-mfa-authority-capabilities.md) separa os adaptadores e valida três logins experimentais restritos. Não há credencial de produção, custódia de material, autorização de cifragem no provedor, proteção contra split brain distribuído ou independência física de infraestrutura. O inventário completo é lido em cada estágio; dimensionamento e retenção devem ser tratados antes de produção. A próxima etapa deve integrar o provedor com material novo, autorização de uso e reconciliação de falhas.

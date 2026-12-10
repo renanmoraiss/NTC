@@ -206,8 +206,16 @@ for (const destination of navigationDestinations.filter(
     const link = nav.getByRole('link', { name: destination.label, exact: true });
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute('href', destination.href);
+    const expectedURL = new URL(destination.href, baseURL!).href;
+    const documentRequests: string[] = [];
+    page.on('request', (request) => {
+      if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
+        documentRequests.push(request.url());
+      }
+    });
     await link.click();
-    await expect(page).toHaveURL(new URL(destination.href, baseURL!).href, { timeout: 15000 });
+    await expect(page).toHaveURL(expectedURL, { timeout: 15000 });
+    expect(documentRequests).toContain(expectedURL);
     if (['/gestao-da-qualidade/', '/como-solicitar-servicos/'].includes(destination.href)) {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     } else {
