@@ -146,3 +146,128 @@ export function createExperimentalMfaKeyProvider() {
   });
   return Object.freeze({ provision, control, crypto });
 }
+
+// Controle local de admissão e deadline. AbortSignal solicita cancelamento;
+// somente a resolução da chamada libera sua vaga, inclusive após timeout.
+export function createManagedMfaOperations({
+  usage,
+  crypto,
+  sealLimit = 4,
+  openLimit = 8,
+  sealTimeoutMs = 5000,
+  openTimeoutMs = 2000,
+}) {
+  function validInteger(value, maximum) {
+    return Number.isInteger(value) && value >= 1 && value <= maximum;
+  }
+  if (
+    !validInteger(sealLimit, 64) ||
+    !validInteger(openLimit, 64) ||
+    !validInteger(sealTimeoutMs, 5000) ||
+    !validInteger(openTimeoutMs, 5000)
+  ) {
+    throw unavailable();
+  }
+  const sealing = new Set();
+  const opening = new Set();
+  let stopped = false;
+
+  async function run(pending, limit, timeoutMs, execute, dispose = () => {}) {
+    if (stopped || pending.size >= limit) throw unavailable();
+    return new Promise((resolve, reject) => {
+      const controller = new AbortController();
+      const deadline = performance.now() + timeoutMs;
+      let completed = false;
+      function fail() {
+        if (completed) return;
+        completed = true;
+        clearTimeout(timer);
+        reject(unavailable());
+      }
+      function abort() {
+        if (completed) return;
+        fail();
+        controller.abort();
+      }
+      function ensureLive() {
+        if (stopped || controller.signal.aborted || performance.now() >= deadline) {
+          abort();
+          throw unavailable();
+        }
+      }
+      const timer = setTimeout(abort, timeoutMs);
+      pending.add(abort);
+      void (async () => {
+        try {
+          ensureLive();
+          const result = await execute({ signal: controller.signal, ensureLive });
+          if (completed || stopped || performance.now() >= deadline) {
+            dispose(result);
+            abort();
+            return;
+          }
+          completed = true;
+          resolve(result);
+        } catch {
+          fail();
+        } finally {
+          clearTimeout(timer);
+          pending.delete(abort);
+        }
+      })();
+    });
+  }
+
+  function seal(input, secret) {
+    return run(sealing, sealLimit, sealTimeoutMs, ({ signal, ensureLive }) => {
+      const authorized = createAuthorizedMfaSealer({
+        usage: {
+          async reserveUse(binding) {
+            ensureLive();
+            const ordinal = await usage.reserveUse(binding, { signal });
+            ensureLive();
+            return ordinal;
+          },
+        },
+        crypto: {
+          seal(binding, ordinal, copy) {
+            ensureLive();
+            return crypto.seal(binding, ordinal, copy, { signal });
+          },
+        },
+      });
+      return authorized(input, secret);
+    });
+  }
+
+  function open(input, envelope) {
+    return run(
+      opening,
+      openLimit,
+      openTimeoutMs,
+      async ({ signal, ensureLive }) => {
+        const binding = bindingSnapshot(input);
+        const snapshot = envelopeSnapshot(envelope);
+        ensureLive();
+        const plaintext = await crypto.open(binding, snapshot, { signal });
+        if (!validBuffer(plaintext, 20)) {
+          if (Buffer.isBuffer(plaintext)) plaintext.fill(0);
+          throw unavailable();
+        }
+        return plaintext;
+      },
+      (plaintext) => plaintext.fill(0),
+    );
+  }
+
+  const control = Object.freeze({
+    stop() {
+      stopped = true;
+      for (const abort of [...sealing, ...opening]) abort();
+    },
+    status() {
+      return Object.freeze({ stopped, sealing: sealing.size, opening: opening.size });
+    },
+  });
+  return Object.freeze({ seal, open, control });
+}

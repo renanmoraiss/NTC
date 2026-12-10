@@ -587,5 +587,8 @@ grep -Fxq 'OK MFA com provedor: inscrição com duas reservas confirmadas' <<< "
 grep -Fxq 'OK MFA com provedor: falha de decifragem não consome desafio' <<< "$authority_output"
 grep -Fxq 'OK MFA com provedor: versão histórica e consumo concorrente exclusivo' <<< "$authority_output"
 mark authority-mfa-service
+[[ "$(grep -c '^OK operações MFA:' <<< "$authority_output" || true)" == 1 ]]
+grep -Fxq 'OK operações MFA: timeout preserva desafio e descarta segredo tardio' <<< "$authority_output"
+mark authority-provider-operations
 unset authority_password fence_password recovery_password usage_password
 echo '03C.2B.3B.3A: 27 cenários concorrentes, 27 bloqueios reais e limpeza independente aprovados.'
