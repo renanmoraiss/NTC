@@ -31,13 +31,10 @@ function fixture() {
     async query(sql, values = []) {
       calls.push({ sql, values: values.map((v) => (Buffer.isBuffer(v) ? Buffer.from(v) : v)) });
       if (faults.has(sql)) throw new Error('private diagnostic');
-      if (sql.includes('FROM ntc_identity.totp_factors')) {
-        return { rows: [{ ...envelope, auth_tag: envelope.authTag, key_version: 1 }] };
+      if (sql.includes('prepare_mfa_verification')) {
+        const row = { ...envelope, auth_tag: envelope.authTag, key_version: 1, now_ms: String(now) };
+        return { rows: verifier.equals(values[5]) ? [row] : [] };
       }
-      if (sql.includes('FROM ntc_identity.mfa_challenges')) {
-        return { rows: verifier.equals(values[5]) ? [{ id: context.challengeId }] : [] };
-      }
-      if (sql.includes('AS now_ms')) return { rows: [{ now_ms: String(now) }] };
       return { rows: [] };
     },
     release(discard) {
@@ -70,6 +67,9 @@ test('verificação confirma commit e não envia token nem código ao SQL', asyn
   const consume = f.calls.find(({ sql }) => sql.includes('consume_mfa_challenge'));
   assert.deepEqual(consume.values[5], f.verifier);
   assert.equal(consume.values.length, 7);
+  const prepare = f.calls.find(({ sql }) => sql.includes('prepare_mfa_verification'));
+  assert.deepEqual(prepare.values, consume.values.slice(0, 6));
+  assert.ok(f.calls.every(({ sql }) => !sql.includes('FROM ntc_identity.totp_factors')));
   assert.ok(f.calls.every(({ values }) => !values.includes(f.token) && !values.includes(f.code)));
   assert.ok(f.key.some((byte) => byte !== 0));
 });

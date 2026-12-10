@@ -306,6 +306,16 @@ verify_empty 005
 [[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_challenges) AND NOT EXISTS (SELECT 1 FROM ntc_identity.totp_factors)')" == t ]]
 mark migration-005
 
+# 03C.2B.3A: capacidades sem login e sem acesso direto.
+reject_sql_file postgres postgres 006_mfa_capabilities.sql P0001
+reject_sql_file "$database" "$database" 006_mfa_capabilities.sql P0001
+run_sql_file postgres 006_mfa_capabilities.sql 1
+reject_sql_file postgres "$database" 006_mfa_capabilities.sql 42710
+run_sql_file postgres 006_mfa_capabilities_test.sql 7
+verify_empty 006
+[[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_challenges) AND NOT EXISTS (SELECT 1 FROM ntc_identity.totp_factors)')" == t ]]
+mark migration-006
+
 # EA.4: processos Node no runner; cada sessão psql no mesmo contêiner isolado.
 runner="$(cd -- "$sql_dir/.." && pwd -P)/concurrency.mjs"
 if output="$(PGPASSWORD="$owner_password" node "$runner" --ci-poc "$container")"; then
