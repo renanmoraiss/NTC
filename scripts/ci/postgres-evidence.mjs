@@ -30,6 +30,7 @@ export const stages = Object.freeze([
   ['authority-capabilities', 'Migration de capacidades e quatro grupos SQL'],
   ['authority-login-denials', 'Três logins e dezenove negações reais de privilégios'],
   ['authority-adapter', 'Quatro verificações do adaptador durável integrado'],
+  ['authority-provider', 'Três verificações do provedor criptográfico experimental'],
   ['cleanup', 'Remoção do contêiner e volumes'],
 ]);
 
@@ -118,6 +119,7 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
       authorityAdapterScenarios: passed.has('authority-adapter') ? 4 : 0,
       authorityAdapterConcurrentScenarios: passed.has('authority-adapter') ? 2 : 0,
       authorityAdapterObservedLocks: passed.has('authority-adapter') ? 1 : 0,
+      authorityProviderScenarios: passed.has('authority-provider') ? 3 : 0,
     },
   };
 }

@@ -10,6 +10,10 @@ import {
   createMfaRecoveryAuthority,
   createMfaUsageAuthority,
 } from './authority.mjs';
+import {
+  createAuthorizedMfaSealer,
+  createExperimentalMfaKeyProvider,
+} from './mfa-key-provider.mjs';
 
 const identity = 'ntc_cms_identity_poc';
 const metadata = 'ntc_cms_authority_poc';
@@ -225,14 +229,15 @@ async function exclusiveClaim() {
   }
 }
 
+const provider = createExperimentalMfaKeyProvider();
 const recovery = createMfaRecoveryAuthority({
   connect: connectRecovery,
-  // Somente UUID sintético. Não cria ou exporta material criptográfico.
-  provisionKey: async () => randomUUID(),
+  provisionKey: provider.provision.provisionKey,
 });
 const fence = createMfaFenceAuthority({ connect: connectFence });
 const usage = createMfaUsageAuthority({ connect: connectUsage });
 let created = false;
+const secret = randomBytes(20);
 try {
   const files = [
     '001_identity.sql',
@@ -254,7 +259,9 @@ try {
   const token = await exclusiveClaim();
   const abandoned = await recovery.stage(token, []);
   assert.equal(abandoned.version, 4);
+  provider.control.fence();
   await fence.fence();
+  assert.throws(() => provider.control.activate(abandoned));
   await assert.rejects(recovery.activate(token, abandoned));
 
   // Identidade sem versões: a autoridade mantém as quatro versões externas.
@@ -269,6 +276,7 @@ try {
     "SELECT active_version || '|' || high_water FROM ntc_authority.control;",
   );
   assert.equal(externalVersion, '5|5');
+  provider.control.activate(plan);
   console.log('OK adaptador autoridade: reconciliação real entre dois bancos');
 
   const binding = { keyVersion: plan.version, keyId: plan.keyId };
@@ -280,6 +288,22 @@ try {
   assert.equal(uses, '2');
   console.log('OK adaptador autoridade: reservas concorrentes distintas e duráveis');
 
+  const context = { ...binding, accountId: randomUUID(), factorId: randomUUID() };
+  const seal = createAuthorizedMfaSealer({ usage, crypto: provider.crypto });
+  const envelope = await seal(context, secret);
+  const plaintext = await provider.crypto.open(context, envelope);
+  try {
+    assert.deepEqual(plaintext, secret);
+  } finally {
+    plaintext.fill(0);
+  }
+  const spent = await authorityQuery(
+    'SELECT reserved_uses FROM ntc_authority.key_versions WHERE version = 5;',
+  );
+  assert.equal(spent, '3');
+  console.log('OK provedor MFA: cifra após reserva durável');
+
+  provider.control.fence();
   await fence.fence();
   await assert.rejects(usage.reserveUse(binding));
   const final = await authorityQuery(
@@ -291,7 +315,44 @@ try {
   );
   assert.equal(retained, '5');
   console.log('OK adaptador autoridade: barreira conserva histórico e bloqueia uso');
+
+  await assert.rejects(seal(context, secret));
+  await assert.rejects(provider.crypto.seal(context, '4', secret));
+  const historical = await provider.crypto.open(context, envelope);
+  try {
+    assert.deepEqual(historical, secret);
+  } finally {
+    historical.fill(0);
+  }
+  console.log('OK provedor MFA: bloqueio de cifra e leitura histórica');
+
+  const next = await reconcileMfaKeys({ authority: recovery, connect: connectIdentity });
+  assert.equal(next.version, 6);
+  assert.notEqual(next.keyId, plan.keyId);
+  provider.control.activate(next);
+  const nextContext = { ...context, keyVersion: next.version, keyId: next.keyId };
+  const nextEnvelope = await seal(nextContext, secret);
+  const openedNext = await provider.crypto.open(nextContext, nextEnvelope);
+  const openedOld = await provider.crypto.open(context, envelope);
+  try {
+    assert.deepEqual(openedNext, secret);
+    assert.deepEqual(openedOld, secret);
+    await assert.rejects(provider.crypto.open(nextContext, envelope));
+    await assert.rejects(seal(context, secret));
+  } finally {
+    openedNext.fill(0);
+    openedOld.fill(0);
+  }
+  const nextUses = await authorityQuery(
+    'SELECT reserved_uses FROM ntc_authority.key_versions WHERE version = 6;',
+  );
+  assert.equal(nextUses, '1');
+  provider.control.fence();
+  await fence.fence();
+  console.log('OK provedor MFA: nova versão e leitura anterior após reconciliação');
 } finally {
+  secret.fill(0);
+  provider.control.fence();
   for (const task of children) {
     task.child.stdin.destroy();
     task.child.kill();
