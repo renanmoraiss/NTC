@@ -372,6 +372,8 @@ mark concurrency
 mark mfa-verifier
 [[ "$(grep -c '^OK inscrição Node:' <<< "$output" || true)" == 3 ]]
 mark mfa-enrollment-service
+[[ "$(grep -c '^OK reconciliação externa:' <<< "$output" || true)" == 3 ]]
+mark mfa-key-reconciliation
 verify_empty concurrency
 [[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.totp_factors)')" == t ]]
 [[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_challenges)')" == t ]]

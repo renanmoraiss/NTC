@@ -9,6 +9,10 @@ import { createMfaChallengeToken, verifyMfaChallenge } from './mfa-verifier.mjs'
 import { openTotpSecret, sealTotpSecret } from './totp-envelope.mjs';
 import { createLocalMfaSealer, enrollMfa } from './mfa-enrollment.mjs';
 import { hotp } from './totp.mjs';
+import {
+  createExperimentalRecoveryAuthority,
+  reconcileMfaKeys,
+} from './mfa-key-reconciliation.mjs';
 
 const database = 'ntc_cms_identity_poc';
 const transport = concurrencyTransport(process.argv.slice(2), process.env, process.platform);
@@ -564,7 +568,7 @@ async function testMfa() {
 
 // Adaptador exclusivo das fixtures psql, não é driver de produção.
 // Apenas literais de tipos conhecidos e schema aleatório; sem entrada HTTP.
-function fixtureClient() {
+function fixtureClient(targetSchema = schema) {
   const task = start(app('mfa-verifier'), '', true);
   let sequence = 0;
   return {
@@ -575,7 +579,7 @@ function fixtureClient() {
         return "'" + value + "'";
       };
       const bound = sql
-        .replaceAll('ntc_identity.', schema + '.')
+        .replaceAll('ntc_identity.', targetSchema + '.')
         .replace(/\$(\d+)/g, (_, n) => literal(values[Number(n) - 1]));
       const marker = 'ntc_fixture_end_' + ++sequence;
       const select = bound.startsWith('SELECT ');
@@ -900,6 +904,93 @@ async function testKeyRecovery() {
   console.log('2/2 cenários concorrentes de recuperação de chaves aprovados.');
 }
 
+async function testExternalRecovery() {
+  const target = schema + '_restore';
+  const authority = createExperimentalRecoveryAuthority();
+  const connect = async () => fixtureClient(target);
+  const migrations = [
+    isolatedMigration,
+    isolatedInvitationMigration,
+    isolatedMfaMigration,
+    isolatedChallengeMigration,
+    isolatedPrepare,
+    isolatedKeyMigration,
+    isolatedEnrollment,
+    isolatedRecovery,
+  ];
+  let initialized = false;
+  const secret = randomBytes(20);
+  try {
+    for (const migration of migrations) {
+      await query(migration.replaceAll(schema, target));
+      initialized = true;
+    }
+    const old = await reconcileMfaKeys({ authority, connect });
+    assert.equal(old.version, 1);
+    const accountId = await query(`SELECT ${target}.bootstrap_admin('restore@ntc.example');`);
+    const factorId = await query('SELECT gen_random_uuid();');
+    const context = { accountId, factorId, securityVersion: 1n };
+    assert.equal(await enrollMfa({ connect, seal: authority.seal }, context, secret), factorId);
+    const oldBinding = { ...context, keyVersion: old.version, keyId: old.keyId };
+    const raw = await query(
+      `SELECT encode(nonce, 'hex') || '|' || encode(ciphertext, 'hex') || '|' || encode(auth_tag, 'hex') FROM ${target}.totp_factors WHERE id = '${factorId}';`,
+    );
+    const [nonce, ciphertext, authTag] = raw.split('|').map((part) => Buffer.from(part, 'hex'));
+    const envelope = { nonce, ciphertext, authTag };
+
+    // Simula versão confirmada externamente após o ponto de restauração.
+    // Não restaura backup físico: o schema conserva o estado SQL anterior.
+    authority.fence();
+    const token = authority.claim();
+    const oldRow = { version: old.version, keyId: old.keyId, state: 'active' };
+    const missing = authority.stage(token, [oldRow]);
+    authority.activate(token, missing);
+    assert.equal(missing.version, 2);
+    authority.fence();
+    assert.throws(() => authority.seal(oldBinding, secret));
+    const restored = await reconcileMfaKeys({ authority, connect });
+    assert.equal(restored.version, 3);
+    assert.notEqual(restored.keyId, missing.keyId);
+    assert.equal(authority.status().active, 3);
+    const activeVersion = await query(
+      `SELECT version FROM ${target}.mfa_key_versions WHERE state = 'active';`,
+    );
+    assert.equal(activeVersion, '3');
+    console.log('OK reconciliação externa: versão ausente do snapshot não reutilizada');
+
+    const opened = authority.open(oldBinding, envelope);
+    try {
+      assert.deepEqual(opened, secret);
+    } finally {
+      opened.fill(0);
+    }
+    assert.throws(() => authority.seal(oldBinding, secret));
+    console.log('OK reconciliação externa: leitura antiga preservada e cifragem antiga recusada');
+
+    const nextAccount = await query(
+      `INSERT INTO ${target}.accounts(email, role, status) VALUES ('new@ntc.example', 'author', 'active') RETURNING id;`,
+    );
+    const nextFactor = await query('SELECT gen_random_uuid();');
+    const nextContext = { accountId: nextAccount, factorId: nextFactor, securityVersion: 1n };
+    assert.equal(
+      await enrollMfa({ connect, seal: authority.seal }, nextContext, secret),
+      nextFactor,
+    );
+    const version = await query(
+      `SELECT key_version FROM ${target}.totp_factors WHERE id = '${nextFactor}';`,
+    );
+    assert.equal(version, '3');
+    console.log('OK reconciliação externa: inscrição real somente com nova versão');
+  } finally {
+    secret.fill(0);
+    authority.fence();
+    if (initialized) {
+      await query('DROP SCHEMA ' + target + ' CASCADE;');
+      assert.equal(await query("SELECT to_regnamespace('" + target + "') IS NULL;"), 't');
+    }
+  }
+}
+
 let created = false;
 try {
   await query(guard);
@@ -964,6 +1055,7 @@ try {
   await testEnrollmentService();
   await testKeyRecovery();
   console.log('27/27 cenários concorrentes aprovados.');
+  await testExternalRecovery();
 } finally {
   for (const task of children) {
     task.child.stdin.destroy();
