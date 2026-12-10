@@ -44,7 +44,7 @@ cleanup() {
       status=1
     fi
   fi
-  unset admin_password owner_password PGPASSWORD
+  unset admin_password owner_password authority_password PGPASSWORD
   exit "$status"
 }
 trap cleanup EXIT
@@ -383,4 +383,87 @@ verify_empty concurrency
 mark empty-schema
 [[ "$(sql_as "$database" "$database" -c "SELECT NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname ~ '^ntc_identity_test_')")" == t ]]
 mark temporary-schema
+
+# Autoridade de metadados em banco e role distintos, no mesmo contêiner descartável.
+authority_database='ntc_cms_authority_poc'
+authority_password="$(openssl rand -hex 32)"
+[[ "$authority_password" =~ ^[a-f0-9]{64}$ ]]
+[[ "$authority_password" != "$admin_password" && "$authority_password" != "$owner_password" ]]
+echo "::add-mask::$authority_password"
+if ! {
+  printf "CREATE ROLE ntc_cms_authority_poc LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '%s';\n" "$authority_password"
+  printf '%s\n' 'CREATE DATABASE ntc_cms_authority_poc OWNER ntc_cms_authority_poc;'
+  printf '%s\n' 'REVOKE ALL ON DATABASE ntc_cms_authority_poc FROM PUBLIC;'
+} | PGPASSWORD="$admin_password" psql_run postgres postgres >/dev/null 2>&1; then
+  echo 'Falha no provisionamento da autoridade experimental.' >&2
+  exit 1
+fi
+
+authority_dir="$(cd -- "$sql_dir/../../cms-authority/sql" && pwd -P)"
+authority_sql() {
+  PGPASSWORD="$authority_password" psql_run "$authority_database" "$authority_database" "$@"
+}
+
+[[ "$(authority_sql -c "SELECT NOT has_database_privilege(current_user, 'ntc_cms_identity_poc', 'CONNECT') AND NOT has_database_privilege('ntc_cms_identity_poc', current_database(), 'CONNECT')")" == t ]]
+if rejected="$(PGPASSWORD="$owner_password" psql_run "$database" "$authority_database" -c 'SELECT 1' 2>&1)"; then
+  echo 'Identidade obteve conexão indevida à autoridade.' >&2
+  exit 1
+fi
+[[ "$rejected" == *'permission denied for database'* ]]
+unset rejected
+if rejected="$(PGPASSWORD="$authority_password" psql_run "$authority_database" "$database" -c 'SELECT 1' 2>&1)"; then
+  echo 'Autoridade obteve conexão indevida à identidade.' >&2
+  exit 1
+fi
+[[ "$rejected" == *'permission denied for database'* ]]
+unset rejected
+echo 'OK autoridade: isolamento de roles e bancos em conexões reais'
+
+# Guard deve rejeitar proprietário no banco incorreto e administrador no banco correto.
+if rejected="$(PGPASSWORD="$authority_password" psql_run "$authority_database" postgres -v VERBOSITY=verbose -f - < "$authority_dir/001_authority.sql" 2>&1)"; then
+  echo 'Guard de banco da autoridade falhou.' >&2
+  exit 1
+fi
+[[ "$rejected" == *'ERROR:  P0001:'* ]]
+if rejected="$(PGPASSWORD="$admin_password" psql_run postgres "$authority_database" -v VERBOSITY=verbose -f - < "$authority_dir/001_authority.sql" 2>&1)"; then
+  echo 'Guard de role da autoridade falhou.' >&2
+  exit 1
+fi
+[[ "$rejected" == *'ERROR:  P0001:'* ]]
+unset rejected
+authority_sql -f - < "$authority_dir/001_authority.sql"
+if rejected="$(authority_sql -v VERBOSITY=verbose -f - < "$authority_dir/001_authority.sql" 2>&1)"; then
+  echo 'Migration de autoridade repetida indevidamente.' >&2
+  exit 1
+fi
+[[ "$rejected" == *'ERROR:  42P06:'* ]]
+unset rejected
+echo 'OK autoridade: migration e três rejeições esperadas'
+
+if ! authority_output="$(authority_sql -f - < "$authority_dir/001_authority_test.sql" 2>&1 >/dev/null)"; then
+  printf 'Testes de autoridade reprovados.\n%s\n' "$authority_output" >&2
+  exit 1
+fi
+[[ "$(grep -c 'NOTICE:  OK:' <<< "$authority_output" || true)" == 6 ]]
+printf '%s\n' "$authority_output"
+mark authority-metadata
+
+# Reinicialização ordenada do servidor com o volume original; não é crash test.
+docker_cmd restart --time 10 "$container" >/dev/null
+ready=0
+for _ in $(seq 1 60); do
+  if [[ "$(authority_sql -c 'SELECT 1' 2>/dev/null)" == 1 ]]; then
+    ready=1
+    break
+  fi
+  sleep 1
+done
+[[ "$ready" == 1 ]]
+[[ "$(authority_sql -c 'SELECT EXISTS (SELECT 1 FROM ntc_authority.control WHERE singleton AND high_water = 3 AND active_version = 3 AND attempt IS NULL AND candidate_version IS NULL) AND (SELECT count(*) FROM ntc_authority.key_versions) = 3 AND EXISTS (SELECT 1 FROM ntc_authority.key_versions WHERE version = 2 AND activated_at IS NULL AND reserved_uses = 0) AND EXISTS (SELECT 1 FROM ntc_authority.key_versions WHERE version = 3 AND reserved_uses = 2)')" == t ]]
+[[ "$(authority_sql -c 'SELECT ntc_authority.reserve_use(version, key_id) FROM ntc_authority.key_versions WHERE version = 3')" == 3 ]]
+verify_empty authority-restart
+[[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_key_versions) AND NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_key_recoveries)')" == t ]]
+echo 'OK autoridade: histórico, versão e orçamento preservados após reinicialização'
+mark authority-restart
+unset authority_password
 echo '03C.2B.3B.3A: 27 cenários concorrentes, 27 bloqueios reais e limpeza independente aprovados.'

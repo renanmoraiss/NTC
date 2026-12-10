@@ -25,6 +25,8 @@ export const stages = Object.freeze([
   ['mfa-key-reconciliation', 'Três verificações de reconciliação externa integrada'],
   ['empty-schema', 'Estado original vazio'],
   ['temporary-schema', 'Ausência de esquemas temporários'],
+  ['authority-metadata', 'Banco independente de metadados e seis grupos SQL'],
+  ['authority-restart', 'Persistência da autoridade após reinicialização'],
   ['cleanup', 'Remoção do contêiner e volumes'],
 ]);
 
@@ -103,6 +105,10 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
       mfaIntegrationScenarios: passed.has('mfa-verifier') ? 6 : 0,
       enrollmentServiceScenarios: passed.has('mfa-enrollment-service') ? 3 : 0,
       keyReconciliationScenarios: passed.has('mfa-key-reconciliation') ? 3 : 0,
+      authorityMigrations: passed.has('authority-metadata') ? 1 : 0,
+      authoritySqlGroups: passed.has('authority-metadata') ? 6 : 0,
+      authorityRejections: passed.has('authority-metadata') ? 3 : 0,
+      authorityRestartChecks: passed.has('authority-restart') ? 1 : 0,
     },
   };
 }
