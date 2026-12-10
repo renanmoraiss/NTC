@@ -1,33 +1,41 @@
-# NTC Website 2.0
+# NTC Website 2.0 — roadmap ativo
 
-Proposta aprovada para desenvolvimento incremental, não para publicação no domínio oficial.
+Arquitetura Payload-first aprovada pelo mantenedor em 10/12/2026. Ver [ADR 001](adr-001-payload-first.md) e [plano de transição](cms-payload-first-transition.md). A aprovação autoriza desenvolvimento incremental, não publicação no domínio oficial.
 
 ## Princípios
 
-- Preservar o site público, suas URLs, a acessibilidade e a identidade visual atual.
-- Manter a independência do WordPress legado e documentar a futura transferência de responsabilidade institucional. O repositório permanece inicialmente com o desenvolvedor.
-- Separar o conteúdo editável do design. Editores não modificam código, templates ou CSS.
-- Validar Payload CMS, PostgreSQL e armazenamento persistente de objetos em prova de conceito antes de adicionar dependências de produção.
+- Preservar o site público, URLs, acessibilidade, identidade visual e independência do WordPress legado.
+- Priorizar KISS e YAGNI, segurança proporcional ao risco institucional e manutenção por uma equipe pequena com rotatividade.
+- Usar os recursos nativos do Payload antes de criar abstrações próprias. Separar conteúdo editável de design; editores não modificam código, templates ou CSS.
+- Documentar instalação, manutenção, custódia de acessos, recuperação e futura transferência institucional. O repositório permanece inicialmente com o desenvolvedor.
 
 ## Arquitetura alvo
 
-Monólito modular Next.js/TypeScript com área pública e painel administrativo autenticado. PostgreSQL para conteúdo, relações, versões e contas. Mídias em armazenamento persistente. Frontend consome apenas conteúdo publicado e validado, sem executar HTML arbitrário.
+Monólito modular Next.js/TypeScript + Payload CMS com área pública e painel autenticado. Um PostgreSQL de aplicação para conteúdo, relações, versões, contas e estado de segurança. Mídia em armazenamento persistente; segredos protegidos fora do banco e do Git. Frontend consome somente conteúdo publicado e validado, sem executar HTML arbitrário.
 
-Papéis iniciais: administrador, editor e autor. Acesso negado por padrão; autorização por operação no servidor, prévias autenticadas, auditoria, MFA, revogação de sessões, limites de abuso e validação de uploads são critérios de homologação. Backups coordenados de banco e mídia devem ter restauração testada.
+A coleção users do Payload será a fonte única de identidade. Papéis administrator, editor e author; acesso negado por padrão e autorização por operação no servidor. MFA TOTP, Recovery Codes, revogação, auditoria, proteção contra abuso, validação de uploads e restauração testada são critérios de homologação. Não introduzir IdP, segundo banco de autoridade criptográfica ou protocolo distribuído próprio.
 
 ## Entregas incrementais
 
-1. Preparação para produção: política fechada por padrão, SEO, segurança e reversão.
-2. Fundação do CMS: compatibilidade Payload/Next/React/Node, migrations PostgreSQL e testes em banco descartável.
-3. Identidade e acesso: autenticação, permissões, sessões e auditoria.
+1. Preparação para produção: base do site, segurança, SEO e regressões. Base existente; autorização de lançamento permanece pendente.
+2. Fundação CMS: compatibilidade Payload/Next/React/Node, migration inicial, painel experimental e persistência em PostgreSQL descartável. Base experimental existente.
+3. Identidade e acesso:
+   - 03A: ADR Payload-first e transição; preservar referência histórica e gates.
+   - 03B: autenticação nativa, users, cadastro controlado, RBAC, sessões e desligamento de usuários.
+   - 03C: MFA TOTP obrigatório, proteção de segredos, prevenção de replay, Recovery Codes e recuperação segura.
+   - 03D: auditoria, proteção contra abuso, revogação e guias de operação; iniciar backup e restauração sintéticos.
 4. Modelagem: notícias, páginas, laboratórios, equipamentos, equipe, publicações, parceiros e mídia.
 5. Migração: importação idempotente do catálogo local, reconciliação de contagens, relações e URLs.
-6. Interface administrativa: design NTC, idioma português e acessibilidade.
-7. Fluxo editorial: rascunhos, revisão, publicação, histórico, prévias e biblioteca de mídia.
-8. Integração pública: adaptador de conteúdo e testes de equivalência.
-9. Homologação: segurança, desempenho, recuperação de backups e aprovação institucional.
-10. Lançamento oficial: DNS, HTTPS, indexação, monitoramento e reversão.
+6. Interface administrativa: personalização do painel nativo, design NTC, idioma português e acessibilidade.
+7. Fluxo editorial: rascunhos, revisão, publicação, histórico, prévias autenticadas e biblioteca de mídia.
+8. Integração pública: adaptador de conteúdo publicado e testes de equivalência.
+9. Homologação: segurança, desempenho, acessibilidade, backups reais de banco e mídia, recuperação comprovada e aprovação institucional.
+10. Lançamento oficial: DNS, HTTPS, indexação, monitoramento, reversão e transferência de responsabilidade.
 
-Cada entrega usa branch, PR e revisão do mantenedor. A primeira etapa não altera o CMS anterior, DNS, design ou conteúdo. Os testes de independência permanecem válidos até a integração aprovada do CMS próprio. Bloqueios de segurança devem ser resolvidos antes do merge.
+Estimativa preliminar: 18 a 28 PRs restantes a partir da revisão de arquitetura, ajustável conforme integração MFA, conteúdo e infraestrutura. Não é prazo, compromisso de quantidade ou critério de qualidade.
 
-Entre 03C.1 e 03C.2, a frente transversal de [engenharia e homologação automatizada](engineering-ci.md) estabeleceu a equivalência de CI para as suítes existentes, migrations, concorrência PostgreSQL, persistência Payload e HTTP administrativo. EA.7 consolida a política antes de retomar 03C.2; não antecipa a integração do CMS ao runtime.
+## Governança
+
+Cada entrega usa branch, PR e revisão técnica. O mantenedor autorizou merges dos PRs do desenvolvimento do CMS pelo agente, conforme [política de homologação](engineering-ci.md). Exigir seis jobs e sete artefatos pré e pós-merge enquanto a política atual estiver vigente. Não alterar proteção da main, fazer deploy ou contratar serviços sem autorização separada. Não modificar CMS anterior, DNS, design ou conteúdo nesta etapa. A independência do WordPress permanece obrigatória.
+
+Os experimentos de identidade paralela e autoridade criptográfica até PR #97 são referências históricas. A etapa 03C.2B.3B.5D foi cancelada. O [plano de transição](cms-payload-first-transition.md) define substituição de cobertura sem remoção prematura de testes. A frente transversal de [engenharia e homologação automatizada](engineering-ci.md) continua aplicável; as contagens experimentais não são metas do runtime definitivo.

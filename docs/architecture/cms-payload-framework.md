@@ -1,5 +1,7 @@
 # CMS — validação da fronteira no framework (03B.3B)
 
+> Referência experimental histórica. O [ADR 001 — Payload-first](adr-001-payload-first.md) substitui a decisão de identidade paralela e o planejamento de integração abaixo. Os testes permanecem ativos durante a transição; não usar este desenho como arquitetura de produção.
+
 Estado: PR #68 integrada; 26 testes do framework, 354 de regressão e CI pós-merge 48264737297 aprovados. A execução local E2E final passou 95/95 sem retries; timeouts anteriores não foram reproduzidos em ambiente limpo. Não é integração HTTP nem autenticação real.
 
 O runner usa o Payload 3.94.2 e o adaptador PostgreSQL já fixados no lockfile da 02A. Processa a configuração via buildConfig e inicializa uma instância BasePayload com disableDBConnect, disableOnInit, cron desativado, geração automática de tipos desativada e telemetria desligada. O adaptador usa destino sintético em loopback, sem credenciais reais, com driver e método de conexão que recusam qualquer tentativa de conexão. Não executa migrations nem usa getPayload, servidor Next, conta institucional ou dados reais.

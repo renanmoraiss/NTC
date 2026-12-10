@@ -43,7 +43,7 @@ Consulte também a [conciliação com o relatório fotográfico](docs/architectu
 
 ## Publicação
 
-O site novo **não foi implantado** no domínio oficial por esta mudança. O projeto está com `noindex` e exige revisão de hospedagem, DNS, formulários, segurança, permissões de uso de conteúdo e aprovação institucional antes de publicação. Nenhum merge ou deploy é automático.
+O site novo **não foi implantado** no domínio oficial por esta mudança. O projeto está com `noindex` e exige revisão de hospedagem, DNS, formulários, segurança, permissões de uso de conteúdo e aprovação institucional antes de publicação. Merges de PRs do CMS podem ser executados pelo agente sob autorização do mantenedor e gate aprovado; nenhum deploy é autorizado automaticamente.
 
 Consulte [arquitetura autônoma](docs/architecture/site-autonomo.md), [modelos de ameaça](docs/security/modelo-ameacas.md) e [pendências de homologação](docs/pendencias.md).
 
@@ -53,4 +53,4 @@ A evolução para um CMS próprio está documentada em [NTC Website 2.0](docs/ar
 
 A [integração administrativa experimental](docs/architecture/cms-admin-poc.md) mantém o painel fora do workspace público até a integração aprovada da fase de identidade; os smoke tests HTTP e a autenticação nativa experimental já foram homologados em CI.
 
-O [contrato de identidade e autorização](docs/architecture/cms-identity.md) inicia a fase 03, sem modificar o painel experimental ou o site público.
+O [ADR 001 — Payload-first](docs/architecture/adr-001-payload-first.md), aprovado pelo mantenedor, redefine a fase 03 para aproveitar a autenticação e autorização do Payload. O [plano de transição](docs/architecture/cms-payload-first-transition.md) preserva os experimentos anteriores e o CI atual até substituição com cobertura comprovada. Nenhuma mudança de runtime ou publicação nesta formalização.

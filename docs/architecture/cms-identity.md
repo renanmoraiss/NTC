@@ -1,5 +1,7 @@
 # CMS — identidade e acesso (Fase 03)
 
+> Referência experimental histórica. O [ADR 001 — Payload-first](adr-001-payload-first.md) substitui a decisão de identidade paralela e o planejamento de integração abaixo. Os testes permanecem ativos durante a transição; não usar este desenho como arquitetura de produção.
+
 Estado: 03A, 03B.1, 03B.2A/B/C e 03B.3A e 03B.3B integradas; 03C.1 inicia os fundamentos criptográficos do MFA. Não integrado ao painel, não autorizado para produção.
 
 ## Base e escopo
