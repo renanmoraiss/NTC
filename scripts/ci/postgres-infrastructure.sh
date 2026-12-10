@@ -568,5 +568,10 @@ verify_empty authority-adapter
 [[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_key_versions) AND NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_key_recoveries)')" == t ]]
 [[ "$(sql_as "$database" "$database" -c "SELECT NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname ~ '^ntc_identity_test_')")" == t ]]
 mark authority-adapter
+[[ "$(grep -c '^OK provedor MFA:' <<< "$authority_output" || true)" == 3 ]]
+grep -Fxq 'OK provedor MFA: cifra após reserva durável' <<< "$authority_output"
+grep -Fxq 'OK provedor MFA: bloqueio de cifra e leitura histórica' <<< "$authority_output"
+grep -Fxq 'OK provedor MFA: nova versão e leitura anterior após reconciliação' <<< "$authority_output"
+mark authority-provider
 unset authority_password fence_password recovery_password usage_password
 echo '03C.2B.3B.3A: 27 cenários concorrentes, 27 bloqueios reais e limpeza independente aprovados.'

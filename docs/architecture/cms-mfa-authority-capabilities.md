@@ -20,4 +20,4 @@ Quatro grupos SQL verificam a matriz completa, atributos, memberships, ausência
 
 ## Limites
 
-O proprietário e o administrador PostgreSQL continuam confiáveis. As capacidades não autenticam o operador externo nem comprovam confirmação do banco de identidade, custódia ou autorização de cifragem. O bloqueio de metadados não drena operações iniciadas no provedor. Nenhum segredo real, chave ou autorização de uso é criado. Integração ao KMS, separação física, política de retenção, recuperação de falhas e controle distribuído permanecem pendentes.
+O proprietário e o administrador PostgreSQL continuam confiáveis. As capacidades não autenticam o operador externo nem comprovam confirmação do banco de identidade, custódia ou autorização de cifragem. O bloqueio de metadados não drena operações iniciadas no provedor. A etapa [03C.2B.3B.5A](cms-mfa-key-provider.md) integra um provedor criptográfico efêmero e reserva durável. Integração ao KMS real, separação física, política de retenção, recuperação de falhas e controle distribuído permanecem pendentes.
