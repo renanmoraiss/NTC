@@ -42,6 +42,8 @@ END;
 $guard$;
 
 SET LOCAL SESSION AUTHORIZATION ntc_cms_identity_poc;
+-- Sequência descartável: confirma a recusa real mesmo se o schema ganhar sequências.
+CREATE SEQUENCE ntc_identity.mfa_acl_test_sequence;
 SELECT set_config('ntc_test.account', ntc_identity.bootstrap_admin('mfa@ntc.example')::text, true);
 SELECT set_config('ntc_test.factor', gen_random_uuid()::text, true);
 SELECT set_config('ntc_test.challenge', gen_random_uuid()::text, true);
@@ -62,6 +64,7 @@ BEGIN
     'SELECT * FROM ntc_identity.accounts',
     'SELECT * FROM ntc_identity.totp_factors',
     'SELECT * FROM ntc_identity.mfa_challenges',
+    'SELECT nextval(''ntc_identity.mfa_acl_test_sequence'')',
     'UPDATE ntc_identity.totp_factors SET state = ''active''',
     'DELETE FROM ntc_identity.mfa_challenges',
     'CREATE TABLE ntc_identity.bypass(id int)',
@@ -101,6 +104,7 @@ BEGIN
     'SELECT * FROM ntc_identity.accounts',
     'SELECT * FROM ntc_identity.totp_factors',
     'SELECT * FROM ntc_identity.mfa_challenges',
+    'SELECT nextval(''ntc_identity.mfa_acl_test_sequence'')',
     'UPDATE ntc_identity.mfa_challenges SET consumed_at = clock_timestamp()',
     'TRUNCATE ntc_identity.totp_factors',
     'CREATE TABLE ntc_identity.bypass(id int)',
@@ -191,6 +195,7 @@ ROLLBACK;
 DO $empty$
 BEGIN
   IF current_user <> 'postgres' OR session_user <> 'postgres'
+    OR to_regclass('ntc_identity.mfa_acl_test_sequence') IS NOT NULL
     OR EXISTS (SELECT 1 FROM ntc_identity.accounts)
     OR EXISTS (SELECT 1 FROM ntc_identity.invitations)
     OR EXISTS (SELECT 1 FROM ntc_identity.totp_factors)

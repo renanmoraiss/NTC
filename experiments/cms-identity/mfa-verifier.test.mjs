@@ -32,7 +32,12 @@ function fixture() {
       calls.push({ sql, values: values.map((v) => (Buffer.isBuffer(v) ? Buffer.from(v) : v)) });
       if (faults.has(sql)) throw new Error('private diagnostic');
       if (sql.includes('prepare_mfa_verification')) {
-        const row = { ...envelope, auth_tag: envelope.authTag, key_version: 1, now_ms: String(now) };
+        const row = {
+          ...envelope,
+          auth_tag: envelope.authTag,
+          key_version: 1,
+          now_ms: String(now),
+        };
         return { rows: verifier.equals(values[5]) ? [row] : [] };
       }
       return { rows: [] };

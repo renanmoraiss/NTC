@@ -65,6 +65,7 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
     label,
     status: passed.has(id) ? 'passed' : 'not-confirmed',
   }));
+  const migrations = [1, 2, 3, 4, 5, 6].filter((n) => passed.has('migration-00' + n)).length;
   return {
     schemaVersion: 1,
     scope: 'postgres-infrastructure',
@@ -75,7 +76,7 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
     postgresVersion: passed.has('server') ? '18.7' : null,
     checks,
     counts: {
-      migrations: [1, 2, 3, 4, 5, 6].filter((n) => passed.has('migration-00' + n)).length,
+      migrations,
       sqlGroups:
         (passed.has('migration-001') ? 9 : 0) +
         (passed.has('migration-002') ? 7 : 0) +
@@ -83,8 +84,8 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
         (passed.has('migration-004') ? 6 : 0) +
         (passed.has('migration-005') ? 6 : 0) +
         (passed.has('migration-006') ? 7 : 0),
-      expectedRejections: [1, 2, 3, 4, 5, 6].filter((n) => passed.has('migration-00' + n)).length * 3,
-      migrationStateChecks: [1, 2, 3, 4, 5, 6].filter((n) => passed.has('migration-00' + n)).length,
+      expectedRejections: migrations * 3,
+      migrationStateChecks: migrations,
       concurrencyScenarios: passed.has('concurrency') ? 20 : 0,
       observedLocks: passed.has('concurrency') ? 20 : 0,
       mfaIntegrationScenarios: passed.has('mfa-verifier') ? 6 : 0,

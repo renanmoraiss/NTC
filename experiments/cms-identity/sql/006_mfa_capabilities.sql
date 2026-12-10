@@ -114,6 +114,7 @@ DO $verify$
 DECLARE
   capability name;
   proc record;
+  relation record;
   allowed boolean;
 BEGIN
   FOR capability IN SELECT unnest(ARRAY[
@@ -130,20 +131,28 @@ BEGIN
     ) OR has_database_privilege(capability, current_database(), 'CONNECT,CREATE,TEMP')
       OR NOT has_schema_privilege(capability, 'ntc_identity', 'USAGE')
       OR has_schema_privilege(capability, 'ntc_identity', 'CREATE')
-      OR EXISTS (
-        SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-        WHERE n.nspname = 'ntc_identity' AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
-          AND (has_table_privilege(capability, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER,MAINTAIN')
-            OR has_any_column_privilege(capability, c.oid, 'SELECT,INSERT,UPDATE,REFERENCES'))
-      )
-      OR EXISTS (
-        SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-        WHERE n.nspname = 'ntc_identity' AND c.relkind = 'S'
-          AND has_sequence_privilege(capability, c.oid, 'USAGE,SELECT,UPDATE')
-      )
     THEN
       RAISE EXCEPTION 'Privilégios inesperados em capacidade MFA.';
     END IF;
+    -- A ordem das condições AND não é garantida pelo planejador.
+    -- A seleção dos objetos e a chamada da função ACL ocorrem em etapas distintas.
+    FOR relation IN
+      SELECT c.oid, c.relkind
+      FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'ntc_identity' AND c.relkind IN ('r', 'p', 'v', 'm', 'f', 'S')
+    LOOP
+      IF relation.relkind = 'S' THEN
+        IF has_sequence_privilege(capability, relation.oid, 'USAGE,SELECT,UPDATE') THEN
+          RAISE EXCEPTION 'Privilégio inesperado em sequência MFA.';
+        END IF;
+      ELSE
+        IF has_table_privilege(capability, relation.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER,MAINTAIN')
+          OR has_any_column_privilege(capability, relation.oid, 'SELECT,INSERT,UPDATE,REFERENCES')
+        THEN
+          RAISE EXCEPTION 'Privilégio inesperado em tabela MFA.';
+        END IF;
+      END IF;
+    END LOOP;
     FOR proc IN
       SELECT p.oid, p.proname, p.proowner, p.prosecdef, p.proconfig
       FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace

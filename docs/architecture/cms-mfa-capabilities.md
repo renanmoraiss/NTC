@@ -4,12 +4,12 @@ Estado: experimento, sem credenciais de runtime.
 
 ## Matriz
 
-| Capacidade NOLOGIN | Operações concedidas |
-| --- | --- |
-| ntc_cms_identity_issuer_poc | Emitir e revogar convites |
-| ntc_cms_identity_consumer_poc | Consumir convite |
-| ntc_cms_mfa_issuer_poc | Emitir desafio MFA |
-| ntc_cms_mfa_verifier_poc | Preparar e consumir desafio MFA |
+| Capacidade NOLOGIN            | Operações concedidas            |
+| ----------------------------- | ------------------------------- |
+| ntc_cms_identity_issuer_poc   | Emitir e revogar convites       |
+| ntc_cms_identity_consumer_poc | Consumir convite                |
+| ntc_cms_mfa_issuer_poc        | Emitir desafio MFA              |
+| ntc_cms_mfa_verifier_poc      | Preparar e consumir desafio MFA |
 
 Sem acesso direto a tabelas ou sequências, sem DDL no schema, sem membership, CONNECT, TEMP ou grant option. Funções autorizadas são SECURITY DEFINER de proprietário não superusuário com search_path fixo e nomes qualificados. As primitivas de inscrição, revogação e aceitação de contador permanecem internas. A migration 006 é restrita ao banco experimental vazio e ao operador administrativo.
 
