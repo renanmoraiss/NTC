@@ -346,6 +346,15 @@ verify_empty 009
 [[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_key_recoveries) AND EXISTS (SELECT 1 FROM ntc_identity.mfa_key_control WHERE singleton AND NOT recovery_blocked AND recovery_epoch = 0 AND last_recovery_floor = 0)')" == t ]]
 mark migration-009
 
+reject_sql_file "$database" postgres 010_mfa_keyed_verification.sql P0001
+reject_sql_file postgres "$database" 010_mfa_keyed_verification.sql P0001
+run_sql_file "$database" 010_mfa_keyed_verification.sql 0
+reject_sql_file "$database" "$database" 010_mfa_keyed_verification.sql 42723
+run_sql_file "$database" 010_mfa_keyed_verification_test.sql 4
+verify_empty 010
+[[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.totp_factors) AND NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_challenges) AND NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_key_versions)')" == t ]]
+mark migration-010
+
 # EA.4: processos Node no runner; cada sessão psql no mesmo contêiner isolado.
 runner="$(cd -- "$sql_dir/.." && pwd -P)/concurrency.mjs"
 if output="$(PGPASSWORD="$owner_password" node "$runner" --ci-poc "$container")"; then
@@ -573,5 +582,10 @@ grep -Fxq 'OK provedor MFA: cifra após reserva durável' <<< "$authority_output
 grep -Fxq 'OK provedor MFA: bloqueio de cifra e leitura histórica' <<< "$authority_output"
 grep -Fxq 'OK provedor MFA: nova versão e leitura anterior após reconciliação' <<< "$authority_output"
 mark authority-provider
+[[ "$(grep -c '^OK MFA com provedor:' <<< "$authority_output" || true)" == 3 ]]
+grep -Fxq 'OK MFA com provedor: inscrição com duas reservas confirmadas' <<< "$authority_output"
+grep -Fxq 'OK MFA com provedor: falha de decifragem não consome desafio' <<< "$authority_output"
+grep -Fxq 'OK MFA com provedor: versão histórica e consumo concorrente exclusivo' <<< "$authority_output"
+mark authority-mfa-service
 unset authority_password fence_password recovery_password usage_password
 echo '03C.2B.3B.3A: 27 cenários concorrentes, 27 bloqueios reais e limpeza independente aprovados.'

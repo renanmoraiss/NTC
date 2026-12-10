@@ -5,6 +5,12 @@ import { readFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { concurrencyTransport } from '../cms-identity/concurrency-transport.mjs';
 import { reconcileMfaKeys } from '../cms-identity/mfa-key-reconciliation.mjs';
+import { enrollMfa } from '../cms-identity/mfa-enrollment.mjs';
+import {
+  createMfaChallengeToken,
+  verifyMfaChallengeWithProvider,
+} from '../cms-identity/mfa-verifier.mjs';
+import { hotp } from '../cms-identity/totp.mjs';
 import {
   createMfaFenceAuthority,
   createMfaRecoveryAuthority,
@@ -127,6 +133,7 @@ function fixtureClient(database, password, targetSchema, suffix = 'client', role
   return {
     async query(sql, values = []) {
       const literal = (value) => {
+        if (Buffer.isBuffer(value)) return "decode('" + value.toString('hex') + "', 'hex')";
         assert.match(value, /^(?:[0-9a-f-]{36}|[0-9]+|enrollment|authentication)$/);
         return "'" + value + "'";
       };
@@ -152,6 +159,12 @@ function fixtureClient(database, password, targetSchema, suffix = 'client', role
           }
           const lines = payload.split('\n').filter(Boolean);
           const rows = lines.map((line) => JSON.parse(line));
+          for (const row of rows) {
+            for (const field of ['nonce', 'ciphertext', 'auth_tag']) {
+              if (typeof row[field] === 'string')
+                row[field] = Buffer.from(row[field].slice(2), 'hex');
+            }
+          }
           return { rows };
         }
         await delay(20);
@@ -254,6 +267,17 @@ try {
     await identityQuery(migration);
     created = true;
   }
+  for (const [file, marker] of [
+    ['006_mfa_capabilities.sql', 'MFA PREPARE FUNCTION'],
+    ['010_mfa_keyed_verification.sql', 'MFA KEYED PREPARE FUNCTION'],
+  ]) {
+    const url = new URL('../cms-identity/sql/' + file, import.meta.url);
+    const sql = readFileSync(url, 'utf8');
+    const isolated = sql.split('-- BEGIN ' + marker)[1];
+    assert.ok(isolated?.includes('-- END ' + marker));
+    const definition = isolated.split('-- END ' + marker)[0].replace(/\bntc_identity\b/g, schema);
+    await identityQuery(definition);
+  }
   const initial = await authorityQuery('SELECT high_water FROM ntc_authority.control;');
   assert.equal(initial, '3');
   const token = await exclusiveClaim();
@@ -303,6 +327,25 @@ try {
   assert.equal(spent, '3');
   console.log('OK provedor MFA: cifra após reserva durável');
 
+  const bootstrap = `SELECT ${schema}.bootstrap_admin('provider-mfa@ntc.example');`;
+  const accountId = await identityQuery(bootstrap);
+  const enrollment = { accountId, factorId: randomUUID(), securityVersion: 1n };
+  const enrolled = await enrollMfa({ connect: connectIdentity, seal }, enrollment, secret);
+  assert.equal(enrolled, enrollment.factorId);
+  const localSpent = await identityQuery(
+    `SELECT reserved_uses FROM ${schema}.mfa_key_versions WHERE version = 5;`,
+  );
+  assert.equal(localSpent, '1');
+  const externalSpent = await authorityQuery(
+    'SELECT reserved_uses FROM ntc_authority.key_versions WHERE version = 5;',
+  );
+  assert.equal(externalSpent, '4');
+  const published = await identityQuery(
+    `SELECT count(*) FROM ${schema}.mfa_enrollment_reservations WHERE published_at IS NOT NULL;`,
+  );
+  assert.equal(published, '1');
+  console.log('OK MFA com provedor: inscrição com duas reservas confirmadas');
+
   provider.control.fence();
   await fence.fence();
   await assert.rejects(usage.reserveUse(binding));
@@ -347,6 +390,54 @@ try {
     'SELECT reserved_uses FROM ntc_authority.key_versions WHERE version = 6;',
   );
   assert.equal(nextUses, '1');
+
+  const challenge = { ...enrollment, challengeId: randomUUID(), purpose: 'enrollment' };
+  const { token: challengeToken, verifier } = createMfaChallengeToken();
+  const issueArgs = [
+    challenge.accountId,
+    '1',
+    challenge.factorId,
+    challenge.challengeId,
+    challenge.purpose,
+    verifier,
+  ];
+  const issue = await connectIdentity();
+  try {
+    const result = await issue.query(
+      'SELECT ntc_identity.issue_mfa_challenge($1, $2, $3, $4, $5, $6) AS id',
+      issueArgs,
+    );
+    assert.equal(result.rows[0].id, challenge.challengeId);
+  } finally {
+    verifier.fill(0);
+    await issue.release(false);
+  }
+  const now = await identityQuery('SELECT floor(extract(epoch FROM clock_timestamp()) * 1000);');
+  const code = hotp(secret, BigInt(Math.floor(Number(now) / 30000)));
+  const failed = {
+    connect: connectIdentity,
+    open: async () => {
+      throw new Error('Falha sintética do provedor.');
+    },
+  };
+  await assert.rejects(verifyMfaChallengeWithProvider(failed, challenge, challengeToken, code));
+  const check = async () =>
+    identityQuery(
+      `SELECT f.state || '|' || (c.consumed_at IS NOT NULL)::text FROM ${schema}.totp_factors f JOIN ${schema}.mfa_challenges c ON c.factor_id = f.id WHERE c.id = '${challenge.challengeId}';`,
+    );
+  assert.equal(await check(), 'pending|false');
+  console.log('OK MFA com provedor: falha de decifragem não consome desafio');
+
+  const verify = { connect: connectIdentity, open: provider.crypto.open };
+  const outcomes = await Promise.allSettled([
+    verifyMfaChallengeWithProvider(verify, challenge, challengeToken, code),
+    verifyMfaChallengeWithProvider(verify, challenge, challengeToken, code),
+  ]);
+  assert.equal(outcomes.filter((result) => result.status === 'fulfilled').length, 1);
+  assert.equal(await check(), 'active|true');
+  await assert.rejects(verifyMfaChallengeWithProvider(verify, challenge, challengeToken, code));
+  console.log('OK MFA com provedor: versão histórica e consumo concorrente exclusivo');
+
   provider.control.fence();
   await fence.fence();
   console.log('OK provedor MFA: nova versão e leitura anterior após reconciliação');

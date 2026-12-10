@@ -5,6 +5,7 @@ import {
   createMfaChallengeToken,
   mfaChallengeVerifier,
   verifyMfaChallenge,
+  verifyMfaChallengeWithProvider,
 } from './mfa-verifier.mjs';
 import { sealTotpSecret } from './totp-envelope.mjs';
 import { hotp, matchTotpTimeStep } from './totp.mjs';
@@ -18,6 +19,7 @@ function fixture() {
     purpose: 'authentication',
   };
   const key = randomBytes(32);
+  const keyId = randomUUID();
   const secret = randomBytes(20);
   const now = 1700000000000;
   const step = BigInt(Math.floor(now / 30000));
@@ -36,14 +38,17 @@ function fixture() {
           ...envelope,
           auth_tag: envelope.authTag,
           key_version: 1,
+          key_id: faults.has('key-id') ? null : keyId,
           now_ms: String(now),
         };
         return { rows: verifier.equals(values[5]) ? [row] : [] };
       }
+      if (sql === 'COMMIT') return { command: faults.has('tag') ? 'ROLLBACK' : 'COMMIT' };
       return { rows: [] };
     },
     release(discard) {
       releases.push(discard);
+      if (faults.has('release')) throw new Error('private diagnostic');
     },
   };
   const dependencies = { connect: async () => client, getKey: () => key };
@@ -51,7 +56,20 @@ function fixture() {
   while (matchTotpTimeStep(secret, wrongCode, now) !== null) {
     wrongCode = String(Number(wrongCode) + 1).padStart(6, '0');
   }
-  return { context, token, verifier, code, wrongCode, key, dependencies, calls, releases, faults };
+  return {
+    context,
+    token,
+    verifier,
+    code,
+    wrongCode,
+    key,
+    keyId,
+    secret,
+    dependencies,
+    calls,
+    releases,
+    faults,
+  };
 }
 
 test('token aleatório e verificador de domínio separado', () => {
@@ -121,3 +139,51 @@ test('contexto e código inválidos não abrem conexão', async () => {
   await assert.rejects(verifyMfaChallenge(f.dependencies, f.context, f.token, 'invalid'));
   assert.equal(f.calls.length, 0);
 });
+
+test('provedor recebe identidade opaca e transfere segredo sem chave bruta', async () => {
+  const f = fixture();
+  const secret = Buffer.from(f.secret);
+  const dependencies = {
+    connect: f.dependencies.connect,
+    async open(binding, envelope) {
+      assert.equal(binding.keyId, f.keyId);
+      assert.equal(binding.keyVersion, 1);
+      assert.equal(binding.accountId, f.context.accountId);
+      assert.equal(binding.factorId, f.context.factorId);
+      assert.ok(Object.isFrozen(binding));
+      assert.equal(envelope.nonce.length, 12);
+      return secret;
+    },
+  };
+  const accepted = await verifyMfaChallengeWithProvider(dependencies, f.context, f.token, f.code);
+  assert.equal(accepted, true);
+  assert.deepEqual(secret, Buffer.alloc(20));
+  assert.ok(f.calls.some(({ sql }) => sql.includes('prepare_mfa_verification_keyed')));
+});
+
+for (const fault of ['key-id', 'provider', 'tag', 'release']) {
+  test('verificador com provedor recusa falha de ' + fault, async () => {
+    const f = fixture();
+    f.faults.add(fault);
+    const secret = Buffer.from(f.secret);
+    let opens = 0;
+    const dependencies = {
+      connect: f.dependencies.connect,
+      async open() {
+        opens += 1;
+        if (fault === 'provider') throw new Error('private diagnostic');
+        return secret;
+      },
+    };
+    await assert.rejects(
+      verifyMfaChallengeWithProvider(dependencies, f.context, f.token, f.code),
+      /^Error: Verificação MFA indisponível\.$/,
+    );
+    assert.equal(opens, fault === 'key-id' ? 0 : 1);
+    if (fault === 'tag' || fault === 'release') assert.deepEqual(secret, Buffer.alloc(20));
+    if (fault === 'tag') assert.deepEqual(f.releases, [true]);
+    if (fault === 'key-id' || fault === 'provider') {
+      assert.ok(!f.calls.some(({ sql }) => sql.includes('consume_mfa_challenge')));
+    }
+  });
+}
