@@ -2,7 +2,6 @@ import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
-import { load } from 'cheerio';
 import { navigationDestinations, navigationGroups } from '../../src/lib/navigation';
 import type { LocalContentPage } from '../../src/data/local-content';
 import {
@@ -54,6 +53,33 @@ const representativePaths = [
   '/mencao-honrosa-8-congresso-brasileiro-de-carbono-2019/',
 ];
 const externalRequests = new WeakMap<Page, string[]>();
+
+// Inspeciona o HTML da resposta sem navegação, hidratação ou execução de scripts.
+// O conteúdo de template é inerte e nunca é inserido no documento.
+async function inspectHtml(page: Page, html: string, selectors: string[]) {
+  return page.evaluate(
+    ({ html, selectors }) => {
+      const template = document.createElement('template');
+      template.innerHTML = html;
+      return Object.fromEntries(
+        selectors.map((selector) => [
+          selector,
+          Array.from(template.content.querySelectorAll(selector), (element) => ({
+            text: element.textContent ?? '',
+            attrs: Object.fromEntries(
+              Array.from(element.attributes, ({ name, value }) => [name, value]),
+            ),
+          })),
+        ]),
+      );
+    },
+    { html, selectors },
+  );
+}
+
+function combinedText(elements: { text: string }[]) {
+  return elements.map((element) => element.text).join('');
+}
 
 // Aguarda a conclusão da hidratação do menu antes de testar interações React.
 async function waitForInteractiveNavigation(page: Page) {
@@ -161,6 +187,7 @@ for (const destination of navigationDestinations.filter(
 }
 
 test('todos os 82 caminhos da aplicação respondem corretamente sem sistemas externos', async ({
+  page,
   request,
   baseURL,
 }) => {
@@ -174,27 +201,32 @@ test('todos os 82 caminhos da aplicação respondem corretamente sem sistemas ex
     expect(response.status(), originalPath).toBe(200);
     expect(finalUrl.origin, originalPath).toBe(new URL(baseURL!).origin);
     expect(finalUrl.pathname, originalPath).toBe(expectedRoutePath(originalPath));
-    const $ = load(await response.text());
-    expect($('main h1').text().trim().length, originalPath).toBeGreaterThan(0);
-    const content = $('main').text().replace(/\s+/g, ' ').trim();
+    const resourceSelector =
+      'a[href], link[href], script[src], img[src], source[src], iframe[src], form[action]';
+    const html = await inspectHtml(page, await response.text(), [
+      'main h1',
+      'main',
+      resourceSelector,
+      'meta[name="generator"]',
+    ]);
+    expect(combinedText(html['main h1']).trim().length, originalPath).toBeGreaterThan(0);
+    const content = combinedText(html.main).replace(/\s+/g, ' ').trim();
     expect(content.length, originalPath).toBeGreaterThan(20);
     expect(content, originalPath).not.toMatch(
       /site anterior|site antigo|site original|versão anterior do site|dados migrados|prévia local/i,
     );
-    const oldCmsResources = $(
-      'a[href], link[href], script[src], img[src], source[src], iframe[src], form[action]',
-    ).filter((_, element) => {
-      const item = $(element);
-      const target = item.attr('href') ?? item.attr('src') ?? item.attr('action') ?? '';
+    const oldCmsResources = html[resourceSelector].filter(({ attrs }) => {
+      const target = attrs.href ?? attrs.src ?? attrs.action ?? '';
       return (
         /^(?:https?:)?\/\/(?:www\.)?ntc\.eng\.br(?:\/|$)/i.test(target) ||
         /(?:^|\/)(?:wp-content|wp-includes|wp-json|wp-admin|xmlrpc\.php)(?:\/|$)/i.test(target)
       );
     });
     expect(oldCmsResources.length, originalPath).toBe(0);
-    expect($('meta[name="generator"]').attr('content') ?? '', originalPath).not.toMatch(
-      /WordPress/i,
-    );
+    expect(
+      html['meta[name="generator"]'].some(({ attrs }) => /WordPress/i.test(attrs.content ?? '')),
+      originalPath,
+    ).toBe(false);
   }
 });
 
@@ -616,25 +648,34 @@ test('arquivo de autor não atribui indevidamente todas as notícias a uma conta
   await expect(page.getByRole('main').getByRole('article')).toHaveCount(0);
 });
 
-test('páginas institucionais não exibem referências a documentos internos', async ({ request }) => {
+test('páginas institucionais não exibem referências a documentos internos', async ({
+  page,
+  request,
+}) => {
   for (const path of ['/como-solicitar-servicos/', '/gestao-da-qualidade/']) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
-    const $ = load(await response.text());
-    const content = $('main').text().replace(/\s+/g, ' ');
+    const html = await inspectHtml(page, await response.text(), [
+      'main',
+      'main h1',
+      'main section h2',
+      'main nav[aria-label="Conteúdo relacionado"] a',
+    ]);
+    const content = combinedText(html.main).replace(/\s+/g, ' ');
     expect(content, path).not.toMatch(/Base informativa:|Referências:\s/);
     expect(content, path).not.toContain('documentação fornecida');
     expect(content, path).not.toContain('relatório de acompanhamento');
     expect(content, path).not.toMatch(
       /NTC–POL–00[12]|Organização da Documentação para Credenciamento/,
     );
-    expect($('main h1').text().length, path).toBeGreaterThan(5);
-    expect($('main section h2').length, path).toBeGreaterThan(0);
-    expect($('main nav[aria-label="Conteúdo relacionado"] a').length, path).toBe(0);
+    expect(combinedText(html['main h1']).length, path).toBeGreaterThan(5);
+    expect(html['main section h2'].length, path).toBeGreaterThan(0);
+    expect(html['main nav[aria-label="Conteúdo relacionado"] a'].length, path).toBe(0);
   }
 });
 
 test('todas as páginas publicadas respondem localmente com título e conteúdo', async ({
+  page,
   request,
 }) => {
   test.setTimeout(60000);
@@ -647,15 +688,22 @@ test('todas as páginas publicadas respondem localmente com título e conteúdo'
   for (const content of localContentPages) {
     const response = await request.get(content.localPath, { maxRedirects: 0 });
     expect(response.status(), content.localPath).toBe(200);
-    const $ = load(await response.text());
-    expect($('main h1').text(), content.localPath).toBe(content.title);
-    expect($('main').text().length, content.localPath).toBeGreaterThan(content.title.length + 20);
+    const html = await inspectHtml(page, await response.text(), [
+      'main h1',
+      'main',
+      'main form',
+      'main a[href*="www.ntc.eng.br"]',
+    ]);
+    expect(combinedText(html['main h1']), content.localPath).toBe(content.title);
+    expect(combinedText(html.main).length, content.localPath).toBeGreaterThan(
+      content.title.length + 20,
+    );
     const hasContactForm =
       !['caracterizacao-de-materiais', 'projeto-de-p-e-d'].includes(content.slug) &&
       !isLaboratorySlug(content.slug) &&
       content.forms.some((form) => form.kind === 'contact');
-    expect($('main form').length, content.localPath).toBe(hasContactForm ? 1 : 0);
-    expect($('main a[href*="www.ntc.eng.br"]').length, content.localPath).toBe(0);
+    expect(html['main form'].length, content.localPath).toBe(hasContactForm ? 1 : 0);
+    expect(html['main a[href*="www.ntc.eng.br"]'].length, content.localPath).toBe(0);
   }
 });
 
@@ -1342,7 +1390,10 @@ test('capturas para revisão visual sem alegar baseline aprovada', async ({ page
   }
 });
 
-test('conteúdo institucional não expõe mensagens de migração ao visitante', async ({ request }) => {
+test('conteúdo institucional não expõe mensagens de migração ao visitante', async ({
+  page,
+  request,
+}) => {
   for (const path of [
     '/',
     '/quem-somos/',
@@ -1353,8 +1404,8 @@ test('conteúdo institucional não expõe mensagens de migração ao visitante',
   ]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
-    const $ = load(await response.text());
-    const text = $('main').text().replace(/\s+/g, ' ').trim();
+    const html = await inspectHtml(page, await response.text(), ['main']);
+    const text = combinedText(html.main).replace(/\s+/g, ' ').trim();
     expect(text, path).not.toMatch(
       /site anterior|site antigo|site original|versão anterior do site|dados migrados|antes de publicação definitiva|prévia local/i,
     );
@@ -1417,26 +1468,31 @@ test('perfis usam avatar pequeno com inicial, sem foto genérica', async ({ requ
   for (const person of teamRecords) {
     const response = await request.get(`/dt_team/${person.slug}/`);
     expect(response.status(), person.slug).toBe(200);
-    const $ = load(await response.text());
-    const profile = $('article[class*="profileDetail"]');
-    expect(profile.length, person.slug).toBe(1);
+    const profile = 'article[class*="profileDetail"]';
+    const html = await inspectHtml(page, await response.text(), [
+      profile,
+      profile + ' img',
+      profile + ' [role="img"]',
+      profile + ' h2',
+    ]);
+    expect(html[profile].length, person.slug).toBe(1);
     const activeMember = currentTeam.find((member) => member.name === person.name);
     if (activeMember) {
-      const image = profile.find('img');
+      const image = html[profile + ' img'];
       expect(image.length, person.slug).toBe(1);
-      expect(image.attr('alt')).toBe(`Foto de ${activeMember.name}`);
-      expect(image.attr('src')).toContain(`${activeMember.slug}.webp`);
-      expect(profile.find('[role="img"]').length).toBe(0);
+      expect(image[0].attrs.alt).toBe(`Foto de ${activeMember.name}`);
+      expect(image[0].attrs.src).toContain(`${activeMember.slug}.webp`);
+      expect(html[profile + ' [role="img"]'].length).toBe(0);
     } else {
-      expect(profile.find('img').length, person.slug).toBe(0);
-      const avatar = profile.find('[role="img"]');
+      expect(html[profile + ' img'].length, person.slug).toBe(0);
+      const avatar = html[profile + ' [role="img"]'];
       expect(avatar.length, person.slug).toBe(1);
-      expect(avatar.text().trim(), person.slug).toBe(
+      expect(combinedText(avatar).trim(), person.slug).toBe(
         person.name.trim().charAt(0).toLocaleUpperCase('pt-BR'),
       );
-      expect(avatar.attr('aria-label'), person.slug).toContain(person.name);
+      expect(avatar[0].attrs['aria-label'], person.slug).toContain(person.name);
     }
-    expect(profile.find('h2').text(), person.slug).toContain('Apresentação');
+    expect(combinedText(html[profile + ' h2']), person.slug).toContain('Apresentação');
   }
 
   await page.setViewportSize({ width: 320, height: 800 });
@@ -1489,25 +1545,32 @@ test('fotos, ordem e perfis individuais da equipe atual estão consistentes', as
 
     const response = await request.get(`/equipe/${member.slug}/`);
     expect(response.status(), member.slug).toBe(200);
-    const $ = load(await response.text());
-    expect($('main h1').text().trim(), member.slug).toBe(member.name);
-    const portrait = $('article[class*="profileCard"] img');
+    const profile = 'article[class*="profileCard"]';
+    const html = await inspectHtml(page, await response.text(), [
+      'main h1',
+      profile + ' img',
+      'a[href]',
+      profile + ' a[href^="mailto:"]',
+      profile + ' a[aria-label^="Currículo Lattes de"]',
+    ]);
+    expect(combinedText(html['main h1']).trim(), member.slug).toBe(member.name);
+    const portrait = html[profile + ' img'];
     expect(portrait.length, member.slug).toBe(1);
-    expect(portrait.attr('alt'), member.slug).toBe(`Foto de ${member.name}`);
-    expect(portrait.attr('src'), member.slug).toContain(`${member.slug}.webp`);
+    expect(portrait[0].attrs.alt, member.slug).toBe(`Foto de ${member.name}`);
+    expect(portrait[0].attrs.src, member.slug).toContain(`${member.slug}.webp`);
+    const hrefs = html['a[href]'].map(({ attrs }) => attrs.href);
     if (member.email) {
-      expect($(`a[href="mailto:${member.email}"]`).length, member.slug).toBeGreaterThan(0);
+      expect(hrefs, member.slug).toContain(`mailto:${member.email}`);
     } else {
-      expect($('article[class*="profileCard"] a[href^="mailto:"]').length, member.slug).toBe(0);
+      expect(html[profile + ' a[href^="mailto:"]'].length, member.slug).toBe(0);
     }
     if (member.lattes) {
-      expect($(`a[href="${member.lattes}"]`).length, member.slug).toBeGreaterThan(0);
+      expect(hrefs, member.slug).toContain(member.lattes);
     } else {
-      const lattesLinks = $('article[class*="profileCard"] a[aria-label^="Currículo Lattes de"]');
-      expect(lattesLinks.length).toBe(0);
+      expect(html[profile + ' a[aria-label^="Currículo Lattes de"]'].length).toBe(0);
     }
     if (member.linkedin) {
-      expect($(`a[href="${member.linkedin}"]`).length, member.slug).toBeGreaterThan(0);
+      expect(hrefs, member.slug).toContain(member.linkedin);
     }
   }
 
@@ -1686,18 +1749,24 @@ test('todas as notícias históricas exibem artigo limpo, sem comentários ou au
   for (const post of posts) {
     const response = await request.get(post.localPath);
     expect(response.status(), post.slug).toBe(200);
-    const $ = load(await response.text());
-    const main = $('main');
-    const article = main.find('article[class*="postArticle"]');
-    expect(main.find('h1').first().text().trim(), post.slug).toBe(post.title);
-    expect(article.length, post.slug).toBe(1);
-    expect(article.find('figure img').first().attr('src'), post.slug).toBeTruthy();
-    expect(article.text().trim().length, post.slug).toBeGreaterThan(50);
-    expect(main.find('header time').length, post.slug).toBe(1);
-    expect(main.text(), post.slug).not.toMatch(
+    const article = 'main article[class*="postArticle"]';
+    const html = await inspectHtml(page, await response.text(), [
+      'main',
+      'main h1',
+      article,
+      article + ' figure img',
+      'main header time',
+      'main nav[aria-label="Navegação da página"]',
+    ]);
+    expect(html['main h1'][0]?.text.trim(), post.slug).toBe(post.title);
+    expect(html[article].length, post.slug).toBe(1);
+    expect(html[article + ' figure img'][0]?.attrs.src, post.slug).toBeTruthy();
+    expect(combinedText(html[article]).trim().length, post.slug).toBeGreaterThan(50);
+    expect(html['main header time'].length, post.slug).toBe(1);
+    expect(combinedText(html.main), post.slug).not.toMatch(
       /Deixe um comentário|Cancelar resposta|Categories:|Category:|Autor:|Related Posts|Navegação de post:/,
     );
-    expect(main.find('nav[aria-label="Navegação da página"]').length, post.slug).toBe(0);
+    expect(html['main nav[aria-label="Navegação da página"]'].length, post.slug).toBe(0);
   }
 
   await page.setViewportSize({ width: 375, height: 812 });
@@ -1712,6 +1781,7 @@ test('todas as notícias históricas exibem artigo limpo, sem comentários ou au
 });
 
 test('páginas internas não exibem barras de atalhos redundantes no encerramento', async ({
+  page,
   request,
 }) => {
   const paths = [
@@ -1728,11 +1798,15 @@ test('páginas internas não exibem barras de atalhos redundantes no encerrament
   for (const path of paths) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
-    const $ = load(await response.text());
-    expect($('main nav[aria-label="Navegação da página"]').length, path).toBe(0);
-    expect($('main nav[aria-label="Conteúdo relacionado"]').length, path).toBe(0);
+    const html = await inspectHtml(page, await response.text(), [
+      'main nav[aria-label="Navegação da página"]',
+      'main nav[aria-label="Conteúdo relacionado"]',
+      'main a',
+    ]);
+    expect(html['main nav[aria-label="Navegação da página"]'].length, path).toBe(0);
+    expect(html['main nav[aria-label="Conteúdo relacionado"]'].length, path).toBe(0);
     expect(
-      $('main a').filter((_, a) => $(a).text().trim() === 'Entre em contato →').length,
+      html['main a'].filter(({ text }) => text.trim() === 'Entre em contato →').length,
       path,
     ).toBe(0);
   }
@@ -1866,9 +1940,12 @@ test('menu utiliza ícone de pesquisa acessível, sem o texto antigo Busca', asy
 
 test('laboratórios físicos têm apresentação concisa e responsiva', async ({ page, request }) => {
   test.setTimeout(120000);
-  const equipment = load(await (await request.get('/equipamentos/')).text());
-  expect(equipment('#physical-labs-title').length).toBe(1);
-  expect(equipment('#software-title').length).toBe(1);
+  const equipment = await inspectHtml(page, await (await request.get('/equipamentos/')).text(), [
+    '#physical-labs-title',
+    '#software-title',
+  ]);
+  expect(equipment['#physical-labs-title'].length).toBe(1);
+  expect(equipment['#software-title'].length).toBe(1);
   await page.goto('/');
   const directory = page.locator('#laboratorios');
   const services = page.locator('section[aria-labelledby="servicos-title"]');
