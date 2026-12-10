@@ -41,10 +41,36 @@ function one(result) {
 }
 
 // Experimental. connect entrega conexão exclusiva; release(true) a descarta.
-// getKey é síncrono, local, confiável e retorna chave de 32 bytes por versão.
+// Caminho legado exclusivamente para fixtures anteriores, sem acesso de runtime.
 // context é produzido pelo serviço pré-MFA confiável, nunca pelo corpo HTTP.
 // Não cria sessão nem implementa autorização da etapa primária.
 export async function verifyMfaChallenge({ connect, getKey }, context, token, code) {
+  return verify(
+    connect,
+    false,
+    async (binding, envelope) => {
+      const suppliedKey = getKey(binding.keyVersion);
+      if (!Buffer.isBuffer(suppliedKey) || suppliedKey.length !== 32) throw unavailable();
+      const key = Buffer.from(suppliedKey);
+      try {
+        return openTotpSecret(envelope, key, binding);
+      } finally {
+        key.fill(0);
+      }
+    },
+    context,
+    token,
+    code,
+  );
+}
+
+// open recebe a identidade opaca e o envelope, nunca devolve material de chave.
+// O segredo TOTP retornado é uma cópia exclusiva transferida ao verificador.
+export async function verifyMfaChallengeWithProvider({ connect, open }, context, token, code) {
+  return verify(connect, true, open, context, token, code);
+}
+
+async function verify(connect, keyed, open, context, token, code) {
   validate(context, code);
   const verifier = mfaChallengeVerifier(token);
   const { accountId, factorId, challengeId, securityVersion, purpose } = context;
@@ -52,27 +78,44 @@ export async function verifyMfaChallenge({ connect, getKey }, context, token, co
   let client;
   let discard = false;
   let secret;
-  let key;
   try {
     client = await connect();
     await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
+    await client.query("SET LOCAL synchronous_commit = 'on'");
     await client.query("SET LOCAL lock_timeout = '5s'");
     await client.query("SET LOCAL statement_timeout = '10s'");
     await client.query("SET LOCAL idle_in_transaction_session_timeout = '10s'");
     const factor = one(
       await client.query(
-        'SELECT * FROM ntc_identity.prepare_mfa_verification($1, $2, $3, $4, $5, $6)',
+        keyed
+          ? 'SELECT * FROM ntc_identity.prepare_mfa_verification_keyed($1, $2, $3, $4, $5, $6)'
+          : 'SELECT * FROM ntc_identity.prepare_mfa_verification($1, $2, $3, $4, $5, $6)',
         args,
       ),
     );
-    const suppliedKey = getKey(factor.key_version);
-    if (!Buffer.isBuffer(suppliedKey) || suppliedKey.length !== 32) throw unavailable();
-    key = Buffer.from(suppliedKey);
-    secret = openTotpSecret(
-      { nonce: factor.nonce, ciphertext: factor.ciphertext, authTag: factor.auth_tag },
-      key,
-      { accountId, factorId, keyVersion: factor.key_version },
-    );
+    if (
+      !Number.isInteger(factor?.key_version) ||
+      factor.key_version < 1 ||
+      factor.key_version > 2147483647 ||
+      (keyed && (typeof factor.key_id !== 'string' || !uuid.test(factor.key_id))) ||
+      typeof factor.now_ms !== 'string' ||
+      !/^[0-9]{1,16}$/.test(factor.now_ms) ||
+      !Number.isSafeInteger(Number(factor.now_ms))
+    ) {
+      throw unavailable();
+    }
+    const binding = Object.freeze({
+      accountId,
+      factorId,
+      keyVersion: factor.key_version,
+      ...(keyed ? { keyId: factor.key_id } : {}),
+    });
+    secret = await open(binding, {
+      nonce: factor.nonce,
+      ciphertext: factor.ciphertext,
+      authTag: factor.auth_tag,
+    });
+    if (!Buffer.isBuffer(secret) || secret.length !== 20) throw unavailable();
     const step = matchTotpTimeStep(secret, code, Number(factor.now_ms));
     if (step === null) throw unavailable();
     await client.query('SELECT ntc_identity.consume_mfa_challenge($1, $2, $3, $4, $5, $6, $7)', [
@@ -81,7 +124,7 @@ export async function verifyMfaChallenge({ connect, getKey }, context, token, co
     ]);
     // Se COMMIT falhar, resultado é indeterminado: nunca retornar sucesso ou repetir.
     discard = true;
-    await client.query('COMMIT');
+    if ((await client.query('COMMIT'))?.command !== 'COMMIT') throw unavailable();
     discard = false;
     return true;
   } catch {
@@ -94,9 +137,14 @@ export async function verifyMfaChallenge({ connect, getKey }, context, token, co
     }
     throw unavailable();
   } finally {
-    secret?.fill(0);
-    key?.fill(0);
+    if (Buffer.isBuffer(secret)) secret.fill(0);
     verifier.fill(0);
-    if (client) client.release(discard);
+    if (client) {
+      try {
+        await client.release(discard);
+      } catch {
+        throw unavailable();
+      }
+    }
   }
 }

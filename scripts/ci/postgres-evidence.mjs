@@ -19,6 +19,7 @@ export const stages = Object.freeze([
   ['migration-007', 'Migration 007 e testes de registro de chaves'],
   ['migration-008', 'Migration 008 e testes de inscrição MFA'],
   ['migration-009', 'Migration 009 e testes de recuperação de chaves'],
+  ['migration-010', 'Migration 010 e identidade criptográfica na verificação'],
   ['concurrency', 'Vinte e sete cenários e bloqueios reais'],
   ['mfa-verifier', 'Seis verificações criptográficas integradas'],
   ['mfa-enrollment-service', 'Três verificações de inscrição Node integrada'],
@@ -31,6 +32,7 @@ export const stages = Object.freeze([
   ['authority-login-denials', 'Três logins e dezenove negações reais de privilégios'],
   ['authority-adapter', 'Quatro verificações do adaptador durável integrado'],
   ['authority-provider', 'Três verificações do provedor criptográfico experimental'],
+  ['authority-mfa-service', 'Três verificações de inscrição e prova com provedor'],
   ['cleanup', 'Remoção do contêiner e volumes'],
 ]);
 
@@ -76,8 +78,9 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
     label,
     status: passed.has(id) ? 'passed' : 'not-confirmed',
   }));
-  const migrationIds = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-  const migrations = migrationIds.filter((n) => passed.has('migration-00' + n)).length;
+  const migrationIds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const migrationStage = (n) => 'migration-' + String(n).padStart(3, '0');
+  const migrations = migrationIds.filter((n) => passed.has(migrationStage(n))).length;
   const authorityMetadata = Number(passed.has('authority-metadata'));
   const authorityCapabilities = Number(passed.has('authority-capabilities'));
   return {
@@ -100,7 +103,8 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
         (passed.has('migration-006') ? 7 : 0) +
         (passed.has('migration-007') ? 6 : 0) +
         (passed.has('migration-008') ? 6 : 0) +
-        (passed.has('migration-009') ? 6 : 0),
+        (passed.has('migration-009') ? 6 : 0) +
+        (passed.has('migration-010') ? 4 : 0),
       expectedRejections: migrations * 3,
       migrationStateChecks: migrations,
       concurrencyScenarios: passed.has('concurrency') ? 27 : 0,
@@ -120,6 +124,8 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
       authorityAdapterConcurrentScenarios: passed.has('authority-adapter') ? 2 : 0,
       authorityAdapterObservedLocks: passed.has('authority-adapter') ? 1 : 0,
       authorityProviderScenarios: passed.has('authority-provider') ? 3 : 0,
+      authorityMfaServiceScenarios: passed.has('authority-mfa-service') ? 3 : 0,
+      authorityMfaServiceConcurrentScenarios: passed.has('authority-mfa-service') ? 1 : 0,
     },
   };
 }
