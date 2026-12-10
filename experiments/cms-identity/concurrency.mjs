@@ -6,7 +6,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { createInvitationToken } from './invitation-token.mjs';
 import { concurrencyTransport } from './concurrency-transport.mjs';
 import { createMfaChallengeToken, verifyMfaChallenge } from './mfa-verifier.mjs';
-import { sealTotpSecret } from './totp-envelope.mjs';
+import { openTotpSecret, sealTotpSecret } from './totp-envelope.mjs';
+import { createLocalMfaSealer, enrollMfa } from './mfa-enrollment.mjs';
 import { hotp } from './totp.mjs';
 
 const database = 'ntc_cms_identity_poc';
@@ -568,17 +569,21 @@ function fixtureClient() {
       const select = bound.startsWith('SELECT ');
       const statement = select ? 'SELECT row_to_json(q) FROM (' + bound + ') q;' : bound + ';';
       const offset = task.stdout.length;
-      task.child.stdin.write(statement + '\n\\echo ' + marker + '\n');
+      // psql em modo quiet suprime command tags. Habilitar apenas para COMMIT.
+      const commandTag = sql === 'COMMIT';
+      const script = commandTag ? '\\unset QUIET\n' + statement + '\n\\set QUIET on' : statement;
+      task.child.stdin.write(script + '\n\\echo ' + marker + '\n');
       const deadline = Date.now() + 12000;
       while (!task.finished && Date.now() < deadline) {
         const output = task.stdout.slice(offset);
         if (output.includes(marker + '\n')) {
-          const rows = output
-            .split(marker)[0]
-            .trim()
-            .split('\n')
-            .filter(Boolean)
-            .map((line) => JSON.parse(line));
+          const payload = output.split(marker)[0].trim();
+          if (commandTag) {
+            assert.ok(['COMMIT', 'ROLLBACK'].includes(payload), 'Command tag inválido.');
+            return { rows: [], command: payload };
+          }
+          const lines = payload.split('\n').filter(Boolean);
+          const rows = lines.map((line) => JSON.parse(line));
           for (const row of rows) {
             for (const field of ['nonce', 'ciphertext', 'auth_tag']) {
               if (typeof row[field] === 'string')
@@ -591,8 +596,13 @@ function fixtureClient() {
       }
       throw new Error('Consulta da fixture indisponível.');
     },
-    release() {
-      task.child.stdin.end();
+    release(discard) {
+      if (discard) {
+        task.child.stdin.destroy();
+        task.child.kill();
+      } else {
+        task.child.stdin.end();
+      }
     },
   };
 }
@@ -757,6 +767,83 @@ async function testEnrollmentPublication() {
   console.log('2/2 cenários concorrentes de publicação MFA aprovados.');
 }
 
+async function testEnrollmentService() {
+  const email = 'mfa-service@ntc.example';
+  await query(insert(email, 'author'));
+  const accountId = await query('SELECT ' + actor(email) + ';');
+  const uuid = () => query('SELECT gen_random_uuid();');
+  const factorId = await uuid();
+  const rejectedFactor = await uuid();
+  const keyId = await query(
+    'SELECT key_id FROM ' + schema + '.mfa_key_versions WHERE version = 4;',
+  );
+  const nextKey = await uuid();
+  const key = randomBytes(32);
+  const secret = randomBytes(20);
+  const context = { accountId, factorId, securityVersion: 1n };
+  const factors = schema + '.totp_factors';
+  const reservations = schema + '.mfa_enrollment_reservations';
+  const versions = schema + '.mfa_key_versions';
+  const seal = createLocalMfaSealer(async (id, version) => {
+    assert.equal(id, keyId);
+    assert.equal(version, 4);
+    return { keyId, keyVersion: 4, key: Buffer.from(key) };
+  });
+  const dependencies = { connect: async () => fixtureClient(), seal };
+  const count = async (where) => query('SELECT count(*) FROM ' + reservations + ' WHERE ' + where);
+  const account = "account_id = '" + accountId + "'";
+  const used = () => query('SELECT reserved_uses FROM ' + versions + ' WHERE version = 4;');
+  try {
+    assert.equal(await used(), '1');
+    assert.equal(await enrollMfa(dependencies, context, secret), factorId);
+    const raw = await query(
+      `SELECT encode(nonce, 'hex') || '|' || encode(ciphertext, 'hex') || '|' || encode(auth_tag, 'hex') FROM ${factors} WHERE id = '${factorId}';`,
+    );
+    const [nonce, ciphertext, authTag] = raw.split('|').map((part) => Buffer.from(part, 'hex'));
+    const opened = openTotpSecret({ nonce, ciphertext, authTag }, key, {
+      accountId,
+      factorId,
+      keyVersion: 4,
+    });
+    try {
+      assert.deepEqual(opened, secret);
+    } finally {
+      opened.fill(0);
+    }
+    assert.equal(await count(account + ' AND published_at IS NOT NULL'), '1');
+    assert.equal(await used(), '2');
+    console.log('OK inscrição Node: reserva durável e envelope autenticado');
+
+    const failed = { ...dependencies, seal: async () => null };
+    const rejected = { ...context, factorId: rejectedFactor };
+    await assert.rejects(enrollMfa(failed, rejected, secret));
+    assert.equal(await count(account + ' AND published_at IS NULL'), '1');
+    assert.equal(await used(), '3');
+    console.log('OK inscrição Node: falha do provedor conserva orçamento');
+
+    const rotated = {
+      ...dependencies,
+      async seal(binding, input) {
+        const envelope = await seal(binding, input);
+        await query(`SELECT ${schema}.rotate_mfa_key(4, '${nextKey}');`);
+        return envelope;
+      },
+    };
+    await assert.rejects(enrollMfa(rotated, rejected, secret));
+    assert.equal(await count(account + ' AND published_at IS NULL'), '2');
+    assert.equal(await count(account + ' AND published_at IS NOT NULL'), '1');
+    assert.equal(await used(), '4');
+    assert.equal(
+      await query(`SELECT count(*) FROM ${factors} WHERE id = '${rejectedFactor}';`),
+      '0',
+    );
+    console.log('OK inscrição Node: rotação recusa publicação obsoleta');
+  } finally {
+    key.fill(0);
+    secret.fill(0);
+  }
+}
+
 let created = false;
 try {
   await query(guard);
@@ -817,6 +904,7 @@ try {
   console.log('23/23 cenários concorrentes aprovados.');
   await testEnrollmentPublication();
   console.log('25/25 cenários concorrentes aprovados.');
+  await testEnrollmentService();
 } finally {
   for (const task of children) {
     task.child.stdin.destroy();

@@ -358,6 +358,8 @@ grep -Fxq 'Esquema temporário removido; ntc_identity permanece vazio.' <<< "$ou
 mark concurrency
 [[ "$(grep -c '^OK MFA integrado:' <<< "$output" || true)" == 6 ]]
 mark mfa-verifier
+[[ "$(grep -c '^OK inscrição Node:' <<< "$output" || true)" == 3 ]]
+mark mfa-enrollment-service
 verify_empty concurrency
 [[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.totp_factors)')" == t ]]
 [[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_challenges)')" == t ]]

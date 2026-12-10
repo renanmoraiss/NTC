@@ -20,6 +20,7 @@ export const stages = Object.freeze([
   ['migration-008', 'Migration 008 e testes de inscrição MFA'],
   ['concurrency', 'Vinte e cinco cenários e bloqueios reais'],
   ['mfa-verifier', 'Seis verificações criptográficas integradas'],
+  ['mfa-enrollment-service', 'Três verificações de inscrição Node integrada'],
   ['empty-schema', 'Estado original vazio'],
   ['temporary-schema', 'Ausência de esquemas temporários'],
   ['cleanup', 'Remoção do contêiner e volumes'],
@@ -95,6 +96,7 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
       keyRegistryConcurrencyScenarios: passed.has('concurrency') ? 3 : 0,
       enrollmentConcurrencyScenarios: passed.has('concurrency') ? 2 : 0,
       mfaIntegrationScenarios: passed.has('mfa-verifier') ? 6 : 0,
+      enrollmentServiceScenarios: passed.has('mfa-enrollment-service') ? 3 : 0,
     },
   };
 }

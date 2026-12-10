@@ -23,4 +23,4 @@ O SQL não prova cifragem, confirmação de commit da reserva ou uso único do m
 
 Seis grupos SQL adicionais e duas disputas concorrentes: rotação vence publicação obsoleta e publicação duplicada da mesma reserva. Preservar os 23 cenários e seis verificações criptográficas anteriores. Critérios: oito migrations, 53 grupos SQL, 24 rejeições, 25 cenários e bloqueios reais, seis jobs e sete artefatos.
 
-Próxima etapa: integrar o serviço Node, um provedor de material isolado, validação de command tag e falhas de commit, seguida de testes de recuperação e definição de retenção.
+A etapa [03C.2B.3B.2B](cms-mfa-enrollment-service.md) integra o serviço Node e o adaptador experimental de cifragem. Recuperação, retenção e provedor real permanecem pendentes.
