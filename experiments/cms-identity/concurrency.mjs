@@ -49,6 +49,12 @@ const keyMigration = readFileSync(
 );
 const isolatedKeyMigration = keyMigration.replace(/\bntc_identity\b/g, schema);
 assert.ok(!/\bntc_identity\b/.test(isolatedKeyMigration));
+const enrollmentMigration = readFileSync(
+  new URL('./sql/008_mfa_enrollment.sql', import.meta.url),
+  'utf8',
+);
+const isolatedEnrollment = enrollmentMigration.replace(/\bntc_identity\b/g, schema);
+assert.ok(!/\bntc_identity\b/.test(isolatedEnrollment));
 const guard = migration.slice(migration.indexOf('DO $guard$'), migration.indexOf('CREATE SCHEMA'));
 assert.ok(guard.startsWith('DO $guard$') && guard.includes('$guard$;'));
 
@@ -264,6 +270,10 @@ async function assertOriginalEmpty() {
     't',
   );
   assert.equal(await query('SELECT count(*) FROM ntc_identity.mfa_key_control;'), '1');
+  assert.equal(
+    await query('SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_enrollment_reservations);'),
+    't',
+  );
 }
 
 const invitations = schema + '.invitations';
@@ -695,6 +705,58 @@ async function testKeyRegistry() {
   console.log('3/3 cenários concorrentes de registro de chaves aprovados.');
 }
 
+async function testEnrollmentPublication() {
+  const email = 'mfa-publication@ntc.example';
+  await query(insert(email, 'author'));
+  const account = await query('SELECT ' + actor(email) + ';');
+  const uuid = () => query('SELECT gen_random_uuid();');
+  const key = await query('SELECT key_id FROM ' + schema + '.mfa_key_versions WHERE version = 3;');
+  const next = await uuid();
+  const factor = await uuid();
+  const ticket = await uuid();
+  const ticket2 = await uuid();
+  const reservations = schema + '.mfa_enrollment_reservations';
+  const denied = { state: '23514', message: 'Inscrição MFA indisponível.' };
+  const reserve = (id) =>
+    `SELECT * FROM ${schema}.reserve_mfa_enrollment('${id}', '${account}', 1, '${factor}');`;
+  const publish = (id, version, keyId) =>
+    `SELECT ${schema}.publish_mfa_enrollment('${id}', '${account}', 1, '${factor}', ${version}, '${keyId}', decode(repeat('01', 12), 'hex'), decode(repeat('02', 20), 'hex'), decode(repeat('03', 16), 'hex'));`;
+  const state = async (id, expected) => {
+    assert.equal(
+      await query(`SELECT (published_at IS NOT NULL) FROM ${reservations} WHERE id = '${id}';`),
+      expected,
+    );
+  };
+
+  await query(reserve(ticket));
+  console.log('24. Rotação vence publicação concorrente da versão anterior');
+  await race(`SELECT ${schema}.rotate_mfa_key(3, '${next}');`, publish(ticket, 3, key), denied);
+  await state(ticket, 'f');
+  assert.equal(
+    await query(`SELECT count(*) FROM ${schema}.totp_factors WHERE id = '${factor}';`),
+    '0',
+  );
+
+  await query(reserve(ticket2));
+  console.log('25. Duas publicações disputam a mesma reserva');
+  const statement = publish(ticket2, 4, next);
+  await race(statement, statement, denied);
+  await state(ticket2, 't');
+  assert.equal(
+    await query(`SELECT count(*) FROM ${schema}.totp_factors WHERE id = '${factor}';`),
+    '1',
+  );
+  assert.equal(
+    await query(`SELECT reserved_uses FROM ${schema}.mfa_key_versions WHERE version = 3;`),
+    '1',
+  );
+  assert.equal(
+    await query(`SELECT reserved_uses FROM ${schema}.mfa_key_versions WHERE version = 4;`),
+    '1',
+  );
+  console.log('2/2 cenários concorrentes de publicação MFA aprovados.');
+}
+
 let created = false;
 try {
   await query(guard);
@@ -707,6 +769,7 @@ try {
   await query(isolatedChallengeMigration);
   await query(isolatedPrepare);
   await query(isolatedKeyMigration);
+  await query(isolatedEnrollment);
 
   console.log('1. Bootstrap duplo com commit do vencedor');
   await race(bootstrap(a), bootstrap(b), {
@@ -752,6 +815,8 @@ try {
   await testMfaVerifier();
   await testKeyRegistry();
   console.log('23/23 cenários concorrentes aprovados.');
+  await testEnrollmentPublication();
+  console.log('25/25 cenários concorrentes aprovados.');
 } finally {
   for (const task of children) {
     task.child.stdin.destroy();

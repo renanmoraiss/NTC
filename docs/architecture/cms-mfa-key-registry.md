@@ -24,4 +24,4 @@ Não armazenar material bruto no banco, logs, variáveis de build ou Git. O KMS 
 
 Seis grupos SQL adicionais e três disputas concorrentes com bloqueios observados: último uso, rotação concorrente e reserva obsoleta após rotação. A aproximação do limite por UPDATE é exclusiva do proprietário no schema descartável. Critérios: sete migrations, 47 grupos SQL, 21 rejeições, 23 cenários e bloqueios reais, seis integrações MFA e sete artefatos nos seis jobs existentes. Não equivale a prova de segurança de KMS ou recuperação após desastre.
 
-03C.2B.3B.2: integrar provedor e reserva durável, validar chave nova, impedir publicação após rotação, ensaiar recuperação e definir política de retenção. A autenticação primária e as sessões continuam pendentes.
+A etapa [03C.2B.3B.2A](cms-mfa-enrollment.md) introduz a fronteira de reserva e publicação. A integração do provedor, confirmação de commit, recuperação e política de retenção permanecem pendentes. A autenticação primária e as sessões continuam pendentes.
