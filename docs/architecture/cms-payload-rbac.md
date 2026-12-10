@@ -1,5 +1,7 @@
 # CMS — fronteira de autorização Payload (03B.3A)
 
+> Referência experimental histórica. O [ADR 001 — Payload-first](adr-001-payload-first.md) substitui a decisão de identidade paralela e o planejamento de integração abaixo. Os testes permanecem ativos durante a transição; não usar este desenho como arquitetura de produção.
+
 Estado: 113 testes de identidade e 354 testes de regressão aprovados no Windows; PR #67 integrada com CI pós-merge 47688246743 aprovado. O painel 02B continua isolado e não é um painel RBAC.
 
 ## Decisão

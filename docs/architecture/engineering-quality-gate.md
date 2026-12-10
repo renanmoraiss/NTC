@@ -18,7 +18,7 @@ O gate verifica o retorno do upload, não baixa nem revalida os ZIPs de navegado
 
 ## Proteção da main
 
-Na revisão inicial da EA.6A, a API do GitHub indicou protected=false e required_status_checks desativado na main. Não alterar proteção ou rulesets nesta entrega. Um gate vermelho, por si só, não bloqueia tecnicamente um merge sem regra de proteção. Após homologar, revisar com o mantenedor a disponibilidade de exigir Mandatory quality gate e os demais checks, sem auto-merge. A aprovação e o merge continuam humanos.
+Na revisão inicial da EA.6A, a API do GitHub indicou protected=false e required_status_checks desativado na main. Não alterar proteção ou rulesets nesta entrega. Um gate vermelho, por si só, não bloqueia tecnicamente um merge sem regra de proteção. Após homologar, revisar com o mantenedor a disponibilidade de exigir Mandatory quality gate e os demais checks, sem auto-merge. A aprovação e o merge eram humanos nesta entrega histórica. A delegação posterior de merges do CMS ao agente, autorizada pelo mantenedor, segue a [política consolidada atual](engineering-ci.md); não modifica as proteções administrativas do repositório.
 
 ## Validação e próximos passos
 
