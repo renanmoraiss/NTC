@@ -22,6 +22,7 @@ export const stages = Object.freeze([
   ['concurrency', 'Vinte e sete cenários e bloqueios reais'],
   ['mfa-verifier', 'Seis verificações criptográficas integradas'],
   ['mfa-enrollment-service', 'Três verificações de inscrição Node integrada'],
+  ['mfa-key-reconciliation', 'Três verificações de reconciliação externa integrada'],
   ['empty-schema', 'Estado original vazio'],
   ['temporary-schema', 'Ausência de esquemas temporários'],
   ['cleanup', 'Remoção do contêiner e volumes'],
@@ -101,6 +102,7 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
       keyRecoveryConcurrencyScenarios: passed.has('concurrency') ? 2 : 0,
       mfaIntegrationScenarios: passed.has('mfa-verifier') ? 6 : 0,
       enrollmentServiceScenarios: passed.has('mfa-enrollment-service') ? 3 : 0,
+      keyReconciliationScenarios: passed.has('mfa-key-reconciliation') ? 3 : 0,
     },
   };
 }

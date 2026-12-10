@@ -26,4 +26,4 @@ O inventário local conta referências de fatores de qualquer estado e todas as 
 
 Seis grupos SQL adicionais verificam bloqueio, validação de epoch e piso, avanço de versão, preservação de histórico, inventário conservador, ACL e rollback. Duas disputas com bloqueio observado verificam recuperação contra publicação e duas conclusões concorrentes. Manter nove migrations, 59 grupos SQL, 27 rejeições, 27 cenários e bloqueios reais, nove verificações integradas, seis jobs e sete artefatos.
 
-Próxima etapa: ensaio de restauração e reconciliação com autoridade externa independente, política de retenção e isolamento do provedor. Nenhuma alegação de proteção automática contra restauração ou de prontidão de produção.
+A etapa [03C.2B.3B.3B](cms-mfa-key-reconciliation.md) ensaia reconciliação com autoridade externa efêmera e snapshot lógico regressivo. A política de retenção, restauração física e isolamento de produção continuam pendentes.

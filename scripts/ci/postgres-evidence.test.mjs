@@ -36,6 +36,7 @@ test('relatório completo distingue commit testado e head do PR', () => {
     keyRecoveryConcurrencyScenarios: 2,
     mfaIntegrationScenarios: 6,
     enrollmentServiceScenarios: 3,
+    keyReconciliationScenarios: 3,
   });
   assert.ok(result.checks.every((check) => check.status === 'passed'));
 });
