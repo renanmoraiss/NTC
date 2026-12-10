@@ -31,6 +31,7 @@ test('relatório completo distingue commit testado e head do PR', () => {
     migrationStateChecks: 5,
     concurrencyScenarios: 20,
     observedLocks: 20,
+    mfaIntegrationScenarios: 6,
   });
   assert.ok(result.checks.every((check) => check.status === 'passed'));
 });
