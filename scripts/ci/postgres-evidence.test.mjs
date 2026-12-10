@@ -25,13 +25,14 @@ test('relatório completo distingue commit testado e head do PR', () => {
   assert.equal(result.runAttempt, '2');
   assert.equal(result.postgresVersion, '18.7');
   assert.deepEqual(result.counts, {
-    migrations: 7,
-    sqlGroups: 47,
-    expectedRejections: 21,
-    migrationStateChecks: 7,
-    concurrencyScenarios: 23,
-    observedLocks: 23,
+    migrations: 8,
+    sqlGroups: 53,
+    expectedRejections: 24,
+    migrationStateChecks: 8,
+    concurrencyScenarios: 25,
+    observedLocks: 25,
     keyRegistryConcurrencyScenarios: 3,
+    enrollmentConcurrencyScenarios: 2,
     mfaIntegrationScenarios: 6,
   });
   assert.ok(result.checks.every((check) => check.status === 'passed'));
