@@ -891,10 +891,8 @@ async function testKeyRecovery() {
   });
   assert.equal(await query(`SELECT recovery_blocked FROM ${controlTable};`), 'f');
   assert.equal(await query(`SELECT version FROM ${versions} WHERE state = 'active';`), '21');
-  assert.equal(
-    await query(`SELECT count(*) FROM ${history} WHERE completed_at IS NOT NULL;`),
-    '1',
-  );
+  const completed = await query(`SELECT count(*) FROM ${history} WHERE completed_at IS NOT NULL;`);
+  assert.equal(completed, '1');
   assert.equal(
     await query(`SELECT state || '|' || reserved_uses FROM ${versions} WHERE version = 5;`),
     'decrypt_only|1',
