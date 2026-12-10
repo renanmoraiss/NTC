@@ -146,7 +146,7 @@ function one(result) {
 // Nenhum retry automático. Uma tentativa incerta exige reconciliação humana.
 export async function reconcileMfaKeys({ authority, connect }) {
   try {
-    const token = authority.claim();
+    const token = await authority.claim();
     const snapshot = await transaction(connect, async (client) => {
       const result = await client.query(
         'SELECT ntc_identity.begin_mfa_key_recovery()::text AS epoch',
@@ -159,7 +159,7 @@ export async function reconcileMfaKeys({ authority, connect }) {
       );
       return { epoch, inventory: inventory.rows };
     });
-    const plan = authority.stage(token, snapshot.inventory);
+    const plan = await authority.stage(token, snapshot.inventory);
     if (
       !Number.isInteger(plan.floor) ||
       plan.floor < 0 ||
@@ -186,7 +186,7 @@ export async function reconcileMfaKeys({ authority, connect }) {
       if (row.version !== plan.version || row.keyId !== plan.keyId) throw unavailable();
       return row;
     });
-    authority.activate(token, evidence);
+    await authority.activate(token, evidence);
     return Object.freeze({ version: plan.version, keyId: plan.keyId });
   } catch {
     throw unavailable();

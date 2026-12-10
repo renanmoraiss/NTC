@@ -30,7 +30,7 @@
     "check:independence": "node scripts/check-site-independence.mjs",
     "test:cms-admin": "node --test experiments/cms-admin/environment.test.mjs",
     "test:cms-admin:http": "node --test experiments/cms-admin/http-smoke.mjs",
-    "test:cms-identity": "node --test experiments/cms-identity/authorization.test.mjs experiments/cms-identity/invitation-token.test.mjs experiments/cms-identity/payload-authorization.test.mjs experiments/cms-identity/totp.test.mjs experiments/cms-identity/totp-envelope.test.mjs experiments/cms-identity/mfa-verifier.test.mjs experiments/cms-identity/mfa-enrollment.test.mjs experiments/cms-identity/mfa-key-reconciliation.test.mjs experiments/cms-identity/concurrency-transport.test.mjs"
+    "test:cms-identity": "node --test experiments/cms-identity/authorization.test.mjs experiments/cms-identity/invitation-token.test.mjs experiments/cms-identity/payload-authorization.test.mjs experiments/cms-identity/totp.test.mjs experiments/cms-identity/totp-envelope.test.mjs experiments/cms-identity/mfa-verifier.test.mjs experiments/cms-identity/mfa-enrollment.test.mjs experiments/cms-identity/mfa-key-reconciliation.test.mjs experiments/cms-identity/concurrency-transport.test.mjs experiments/cms-authority/authority.test.mjs"
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {

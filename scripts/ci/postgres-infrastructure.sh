@@ -465,5 +465,21 @@ verify_empty authority-restart
 [[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_key_versions) AND NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_key_recoveries)')" == t ]]
 echo 'OK autoridade: histórico, versão e orçamento preservados após reinicialização'
 mark authority-restart
+
+authority_runner="$(cd -- "$authority_dir/.." && pwd -P)/authority-integration.mjs"
+if authority_output="$(PGPASSWORD="$owner_password" NTC_AUTHORITY_POC_PASSWORD="$authority_password" node "$authority_runner" --ci-poc "$container")"; then
+  printf '%s\n' "$authority_output"
+else
+  printf '%s\n' "$authority_output"
+  echo 'Falha na integração da autoridade durável.' >&2
+  exit 1
+fi
+[[ "$(grep -c '^OK adaptador autoridade:' <<< "$authority_output" || true)" == 4 ]]
+grep -Fxq 'OK adaptador autoridade: bloqueio real e tentativa exclusiva' <<< "$authority_output"
+grep -Fxq 'OK adaptador autoridade: reservas concorrentes distintas e duráveis' <<< "$authority_output"
+verify_empty authority-adapter
+[[ "$(sql_as "$database" "$database" -c 'SELECT NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_key_versions) AND NOT EXISTS (SELECT 1 FROM ntc_identity.mfa_key_recoveries)')" == t ]]
+[[ "$(sql_as "$database" "$database" -c "SELECT NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname ~ '^ntc_identity_test_')")" == t ]]
+mark authority-adapter
 unset authority_password
 echo '03C.2B.3B.3A: 27 cenários concorrentes, 27 bloqueios reais e limpeza independente aprovados.'

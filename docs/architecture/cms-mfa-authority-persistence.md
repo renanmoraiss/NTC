@@ -12,7 +12,7 @@ O histórico guarda versão, UUID opaco da chave, orçamento reservado e timesta
 
 Toda chamada mutadora deve ocorrer em transação própria com synchronous_commit on e confirmação real de COMMIT antes de qualquer efeito externo. O SQL não pode comprovar material exclusivo, conclusão de recuperação no banco de identidade ou execução de cifragem. A ativação depende de coordenador confiável, isolamento do provedor, confirmação e reconciliação de commits. O proprietário experimental permanece confiável e não constitui uma role de runtime.
 
-A migration não substitui ainda a autoridade em memória do PR 91. O adaptador Node e o KMS virão em entregas próprias. O próximo passo é conectar a autoridade durável ao protocolo existente, validar o inventário e proteger as capacidades administrativas e operacionais separadamente. Não conceder acesso proprietário a aplicações.
+A etapa [03C.2B.3B.4B](cms-mfa-authority-adapter.md) conecta o protocolo de reconciliação ao registro durável por adaptador Node. O KMS e as capacidades administrativas e operacionais separadas permanecem pendentes. Não conceder acesso proprietário a aplicações.
 
 Não restaurar a autoridade junto com o banco de identidade. Em produção, exigir infraestrutura e domínio de falha independentes, backups próprios, controle externo de regressão e estratégia de recuperação do registro. A barreira não interrompe cifragens já iniciadas nem garante isolamento distribuído.
 
