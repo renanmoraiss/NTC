@@ -146,6 +146,7 @@ test('CI exige a suíte concorrente completa após as migrations', () => {
   assert.match(script, /^mark authority-adapter$/m);
   assert.match(script, /^mark authority-provider$/m);
   assert.match(script, /^mark authority-mfa-service$/m);
+  assert.match(script, /^mark authority-provider-operations$/m);
   assert.match(script, /docker_cmd restart --time 10/);
   assert.match(workflow, /node --test experiments\/cms-identity\/concurrency-transport.test.mjs/);
 });

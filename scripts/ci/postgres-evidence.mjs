@@ -33,6 +33,7 @@ export const stages = Object.freeze([
   ['authority-adapter', 'Quatro verificações do adaptador durável integrado'],
   ['authority-provider', 'Três verificações do provedor criptográfico experimental'],
   ['authority-mfa-service', 'Três verificações de inscrição e prova com provedor'],
+  ['authority-provider-operations', 'Timeout e descarte de decifragem tardia'],
   ['cleanup', 'Remoção do contêiner e volumes'],
 ]);
 
@@ -126,6 +127,7 @@ export function buildReport({ journal, outcome, environment, nodeVersion }) {
       authorityProviderScenarios: passed.has('authority-provider') ? 3 : 0,
       authorityMfaServiceScenarios: passed.has('authority-mfa-service') ? 3 : 0,
       authorityMfaServiceConcurrentScenarios: passed.has('authority-mfa-service') ? 1 : 0,
+      authorityProviderOperationScenarios: passed.has('authority-provider-operations') ? 1 : 0,
     },
   };
 }

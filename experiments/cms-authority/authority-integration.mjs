@@ -17,8 +17,8 @@ import {
   createMfaUsageAuthority,
 } from './authority.mjs';
 import {
-  createAuthorizedMfaSealer,
   createExperimentalMfaKeyProvider,
+  createManagedMfaOperations,
 } from './mfa-key-provider.mjs';
 
 const identity = 'ntc_cms_identity_poc';
@@ -250,6 +250,7 @@ const recovery = createMfaRecoveryAuthority({
 const fence = createMfaFenceAuthority({ connect: connectFence });
 const usage = createMfaUsageAuthority({ connect: connectUsage });
 let created = false;
+let operations;
 const secret = randomBytes(20);
 try {
   const files = [
@@ -313,9 +314,10 @@ try {
   console.log('OK adaptador autoridade: reservas concorrentes distintas e duráveis');
 
   const context = { ...binding, accountId: randomUUID(), factorId: randomUUID() };
-  const seal = createAuthorizedMfaSealer({ usage, crypto: provider.crypto });
+  operations = createManagedMfaOperations({ usage, crypto: provider.crypto });
+  const { seal } = operations;
   const envelope = await seal(context, secret);
-  const plaintext = await provider.crypto.open(context, envelope);
+  const plaintext = await operations.open(context, envelope);
   try {
     assert.deepEqual(plaintext, secret);
   } finally {
@@ -346,6 +348,8 @@ try {
   assert.equal(published, '1');
   console.log('OK MFA com provedor: inscrição com duas reservas confirmadas');
 
+  operations.control.stop();
+  assert.deepEqual(operations.control.status(), { stopped: true, sealing: 0, opening: 0 });
   provider.control.fence();
   await fence.fence();
   await assert.rejects(usage.reserveUse(binding));
@@ -374,14 +378,15 @@ try {
   assert.notEqual(next.keyId, plan.keyId);
   provider.control.activate(next);
   const nextContext = { ...context, keyVersion: next.version, keyId: next.keyId };
-  const nextEnvelope = await seal(nextContext, secret);
-  const openedNext = await provider.crypto.open(nextContext, nextEnvelope);
-  const openedOld = await provider.crypto.open(context, envelope);
+  operations = createManagedMfaOperations({ usage, crypto: provider.crypto });
+  const nextEnvelope = await operations.seal(nextContext, secret);
+  const openedNext = await operations.open(nextContext, nextEnvelope);
+  const openedOld = await operations.open(context, envelope);
   try {
     assert.deepEqual(openedNext, secret);
     assert.deepEqual(openedOld, secret);
-    await assert.rejects(provider.crypto.open(nextContext, envelope));
-    await assert.rejects(seal(context, secret));
+    await assert.rejects(operations.open(nextContext, envelope));
+    await assert.rejects(operations.seal(context, secret));
   } finally {
     openedNext.fill(0);
     openedOld.fill(0);
@@ -428,7 +433,43 @@ try {
   assert.equal(await check(), 'pending|false');
   console.log('OK MFA com provedor: falha de decifragem não consome desafio');
 
-  const verify = { connect: connectIdentity, open: provider.crypto.open };
+  let releaseLate;
+  const wait = new Promise((resolve) => {
+    releaseLate = resolve;
+  });
+  let latePlaintext;
+  let openSignal;
+  const stalled = createManagedMfaOperations({
+    openLimit: 1,
+    openTimeoutMs: 100,
+    crypto: {
+      async open(binding, envelope, { signal }) {
+        openSignal = signal;
+        latePlaintext = await provider.crypto.open(binding, envelope);
+        await wait;
+        return latePlaintext;
+      },
+    },
+  });
+  try {
+    const dependencies = { connect: connectIdentity, open: stalled.open };
+    await assert.rejects(
+      verifyMfaChallengeWithProvider(dependencies, challenge, challengeToken, code),
+    );
+    assert.ok(openSignal?.aborted);
+    assert.equal(stalled.control.status().opening, 1);
+    assert.equal(await check(), 'pending|false');
+    releaseLate();
+    await delay(0);
+    assert.deepEqual(latePlaintext, Buffer.alloc(20));
+    assert.equal(stalled.control.status().opening, 0);
+  } finally {
+    stalled.control.stop();
+    releaseLate();
+  }
+  console.log('OK operações MFA: timeout preserva desafio e descarta segredo tardio');
+
+  const verify = { connect: connectIdentity, open: operations.open };
   const outcomes = await Promise.allSettled([
     verifyMfaChallengeWithProvider(verify, challenge, challengeToken, code),
     verifyMfaChallengeWithProvider(verify, challenge, challengeToken, code),
@@ -438,11 +479,14 @@ try {
   await assert.rejects(verifyMfaChallengeWithProvider(verify, challenge, challengeToken, code));
   console.log('OK MFA com provedor: versão histórica e consumo concorrente exclusivo');
 
+  operations.control.stop();
+  assert.deepEqual(operations.control.status(), { stopped: true, sealing: 0, opening: 0 });
   provider.control.fence();
   await fence.fence();
   console.log('OK provedor MFA: nova versão e leitura anterior após reconciliação');
 } finally {
   secret.fill(0);
+  operations?.control.stop();
   provider.control.fence();
   for (const task of children) {
     task.child.stdin.destroy();
