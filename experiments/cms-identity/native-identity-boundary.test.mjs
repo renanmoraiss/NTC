@@ -5,7 +5,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig } from 'payload';
 import { createNativeIdentityBoundary, permitsNativeAction } from './native-identity-boundary.mjs';
 
-test('03B: configuração sanitizada contém somente identidade nativa e permanece fechada', async () => {
+test('03B: configuração sanitizada tem identidade única e acesso fechado', async () => {
   const boundary = createNativeIdentityBoundary();
   const config = await buildConfig({
     ...boundary,
