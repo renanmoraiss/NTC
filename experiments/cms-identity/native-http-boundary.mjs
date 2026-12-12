@@ -1,4 +1,5 @@
 import { buildConfig, handleEndpoints } from 'payload';
+import { readProbeEnvironment } from './environment.mjs';
 import { createNativeIdentityBoundary } from './native-identity-boundary.mjs';
 
 const allowed = new Set(['post:/login', 'post:/logout']);
@@ -6,6 +7,19 @@ const paths = new Set(['/api/users/login', '/api/users/logout']);
 const maxBody = 4096;
 
 export async function buildNativeHttpConfig({ origin, secret, db }) {
+  readProbeEnvironment();
+  if (
+    process.env.CI !== 'true' ||
+    process.env.GITHUB_ACTIONS !== 'true' ||
+    process.env.RUNNER_ENVIRONMENT !== 'github-hosted' ||
+    process.env.RUNNER_OS !== 'Linux' ||
+    process.env.NTC_CMS_PERSISTENCE_CI !== '1' ||
+    process.env.VERCEL ||
+    !/^ci-[a-f0-9]{32}$/.test(process.env.NTC_CMS_PERSISTENCE_LABEL ?? '') ||
+    !/^http:\/\/127[.]0[.]0[.]1:[0-9]{1,5}$/.test(origin)
+  ) {
+    throw new Error('Fronteira HTTP experimental não autorizada.');
+  }
   const boundary = createNativeIdentityBoundary();
   const users = boundary.collections[0];
   // Payload inclui endpoints nativos durante a sanitização. Reduzir antes de inicializar.
