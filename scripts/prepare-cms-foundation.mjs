@@ -48,6 +48,8 @@ for (const name of [
   'native-bootstrap-ci.sql',
   'native-http-boundary.mjs',
   'native-http-ci.mjs',
+  'native-account-transactions.mjs',
+  'native-account-ci.mjs',
 ]) {
   copyFileSync(join(identity, name), join(target, name));
 }

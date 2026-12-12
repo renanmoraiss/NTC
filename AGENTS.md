@@ -10,6 +10,7 @@ O projeto é autônomo. Ler `README.md` e `docs/architecture/site-autonomo.md` a
 - Acessibilidade: HTML semântico, teclado, contraste, foco visível, responsividade e testes E2E.
 - Nunca habilitar contato ou rede social sem destino confirmado; o formulário atual apenas prepara e-mail.
 - Sem segredos no Git, sem testes que acessem outras origens, sem ajustes de produção sem autorização.
+- Antes de considerar a revisão local concluída, executar o Prettier fixado com npm run format:check após instalação pelo lockfile. Se indisponível, registrar a limitação, manter PR em draft e exigir o CI real; não tratar estimativa de estilo como aprovação.
 - Commits pequenos e PRs revisáveis; não fazer merge, force push, reset destrutivo ou reescrita de histórico sem autorização.
 - Seguir a [política de homologação automatizada](docs/architecture/engineering-ci.md). Exigir execução completa e aprovada do CI Linux, Windows, CMS Foundation, PostgreSQL infrastructure, CMS admin HTTP e Mandatory quality gate para o código e base revisados; testes locais complementam o CI quando o cenário ainda não está coberto. Não inferir CI verde se a conta bloquear runners, se houver falha, cancelamento, skip obrigatório ou resultado obsoleto. Exigir também os sete artefatos da política. O mantenedor permanece responsável pelas decisões de arquitetura e autorizou o agente a executar merges dos PRs deste desenvolvimento do CMS conforme a política, sem merge de Dependabot ou PRs não confirmados. Não alterar proteção da main ou fazer deploy sem autorização separada.
 
