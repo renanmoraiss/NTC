@@ -27,6 +27,7 @@ const cacheKey = 'default';
 const authSecret = randomBytes(32).toString('hex');
 const mfaContext = {
   key: createSecretKey(randomBytes(32)),
+  admissionKey: createSecretKey(randomBytes(32)),
   keyId: 'http-mfa-ci',
   scope: randomUUID(),
 };
@@ -42,6 +43,7 @@ const server = http.createServer(async (incoming, outgoing) => {
   };
   try {
     if (!config || !payload || !origin) return reject(503);
+    if (incoming.socket.remoteAddress !== '127.0.0.1') return reject(403);
     const target = incoming.url ?? '';
     if (!target.startsWith('/') || target.startsWith('//') || target.includes('\\')) {
       return reject(400);
