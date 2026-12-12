@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig } from 'payload';
@@ -113,4 +114,14 @@ test('03B: configurações são independentes, sem alteração da matriz por op�
   const next = createNativeIdentityBoundary();
   assert.deepEqual(next.collections[0].fields[0].options, ['administrator', 'editor', 'author']);
   assert.equal(permitsNativeAction(actor('unknown'), 'admin.access'), false);
+});
+
+test('03B: fixture SQL possui delimitadores PL/pgSQL completos e idênticos', () => {
+  const sql = readFileSync(new URL('./native-identity-ci.sql', import.meta.url), 'utf8');
+  const tag = '$ntc_fixture$';
+  assert.equal(sql.split(tag).length, 3);
+  assert.ok(sql.includes('DO ' + tag + '\nBEGIN\n'));
+  assert.ok(sql.includes('END;\n' + tag + ';\n'));
+  assert.ok(sql.startsWith('-- Exclusivo do banco efêmero'));
+  assert.ok(sql.trimEnd().endsWith('COMMIT;'));
 });
