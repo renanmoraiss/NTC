@@ -31,14 +31,14 @@ REVOKE ALL ON ntc_security.events FROM PUBLIC;
 GRANT INSERT (id, action, outcome, actor_id, target_id) ON ntc_security.events TO ntc_cms_poc;
 
 -- Injeção de falha exclusivamente na fixture CI: nunca integrar ao runtime.
-CREATE FUNCTION ntc_security.reject_test_event() RETURNS trigger LANGUAGE plpgsql AS $
+CREATE FUNCTION ntc_security.reject_test_event() RETURNS trigger LANGUAGE plpgsql AS $audit_probe$
 BEGIN
   IF current_setting('ntc.audit_probe_failure', true) = 'on' THEN
     RAISE EXCEPTION 'Falha sintética de auditoria';
   END IF;
   RETURN NEW;
 END;
-$;
+$audit_probe$;
 CREATE TRIGGER ntc_audit_test BEFORE INSERT ON ntc_security.events
   FOR EACH ROW EXECUTE FUNCTION ntc_security.reject_test_event();
 
