@@ -100,12 +100,8 @@ try {
   const field = users.fields.find((item) => item.name === 'sessions');
   assert.ok(field);
   assert.equal(field.type, 'array');
-  assert.deepEqual(field.fields.map((item) => item.name).sort(), [
-    'binding_probe',
-    'createdAt',
-    'expiresAt',
-    'id',
-  ]);
+  const names = field.fields.map((item) => item.name).sort();
+  assert.deepEqual(names, ['binding_probe', 'createdAt', 'expiresAt', 'id']);
   const probe = field.fields.find((item) => item.name === 'binding_probe');
   assert.equal(probe.hidden, true);
   assert.equal(probe.saveToJWT, false);
