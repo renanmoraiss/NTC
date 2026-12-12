@@ -232,6 +232,14 @@ timeout 90s node native-account-ci.mjs
 [[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
 mark 'OK: 03B.3A, mudança de conta, revogação, rollback e último administrador.'
 
+# 03B.3B.1: sessões Local API cooperantes; não expor fixtures no servidor HTTP.
+timeout 90s node native-session-ci.mjs
+[[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0 AND (SELECT count(*) FROM foundation_probes) = 0')" == t ]]
+[[ "$(owner_sql -c 'SELECT count(*) = 1 AND bool_and(consumed AND administrator_id IS NOT NULL) FROM ntc_identity_bootstrap')" == t ]]
+[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
+[[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
+mark 'OK: 03B.3B.1, login e logout serializados, suspensão e expiração persistida.'
+
 # 03B.2C.2: servidor Next separado, sem abrir painel ou alterar o fluxo 02B.
 [[ -z "$(ss -H -ltn 'sport = :3201')" ]] || { echo 'Porta Next nativa ocupada.' >&2; exit 1; }
 export NTC_CMS_NATIVE_NEXT_CI=1
