@@ -70,3 +70,11 @@ A aprovação institucional de conteúdo, direitos de mídia, publicação, DNS,
 - EA.6B: PR #80, CI 48331533031 — [persistência Payload](engineering-payload-persistence.md).
 - EA.6C: PR #81, CI 48355070371 — [painel HTTP](engineering-cms-admin-http.md).
 - EA.7: consolidação em homologação neste PR.
+
+### Incidente pós-merge do PR #101
+
+A execução push [48910645078](https://github.com/renanmoraiss/NTC-Website/actions/runs/48910645078), commit 0f83b6ff81fe241b88ed01532d9d1bfcbcb4ef82, falhou em Windows E2E: 95/96 testes passaram; o cenário agregado de acessibilidade excedeu o timeout de 30 s. O gate recusou a homologação e os dois grupos de repetição Windows não foram executados. Linux E2E, foundation, PostgreSQL e CMS admin HTTP passaram. O CI pré-merge 48910076098 aprovou os 96 testes Windows (o cenário agregado levou 4,2 s). O mesmo cenário passou em 4,5 s no Linux pós-merge.
+
+O trace do artefato browser-evidence-windows 16588024027 mostrou navegação mobile para /contato/ de aproximadamente 19,9 s, sem erro HTTP de resposta principal. Não há violação axe registrada no log; a causa da lentidão do runner/navegador não foi determinada. O PR #101 não modificou frontend, testes de navegador ou configuração Playwright. Não classificar o timeout como regressão funcional confirmada nem como falso positivo confirmado.
+
+Correção: decompor o cenário agregado em seis testes independentes (Home e Contato em 1440 e 390 px; Contato com submenu aberto em ambos os tamanhos), mantendo as mesmas três tags WCAG e exigindo estado aberto antes da auditoria. Preservar bloqueio de origem, timeout padrão por teste, retries zero, workers, workflows, demais testes e política de artefatos. O total esperado passa de 96 para 101 testes E2E por plataforma, sem eliminar verificações anteriores. A alteração isola cenários e melhora a localização da falha, não comprova solução da lentidão subjacente. Exigir homologação completa pré e pós-merge da correção antes de iniciar a etapa 03B.2C.
