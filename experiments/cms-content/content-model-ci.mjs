@@ -35,6 +35,7 @@ let stage = 'banco vazio';
 
 async function open(push, key) {
   const boundary = createContentBoundary();
+  const expected = boundary.collections.map((collection) => collection.slug);
   const config = await buildConfig({
     ...boundary,
     secret,
@@ -54,8 +55,8 @@ async function open(push, key) {
     config.collections.filter((collection) => collection.auth).map((collection) => collection.slug),
     ['users'],
   );
-  for (const candidate of boundary.collections) {
-    const collection = config.collections.find((item) => item.slug === candidate.slug);
+  for (const slug of expected) {
+    const collection = config.collections.find((item) => item.slug === slug);
     assert.equal(collection.endpoints, false);
   }
   return getPayload({ config, key });
