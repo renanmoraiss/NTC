@@ -7,7 +7,7 @@ import {
 } from './native-totp-envelope.mjs';
 import { matchNativeTotpStep, nativeTotpUri } from './native-totp.mjs';
 
-async function readFactor(client, id) {
+export async function readFactor(client, id) {
   const result = await client.query(
     `SELECT *, pending_until > clock_timestamp() AS pending_valid,
       locked_until > clock_timestamp() AS locked,
@@ -18,7 +18,7 @@ async function readFactor(client, id) {
   return result.rows[0];
 }
 
-async function recordFailure(client, id, factor) {
+export async function recordFailure(client, id, factor) {
   const attempts = factor.state === 'active' && factor.locked_until ? 1 : factor.attempts + 1;
   const lock = factor.state === 'active' && attempts === 5;
   const result = await client.query(
@@ -31,8 +31,8 @@ async function recordFailure(client, id, factor) {
 }
 
 // Configuração de chave confiável do processo de CI, jamais da requisição.
-// A prova de código NÃO eleva a assurance da sessão nem concede autorização.
-export function createNativeTotpService(payload, { key, keyId, scope }) {
+// Sem callbacks internos, a prova conserva o contrato histórico sem elevar assurance.
+export function createNativeTotpService(payload, { key, keyId, scope }, completion = {}) {
   const context = (accountId, factorId) => ({ key, keyId, scope, accountId, factorId });
 
   function match(factor, id, code) {
@@ -48,6 +48,7 @@ export function createNativeTotpService(payload, { key, keyId, scope }) {
   async function begin(token) {
     return withNativeSessionLock(payload, token, async (client, session) => {
       if (!session.fresh) return null;
+      if (completion.before && !(await completion.before(client, session))) return null;
       const previous = await readFactor(client, session.id);
       if (previous && (previous.state !== 'pending' || previous.pending_valid)) return null;
       if (previous) {
@@ -76,6 +77,7 @@ export function createNativeTotpService(payload, { key, keyId, scope }) {
 
   async function activate(token, code) {
     return withNativeSessionLock(payload, token, async (client, session) => {
+      if (completion.before && !(await completion.before(client, session))) return false;
       const factor = await readFactor(client, session.id);
       if (
         !session.fresh ||
@@ -98,12 +100,15 @@ export function createNativeTotpService(payload, { key, keyId, scope }) {
           AND pending_until > clock_timestamp()`,
         [session.id, step, session.sid],
       );
-      return result.rowCount === 1;
+      if (result.rowCount !== 1) return false;
+      if (completion.activate) return completion.activate(client, session, factor);
+      return true;
     });
   }
 
   async function prove(token, code) {
     return withNativeSessionLock(payload, token, async (client, session) => {
+      if (completion.before && !(await completion.before(client, session))) return false;
       const factor = await readFactor(client, session.id);
       if (factor?.state !== 'active' || factor.locked) return false;
       const step = match(factor, session.id, code);
@@ -117,6 +122,7 @@ export function createNativeTotpService(payload, { key, keyId, scope }) {
         [session.id, step],
       );
       if (result.rowCount !== 1) throw new Error('Consumo de passo não confirmado.');
+      if (completion.prove) return completion.prove(client, session, factor);
       return true;
     });
   }
