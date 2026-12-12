@@ -222,13 +222,11 @@ try {
   try {
     await holder.query('BEGIN');
     await holder.query('SELECT singleton FROM public.ntc_identity_bootstrap FOR UPDATE');
-    completion = Promise.allSettled(
-      Array.from({ length: 50 }, (_, i) =>
-        i % 2
-          ? change(a, adminA.id, adminA.id, 'role', 'author')
-          : change(b, adminB.id, adminB.id, 'status', 'suspended'),
-      ),
-    );
+    const attempts = Array.from({ length: 50 }, (_, i) => {
+      if (i % 2) return change(a, adminA.id, adminA.id, 'role', 'author');
+      return change(b, adminB.id, adminB.id, 'status', 'suspended');
+    });
+    completion = Promise.allSettled(attempts);
     for (let i = 0; i < 30 && !blocked; i += 1) {
       await holder.query('SELECT pg_stat_clear_snapshot()');
       const result = await holder.query(
