@@ -30,6 +30,18 @@ CREATE TABLE ntc_security.events (
 REVOKE ALL ON ntc_security.events FROM PUBLIC;
 GRANT INSERT (id, action, outcome, actor_id, target_id) ON ntc_security.events TO ntc_cms_poc;
 
+-- Injeção de falha exclusivamente na fixture CI: nunca integrar ao runtime.
+CREATE FUNCTION ntc_security.reject_test_event() RETURNS trigger LANGUAGE plpgsql AS $
+BEGIN
+  IF current_setting('ntc.audit_probe_failure', true) = 'on' THEN
+    RAISE EXCEPTION 'Falha sintética de auditoria';
+  END IF;
+  RETURN NEW;
+END;
+$;
+CREATE TRIGGER ntc_audit_test BEFORE INSERT ON ntc_security.events
+  FOR EACH ROW EXECUTE FUNCTION ntc_security.reject_test_event();
+
 CREATE TABLE ntc_security.admission (
   scope varchar(72) PRIMARY KEY CHECK (scope = 'loopback' OR scope ~ '^account:[0-9a-f]{64}$'),
   window_id bigint NOT NULL CHECK (window_id >= 0),
