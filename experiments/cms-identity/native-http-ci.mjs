@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { randomBytes } from 'node:crypto';
+import { createSecretKey, randomBytes, randomUUID } from 'node:crypto';
 import http from 'node:http';
 import { getPayload } from 'payload';
 import { readProbeEnvironment } from './environment.mjs';
 import { describeNativeFailure } from './native-auth-diagnostics.mjs';
 import { proveHttpSessions } from './native-http-session-ci.mjs';
+import { proveHttpMfa } from './native-http-mfa-ci.mjs';
 import { buildNativeHttpConfig, dispatchNativeHttp } from './native-http-boundary.mjs';
 
 if (
@@ -23,6 +24,12 @@ readProbeEnvironment();
 const email = 'http-ci@example.invalid';
 const password = randomBytes(32).toString('hex');
 const cacheKey = 'default';
+const mfaContext = {
+  key: createSecretKey(randomBytes(32)),
+  keyId: 'http-mfa-ci',
+  scope: randomUUID(),
+};
+let secondPool;
 let payload;
 let config;
 let origin;
@@ -63,7 +70,7 @@ const server = http.createServer(async (incoming, outgoing) => {
       headers,
       body: ['GET', 'HEAD'].includes(method) ? undefined : body,
     });
-    const result = await dispatchNativeHttp(request, { origin, config, cacheKey });
+    const result = await dispatchNativeHttp(request, { origin, config, cacheKey, mfaContext });
     for (const [key, value] of result.headers) {
       if (key !== 'set-cookie') outgoing.setHeader(key, value);
     }
@@ -254,6 +261,12 @@ try {
   stage = 'protocolo cooperante via HTTP';
   await proveHttpSessions({ payload, request, actorId: created.id, prefix: 'http-session' });
   assert.equal(await sessionCount(), 0);
+  stage = 'MFA e recuperação via HTTP';
+  secondPool = await getPayload({ config, key: 'http-mfa-fixture' });
+  assert.notEqual(secondPool.db.pool, payload.db.pool);
+  const proof = { payload: secondPool, request, mfaContext, prefix: 'http-mfa' };
+  await proveHttpMfa(proof);
+  assert.equal(await sessionCount(), 0);
   await payload.delete({ collection: 'users', id: created.id, overrideAccess: true });
   const final = await payload.find({ collection: 'users', limit: 1 });
   assert.equal(final.totalDocs, 0);
@@ -266,9 +279,9 @@ try {
   if (server.listening) {
     await new Promise((resolve) => server.close(resolve));
   }
-  if (payload) {
+  for (const instance of [secondPool, payload].filter(Boolean)) {
     try {
-      await payload.destroy();
+      await instance.destroy();
     } catch (error) {
       console.error('Falha no encerramento: ' + describeNativeFailure(error));
       process.exitCode = 1;
