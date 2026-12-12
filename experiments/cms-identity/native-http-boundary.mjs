@@ -7,7 +7,6 @@ import {
 } from 'payload';
 import { readProbeEnvironment } from './environment.mjs';
 import { createNativeIdentityBoundary } from './native-identity-boundary.mjs';
-
 import {
   loginNativeSession,
   logoutNativeSession,
@@ -17,6 +16,12 @@ import {
 const cookiePrefix = 'ntc-native-ci';
 const paths = new Set(['/api/users/login', '/api/users/logout']);
 const maxBody = 4096;
+const credentialErrors = new Set([
+  'AuthenticationError',
+  'LockedAuth',
+  'UnverifiedEmail',
+  'ValidationError',
+]);
 
 export async function buildNativeHttpConfig({ origin, secret }) {
   const { connectionString } = readProbeEnvironment();
@@ -167,11 +172,7 @@ export async function dispatchNativeHttp(request, { origin, config, cacheKey }) 
     return safe;
   } catch (error) {
     // Não propagar mensagens, tokens, documentos ou erros de banco.
-    const knownDenial =
-      error instanceof SessionDenied ||
-      ['AuthenticationError', 'LockedAuth', 'UnverifiedEmail', 'ValidationError'].includes(
-        error?.name,
-      );
+    const knownDenial = error instanceof SessionDenied || credentialErrors.has(error?.name);
     return response(knownDenial ? 401 : 500, { error: 'authentication_failed' });
   }
 }
