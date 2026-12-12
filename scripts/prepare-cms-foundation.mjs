@@ -50,6 +50,8 @@ for (const name of [
   'native-http-ci.mjs',
   'native-account-transactions.mjs',
   'native-account-ci.mjs',
+  'native-session-transactions.mjs',
+  'native-session-ci.mjs',
 ]) {
   copyFileSync(join(identity, name), join(target, name));
 }
