@@ -24,6 +24,7 @@ readProbeEnvironment();
 const email = 'http-ci@example.invalid';
 const password = randomBytes(32).toString('hex');
 const cacheKey = 'default';
+const authSecret = randomBytes(32).toString('hex');
 const mfaContext = {
   key: createSecretKey(randomBytes(32)),
   keyId: 'http-mfa-ci',
@@ -146,7 +147,7 @@ try {
   origin = 'http://127.0.0.1:' + server.address().port;
   config = await buildNativeHttpConfig({
     origin,
-    secret: randomBytes(32).toString('hex'),
+    secret: authSecret,
   });
   payload = await getPayload({ config, key: cacheKey });
   stage = 'contrato de endpoints';
@@ -262,7 +263,8 @@ try {
   await proveHttpSessions({ payload, request, actorId: created.id, prefix: 'http-session' });
   assert.equal(await sessionCount(), 0);
   stage = 'MFA e recuperação via HTTP';
-  secondPool = await getPayload({ config, key: 'http-mfa-fixture' });
+  const fixtureConfig = await buildNativeHttpConfig({ origin, secret: authSecret });
+  secondPool = await getPayload({ config: fixtureConfig, key: 'http-mfa-fixture' });
   assert.notEqual(secondPool.db.pool, payload.db.pool);
   const proof = { payload: secondPool, request, mfaContext, prefix: 'http-mfa' };
   await proveHttpMfa(proof);
