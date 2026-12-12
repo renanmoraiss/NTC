@@ -10,7 +10,8 @@ BEGIN
      OR EXISTS (SELECT 1 FROM public.foundation_probes) THEN
     RAISE EXCEPTION 'Banco de fixture não autorizado ou não vazio';
   END IF;
-END $$;
+END;
+$;
 
 CREATE TYPE public.enum_users_role AS ENUM ('administrator', 'editor', 'author');
 CREATE TYPE public.enum_users_status AS ENUM ('active', 'suspended');
