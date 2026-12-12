@@ -7,6 +7,7 @@ import { createNativeMfaService } from './native-mfa-service.mjs';
 import { recoveryDigest } from './native-recovery.mjs';
 import { SessionDenied } from './native-session-transactions.mjs';
 import { matchNativeTotpStep } from './native-totp.mjs';
+import { proveOperationalHttp } from './native-operational-http-ci.mjs';
 
 const loginPath = '/api/users/login';
 const logoutPath = '/api/users/logout';
@@ -344,6 +345,17 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix }) {
     assert.equal((await post(logoutPath, adminCurrent)).status, 200);
     refused(await post(accessPath, adminCurrent), 401);
     console.log('OK: RBAC, suspensão, logout e rotas não integradas permanecem protegidos.');
+    const operational = {
+      payload,
+      request,
+      mfaContext,
+      author,
+      cookie: authorMfa.elevated,
+      sid: claims(authorMfa.elevated).sid,
+      service,
+      login,
+    };
+    await proveOperationalHttp(operational);
   } finally {
     seed.fill(0);
     adminSeed?.fill(0);
