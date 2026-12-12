@@ -10,6 +10,7 @@ const names = new Set([
   'Forbidden',
   'LockedAuth',
   'NotFound',
+  'SessionDenied',
   'TypeError',
   'UnverifiedEmail',
   'ValidationError',
