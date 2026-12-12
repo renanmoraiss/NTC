@@ -97,6 +97,7 @@ async function waitBlocked(holder, count) {
 async function race(payload, first, second) {
   const holder = await payload.db.pool.connect();
   const tasks = [];
+  let observationError;
   try {
     await holder.query('BEGIN');
     await holder.query('SELECT singleton FROM public.ntc_identity_bootstrap FOR UPDATE');
@@ -104,6 +105,8 @@ async function race(payload, first, second) {
     await waitBlocked(holder, 1);
     tasks.push(Promise.allSettled([second()]));
     await waitBlocked(holder, 2);
+  } catch (error) {
+    observationError = error;
   } finally {
     try {
       await holder.query('ROLLBACK');
@@ -112,6 +115,7 @@ async function race(payload, first, second) {
     }
   }
   const results = await Promise.all(tasks);
+  if (observationError) throw observationError;
   return results.flat();
 }
 
@@ -196,10 +200,22 @@ try {
     () => loginNativeSession(a, editor.credentials),
   );
   assert.equal(roleChange.status, 'fulfilled');
-  assert.equal(newLogin.status, 'fulfilled');
   assert.equal(await inspectNativeSession(b, oldRole.token), null);
   const author = { id: editor.id, role: 'author', assurance: 'password' };
-  assert.deepEqual(await inspectNativeSession(b, newLogin.value.token), author);
+  // Não pressupor ordem FIFO do PostgreSQL: o token concorrente ou foi
+  // revogado ou pertence a uma sessão criada já sob o novo papel.
+  if (newLogin.status === 'fulfilled') {
+    const observed = await inspectNativeSession(b, newLogin.value.token);
+    if (observed) {
+      assert.deepEqual(observed, author);
+      assert.equal(await logoutNativeSession(b, newLogin.value.token), true);
+    }
+  } else {
+    assert.ok(newLogin.reason instanceof SessionDenied);
+  }
+  assert.equal(await countSessions(a, editor.id), 0);
+  const current = await loginNativeSession(a, editor.credentials);
+  assert.deepEqual(await inspectNativeSession(b, current.token), author);
   assert.equal(await countSessions(a, editor.id), 1);
   assert.equal(await inspectNativeSession(a, second.token), null);
   console.log('OK: papel atualizado, nova sessão válida e JWTs anteriores recusados.');
@@ -207,8 +223,8 @@ try {
   stage = 'expiração persistida';
   const expire = "UPDATE public.users_sessions SET expires_at = now() - interval '1 second'";
   await a.db.pool.query(expire + ' WHERE _parent_id = $1', [editor.id]);
-  assert.equal(await inspectNativeSession(b, newLogin.value.token), null);
-  await assert.rejects(logoutNativeSession(b, newLogin.value.token), SessionDenied);
+  assert.equal(await inspectNativeSession(b, current.token), null);
+  await assert.rejects(logoutNativeSession(b, current.token), SessionDenied);
   const renewed = await loginNativeSession(a, editor.credentials);
   assert.deepEqual(await inspectNativeSession(b, renewed.token), author);
   assert.equal(await countSessions(a, editor.id), 1);
