@@ -4,6 +4,7 @@ import http from 'node:http';
 import { getPayload } from 'payload';
 import { readProbeEnvironment } from './environment.mjs';
 import { describeNativeFailure } from './native-auth-diagnostics.mjs';
+import { proveHttpSessions } from './native-http-session-ci.mjs';
 import { buildNativeHttpConfig, dispatchNativeHttp } from './native-http-boundary.mjs';
 
 if (
@@ -142,10 +143,8 @@ try {
   });
   payload = await getPayload({ config, key: cacheKey });
   stage = 'contrato de endpoints';
-  assert.deepEqual(
-    payload.collections.users.config.endpoints.map((item) => item.method + ':' + item.path).sort(),
-    ['post:/login', 'post:/logout'],
-  );
+  assert.equal(payload.collections.users.config.endpoints, false);
+  assert.deepEqual(payload.config.endpoints, []);
   stage = 'fixture';
   const empty = await payload.find({ collection: 'users', limit: 1, overrideAccess: true });
   assert.equal(empty.totalDocs, 0);
@@ -251,6 +250,9 @@ try {
   assert.ok(expired[0].startsWith('ntc-native-ci-token=;'));
   assert.equal(await sessionCount(), 0);
   await deny('/api/users/logout', { headers: { Cookie: cookie } }, 401);
+  assert.equal(await sessionCount(), 0);
+  stage = 'protocolo cooperante via HTTP';
+  await proveHttpSessions({ payload, request, actorId: created.id, prefix: 'http-session' });
   assert.equal(await sessionCount(), 0);
   await payload.delete({ collection: 'users', id: created.id, overrideAccess: true });
   const final = await payload.find({ collection: 'users', limit: 1 });
