@@ -60,8 +60,10 @@ async function rotate(payload, client, session, factor) {
 
 // Serviço interno da prova CI; chave confiável e callbacks não vêm do transporte.
 export function createNativeMfaService(payload, context) {
-  const event = (action, outcome = 'accepted') => (client, session) =>
-    auditSecurity(client, action, outcome, session.id, session.id);
+  const event =
+    (action, outcome = 'accepted') =>
+    (client, session) =>
+      auditSecurity(client, action, outcome, session.id, session.id);
 
   async function complete(client, session, factor, action) {
     const result = await rotate(payload, client, session, factor);
