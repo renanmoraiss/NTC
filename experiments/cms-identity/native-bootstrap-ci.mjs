@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig, getPayload } from 'payload';
 import { readProbeEnvironment } from './environment.mjs';
@@ -118,9 +119,34 @@ try {
 
   stage = '50 tentativas concorrentes';
   const attempts = Array.from({ length: 50 }, (_, i) => credentials('race-ci-' + i));
-  const results = await Promise.allSettled(
-    attempts.map((input, i) => bootstrapNativeAdministrator(i % 2 ? a : b, input)),
-  );
+  // Segurar a linha até observar disputa real no PostgreSQL, não apenas promises paralelas.
+  const holder = await a.db.pool.connect();
+  let completion;
+  let blocked = false;
+  try {
+    await holder.query('BEGIN');
+    await holder.query('SELECT singleton FROM public.ntc_identity_bootstrap FOR UPDATE');
+    completion = Promise.allSettled(
+      attempts.map((input, i) => bootstrapNativeAdministrator(i % 2 ? a : b, input)),
+    );
+    for (let i = 0; i < 30 && !blocked; i += 1) {
+      await holder.query('SELECT pg_stat_clear_snapshot()');
+      const observed = await holder.query(
+        'SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE datname = current_database() ' +
+          'AND pg_backend_pid() = ANY(pg_blocking_pids(pid))) AS blocked',
+      );
+      blocked = observed.rows[0]?.blocked === true;
+      if (!blocked) await delay(50);
+    }
+  } finally {
+    try {
+      await holder.query('ROLLBACK');
+    } finally {
+      holder.release();
+    }
+  }
+  const results = await completion;
+  assert.equal(blocked, true, 'Disputa real pelo lock não observada.');
   const winners = results.filter((result) => result.status === 'fulfilled');
   assert.equal(winners.length, 1);
   assert.equal(
