@@ -55,6 +55,10 @@ for (const name of [
   'native-account-ci.mjs',
   'native-session-transactions.mjs',
   'native-session-ci.mjs',
+  'native-mfa-binding-boundary.mjs',
+  'native-mfa-binding-boundary.test.mjs',
+  'native-mfa-binding-ci.sql',
+  'native-mfa-binding-ci.mjs',
 ]) {
   copyFileSync(join(identity, name), join(target, name));
 }
