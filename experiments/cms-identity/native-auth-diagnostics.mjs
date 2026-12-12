@@ -9,6 +9,7 @@ const names = new Set([
   'Error',
   'Forbidden',
   'LockedAuth',
+  'NativeTotpEnvelopeError',
   'NotFound',
   'SessionDenied',
   'TypeError',
