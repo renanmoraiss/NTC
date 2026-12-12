@@ -3,9 +3,10 @@ import { randomBytes } from 'node:crypto';
 import http from 'node:http';
 import { getPayload } from 'payload';
 import { buildNativeHttpConfig } from './native-http-boundary.mjs';
-import { readNativeNextEnvironment } from './native-next-environment.mjs';
+import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-next-environment.mjs';
 import { describeNativeFailure } from './native-auth-diagnostics.mjs';
 import { proveHttpSessions } from './native-http-session-ci.mjs';
+import { proveHttpMfa } from './native-http-mfa-ci.mjs';
 
 const { origin, secret } = readNativeNextEnvironment();
 const email = 'next-ci@example.invalid';
@@ -184,6 +185,10 @@ try {
   stage = 'protocolo cooperante via HTTP';
   const proof = { payload, request, actorId: created.id, prefix: 'next-session' };
   await proveHttpSessions(proof);
+  assert.equal(await sessionCount(), 0);
+  stage = 'MFA e recuperação via Next';
+  const mfaContext = readNativeNextMfaContext();
+  await proveHttpMfa({ payload, request, mfaContext, prefix: 'next-mfa' });
   assert.equal(await sessionCount(), 0);
   await payload.delete({ collection: 'users', id: created.id, overrideAccess: true });
   assert.equal((await payload.find({ collection: 'users', limit: 1 })).totalDocs, 0);
