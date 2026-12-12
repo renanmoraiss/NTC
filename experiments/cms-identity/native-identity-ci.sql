@@ -1,7 +1,7 @@
 -- Exclusivo do banco efêmero da foundation no CI; não é migration de produção.
 BEGIN;
 LOCK TABLE public.users, public.users_sessions IN ACCESS EXCLUSIVE MODE;
-DO $$
+DO $ntc_fixture$
 BEGIN
   IF current_database() <> 'ntc_cms_poc'
      OR current_user <> 'ntc_cms_poc'
@@ -11,7 +11,7 @@ BEGIN
     RAISE EXCEPTION 'Banco de fixture não autorizado ou não vazio';
   END IF;
 END;
-$;
+$ntc_fixture$;
 
 CREATE TYPE public.enum_users_role AS ENUM ('administrator', 'editor', 'author');
 CREATE TYPE public.enum_users_status AS ENUM ('active', 'suspended');
