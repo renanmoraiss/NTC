@@ -51,6 +51,28 @@ for (const name of [
 ]) {
   copyFileSync(join(identity, name), join(target, name));
 }
+// Raiz JavaScript própria: o tsconfig das migrations permanece na foundation.
+const nativeNext = join(root, 'experiments', 'cms-native-next');
+const nativeNextTarget = join(target, 'native-next');
+mkdirSync(nativeNextTarget);
+for (const name of [
+  'next.config.mjs',
+  'native-next-environment.mjs',
+  'native-next-environment.test.mjs',
+  'native-next-handler.mjs',
+  'native-next-ci.mjs',
+]) {
+  copyFileSync(join(nativeNext, name), join(nativeNextTarget, name));
+}
+for (const name of [
+  'environment.mjs',
+  'native-identity-boundary.mjs',
+  'native-auth-diagnostics.mjs',
+  'native-http-boundary.mjs',
+]) {
+  copyFileSync(join(target, name), join(nativeNextTarget, name));
+}
+cpSync(join(nativeNext, 'app'), join(nativeNextTarget, 'app'), { recursive: true });
 copyFileSync(join(source, 'package.template.json'), join(target, 'package.json'));
 copyFileSync(join(source, 'package-lock.json'), join(target, 'package-lock.json'));
 cpSync(join(source, 'migrations'), join(target, 'migrations'), { recursive: true });

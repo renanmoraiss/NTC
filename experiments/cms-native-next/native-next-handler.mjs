@@ -1,0 +1,95 @@
+import { buildNativeHttpConfig, dispatchNativeHttp } from './native-http-boundary.mjs';
+import { readNativeNextEnvironment } from './native-next-environment.mjs';
+
+const { origin, secret } = readNativeNextEnvironment();
+const host = new URL(origin).host;
+const paths = new Set(['/api/users/login', '/api/users/logout']);
+let config;
+
+function reject(status, error) {
+  return Response.json(
+    { error },
+    {
+      status,
+      headers: {
+        'Cache-Control': 'private, no-store',
+        'X-Robots-Tag': 'noindex, nofollow, noarchive',
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+      },
+    },
+  );
+}
+
+export async function nativeNextHandler(request) {
+  const headers = new Headers(request.headers);
+  // Next adiciona forwarded headers ao Request. Aceitar somente valores locais
+  // esperados, nunca utilizá-los para decidir identidade ou origem autorizada.
+  if (
+    headers.get('host') !== host ||
+    headers.get('origin') !== origin ||
+    headers.has('forwarded') ||
+    headers.has('authorization') ||
+    headers.has('x-http-method-override') ||
+    headers.has('x-payload-http-method-override') ||
+    headers.get('sec-fetch-site') === 'cross-site'
+  ) {
+    return reject(403, 'forbidden');
+  }
+  for (const [name, expected] of [
+    ['x-forwarded-host', host],
+    ['x-forwarded-proto', 'http'],
+    ['x-forwarded-port', '3201'],
+  ]) {
+    if (headers.has(name) && headers.get(name) !== expected) {
+      return reject(403, 'forbidden');
+    }
+    headers.delete(name);
+  }
+
+  const url = new URL(request.url);
+  if (request.method !== 'POST' || url.search || !paths.has(url.pathname)) {
+    return reject(404, 'not_found');
+  }
+  if (headers.get('content-type') !== 'application/json') {
+    return reject(415, 'unsupported_media_type');
+  }
+  const length = headers.get('content-length') ?? '';
+  if (!/^\d{1,4}$/.test(length) || Number(length) > 4096 || headers.has('transfer-encoding')) {
+    return reject(413, 'too_large');
+  }
+  const reader = request.body?.getReader();
+  if (!reader) return reject(400, 'invalid_request');
+  const chunks = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 4096) {
+        await reader.cancel();
+        return reject(413, 'too_large');
+      }
+      chunks.push(Buffer.from(value));
+    }
+  } catch {
+    return reject(400, 'invalid_request');
+  } finally {
+    reader.releaseLock();
+  }
+  if (size !== Number(length)) return reject(400, 'invalid_request');
+  try {
+    config ??= buildNativeHttpConfig({ origin, secret });
+    return await dispatchNativeHttp(
+      new Request(origin + url.pathname, {
+        method: 'POST',
+        headers,
+        body: Buffer.concat(chunks),
+      }),
+      { origin, config, cacheKey: 'ntc-native-next' },
+    );
+  } catch {
+    return reject(500, 'internal_error');
+  }
+}
