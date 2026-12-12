@@ -66,6 +66,12 @@ for (const name of [
   'native-totp-enrollment.mjs',
   'native-totp-ci.sql',
   'native-totp-ci.mjs',
+  'native-mfa-boundary.mjs',
+  'native-mfa-ci.sql',
+  'native-recovery.mjs',
+  'native-recovery.test.mjs',
+  'native-mfa-service.mjs',
+  'native-http-mfa-ci.mjs',
 ]) {
   copyFileSync(join(identity, name), join(target, name));
 }
@@ -91,6 +97,13 @@ for (const name of [
   'native-account-transactions.mjs',
   'native-http-session-ci.mjs',
   'native-session-cookie.mjs',
+  'native-mfa-boundary.mjs',
+  'native-recovery.mjs',
+  'native-mfa-service.mjs',
+  'native-http-mfa-ci.mjs',
+  'native-totp-envelope.mjs',
+  'native-totp.mjs',
+  'native-totp-enrollment.mjs',
 ]) {
   copyFileSync(join(target, name), join(nativeNextTarget, name));
 }
