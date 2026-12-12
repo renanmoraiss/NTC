@@ -1,3 +1,4 @@
+import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig, handleEndpoints } from 'payload';
 import { readProbeEnvironment } from './environment.mjs';
 import { createNativeIdentityBoundary } from './native-identity-boundary.mjs';
@@ -6,8 +7,8 @@ const allowed = new Set(['post:/login', 'post:/logout']);
 const paths = new Set(['/api/users/login', '/api/users/logout']);
 const maxBody = 4096;
 
-export async function buildNativeHttpConfig({ origin, secret, db }) {
-  readProbeEnvironment();
+export async function buildNativeHttpConfig({ origin, secret }) {
+  const { connectionString } = readProbeEnvironment();
   if (
     process.env.CI !== 'true' ||
     process.env.GITHUB_ACTIONS !== 'true' ||
@@ -32,7 +33,11 @@ export async function buildNativeHttpConfig({ origin, secret, db }) {
   const config = await buildConfig({
     ...boundary,
     secret,
-    db,
+    db: postgresAdapter({
+      pool: { connectionString, max: 2, connectionTimeoutMillis: 5000 },
+      push: false,
+      disableCreateDatabase: true,
+    }),
     telemetry: false,
     logger: { options: { level: 'silent' } },
     typescript: { autoGenerate: false },
@@ -42,6 +47,7 @@ export async function buildNativeHttpConfig({ origin, secret, db }) {
     cookiePrefix: 'ntc-native-ci',
     auth: { jwtOrder: ['cookie'] },
   });
+  config.endpoints = [];
   const collection = config.collections.find((item) => item.slug === 'users');
   collection.endpoints = collection.endpoints.filter((item) =>
     allowed.has(item.method + ':' + item.path),
@@ -49,6 +55,7 @@ export async function buildNativeHttpConfig({ origin, secret, db }) {
   if (
     collection.endpoints.length !== 2 ||
     new Set(collection.endpoints.map((item) => item.method + ':' + item.path)).size !== 2 ||
+    config.auth.jwtOrder.join(',') !== 'cookie' ||
     config.admin.disable !== true ||
     config.graphQL.disable !== true
   ) {
@@ -76,6 +83,7 @@ export async function dispatchNativeHttp(request, { origin, config, cacheKey }) 
     url.origin !== origin ||
     request.headers.get('host') !== new URL(origin).host ||
     request.headers.get('origin') !== origin ||
+    request.headers.has('forwarded') ||
     request.headers.has('x-forwarded-host') ||
     request.headers.has('x-forwarded-proto') ||
     request.headers.has('authorization') ||
