@@ -107,9 +107,8 @@ try {
   await denied('/api/users/login', { data: { ...login, role: 'administrator' } }, [400]);
   await denied('/api/users/login', { raw: '{' }, [400]);
   await denied('/api/users/login', { raw: 'x'.repeat(4097) }, [413]);
-  await denied('/api/users/login', { data: login, headers: { 'Content-Type': 'text/plain' } }, [
-    415,
-  ]);
+  const plainText = { data: login, headers: { 'Content-Type': 'text/plain' } };
+  await denied('/api/users/login', plainText, [415]);
   await denied('/api/users/login', { data: { email, password: 'invalid' } }, [401]);
   assert.equal(await sessionCount(), 0);
   console.log('OK: Next App Router recusou origem, overrides, corpo e credenciais inválidas.');
