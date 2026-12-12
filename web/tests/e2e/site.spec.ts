@@ -93,25 +93,64 @@ async function waitForInteractiveNavigation(page: Page) {
   await expect(page.locator('#primary-navigation')).toHaveAttribute('data-hydrated', 'true');
 }
 
+// Filtrar no dispatcher do Playwright, sem despachar cada recurso local ao callback.
+// Um predicado de função também vira **/* no protocolo; usar RegExp serializável.
+function externalOriginPattern(baseURL: string) {
+  const origin = new URL(baseURL).origin;
+  const escapedOrigin = origin.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&');
+  return new RegExp('^(?!' + escapedOrigin + '(?:/|$))');
+}
+
+async function installLocalOriginGuard(page: Page, baseURL: string) {
+  const requests: string[] = [];
+  await page.route(externalOriginPattern(baseURL), async (route) => {
+    requests.push(route.request().url());
+    await route.abort('blockedbyclient');
+  });
+  return requests;
+}
+
 // Todos os recursos devem vir deste servidor; requisições externas são bloqueadas.
 test.beforeEach(async ({ page, baseURL }) => {
-  const requests: string[] = [];
-  externalRequests.set(page, requests);
-  await page.route('**/*', async (route) => {
-    const url = new URL(route.request().url());
-    if (url.origin !== new URL(baseURL!).origin) {
-      requests.push(url.href);
-      await route.abort();
-      return;
-    }
-    await route.continue();
-  });
+  externalRequests.set(page, await installLocalOriginGuard(page, baseURL!));
 });
 
 test.afterEach(async ({ page }) => {
   expect(externalRequests.get(page), 'O site não pode requisitar serviços de outra origem').toEqual(
     [],
   );
+});
+
+test('guarda de origem libera recursos locais e recusa outra origem antes de conectar', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const origin = new URL(baseURL!).origin;
+  const matcher = externalOriginPattern(baseURL!);
+  expect(matcher.test(origin + '/')).toBe(false);
+  expect(matcher.test(origin + '/_next/static/chunks/fixture.js')).toBe(false);
+  expect(matcher.test(origin + '/images/fixture.webp')).toBe(false);
+  expect(matcher.test('http://127.0.0.1:1/')).toBe(true);
+  expect(matcher.test('https://127.0.0.1:3100/')).toBe(true);
+  expect(matcher.test('http://127.0.0.1.example.invalid:3100/')).toBe(true);
+  expect(matcher.test('http://127.0.0.1:31001/')).toBe(true);
+
+  const response = await page.goto('/');
+  expect(response?.status()).toBe(200);
+  await waitForInteractiveNavigation(page);
+  expect(externalRequests.get(page)).toEqual([]);
+
+  const isolated = await browser.newPage({ baseURL });
+  try {
+    const blocked = await installLocalOriginGuard(isolated, baseURL!);
+    // Destino sintético no loopback; o erro explícito comprova a interceptação.
+    const foreign = 'http://127.0.0.1:1/';
+    await expect(isolated.goto(foreign)).rejects.toThrow(/ERR_BLOCKED_BY_CLIENT/);
+    expect(blocked).toEqual([foreign]);
+  } finally {
+    await isolated.close();
+  }
 });
 
 test('inspeção de HTML preserva conteúdo e atributos sem executar recursos', async ({ page }) => {
