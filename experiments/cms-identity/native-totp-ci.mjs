@@ -162,7 +162,7 @@ try {
   assert.equal((await a.find({ collection: 'users', limit: 1 })).totalDocs, 0);
   const administrator = await fixture(a, 'totp-admin-ci', 'administrator');
   const editor = await fixture(a, 'totp-editor-ci', 'editor');
-  const adminSession = await loginNativeSession(b, administrator.credentials);
+  let adminSession = await loginNativeSession(b, administrator.credentials);
   const primary = await loginNativeSession(a, editor.credentials);
   const other = await loginNativeSession(b, editor.credentials);
 
@@ -185,6 +185,13 @@ try {
   assert.equal(await first.prove(primary.token, '000000'), false);
 
   stage = 'falhas e expiração da inscrição';
+  const age = "UPDATE public.users_sessions SET created_at = now() - interval '6 minutes'";
+  await a.db.pool.query(age + ' WHERE _parent_id = $1', [administrator.id]);
+  assert.equal(await second.begin(adminSession.token), null);
+  const previousAdmin = adminSession.token;
+  assert.equal(await logoutNativeSession(a, previousAdmin), true);
+  adminSession = await loginNativeSession(b, administrator.credentials);
+  await assert.rejects(first.begin(previousAdmin), SessionDenied);
   const adminPending = await second.begin(adminSession.token);
   assert.ok(adminPending);
   for (let i = 0; i < 5; i += 1) {
@@ -192,6 +199,8 @@ try {
   }
   assert.equal((await state(a, administrator.id)).attempts, 5);
   assert.equal(await second.begin(adminSession.token), null);
+  assert.equal(await second.activate(adminSession.token, 'invalid'), false);
+  assert.equal((await state(a, administrator.id)).attempts, 5);
   const expire = "UPDATE public.ntc_native_totp SET pending_until = now() - interval '1 second'";
   await a.db.pool.query(expire + ' WHERE account_id = $1', [administrator.id]);
   assert.equal(await second.activate(adminSession.token, '000000'), false);
