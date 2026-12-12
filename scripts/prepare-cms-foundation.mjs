@@ -49,6 +49,8 @@ for (const name of [
   'native-http-boundary.mjs',
   'native-http-ci.mjs',
   'native-http-session-ci.mjs',
+  'native-session-cookie.mjs',
+  'native-session-cookie.test.mjs',
   'native-account-transactions.mjs',
   'native-account-ci.mjs',
   'native-session-transactions.mjs',
@@ -77,6 +79,7 @@ for (const name of [
   'native-session-transactions.mjs',
   'native-account-transactions.mjs',
   'native-http-session-ci.mjs',
+  'native-session-cookie.mjs',
 ]) {
   copyFileSync(join(target, name), join(nativeNextTarget, name));
 }
