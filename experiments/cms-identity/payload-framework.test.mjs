@@ -18,6 +18,7 @@ import { createClosedPayloadBoundary } from './payload-closed-boundary.mjs';
 import './native-identity-boundary.test.mjs';
 import './native-session-cookie.test.mjs';
 import './native-mfa-binding-boundary.test.mjs';
+import './native-totp-envelope.test.mjs';
 import './native-next/native-next-environment.test.mjs';
 
 let payload;
