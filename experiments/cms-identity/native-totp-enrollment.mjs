@@ -68,6 +68,7 @@ export function createNativeTotpService(payload, { key, keyId, scope }, completi
           [session.id, factorId, envelope, session.sid],
         );
         if (insert.rowCount !== 1) throw new Error('Inscrição não confirmada.');
+        if (completion.enroll) await completion.enroll(client, session);
         return { uri, expiresAt: insert.rows[0].pending_until.toISOString() };
       } finally {
         seed.fill(0);
@@ -91,6 +92,7 @@ export function createNativeTotpService(payload, { key, keyId, scope }, completi
       const step = match(factor, session.id, code);
       if (step === null) {
         await recordFailure(client, session.id, factor);
+        if (completion.denied) await completion.denied(client, session);
         return false;
       }
       const result = await client.query(
@@ -114,6 +116,7 @@ export function createNativeTotpService(payload, { key, keyId, scope }, completi
       const step = match(factor, session.id, code);
       if (step === null) {
         await recordFailure(client, session.id, factor);
+        if (completion.denied) await completion.denied(client, session);
         return false;
       }
       const result = await client.query(
