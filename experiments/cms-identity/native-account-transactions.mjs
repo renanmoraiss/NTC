@@ -99,9 +99,8 @@ export async function changeNativeAccount(payload, input) {
           : 'UPDATE public.users SET status = $1, updated_at = now() WHERE id = $2';
       const updated = await client.query(update, [value, targetId]);
       if (updated.rowCount !== 1) throw new Error('Alteração não confirmada.');
-      const revoked = await client.query('DELETE FROM public.users_sessions WHERE _parent_id = $1', [
-        targetId,
-      ]);
+      const revokeSQL = 'DELETE FROM public.users_sessions WHERE _parent_id = $1';
+      const revoked = await client.query(revokeSQL, [targetId]);
       result = { changed: true, revokedSessions: revoked.rowCount };
     }
     // Usar o COMMIT do mesmo cliente pg: não suprimir erro do adapter.
