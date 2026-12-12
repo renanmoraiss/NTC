@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { localContentPages, type ContentNode } from '@/data/local-content';
 import { extractPostArticle, postExcerpt } from '@/lib/post-article';
@@ -38,6 +39,17 @@ describe('apresentação editorial das publicações históricas', () => {
     expect(extractPostArticle(article!)?.image?.attrs.src).toBe(
       '/images/content/4fbc3779a94f6120d238.png',
     );
+  });
+
+  it('reserva a proporção real da foto original antes do carregamento', () => {
+    const article = localContentPages.find(
+      (item) => item.slug === 'o-coordenador-do-ntc-apresenta-trabalho-em-congresso-nos-eua',
+    );
+    const image = extractPostArticle(article!)?.image?.attrs;
+    const file = new URL('../../public/images/content/4fbc3779a94f6120d238.png', import.meta.url);
+    const png = readFileSync(file);
+    expect(png.subarray(12, 16).toString('ascii')).toBe('IHDR');
+    expect([image?.width, image?.height]).toEqual([png.readUInt32BE(16), png.readUInt32BE(20)]);
   });
 
   it('gera resumos curtos a partir do acervo sem inventar autoria ou comentários', () => {
