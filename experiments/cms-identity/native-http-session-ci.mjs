@@ -83,6 +83,7 @@ export async function proveHttpSessions({ payload, request, actorId, prefix }) {
   assert.equal(bypass.status, 403);
   assert.ok(!bypass.headers['set-cookie']);
   assert.equal(await sessions(payload, editor.id), 2);
+  console.log('OK: cookies duplicados, inválidos e Bearer externo recusados.');
 
   const [issued, removed] = await Promise.all([login(), logout(first)]);
   const third = successfulLogin(issued);
@@ -90,6 +91,7 @@ export async function proveHttpSessions({ payload, request, actorId, prefix }) {
   assert.deepEqual(removed.json, { signedOut: true });
   refused(await logout(first));
   assert.equal(await sessions(payload, editor.id), 2);
+  console.log('OK: login e logout HTTP concorrentes preservaram as demais sessões.');
 
   // Observar a requisição HTTP e a alteração administrativa esperando o mesmo lock.
   const holder = await payload.db.pool.connect();
@@ -129,6 +131,7 @@ export async function proveHttpSessions({ payload, request, actorId, prefix }) {
   const denied = await Promise.all(Array.from({ length: 10 }, () => login()));
   for (const result of denied) refused(result);
   assert.equal(await sessions(payload, editor.id), 0);
+  console.log('OK: disputa HTTP observada, suspensão e 10 logins recusados.');
 
   await change('status', 'active');
   const reactivated = successfulLogin(await login());
@@ -145,5 +148,5 @@ export async function proveHttpSessions({ payload, request, actorId, prefix }) {
   refused(await logout(renewed));
   assert.equal(await sessions(payload, editor.id), 0);
   await payload.delete({ collection: 'users', id: editor.id, overrideAccess: true });
-  console.log('OK: HTTP cooperante, cookies ambíguos recusados, suspensão e revogação confirmadas.');
+  console.log('OK: HTTP cooperante, cookies ambíguos recusados e revogação confirmada.');
 }
