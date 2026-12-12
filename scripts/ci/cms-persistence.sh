@@ -319,6 +319,26 @@ owner_sql -c 'DROP TABLE public.ntc_native_recovery; DROP TABLE public.ntc_nativ
 [[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
 mark "OK: backup e restauração sintéticos, integridade conferida, credenciais em quarentena; total=$((restore_end - backup_start))s, restauração=$((restore_end - restore_start))s."
 
+# 04: modelo candidato em banco novo, push nativo somente nesta prova.
+PGPASSWORD="$admin_password" psql_run postgres postgres \
+  -c 'CREATE DATABASE ntc_cms_model_poc OWNER ntc_cms_poc' >/dev/null
+PGPASSWORD="$admin_password" psql_run postgres postgres \
+  -c 'REVOKE ALL ON DATABASE ntc_cms_model_poc FROM PUBLIC' >/dev/null
+model_sql() {
+  PGPASSWORD="$owner_password" psql_run ntc_cms_poc ntc_cms_model_poc "$@"
+}
+[[ "$(model_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 0 ]]
+NTC_CMS_MODEL_CI=1 NODE_ENV=development timeout 90s node content-model-ci.mjs
+# pushDevSchema pode sair com código zero se não aplicar o schema: exigir evidência física.
+[[ "$(model_sql -c "SELECT (SELECT count(*) FROM entries) = 2 AND (SELECT count(*) FROM laboratories) = 1 AND (SELECT count(*) FROM equipment) = 1 AND (SELECT count(*) FROM users) = 1 AND (SELECT count(*) FROM media) = 0")" == t ]]
+[[ "$(model_sql -c "SELECT count(*) = 1 AND bool_and(name = 'dev' AND batch = -1) FROM payload_migrations")" == t ]]
+[[ "$(model_sql -c "SELECT title FROM entries WHERE slug = 'fixture-page'")" == 'Página sintética' ]]
+PGPASSWORD="$admin_password" psql_run postgres postgres \
+  -c 'DROP DATABASE ntc_cms_model_poc' >/dev/null
+[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
+[[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
+mark 'OK: fase 04, modelagem nativa em banco separado; sem alterar migration histórica.'
+
 # 03B.2C.2 / 03C: servidor Next separado, sem abrir painel ou alterar o fluxo 02B.
 owner_sql < native-totp-ci.sql >/dev/null
 owner_sql < native-mfa-ci.sql >/dev/null
