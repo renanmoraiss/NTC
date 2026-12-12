@@ -230,7 +230,8 @@ export NTC_CMS_NATIVE_NEXT_CI=1
 export NTC_CMS_NATIVE_NEXT_SECRET="$(openssl rand -hex 32)"
 [[ "$NTC_CMS_NATIVE_NEXT_SECRET" =~ ^[a-f0-9]{64}$ ]]
 echo "::add-mask::$NTC_CMS_NATIVE_NEXT_SECRET"
-setsid env NODE_ENV=development node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3201 &
+[[ -f tsconfig.json && -f native-next/next.config.mjs && ! -e native-next/tsconfig.json ]]
+setsid env NODE_ENV=development node node_modules/next/dist/bin/next dev native-next --hostname 127.0.0.1 --port 3201 &
 native_next_pid=$!
 ready=0
 for _ in $(seq 1 60); do
@@ -243,7 +244,7 @@ for _ in $(seq 1 60); do
 done
 [[ "$ready" == 1 ]]
 mark 'OK: Next nativo vinculado somente a 127.0.0.1:3201.'
-timeout 300s node native-next-ci.mjs
+timeout 300s node native-next/native-next-ci.mjs
 [[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0 AND (SELECT count(*) FROM foundation_probes) = 0')" == t ]]
 [[ "$(owner_sql -c 'SELECT count(*) = 1 AND bool_and(consumed AND administrator_id IS NOT NULL) FROM ntc_identity_bootstrap')" == t ]]
 [[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
