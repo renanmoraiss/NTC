@@ -9,7 +9,6 @@ export default withPayload(
     turbopack: { root: import.meta.dirname },
     images: { remotePatterns: [] },
     skipTrailingSlashRedirect: true,
-    skipMiddlewareUrlNormalize: true,
     async headers() {
       return [
         {
