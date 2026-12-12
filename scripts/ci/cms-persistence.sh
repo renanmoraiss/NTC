@@ -289,7 +289,8 @@ timeout 90s node native-backup-ci.mjs
 source_digest="$(admin_sql < native-backup-fingerprint.sql)"
 [[ "$source_digest" =~ ^[a-f0-9]{64}$ ]]
 backup_start="$(date +%s)"
-PGPASSWORD="$admin_password" docker_cmd exec --env PGPASSWORD "$container" pg_dump \
+PGPASSWORD="$admin_password" docker_cmd exec --env PGPASSWORD "$container" \
+  sh -c 'umask 077; exec pg_dump "$@"' sh \
   -h 127.0.0.1 -U postgres -d "$database" -Fc -f /tmp/ntc-cms-synthetic.dump >/dev/null 2>&1
 PGPASSWORD="$admin_password" psql_run postgres postgres \
   -c 'CREATE DATABASE ntc_cms_restore_poc OWNER ntc_cms_poc' >/dev/null
