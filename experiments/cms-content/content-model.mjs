@@ -198,7 +198,8 @@ function collection(name, singular, plural, fields, title = 'title') {
 }
 
 function record(name, singular, plural, fields) {
-  return collection(name, singular, plural, [slug(), textField('title', 'Título', true), ...fields]);
+  const common = [slug(), textField('title', 'Título', true)];
+  return collection(name, singular, plural, [...common, ...fields]);
 }
 
 export function createContentCollections() {
