@@ -2,12 +2,21 @@ import { createNativeMfaBoundary } from './native-mfa-boundary.mjs';
 
 const deny = () => false;
 const reserved = new Set([
+  '1267',
   'admin',
   'api',
+  'busca',
   'category',
   'contato',
+  'em-breve',
+  'em-breve-2',
+  'em-breve-3',
+  'em-breve-4',
+  'em-breve-5',
+  'equipe',
   'feed',
   'home',
+  'laboratorios',
   'search',
   'sitemap',
   'tag',
@@ -34,7 +43,11 @@ export function validContentLink(value) {
   if (
     typeof value !== 'string' ||
     value.length > 2048 ||
-    /[\s\\\u0000-\u001f\u007f]/u.test(value)
+    /[\s\\]/u.test(value) ||
+    Array.from(value).some((character) => {
+      const code = character.charCodeAt(0);
+      return code < 32 || code === 127;
+    })
   ) {
     return false;
   }
@@ -44,7 +57,7 @@ export function validContentLink(value) {
       !value.startsWith('//')
     );
   }
-  if (!value.startsWith('https://')) return false;
+  if (!/^https:\/\/[^/]/.test(value)) return false;
   try {
     const url = new URL(value);
     return url.protocol === 'https:' && !url.username && !url.password && !!url.hostname;
@@ -195,6 +208,8 @@ export function createContentCollections() {
     choice('kind', 'Tipo', ['page', 'post'], 'page'),
     textField('summary', 'Resumo', false, 600),
     { name: 'publicationDate', type: 'date' },
+    textField('sourceDate', 'Data original', false, 40),
+    textField('sourceModified', 'Alteração original', false, 40),
     relationship('categories', 'Categorias', 'categories', true),
     { name: 'cover', type: 'upload', relationTo: 'media' },
     body(),
@@ -205,6 +220,8 @@ export function createContentCollections() {
     textField('alt', 'Texto alternativo', true, 500),
     textField('credit', 'Crédito', false, 500),
     textField('source', 'Referência de origem', false, 1000),
+    textField('sourcePath', 'Caminho original no catálogo', false, 500),
+    textField('sourceDigest', 'Digest original do manifesto', false, 128),
     choice('rights', 'Direitos de uso', ['unverified', 'authorized', 'restricted'], 'unverified'),
   ]);
   media.upload = {
@@ -231,6 +248,7 @@ export function createContentCollections() {
     ]),
     record('equipment', 'Equipamento', 'Equipamentos', [
       relationship('laboratory', 'Laboratório', 'laboratories'),
+      choice('kind', 'Tipo', ['equipment', 'resource', 'software'], 'equipment'),
       textField('brand', 'Fabricante'),
       textField('model', 'Modelo'),
       { name: 'year', type: 'number', min: 1800, max: 2100 },
@@ -243,6 +261,11 @@ export function createContentCollections() {
       choice('membership', 'Vínculo', ['current', 'former', 'unverified'], 'unverified'),
       prose('biography', 'Biografia'),
       link('profileUrl', 'Perfil institucional'),
+      link('lattesUrl', 'Currículo Lattes'),
+      link('linkedinUrl', 'LinkedIn'),
+      { name: 'publicEmail', type: 'email', label: 'E-mail autorizado para publicação' },
+      textField('trainingGroup', 'Grupo de formação registrado'),
+      textField('source', 'Referência documental', false, 1000),
       { name: 'portrait', type: 'upload', relationTo: 'media' },
     ]),
     record('publications', 'Publicação', 'Publicações', [
