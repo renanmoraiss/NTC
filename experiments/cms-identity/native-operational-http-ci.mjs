@@ -91,9 +91,8 @@ export async function proveOperationalHttp({
   assert.equal(results.filter((result) => result.status === 429).length, 1);
   assert.ok(results.every((result) => !result.headers['set-cookie']));
   const scope = accountScope(mfaContext.admissionKey, email);
-  const account = await pool.query('SELECT hits FROM ntc_security.admission WHERE scope = $1', [
-    scope,
-  ]);
+  const query = 'SELECT hits FROM ntc_security.admission WHERE scope = $1';
+  const account = await pool.query(query, [scope]);
   assert.equal(account.rows[0].hits, accountLimit);
 
   // Preparar o penúltimo contador na fixture, sem enviar centenas de requisições.
@@ -108,7 +107,8 @@ export async function proveOperationalHttp({
   ]);
   assert.deepEqual(origin.map((result) => result.status).sort(), [401, 429]);
   assert.ok(origin.every((result) => !result.headers['set-cookie']));
-  const bucket = await pool.query("SELECT hits FROM ntc_security.admission WHERE scope = 'loopback'");
+  const originQuery = "SELECT hits FROM ntc_security.admission WHERE scope = 'loopback'";
+  const bucket = await pool.query(originQuery);
   assert.equal(bucket.rows[0].hits, originLimit);
   console.log('OK: admissão por conta e origem persistida, 429 sem emissão de sessão.');
 }
