@@ -40,6 +40,9 @@ for (const name of [
   'payload-framework.test.mjs',
   'native-identity-boundary.mjs',
   'native-identity-boundary.test.mjs',
+  'native-auth-ci.mjs',
+  'native-auth-diagnostics.mjs',
+  'native-identity-ci.sql',
 ]) {
   copyFileSync(join(identity, name), join(target, name));
 }
