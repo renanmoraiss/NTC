@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import { navigationDestinations, navigationGroups } from '../../src/lib/navigation';
 import type { LocalContentPage } from '../../src/data/local-content';
 import {
@@ -141,15 +142,35 @@ test('guarda de origem libera recursos locais e recusa outra origem antes de con
   await waitForInteractiveNavigation(page);
   expect(externalRequests.get(page)).toEqual([]);
 
-  const isolated = await browser.newPage({ baseURL });
+  // Outra origem sintética, no loopback e em porta efêmera segura.
+  // Uma porta proibida pelo Chromium não provaria o bloqueio do nosso guard.
+  let connections = 0;
+  const probe = createServer((_request, response) => response.end('unexpected'));
+  probe.on('connection', () => {
+    connections += 1;
+  });
+  await new Promise<void>((resolve, reject) => {
+    probe.once('error', reject);
+    probe.listen(0, '127.0.0.1', resolve);
+  });
   try {
-    const blocked = await installLocalOriginGuard(isolated, baseURL!);
-    // Destino sintético no loopback; o erro explícito comprova a interceptação.
-    const foreign = 'http://127.0.0.1:1/';
-    await expect(isolated.goto(foreign)).rejects.toThrow(/ERR_BLOCKED_BY_CLIENT/);
-    expect(blocked).toEqual([foreign]);
+    const address = probe.address();
+    if (!address || typeof address === 'string') throw new Error('Endereço da fixture ausente.');
+    const foreign = 'http://127.0.0.1:' + address.port + '/';
+    const isolated = await browser.newPage({ baseURL });
+    try {
+      const blocked = await installLocalOriginGuard(isolated, baseURL!);
+      await expect(isolated.goto(foreign)).rejects.toThrow(/ERR_BLOCKED_BY_CLIENT/);
+      expect(blocked).toEqual([foreign]);
+      expect(connections).toBe(0);
+    } finally {
+      await isolated.close();
+    }
   } finally {
-    await isolated.close();
+    probe.closeAllConnections();
+    await new Promise<void>((resolve, reject) => {
+      probe.close((error) => (error ? reject(error) : resolve()));
+    });
   }
 });
 
