@@ -38,6 +38,8 @@ for (const name of [
   'payload-authorization.mjs',
   'payload-closed-boundary.mjs',
   'payload-framework.test.mjs',
+  'native-identity-boundary.mjs',
+  'native-identity-boundary.test.mjs',
 ]) {
   copyFileSync(join(identity, name), join(target, name));
 }
