@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { withPayload } from '@payloadcms/next/withPayload';
 import { readNativeNextEnvironment } from './native-next-environment.mjs';
 
@@ -6,7 +7,7 @@ readNativeNextEnvironment();
 export default withPayload(
   {
     poweredByHeader: false,
-    turbopack: { root: import.meta.dirname },
+    turbopack: { root: resolve(import.meta.dirname, '..') },
     images: { remotePatterns: [] },
     skipTrailingSlashRedirect: true,
     async headers() {
