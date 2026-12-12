@@ -51,9 +51,8 @@ export function createNativeTotpService(payload, { key, keyId, scope }) {
       const previous = await readFactor(client, session.id);
       if (previous && (previous.state !== 'pending' || previous.pending_valid)) return null;
       if (previous) {
-        await client.query('DELETE FROM public.ntc_native_totp WHERE account_id = $1', [
-          session.id,
-        ]);
+        const remove = 'DELETE FROM public.ntc_native_totp WHERE account_id = $1';
+        await client.query(remove, [session.id]);
       }
       const factorId = randomUUID();
       const seed = generateNativeTotpSeed();
