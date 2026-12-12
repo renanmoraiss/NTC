@@ -115,7 +115,9 @@ function request(path, { method = 'POST', data = {}, headers = {}, raw } = {}) {
 }
 
 async function sessionCount() {
-  const result = await payload.db.pool.query('SELECT count(*)::int AS n FROM public.users_sessions');
+  const result = await payload.db.pool.query(
+    'SELECT count(*)::int AS n FROM public.users_sessions',
+  );
   return result.rows[0].n;
 }
 
