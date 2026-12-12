@@ -61,6 +61,11 @@ for (const name of [
   'native-mfa-binding-ci.mjs',
   'native-totp-envelope.mjs',
   'native-totp-envelope.test.mjs',
+  'native-totp.mjs',
+  'native-totp.test.mjs',
+  'native-totp-enrollment.mjs',
+  'native-totp-ci.sql',
+  'native-totp-ci.mjs',
 ]) {
   copyFileSync(join(identity, name), join(target, name));
 }
