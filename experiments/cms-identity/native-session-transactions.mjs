@@ -1,6 +1,7 @@
 import { sql } from '@payloadcms/db-postgres';
 import { createLocalReq, executeAuthStrategies, logoutOperation } from 'payload';
 import { readProbeEnvironment } from './environment.mjs';
+import { securityEvent } from './native-security-events.mjs';
 
 // Limitar a uma transação de sessão por instância: o contador de falhas nativo
 // usa outra conexão fora da transação. O lock PostgreSQL coordena instâncias.
@@ -111,8 +112,17 @@ async function persistedSession(payload, user) {
   return result.rows[0]?.present === true;
 }
 
+async function auditSession(execute, action, id) {
+  const [eventId, name, outcome, actor, target] = securityEvent(action, 'accepted', id, id);
+  const result = await execute(sql`
+    INSERT INTO ntc_security.events(id, action, outcome, actor_id, target_id)
+    VALUES (${eventId}, ${name}, ${outcome}, ${actor}, ${target})
+  `);
+  if (result.rowCount !== 1) throw new Error('Auditoria de sessão não confirmada.');
+}
+
 // A prova não recebe req, contexto, overrideAccess, papel ou assurance do chamador.
-export async function loginNativeSession(payload, input) {
+export async function loginNativeSession(payload, input, audit = false) {
   if (
     !input ||
     Object.keys(input).sort().join(',') !== 'email,password' ||
@@ -144,6 +154,7 @@ export async function loginNativeSession(payload, input) {
       if (req.transactionID !== id || typeof login.token !== 'string') throw new SessionDenied();
       const user = await nativeUser(payload, login.token, id);
       if (user?.id !== row.id) throw new SessionDenied();
+      if (audit) await auditSession(execute, 'login', user.id);
       return { token: login.token, id: user.id, sid: user._sid };
     });
     // O adapter pode ocultar falhas de commit. Não devolver token não persistido.
@@ -156,7 +167,7 @@ export async function loginNativeSession(payload, input) {
   });
 }
 
-export async function logoutNativeSession(payload, token) {
+export async function logoutNativeSession(payload, token, audit = false) {
   return serial(payload, async () => {
     const user = await inTransaction(payload, async ({ id, execute }) => {
       const authenticated = await nativeUser(payload, token, id);
@@ -172,6 +183,7 @@ export async function logoutNativeSession(payload, token) {
       const collection = payload.collections.users;
       const loggedOut = await logoutOperation({ collection, req });
       if (!loggedOut || req.transactionID !== id) throw new SessionDenied();
+      if (audit) await auditSession(execute, 'logout', authenticated.id);
       return { id: authenticated.id, sid: authenticated._sid };
     });
     // Conferir ausência física mesmo se a conta for suspensa após o commit.

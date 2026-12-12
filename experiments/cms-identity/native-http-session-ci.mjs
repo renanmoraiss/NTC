@@ -66,7 +66,7 @@ export async function proveHttpSessions({ payload, request, actorId, prefix }) {
   assert.equal(await payload.verifyEmail(verification), true);
   const change = (field, value) => {
     const input = { actorId, targetId: editor.id, field, value };
-    return changeNativeAccount(payload, input);
+    return changeNativeAccount(payload, input, true);
   };
   const login = () => request(loginPath, { data });
   const logout = (cookie) => request(logoutPath, { headers: { Cookie: cookie } });

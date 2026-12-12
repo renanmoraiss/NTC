@@ -4,10 +4,13 @@ import { permitsNativeAction } from './native-identity-boundary.mjs';
 import { withNativeSessionLock } from './native-session-transactions.mjs';
 import { createNativeTotpService, readFactor, recordFailure } from './native-totp-enrollment.mjs';
 import { generateRecoveryBatch, recoveryDigest } from './native-recovery.mjs';
+import { auditSecurity } from './native-security-events.mjs';
 
 async function readSession(client, session) {
   const result = await client.query(
-    `SELECT u.email, u.role, s.mfa_factor, s.expires_at
+    `SELECT u.email, u.role, s.mfa_factor, s.expires_at,
+      s.mfa_seen > clock_timestamp() - interval '30 minutes'
+        AND s.mfa_seen <= clock_timestamp() AS recent
     FROM public.users u JOIN public.users_sessions s ON s._parent_id = u.id
     WHERE u.id = $1 AND s.id = $2 AND s.expires_at > clock_timestamp()`,
     [session.id, session.sid],
@@ -37,7 +40,7 @@ async function rotate(payload, client, session, factor) {
   if (row?.mfa_factor !== null) throw new Error('Sessão de senha indisponível.');
   const sid = randomUUID();
   const updated = await client.query(
-    `UPDATE public.users_sessions SET id = $3, mfa_factor = $4
+    `UPDATE public.users_sessions SET id = $3, mfa_factor = $4, mfa_seen = clock_timestamp()
     WHERE _parent_id = $1 AND id = $2 AND mfa_factor IS NULL
       AND expires_at > clock_timestamp()
       AND created_at > clock_timestamp() - interval '5 minutes' RETURNING expires_at`,
@@ -57,23 +60,34 @@ async function rotate(payload, client, session, factor) {
 
 // Serviço interno da prova CI; chave confiável e callbacks não vêm do transporte.
 export function createNativeMfaService(payload, context) {
-  const complete = (client, session, factor) => rotate(payload, client, session, factor);
+  const event =
+    (action, outcome = 'accepted') =>
+    (client, session) =>
+      auditSecurity(client, action, outcome, session.id, session.id);
 
-  async function issueBatch(client, session, factor) {
+  async function complete(client, session, factor, action) {
+    const result = await rotate(payload, client, session, factor);
+    await event(action)(client, session);
+    return result;
+  }
+
+  async function issueBatch(client, session, factor, action) {
     const recoveryCodes = await replaceRecovery(client, factor.factor_id);
-    const result = await complete(client, session, factor);
+    const result = await complete(client, session, factor, action);
     return { ...result, recoveryCodes };
   }
 
   const totp = createNativeTotpService(payload, context, {
     before: passwordChallenge,
-    activate: issueBatch,
-    prove: complete,
+    enroll: event('enroll'),
+    denied: event('verify', 'denied'),
+    activate: (client, session, factor) => issueBatch(client, session, factor, 'activate'),
+    prove: (client, session, factor) => complete(client, session, factor, 'verify'),
   });
   const regenerate = createNativeTotpService(payload, context, {
     before: passwordChallenge,
     prove: async (client, session, factor) => {
-      const result = await issueBatch(client, session, factor);
+      const result = await issueBatch(client, session, factor, 'regenerate');
       const query = 'DELETE FROM public.users_sessions WHERE _parent_id = $1 AND id <> $2';
       // Preservar apenas o novo SID, revogar todas as outras sessões da conta.
       await client.query(query, [session.id, result.sid]);
@@ -89,12 +103,14 @@ export function createNativeMfaService(payload, context) {
       const digest = recoveryDigest(factor.factor_id, code);
       if (!digest) {
         await recordFailure(client, session.id, factor);
+        await event('recover', 'denied')(client, session);
         return false;
       }
       const query = 'DELETE FROM public.ntc_native_recovery WHERE factor_id = $1 AND digest = $2';
       const consumed = await client.query(query, [factor.factor_id, digest]);
       if (consumed.rowCount !== 1) {
         await recordFailure(client, session.id, factor);
+        await event('recover', 'denied')(client, session);
         return false;
       }
       const reset = await client.query(
@@ -102,7 +118,7 @@ export function createNativeMfaService(payload, context) {
         [session.id],
       );
       if (reset.rowCount !== 1) throw new Error('Recuperação não confirmada.');
-      return complete(client, session, factor);
+      return complete(client, session, factor, 'recover');
     });
   }
 
@@ -112,11 +128,36 @@ export function createNativeMfaService(payload, context) {
       const row = await readSession(client, session);
       const factor = await readFactor(client, session.id);
       if (!row?.mfa_factor || factor?.state !== 'active' || row.mfa_factor !== factor.factor_id) {
+        await event('authorize', 'denied')(client, session);
+        return false;
+      }
+      if (row.recent !== true) {
+        const remove = 'DELETE FROM public.users_sessions WHERE _parent_id = $1 AND id = $2';
+        await client.query(remove, [session.id, session.sid]);
+        await event('authorize', 'denied')(client, session);
         return false;
       }
       const actor = { id: session.id, role: row.role, status: 'active', assurance: 'mfa' };
-      if (!permitsNativeAction(actor, action, resource)) return false;
-      return work(client, actor);
+      if (!permitsNativeAction(actor, action, resource)) {
+        await event('authorize', 'denied')(client, session);
+        return false;
+      }
+      const update =
+        'UPDATE public.users_sessions SET mfa_seen = clock_timestamp() WHERE _parent_id = $1 AND id = $2';
+      const updated = await client.query(update, [session.id, session.sid]);
+      if (updated.rowCount !== 1) throw new Error('Atividade de sessão não confirmada.');
+      const result = await work(client, actor, session);
+      await event('authorize')(client, session);
+      return result;
+    });
+  }
+
+  async function revokeOthers(token) {
+    return authorize(token, 'admin.access', undefined, async (client, actor, session) => {
+      const query = 'DELETE FROM public.users_sessions WHERE _parent_id = $1 AND id <> $2';
+      const result = await client.query(query, [actor.id, session.sid]);
+      await event('revoke-others')(client, session);
+      return { revoked: result.rowCount };
     });
   }
 
@@ -127,5 +168,6 @@ export function createNativeMfaService(payload, context) {
     recover,
     regenerate: regenerate.prove,
     authorize,
+    revokeOthers,
   };
 }

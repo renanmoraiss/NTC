@@ -1,4 +1,5 @@
 import { readProbeEnvironment } from './environment.mjs';
+import { auditSecurity } from './native-security-events.mjs';
 
 const roles = new Set(['administrator', 'editor', 'author']);
 const states = new Set(['active', 'suspended']);
@@ -17,7 +18,7 @@ function isEligible(row) {
 
 // Primitiva de persistência da prova CI. actorId NÃO autentica uma pessoa.
 // Não importar em HTTP, Server Actions ou runtime até existir autoridade MFA.
-export async function changeNativeAccount(payload, input) {
+export async function changeNativeAccount(payload, input, audit = false) {
   const { connectionString } = readProbeEnvironment();
   const db = payload.db;
   const users = payload.collections.users?.config;
@@ -101,6 +102,7 @@ export async function changeNativeAccount(payload, input) {
       if (updated.rowCount !== 1) throw new Error('Alteração não confirmada.');
       const revokeSQL = 'DELETE FROM public.users_sessions WHERE _parent_id = $1';
       const revoked = await client.query(revokeSQL, [targetId]);
+      if (audit) await auditSecurity(client, 'account.' + field, 'accepted', actorId, targetId);
       result = { changed: true, revokedSessions: revoked.rowCount };
     }
     // Usar o COMMIT do mesmo cliente pg: não suprimir erro do adapter.

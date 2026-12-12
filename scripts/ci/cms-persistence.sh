@@ -65,7 +65,7 @@ cleanup() {
       status=1
     fi
   fi
-  unset NTC_CMS_NATIVE_NEXT_CI NTC_CMS_NATIVE_NEXT_SECRET NTC_CMS_NATIVE_MFA_KEY NTC_CMS_NATIVE_MFA_SCOPE
+  unset NTC_CMS_NATIVE_NEXT_CI NTC_CMS_NATIVE_NEXT_SECRET NTC_CMS_NATIVE_MFA_KEY NTC_CMS_NATIVE_MFA_SCOPE NTC_CMS_NATIVE_ADMISSION_KEY
   unset NTC_CMS_POC_DATABASE_URL NTC_CMS_PERSISTENCE_LABEL NTC_CMS_POC PGPASSWORD admin_password owner_password
   if [[ -n "$container" ]]; then
     if docker_cmd rm -fv "$container" >/dev/null; then
@@ -137,6 +137,9 @@ if ! {
 fi
 owner_sql() {
   PGPASSWORD="$owner_password" psql_run "$database" "$database" "$@"
+}
+admin_sql() {
+  PGPASSWORD="$admin_password" psql_run postgres "$database" "$@"
 }
 identity="$(owner_sql <<'SQL'
 SELECT current_user = 'ntc_cms_poc' AND session_user = current_user
@@ -221,11 +224,19 @@ mark 'OK: 03B.2B, bootstrap transacional de uso único, rollback e 50 chamadas c
 # 03B.2C.1: HTTP nativo isolado, depois de validar integralmente o bootstrap.
 owner_sql < native-totp-ci.sql >/dev/null
 owner_sql < native-mfa-ci.sql >/dev/null
+admin_sql < native-security-ci.sql >/dev/null
 timeout 90s node native-http-ci.mjs
+# Conferir trilha por conexão administrativa; nunca publicar registros ou IDs.
+[[ "$(admin_sql -c "SELECT count(DISTINCT action) FROM ntc_security.events WHERE outcome = 'accepted' AND action IN ('login','logout','enroll','activate','verify','recover','regenerate','authorize','revoke-others','account.role','account.status','limit.origin','limit.account')")" == 13 ]]
+[[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action = 'recover' AND outcome = 'accepted'")" == 2 ]]
+[[ "$(admin_sql -c "SELECT EXISTS (SELECT 1 FROM ntc_security.events WHERE action = 'http.error' AND outcome = 'error') AND EXISTS (SELECT 1 FROM ntc_security.events WHERE outcome = 'denied')")" == t ]]
+[[ "$(admin_sql -c "SELECT NOT has_table_privilege('ntc_cms_poc','ntc_security.events','SELECT,UPDATE,DELETE,TRUNCATE') AND has_column_privilege('ntc_cms_poc','ntc_security.events','action','INSERT')")" == t ]]
+admin_sql -c 'DROP SCHEMA ntc_security CASCADE' >/dev/null 2>&1
+mark 'OK: auditoria transacional, privilégios restritos, inatividade e admissão persistida.'
 [[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM ntc_native_recovery) = 0 AND (SELECT count(*) FROM ntc_native_totp) = 0')" == t ]]
-owner_sql -c 'DROP TABLE public.ntc_native_recovery; DROP TABLE public.ntc_native_totp; ALTER TABLE public.users_sessions DROP COLUMN mfa_factor' >/dev/null
+owner_sql -c 'DROP TABLE public.ntc_native_recovery; DROP TABLE public.ntc_native_totp; ALTER TABLE public.users_sessions DROP COLUMN mfa_factor, DROP COLUMN mfa_seen' >/dev/null
 [[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
-[[ "$(owner_sql -c "SELECT count(*) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users_sessions' AND column_name = 'mfa_factor'")" == 0 ]]
+[[ "$(owner_sql -c "SELECT count(*) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users_sessions' AND column_name IN ('mfa_factor','mfa_seen')")" == 0 ]]
 [[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0 AND (SELECT count(*) FROM foundation_probes) = 0')" == t ]]
 [[ "$(owner_sql -c 'SELECT count(*) = 1 AND bool_and(consumed AND administrator_id IS NOT NULL) FROM ntc_identity_bootstrap')" == t ]]
 mark 'OK: 03B.2C.1, HTTP nativo restrito, login, logout e zero sessões residuais.'
@@ -269,9 +280,49 @@ owner_sql -c 'DROP TABLE public.ntc_native_totp' >/dev/null
 [[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
 mark 'OK: 03C, fator TOTP e consumo concorrente; fixture descartada, assurance password.'
 
+# 03D: backup de banco sintético sem servidor HTTP ativo; restaurar em outro banco.
+owner_sql < native-totp-ci.sql >/dev/null
+owner_sql < native-mfa-ci.sql >/dev/null
+admin_sql < native-security-ci.sql >/dev/null
+timeout 90s node native-backup-ci.mjs
+[[ "$(admin_sql -c "SELECT (SELECT count(*) FROM users) = 1 AND (SELECT count(*) FROM users_sessions WHERE mfa_factor IS NOT NULL) = 1 AND (SELECT count(*) FROM ntc_native_totp) = 1 AND (SELECT count(*) FROM ntc_native_recovery) = 8 AND (SELECT count(*) FROM foundation_probes) = 1")" == t ]]
+source_digest="$(admin_sql < native-backup-fingerprint.sql)"
+[[ "$source_digest" =~ ^[a-f0-9]{64}$ ]]
+backup_start="$(date +%s)"
+PGPASSWORD="$admin_password" docker_cmd exec --env PGPASSWORD "$container" \
+  sh -c 'umask 077; exec pg_dump "$@"' sh \
+  -h 127.0.0.1 -U postgres -d "$database" -Fc -f /tmp/ntc-cms-synthetic.dump >/dev/null 2>&1
+PGPASSWORD="$admin_password" psql_run postgres postgres \
+  -c 'CREATE DATABASE ntc_cms_restore_poc OWNER ntc_cms_poc' >/dev/null
+PGPASSWORD="$admin_password" psql_run postgres postgres \
+  -c 'REVOKE ALL ON DATABASE ntc_cms_restore_poc FROM PUBLIC' >/dev/null
+restore_start="$(date +%s)"
+PGPASSWORD="$admin_password" docker_cmd exec --env PGPASSWORD "$container" pg_restore \
+  -h 127.0.0.1 -U postgres -d ntc_cms_restore_poc --exit-on-error \
+  /tmp/ntc-cms-synthetic.dump >/dev/null 2>&1
+restore_sql() {
+  PGPASSWORD="$admin_password" psql_run postgres ntc_cms_restore_poc "$@"
+}
+[[ "$(restore_sql < native-backup-fingerprint.sql)" == "$source_digest" ]]
+[[ "$(restore_sql -c "SELECT NOT has_table_privilege('ntc_cms_poc','ntc_security.events','SELECT,UPDATE,DELETE,TRUNCATE')")" == t ]]
+restore_sql < native-backup-quarantine.sql >/dev/null
+[[ "$(restore_sql -c "SELECT (SELECT count(*) FROM users WHERE status = 'suspended' AND NOT _verified AND hash IS NULL AND salt IS NULL AND reset_password_token IS NULL AND _verificationtoken IS NULL) = 1 AND (SELECT count(*) FROM users_sessions) = 0 AND (SELECT count(*) FROM ntc_native_totp) = 0 AND (SELECT count(*) FROM ntc_native_recovery) = 0 AND (SELECT count(*) FROM foundation_probes WHERE label = 'synthetic-backup-ci') = 1")" == t ]]
+[[ "$(admin_sql < native-backup-fingerprint.sql)" == "$source_digest" ]]
+restore_end="$(date +%s)"
+PGPASSWORD="$admin_password" psql_run postgres postgres \
+  -c 'DROP DATABASE ntc_cms_restore_poc' >/dev/null
+docker_cmd exec "$container" rm -f /tmp/ntc-cms-synthetic.dump
+unset source_digest
+owner_sql -c 'DELETE FROM public.users; DELETE FROM public.foundation_probes' >/dev/null
+admin_sql -c 'DROP SCHEMA ntc_security CASCADE' >/dev/null 2>&1
+owner_sql -c 'DROP TABLE public.ntc_native_recovery; DROP TABLE public.ntc_native_totp; ALTER TABLE public.users_sessions DROP COLUMN mfa_factor, DROP COLUMN mfa_seen' >/dev/null
+[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
+mark "OK: backup e restauração sintéticos, integridade conferida, credenciais em quarentena; total=$((restore_end - backup_start))s, restauração=$((restore_end - restore_start))s."
+
 # 03B.2C.2 / 03C: servidor Next separado, sem abrir painel ou alterar o fluxo 02B.
 owner_sql < native-totp-ci.sql >/dev/null
 owner_sql < native-mfa-ci.sql >/dev/null
+admin_sql < native-security-ci.sql >/dev/null
 [[ -z "$(ss -H -ltn 'sport = :3201')" ]] || { echo 'Porta Next nativa ocupada.' >&2; exit 1; }
 export NTC_CMS_NATIVE_NEXT_CI=1
 export NTC_CMS_NATIVE_NEXT_SECRET="$(openssl rand -hex 32)"
@@ -281,6 +332,9 @@ export NTC_CMS_NATIVE_MFA_KEY="$(openssl rand -hex 32)"
 export NTC_CMS_NATIVE_MFA_SCOPE="$(node -e 'process.stdout.write(require("node:crypto").randomUUID())')"
 [[ "$NTC_CMS_NATIVE_MFA_KEY" =~ ^[a-f0-9]{64}$ && "$NTC_CMS_NATIVE_MFA_KEY" != "$NTC_CMS_NATIVE_NEXT_SECRET" ]]
 echo "::add-mask::$NTC_CMS_NATIVE_MFA_KEY"
+export NTC_CMS_NATIVE_ADMISSION_KEY="$(openssl rand -hex 32)"
+[[ "$NTC_CMS_NATIVE_ADMISSION_KEY" =~ ^[a-f0-9]{64}$ && "$NTC_CMS_NATIVE_ADMISSION_KEY" != "$NTC_CMS_NATIVE_MFA_KEY" && "$NTC_CMS_NATIVE_ADMISSION_KEY" != "$NTC_CMS_NATIVE_NEXT_SECRET" ]]
+echo "::add-mask::$NTC_CMS_NATIVE_ADMISSION_KEY"
 [[ -f tsconfig.json && -f native-next/next.config.mjs && ! -e native-next/tsconfig.json ]]
 setsid env NODE_ENV=development node node_modules/next/dist/bin/next dev native-next --hostname 127.0.0.1 --port 3201 &
 native_next_pid=$!
@@ -296,13 +350,21 @@ done
 [[ "$ready" == 1 ]]
 mark 'OK: Next nativo vinculado somente a 127.0.0.1:3201.'
 timeout 300s node native-next/native-next-ci.mjs
+# Conferir trilha por conexão administrativa; nunca publicar registros ou IDs.
+[[ "$(admin_sql -c "SELECT count(DISTINCT action) FROM ntc_security.events WHERE outcome = 'accepted' AND action IN ('login','logout','enroll','activate','verify','recover','regenerate','authorize','revoke-others','account.role','account.status','limit.origin','limit.account')")" == 13 ]]
+[[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action = 'recover' AND outcome = 'accepted'")" == 2 ]]
+[[ "$(admin_sql -c "SELECT EXISTS (SELECT 1 FROM ntc_security.events WHERE action = 'http.error' AND outcome = 'error') AND EXISTS (SELECT 1 FROM ntc_security.events WHERE outcome = 'denied')")" == t ]]
+[[ "$(admin_sql -c "SELECT NOT has_table_privilege('ntc_cms_poc','ntc_security.events','SELECT,UPDATE,DELETE,TRUNCATE') AND has_column_privilege('ntc_cms_poc','ntc_security.events','action','INSERT')")" == t ]]
+admin_sql -c 'DROP SCHEMA ntc_security CASCADE' >/dev/null 2>&1
+mark 'OK: auditoria transacional, privilégios restritos, inatividade e admissão persistida.'
 [[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM ntc_native_recovery) = 0 AND (SELECT count(*) FROM ntc_native_totp) = 0')" == t ]]
-owner_sql -c 'DROP TABLE public.ntc_native_recovery; DROP TABLE public.ntc_native_totp; ALTER TABLE public.users_sessions DROP COLUMN mfa_factor' >/dev/null
+owner_sql -c 'DROP TABLE public.ntc_native_recovery; DROP TABLE public.ntc_native_totp; ALTER TABLE public.users_sessions DROP COLUMN mfa_factor, DROP COLUMN mfa_seen' >/dev/null
 [[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
-[[ "$(owner_sql -c "SELECT count(*) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users_sessions' AND column_name = 'mfa_factor'")" == 0 ]]
+[[ "$(owner_sql -c "SELECT count(*) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users_sessions' AND column_name IN ('mfa_factor','mfa_seen')")" == 0 ]]
 [[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0 AND (SELECT count(*) FROM foundation_probes) = 0')" == t ]]
 [[ "$(owner_sql -c 'SELECT count(*) = 1 AND bool_and(consumed AND administrator_id IS NOT NULL) FROM ntc_identity_bootstrap')" == t ]]
 [[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
 [[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
 mark 'OK: 03B.2C.2, autenticação nativa via Next e superfície administrativa fechada.'
 mark 'OK: 03C, MFA e recovery em HTTP e Next, SID rotacionado, RBAC e fixtures descartadas.'
+mark 'OK: 03D, controles operacionais e restauração sintética; nenhuma liberação de produção.'

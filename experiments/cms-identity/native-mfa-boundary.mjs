@@ -15,6 +15,13 @@ export function createNativeMfaBoundary() {
         saveToJWT: false,
         access: { read: deny, create: deny, update: deny },
       },
+      {
+        name: 'mfa_seen',
+        type: 'date',
+        hidden: true,
+        saveToJWT: false,
+        access: { read: deny, create: deny, update: deny },
+      },
     ],
   });
   return boundary;

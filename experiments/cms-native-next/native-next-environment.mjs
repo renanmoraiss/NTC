@@ -28,14 +28,27 @@ export function readNativeNextMfaContext(env = process.env) {
   readNativeNextEnvironment(env);
   const key = env.NTC_CMS_NATIVE_MFA_KEY ?? '';
   const scope = env.NTC_CMS_NATIVE_MFA_SCOPE ?? '';
+  const admission = env.NTC_CMS_NATIVE_ADMISSION_KEY ?? '';
   const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
-  if (!/^[a-f0-9]{64}$/.test(key) || key === env.NTC_CMS_NATIVE_NEXT_SECRET || !uuid.test(scope)) {
+  if (
+    !/^[a-f0-9]{64}$/.test(key) ||
+    !/^[a-f0-9]{64}$/.test(admission) ||
+    new Set([key, admission, env.NTC_CMS_NATIVE_NEXT_SECRET]).size !== 3 ||
+    !uuid.test(scope)
+  ) {
     throw new Error('Contexto MFA Next indisponível.');
   }
   const bytes = Buffer.from(key, 'hex');
+  const admissionBytes = Buffer.from(admission, 'hex');
   try {
-    return { key: createSecretKey(bytes), keyId: 'next-mfa-ci', scope };
+    return {
+      key: createSecretKey(bytes),
+      admissionKey: createSecretKey(admissionBytes),
+      keyId: 'next-mfa-ci',
+      scope,
+    };
   } finally {
     bytes.fill(0);
+    admissionBytes.fill(0);
   }
 }
