@@ -78,9 +78,9 @@ async function codes(payload, seed, lastStep, previous = false) {
     const query = 'SELECT floor(extract(epoch FROM clock_timestamp()))::bigint AS epoch';
     const result = await payload.db.pool.query(query);
     const epoch = Number(result.rows[0].epoch);
-    const step = Math.floor(epoch / 30) - Number(previous);
+    const step = Math.floor(epoch / 30) - Number(previous && epoch % 30 <= 25);
     const code = generateSync({ secret: seed, epoch: step * 30, digits: 6, period: 30 });
-    if (epoch % 30 <= 20 && matchNativeTotpStep(seed, code, epoch, lastStep) === step) {
+    if (matchNativeTotpStep(seed, code, epoch, lastStep) === step) {
       return code;
     }
     await delay((31 - (epoch % 30)) * 1000);
@@ -275,9 +275,18 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix }) {
     refused(await post(auditPath, authorMfa.elevated), 403);
     const authorToken = token(authorMfa.elevated);
     const owned = { ownerId: author.id };
-    assert.equal(await service.authorize(authorToken, 'draft.update', owned), true);
+    let effects = 0;
+    const effect = async (client, actor) => {
+      assert.equal(actor.id, author.id);
+      const result = await client.query('SELECT current_database() AS name');
+      assert.equal(result.rows[0].name, 'ntc_cms_poc');
+      effects += 1;
+      return true;
+    };
+    assert.equal(await service.authorize(authorToken, 'draft.update', owned, effect), true);
     const foreign = { ownerId: editor.id };
-    assert.equal(await service.authorize(authorToken, 'draft.update', foreign), false);
+    assert.equal(await service.authorize(authorToken, 'draft.update', foreign, effect), false);
+    assert.equal(effects, 1);
     assert.equal(await service.authorize(authorToken, 'content.publish'), false);
 
     // Mesmo com MFA, endpoints não integrados continuam fechados.
