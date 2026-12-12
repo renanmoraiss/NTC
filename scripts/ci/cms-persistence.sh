@@ -240,6 +240,18 @@ timeout 90s node native-session-ci.mjs
 [[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
 mark 'OK: 03B.3B.1, login e logout serializados, suspensão e expiração persistida.'
 
+# 03C.1: comparar alternativas de vínculo MFA sem conceder assurance.
+owner_sql < native-mfa-binding-ci.sql >/dev/null
+timeout 90s node native-mfa-binding-ci.mjs
+[[ "$(owner_sql -c 'SELECT count(*) FROM ntc_mfa_binding_probe')" == 0 ]]
+[[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0 AND (SELECT count(*) FROM foundation_probes) = 0')" == t ]]
+owner_sql -c 'DROP TABLE public.ntc_mfa_binding_probe; ALTER TABLE public.users_sessions DROP COLUMN binding_probe' >/dev/null
+[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
+[[ "$(owner_sql -c "SELECT count(*) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users_sessions' AND column_name = 'binding_probe'")" == 0 ]]
+[[ "$(owner_sql -c 'SELECT count(*) = 1 AND bool_and(consumed AND administrator_id IS NOT NULL) FROM ntc_identity_bootstrap')" == t ]]
+[[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
+mark 'OK: 03C.1, comparação de vínculo MFA sem elevação de assurance; fixture descartada.'
+
 # 03B.2C.2: servidor Next separado, sem abrir painel ou alterar o fluxo 02B.
 [[ -z "$(ss -H -ltn 'sport = :3201')" ]] || { echo 'Porta Next nativa ocupada.' >&2; exit 1; }
 export NTC_CMS_NATIVE_NEXT_CI=1
