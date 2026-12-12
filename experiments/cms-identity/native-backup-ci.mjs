@@ -57,10 +57,9 @@ try {
   const elevated = await service.activate(session.token, code);
   assert.equal(elevated.recoveryCodes.length, 8);
   assert.equal(await service.authorize(elevated.token, 'audit.read'), true);
-  await payload.db.pool.query('INSERT INTO public.foundation_probes(label) VALUES ($1)', [
-    'synthetic-backup-ci',
-  ]);
-  console.log('OK: fixture de backup com conta, sessão MFA, fator, recovery, conteúdo e auditoria.');
+  const insert = 'INSERT INTO public.foundation_probes(label) VALUES ($1)';
+  await payload.db.pool.query(insert, ['synthetic-backup-ci']);
+  console.log('OK: fixture de backup com MFA, recovery, conteúdo e auditoria.');
 } catch (error) {
   console.error('Falha na fixture de backup: ' + describeNativeFailure(error));
   process.exitCode = 1;
