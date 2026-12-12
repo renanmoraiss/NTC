@@ -12,8 +12,8 @@ import {
   logoutNativeSession,
   SessionDenied,
 } from './native-session-transactions.mjs';
-
 import { cookiePrefix, readSessionCookie } from './native-session-cookie.mjs';
+
 const paths = new Set(['/api/users/login', '/api/users/logout']);
 const maxBody = 4096;
 const credentialErrors = new Set([
