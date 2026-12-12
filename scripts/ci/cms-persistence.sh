@@ -181,7 +181,7 @@ mark 'OK: terceira conexão leu atualização, excluiu registro e preservou hist
 # A extensão não entra no histórico de migrations nem é copiada para o painel 02B.
 owner_sql < native-identity-ci.sql >/dev/null
 timeout 90s node native-auth-ci.mjs
-[[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(email = 'native-ci@example.invalid' AND role = 'administrator' AND status = 'active' AND _verified IS TRUE AND _verification_token IS NULL) FROM users")" == t ]]
+[[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(email = 'native-ci@example.invalid' AND role = 'administrator' AND status = 'active' AND _verified IS TRUE AND _verificationtoken IS NULL) FROM users")" == t ]]
 [[ "$(owner_sql -c 'SELECT count(*) FROM users_sessions')" == 0 ]]
 [[ "$(owner_sql -c 'SELECT count(*) FROM foundation_probes')" == 0 ]]
 verify_schema
