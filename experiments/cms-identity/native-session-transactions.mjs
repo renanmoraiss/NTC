@@ -79,7 +79,13 @@ async function inTransaction(payload, work) {
 }
 
 async function nativeUser(payload, token, transactionID) {
-  if (typeof token !== 'string' || token.length === 0 || token.length > 8192) return null;
+  if (
+    typeof token !== 'string' ||
+    token.length > 8192 ||
+    !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)
+  ) {
+    return null;
+  }
   const headers = new Headers({ Authorization: 'Bearer ' + token, DisableAutologin: 'true' });
   const req = await createLocalReq({ req: { transactionID, headers } }, payload);
   const { user } = await executeAuthStrategies({ payload, headers, req, canSetHeaders: false });
@@ -97,8 +103,9 @@ async function nativeUser(payload, token, transactionID) {
 
 async function persistedSession(payload, user) {
   const result = await payload.db.pool.query(
-    'SELECT EXISTS (SELECT 1 FROM public.users_sessions WHERE _parent_id = $1 AND id = $2 ' +
-      'AND expires_at > now()) AS present',
+    'SELECT EXISTS (SELECT 1 FROM public.users_sessions s JOIN public.users u ' +
+      'ON u.id = s._parent_id WHERE u.id = $1 AND s.id = $2 AND s.expires_at > now() ' +
+      "AND u.status = 'active' AND u._verified IS TRUE) AS present",
     [user.id, user._sid],
   );
   return result.rows[0]?.present === true;
@@ -149,9 +156,15 @@ export async function loginNativeSession(payload, input) {
 
 export async function logoutNativeSession(payload, token) {
   return serial(payload, async () => {
-    const user = await inTransaction(payload, async ({ id }) => {
+    const user = await inTransaction(payload, async ({ id, execute }) => {
       const authenticated = await nativeUser(payload, token, id);
       if (!authenticated) throw new SessionDenied();
+      const valid = await execute(sql`
+        SELECT EXISTS (SELECT 1 FROM public.users_sessions
+        WHERE _parent_id = ${authenticated.id} AND id = ${authenticated._sid}
+        AND expires_at > now()) AS present
+      `);
+      if (valid.rows[0]?.present !== true) throw new SessionDenied();
       const req = await createLocalReq({ user: authenticated, req: { transactionID: id } }, payload);
       const collection = payload.collections.users;
       const loggedOut = await logoutOperation({ collection, req });
@@ -159,10 +172,9 @@ export async function logoutNativeSession(payload, token) {
       return authenticated;
     });
     // Conferir ausência física mesmo se a conta for suspensa após o commit.
-    const result = await payload.db.pool.query(
-      'SELECT EXISTS (SELECT 1 FROM public.users_sessions WHERE _parent_id = $1 AND id = $2) AS present',
-      [user.id, user._sid],
-    );
+    const query =
+      'SELECT EXISTS (SELECT 1 FROM public.users_sessions WHERE _parent_id = $1 AND id = $2) AS present';
+    const result = await payload.db.pool.query(query, [user.id, user._sid]);
     if (result.rows[0]?.present !== false) throw new SessionDenied();
     return true;
   });
