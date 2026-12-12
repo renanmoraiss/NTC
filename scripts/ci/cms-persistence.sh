@@ -31,6 +31,7 @@ mark() {
 image='postgres:18.7-alpine3.25@sha256:21972f924ebcc8ab732377382b38f1c8e192ec060c4a6e52fe6f593ee9b52272'
 database='ntc_cms_poc'
 container=''
+native_next_pid=''
 admin_password="$(openssl rand -hex 32)"
 owner_password="$(openssl rand -hex 32)"
 [[ "$admin_password" =~ ^[a-f0-9]{64}$ && "$owner_password" =~ ^[a-f0-9]{64}$ && "$admin_password" != "$owner_password" ]]
@@ -44,6 +45,27 @@ docker_cmd() {
 cleanup() {
   local status=$?
   trap - EXIT
+  if [[ -n "$native_next_pid" ]]; then
+    if kill -0 -- "-$native_next_pid" 2>/dev/null; then
+      kill -TERM -- "-$native_next_pid" 2>/dev/null || true
+      for _ in $(seq 1 20); do
+        if ! kill -0 -- "-$native_next_pid" 2>/dev/null; then break; fi
+        sleep 1
+      done
+      if kill -0 -- "-$native_next_pid" 2>/dev/null; then
+        kill -KILL -- "-$native_next_pid" 2>/dev/null || true
+        status=1
+      fi
+    fi
+    wait "$native_next_pid" 2>/dev/null || true
+    if [[ -z "$(ss -H -ltn 'sport = :3201')" ]]; then
+      mark 'OK: servidor Next nativo encerrado.' || status=1
+    else
+      echo 'Porta Next nativa permaneceu ocupada.' >&2
+      status=1
+    fi
+  fi
+  unset NTC_CMS_NATIVE_NEXT_CI NTC_CMS_NATIVE_NEXT_SECRET
   unset NTC_CMS_POC_DATABASE_URL NTC_CMS_PERSISTENCE_LABEL NTC_CMS_POC PGPASSWORD admin_password owner_password
   if [[ -n "$container" ]]; then
     if docker_cmd rm -fv "$container" >/dev/null; then
@@ -201,3 +223,29 @@ timeout 90s node native-http-ci.mjs
 [[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0 AND (SELECT count(*) FROM foundation_probes) = 0')" == t ]]
 [[ "$(owner_sql -c 'SELECT count(*) = 1 AND bool_and(consumed AND administrator_id IS NOT NULL) FROM ntc_identity_bootstrap')" == t ]]
 mark 'OK: 03B.2C.1, HTTP nativo restrito, login, logout e zero sessões residuais.'
+
+# 03B.2C.2: servidor Next separado, sem abrir painel ou alterar o fluxo 02B.
+[[ -z "$(ss -H -ltn 'sport = :3201')" ]] || { echo 'Porta Next nativa ocupada.' >&2; exit 1; }
+export NTC_CMS_NATIVE_NEXT_CI=1
+export NTC_CMS_NATIVE_NEXT_SECRET="$(openssl rand -hex 32)"
+[[ "$NTC_CMS_NATIVE_NEXT_SECRET" =~ ^[a-f0-9]{64}$ ]]
+echo "::add-mask::$NTC_CMS_NATIVE_NEXT_SECRET"
+setsid env NODE_ENV=development node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3201 &
+native_next_pid=$!
+ready=0
+for _ in $(seq 1 60); do
+  kill -0 "$native_next_pid" 2>/dev/null || { echo 'Next terminou antes de iniciar.' >&2; exit 1; }
+  if [[ "$(ss -H -ltn 'sport = :3201' | awk '{print $4}')" == '127.0.0.1:3201' ]]; then
+    ready=1
+    break
+  fi
+  sleep 1
+done
+[[ "$ready" == 1 ]]
+mark 'OK: Next nativo vinculado somente a 127.0.0.1:3201.'
+timeout 300s node native-next-ci.mjs
+[[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0 AND (SELECT count(*) FROM foundation_probes) = 0')" == t ]]
+[[ "$(owner_sql -c 'SELECT count(*) = 1 AND bool_and(consumed AND administrator_id IS NOT NULL) FROM ntc_identity_bootstrap')" == t ]]
+[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
+[[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
+mark 'OK: 03B.2C.2, autenticação nativa via Next e superfície administrativa fechada.'
