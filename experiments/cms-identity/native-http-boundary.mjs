@@ -6,7 +6,8 @@ import {
   getPayload,
 } from 'payload';
 import { readProbeEnvironment } from './environment.mjs';
-import { createNativeIdentityBoundary } from './native-identity-boundary.mjs';
+import { createNativeMfaBoundary } from './native-mfa-boundary.mjs';
+import { createNativeMfaService } from './native-mfa-service.mjs';
 import {
   loginNativeSession,
   logoutNativeSession,
@@ -14,7 +15,27 @@ import {
 } from './native-session-transactions.mjs';
 import { cookiePrefix, readSessionCookie } from './native-session-cookie.mjs';
 
-const paths = new Set(['/api/users/login', '/api/users/logout']);
+const paths = new Set([
+  '/api/users/login',
+  '/api/users/logout',
+  '/api/ntc/mfa/enroll',
+  '/api/ntc/mfa/activate',
+  '/api/ntc/mfa/verify',
+  '/api/ntc/mfa/recover',
+  '/api/ntc/mfa/regenerate',
+  '/api/ntc/access',
+  '/api/ntc/audit-access',
+]);
+const codePaths = new Set([
+  '/api/ntc/mfa/activate',
+  '/api/ntc/mfa/verify',
+  '/api/ntc/mfa/recover',
+  '/api/ntc/mfa/regenerate',
+]);
+
+export function isNativeHttpPath(path) {
+  return paths.has(path);
+}
 const maxBody = 4096;
 const credentialErrors = new Set([
   'AuthenticationError',
@@ -37,7 +58,7 @@ export async function buildNativeHttpConfig({ origin, secret }) {
   ) {
     throw new Error('Fronteira HTTP experimental não autorizada.');
   }
-  const boundary = createNativeIdentityBoundary();
+  const boundary = createNativeMfaBoundary();
   const users = boundary.collections[0];
   // Somente a fronteira externa pode chamar as operações transacionais.
   users.endpoints = false;
@@ -90,7 +111,7 @@ function response(status, data) {
 }
 
 // Fronteira de teste: negar antes de chamar Payload, inclusive overrides e query strings.
-export async function dispatchNativeHttp(request, { origin, config, cacheKey }) {
+export async function dispatchNativeHttp(request, { origin, config, cacheKey, mfaContext }) {
   const url = new URL(request.url);
   if (
     url.origin !== origin ||
@@ -106,7 +127,7 @@ export async function dispatchNativeHttp(request, { origin, config, cacheKey }) 
   ) {
     return response(403, { error: 'forbidden' });
   }
-  if (request.method !== 'POST' || url.search || !paths.has(url.pathname)) {
+  if (request.method !== 'POST' || url.search || !isNativeHttpPath(url.pathname)) {
     return response(404, { error: 'not_found' });
   }
   if (request.headers.get('content-type') !== 'application/json') {
@@ -125,7 +146,9 @@ export async function dispatchNativeHttp(request, { origin, config, cacheKey }) 
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     return response(400, { error: 'invalid_request' });
   }
-  const login = url.pathname === '/api/users/login';
+  const path = url.pathname;
+  const login = path === '/api/users/login';
+  const code = codePaths.has(path);
   if (
     (login &&
       (Object.keys(data).sort().join(',') !== 'email,password' ||
@@ -133,7 +156,11 @@ export async function dispatchNativeHttp(request, { origin, config, cacheKey }) 
         data.email.length > 254 ||
         typeof data.password !== 'string' ||
         data.password.length > 256)) ||
-    (!login && Object.keys(data).length !== 0)
+    (code &&
+      (Object.keys(data).join(',') !== 'code' ||
+        typeof data.code !== 'string' ||
+        data.code.length > 32)) ||
+    (!login && !code && Object.keys(data).length !== 0)
   ) {
     return response(400, { error: 'invalid_request' });
   }
@@ -150,6 +177,10 @@ export async function dispatchNativeHttp(request, { origin, config, cacheKey }) 
     } else {
       const token = readSessionCookie(request.headers.get('cookie'));
       if (!token) throw new SessionDenied();
+      if (path !== '/api/users/logout') {
+        const mfa = createNativeMfaService(payload, mfaContext);
+        return await dispatchMfa(path, data, token, mfa, cookieOptions);
+      }
       await logoutNativeSession(payload, token);
       cookie = generateExpiredPayloadCookie(cookieOptions);
     }
@@ -160,4 +191,45 @@ export async function dispatchNativeHttp(request, { origin, config, cacheKey }) 
     const knownDenial = error instanceof SessionDenied || credentialErrors.has(error?.name);
     return response(knownDenial ? 401 : 500, { error: 'authentication_failed' });
   }
+}
+
+async function dispatchMfa(path, data, token, mfa, cookieOptions) {
+  if (path === '/api/ntc/access' || path === '/api/ntc/audit-access') {
+    const action = path === '/api/ntc/access' ? 'admin.access' : 'audit.read';
+    const allowed = await mfa.authorize(token, action);
+    return allowed ? response(200, { allowed: true }) : response(403, { error: 'forbidden' });
+  }
+  if (path === '/api/ntc/mfa/enroll') {
+    const pending = await mfa.begin(token);
+    if (!pending) throw new SessionDenied();
+    return response(200, pending);
+  }
+  let result;
+  switch (path) {
+    case '/api/ntc/mfa/activate':
+      result = await mfa.activate(token, data.code);
+      break;
+    case '/api/ntc/mfa/verify':
+      result = await mfa.prove(token, data.code);
+      break;
+    case '/api/ntc/mfa/recover':
+      result = await mfa.recover(token, data.code);
+      break;
+    case '/api/ntc/mfa/regenerate':
+      result = await mfa.regenerate(token, data.code);
+      break;
+    default:
+      return response(404, { error: 'not_found' });
+  }
+  if (!result || typeof result.token !== 'string') throw new SessionDenied();
+  const body = { assurance: 'mfa' };
+  if (result.recoveryCodes) body.recoveryCodes = result.recoveryCodes;
+  const safe = response(200, body);
+  const collectionAuthConfig = {
+    ...cookieOptions.collectionAuthConfig,
+    tokenExpiration: result.tokenExpiration,
+  };
+  const options = { ...cookieOptions, collectionAuthConfig, token: result.token };
+  safe.headers.append('Set-Cookie', generatePayloadCookie(options));
+  return safe;
 }
