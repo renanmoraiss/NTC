@@ -41,3 +41,5 @@ Cada entrega usa branch, PR e revisão técnica. O mantenedor autorizou merges d
 Os experimentos de identidade paralela e autoridade criptográfica até PR #97 são referências históricas. A etapa 03C.2B.3B.5D foi cancelada. O [plano de transição](cms-payload-first-transition.md) define substituição de cobertura sem remoção prematura de testes. A frente transversal de [engenharia e homologação automatizada](engineering-ci.md) continua aplicável; as contagens experimentais não são metas do runtime definitivo.
 
 A primeira subdivisão 03C.1 está descrita na [avaliação MFA e vínculo à sessão nativa](cms-native-mfa-evaluation.md). A prova de compatibilidade não substitui a implementação de TOTP, recovery, desafios e autorização, nem autoriza acesso administrativo.
+
+A entrega agrupada 03D e os bloqueios operacionais antes da abertura do painel estão registrados em [cms-native-operations.md](cms-native-operations.md). A homologação experimental permite iniciar a modelagem de conteúdo, não publicar ou expor o CMS.
