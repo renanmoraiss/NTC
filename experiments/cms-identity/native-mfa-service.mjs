@@ -39,7 +39,8 @@ async function rotate(payload, client, session, factor) {
   const updated = await client.query(
     `UPDATE public.users_sessions SET id = $3, mfa_factor = $4
     WHERE _parent_id = $1 AND id = $2 AND mfa_factor IS NULL
-      AND expires_at > clock_timestamp() RETURNING expires_at`,
+      AND expires_at > clock_timestamp()
+      AND created_at > clock_timestamp() - interval '5 minutes' RETURNING expires_at`,
     [session.id, session.sid, sid, factor.factor_id],
   );
   if (updated.rowCount !== 1) throw new Error('Rotação de sessão não confirmada.');
