@@ -12,7 +12,8 @@ test('páginas e notícias compartilham identificador de rota sem mudar URL', ()
   assert.equal(editorialPath('lorem-05'), '/lorem-05/');
   assert.equal(editorialPath('quem-somos'), '/quem-somos/');
   assert.equal(editorialPath('a'.repeat(160)), '/' + 'a'.repeat(160) + '/');
-  for (const value of ['admin', 'api', 'contato', 'category', 'home', 'tag']) {
+  const reserved = ['admin', 'api', 'contato', 'category', 'home', 'tag', 'busca', 'equipe'];
+  for (const value of [...reserved, '1267', 'em-breve', 'laboratorios']) {
     assert.throws(() => editorialPath(value));
   }
 });
@@ -55,6 +56,7 @@ test('links aceitam destinos locais e HTTPS, sem acesso a rede', () => {
     'https://user:pass@example.invalid',
     'https://example.invalid/a b',
     'https://',
+    'https:///example.invalid',
   ]) {
     assert.equal(validContentLink(value), false);
   }
@@ -119,7 +121,8 @@ test('blocos são semânticos e vínculos apontam para coleções conhecidas', (
   for (const collection of collections) visit(collection.fields);
   const entries = collections[0];
   const body = entries.fields.find((field) => field.name === 'body');
-  assert.deepEqual(body.blocks.map((block) => block.slug), ['paragraph', 'heading', 'list', 'image']);
+  const blockSlugs = body.blocks.map((block) => block.slug);
+  assert.deepEqual(blockSlugs, ['paragraph', 'heading', 'list', 'image']);
   const media = collections.at(-1);
   assert.equal(media.upload.pasteURL, false);
   assert.equal(media.upload.disableLocalStorage, true);
