@@ -47,6 +47,7 @@ try {
       ...createNativeIdentityBoundary(),
       secret: randomBytes(32).toString('hex'),
       telemetry: false,
+      logger: { options: { level: 'silent' } },
       typescript: { autoGenerate: false },
       db: postgresAdapter({
         pool: { connectionString, max: 2, connectionTimeoutMillis: 5000 },
@@ -107,9 +108,10 @@ try {
   console.log('OK: verificação nativa, token inválido e replay sequencial recusados.');
 
   stage = 'login e JWT';
-  await assert.rejects(login(randomBytes(32).toString('hex')), (error) => {
-    return error?.name === 'AuthenticationError';
-  });
+  await assert.rejects(
+    login(randomBytes(32).toString('hex')),
+    (error) => error?.name === 'AuthenticationError',
+  );
   const result = await login(password);
   assert.ok(typeof result.token === 'string' && result.token.length > 0);
   assert.ok(result.user?.id === id);
