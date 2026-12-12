@@ -58,6 +58,14 @@ async function denied(path, options, statuses) {
 }
 
 try {
+  stage = 'prontidão HTTP do App Router';
+  const readiness = await request('/admin', { method: 'GET' });
+  assert.equal(readiness.status, 404);
+  assert.deepEqual(readiness.json, { error: 'not_found' });
+  assert.match(readiness.headers['cache-control'] ?? '', /no-store/i);
+  assert.ok(!readiness.headers['set-cookie']);
+  console.log('OK: App Router compilado e fronteira fechada respondeu via HTTP.');
+  stage = 'inicialização da fixture';
   const config = await buildNativeHttpConfig({ origin, secret });
   payload = await getPayload({ config, key: 'ntc-native-next-fixture' });
   stage = 'fixture';
