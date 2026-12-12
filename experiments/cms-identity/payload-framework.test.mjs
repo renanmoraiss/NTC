@@ -201,3 +201,5 @@ test('adaptador permanece desconectado ao final dos testes', () => {
   assert.equal(payload.db.pool, undefined);
   assert.equal(payload.db.drizzle, undefined);
 });
+
+import './native-next-environment.test.mjs';
