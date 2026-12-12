@@ -1,9 +1,20 @@
 import { postgresAdapter } from '@payloadcms/db-postgres';
-import { buildConfig, handleEndpoints } from 'payload';
+import {
+  buildConfig,
+  generateExpiredPayloadCookie,
+  generatePayloadCookie,
+  getPayload,
+} from 'payload';
 import { readProbeEnvironment } from './environment.mjs';
 import { createNativeIdentityBoundary } from './native-identity-boundary.mjs';
 
-const allowed = new Set(['post:/login', 'post:/logout']);
+import {
+  loginNativeSession,
+  logoutNativeSession,
+  SessionDenied,
+} from './native-session-transactions.mjs';
+
+const cookiePrefix = 'ntc-native-ci';
 const paths = new Set(['/api/users/login', '/api/users/logout']);
 const maxBody = 4096;
 
@@ -23,18 +34,18 @@ export async function buildNativeHttpConfig({ origin, secret }) {
   }
   const boundary = createNativeIdentityBoundary();
   const users = boundary.collections[0];
-  // Payload inclui endpoints nativos durante a sanitização. Reduzir antes de inicializar.
-  users.endpoints = [];
+  // Somente a fronteira externa pode chamar as operações transacionais.
+  users.endpoints = false;
   users.auth = {
     ...users.auth,
-    removeTokenFromResponses: true,
+    removeTokenFromResponses: false,
     cookies: { sameSite: 'Strict', secure: false },
   };
   const config = await buildConfig({
     ...boundary,
     secret,
     db: postgresAdapter({
-      pool: { connectionString, max: 2, connectionTimeoutMillis: 5000 },
+      pool: { connectionString, max: 4, connectionTimeoutMillis: 5000 },
       push: false,
       disableCreateDatabase: true,
     }),
@@ -44,24 +55,36 @@ export async function buildNativeHttpConfig({ origin, secret }) {
     serverURL: origin,
     cors: [origin],
     csrf: [origin],
-    cookiePrefix: 'ntc-native-ci',
-    auth: { jwtOrder: ['cookie'] },
+    cookiePrefix,
+    // Bearer apenas na Local API interna; o transporte rejeita Authorization.
+    auth: { jwtOrder: ['Bearer'] },
   });
   config.endpoints = [];
   const collection = config.collections.find((item) => item.slug === 'users');
-  collection.endpoints = collection.endpoints.filter((item) =>
-    allowed.has(item.method + ':' + item.path),
-  );
   if (
-    collection.endpoints.length !== 2 ||
-    new Set(collection.endpoints.map((item) => item.method + ':' + item.path)).size !== 2 ||
-    config.auth.jwtOrder.join(',') !== 'cookie' ||
+    collection?.endpoints !== false ||
+    config.auth.jwtOrder.join(',') !== 'Bearer' ||
     config.admin.disable !== true ||
     config.graphQL.disable !== true
   ) {
     throw new Error('Contrato HTTP nativo incompatível.');
   }
   return config;
+}
+
+// JWT nativo não precisa de decodificação de cookie. Rejeitar duplicidade e ambiguidade.
+export function readSessionCookie(header) {
+  if (typeof header !== 'string' || header.length > 8192 || header.includes(',')) return null;
+  const name = cookiePrefix + '-token';
+  const matches = [];
+  for (const pair of header.split(';')) {
+    const separator = pair.indexOf('=');
+    const key = (separator === -1 ? pair : pair.slice(0, separator)).trim();
+    if (key === name) matches.push(separator === -1 ? '' : pair.slice(separator + 1));
+  }
+  if (matches.length !== 1) return null;
+  const token = matches[0];
+  return /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token) ? token : null;
 }
 
 function response(status, data) {
@@ -125,24 +148,30 @@ export async function dispatchNativeHttp(request, { origin, config, cacheKey }) 
     return response(400, { error: 'invalid_request' });
   }
 
-  const native = await handleEndpoints({
-    config,
-    payloadInstanceCacheKey: cacheKey,
-    request: new Request(request.url, {
-      method: 'POST',
-      headers: request.headers,
-      body: text,
-    }),
-  });
-  if (native.status !== 200) {
-    // Não propagar detalhes de credenciais, documentos ou erros internos.
-    return response(native.status >= 500 ? 500 : 401, { error: 'authentication_failed' });
+  try {
+    const payload = await getPayload({ config, key: cacheKey });
+    const collectionAuthConfig = payload.collections.users.config.auth;
+    const cookieOptions = { collectionAuthConfig, cookiePrefix };
+    const safe = response(200, login ? { assurance: 'password' } : { signedOut: true });
+    let cookie;
+    if (login) {
+      const result = await loginNativeSession(payload, data);
+      cookie = generatePayloadCookie({ ...cookieOptions, token: result.token });
+    } else {
+      const token = readSessionCookie(request.headers.get('cookie'));
+      if (!token) throw new SessionDenied();
+      await logoutNativeSession(payload, token);
+      cookie = generateExpiredPayloadCookie(cookieOptions);
+    }
+    safe.headers.append('Set-Cookie', cookie);
+    return safe;
+  } catch (error) {
+    // Não propagar mensagens, tokens, documentos ou erros de banco.
+    const knownDenial =
+      error instanceof SessionDenied ||
+      ['AuthenticationError', 'LockedAuth', 'UnverifiedEmail', 'ValidationError'].includes(
+        error?.name,
+      );
+    return response(knownDenial ? 401 : 500, { error: 'authentication_failed' });
   }
-  const cookies = native.headers.getSetCookie();
-  if (cookies.length !== 1 || !cookies[0].startsWith('ntc-native-ci-token=')) {
-    return response(500, { error: 'session_cookie_missing' });
-  }
-  const safe = response(200, login ? { assurance: 'password' } : { signedOut: true });
-  safe.headers.append('Set-Cookie', cookies[0]);
-  return safe;
 }
