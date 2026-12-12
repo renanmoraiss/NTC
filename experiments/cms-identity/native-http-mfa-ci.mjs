@@ -36,6 +36,11 @@ function refused(result, status) {
 
 const token = (value) => value.slice(value.indexOf('=') + 1);
 
+// Inspeção de teste apenas, não autenticar claims decodificadas.
+function claims(value) {
+  return JSON.parse(Buffer.from(token(value).split('.')[1], 'base64url').toString('utf8'));
+}
+
 async function fixture(payload, prefix, role) {
   const credentials = {
     email: prefix + '@example.invalid',
@@ -179,6 +184,11 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix }) {
   refused(await post(accessPath, primary), 403);
   refused(await post(auditPath, primary), 403);
   refused(await post(accessPath, primary, { assurance: 'mfa' }), 400);
+  const foreignOrigin = { Cookie: primary, Origin: 'null' };
+  refused(await request(mfaPath + 'enroll', { headers: foreignOrigin }), 403);
+  const bearer = { Authorization: 'Bearer ' + token(primary) };
+  refused(await request(mfaPath + 'enroll', { headers: bearer }), 403);
+  refused(await post(mfaPath + 'enroll', primary + '; ' + primary), 401);
   refused(await post(mfaPath + 'verify', primary, { code: '123456' }), 401);
   const seed = await enroll(primary);
   let adminSeed;
@@ -189,6 +199,13 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix }) {
     refused(await post(mfaPath + 'activate', other, { code: wrongSession }), 401);
     const { elevated, batch } = await activate(primary, seed);
     assert.notEqual(elevated, primary);
+    const oldClaims = claims(primary);
+    const newClaims = claims(elevated);
+    assert.notEqual(newClaims.sid, oldClaims.sid);
+    assert.ok(newClaims.exp <= oldClaims.exp);
+    assert.ok(!Object.hasOwn(newClaims, 'mfa_factor'));
+    assert.ok(!Object.hasOwn(newClaims, 'assurance'));
+    assert.ok(!Object.hasOwn(newClaims, 'role'));
     refused(await post(accessPath, primary), 401);
     refused(await post(accessPath, other), 403);
     assert.equal((await post(accessPath, elevated)).status, 200);
@@ -197,6 +214,14 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix }) {
     const digests = batch.map((code) => recoveryDigest(firstFactor.factor_id, code)).sort();
     assert.deepEqual(await recoveryRows(payload, firstFactor.factor_id), digests);
     assert.ok(digests.every((digest) => !batch.includes(digest)));
+    const visible = await payload.findByID({ collection: 'users', id: editor.id });
+    assert.ok(!JSON.stringify(visible).includes(firstFactor.factor_id));
+    const aged = await login(editor);
+    const age = "UPDATE public.users_sessions SET created_at = now() - interval '6 minutes'";
+    await payload.db.pool.query(age + ' WHERE id = $1', [claims(aged).sid]);
+    refused(await post(mfaPath + 'recover', aged, { code: batch[0] }), 401);
+    assert.deepEqual(await recoveryRows(payload, firstFactor.factor_id), digests);
+    assert.equal((await post(logoutPath, aged)).status, 200);
 
     // Abrir outras sessões não pode apagar assurance da sessão elevada.
     const second = await login(editor);
@@ -228,7 +253,8 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix }) {
     assert.equal((await recoveryRows(payload, firstFactor.factor_id)).length, 7);
     const usedDigest = recoveryDigest(firstFactor.factor_id, batch[0]);
     assert.ok(!(await recoveryRows(payload, firstFactor.factor_id)).includes(usedDigest));
-    assert.equal(Number((await factor(payload, editor.id)).last_step), Number(firstFactor.last_step));
+    const afterRecovery = await factor(payload, editor.id);
+    assert.equal(Number(afterRecovery.last_step), Number(firstFactor.last_step));
     console.log('OK: recovery 50 chamadas, um vencedor e 49 recusas; rollback preservou código.');
 
     // Fixture avança apenas a expiração do bloqueio; não o relógio do serviço.
