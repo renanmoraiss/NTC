@@ -36,6 +36,7 @@ const codePaths = new Set([
 export function isNativeHttpPath(path) {
   return paths.has(path);
 }
+
 const maxBody = 4096;
 const credentialErrors = new Set([
   'AuthenticationError',
@@ -87,7 +88,11 @@ export async function buildNativeHttpConfig({ origin, secret }) {
   });
   config.endpoints = [];
   const collection = config.collections.find((item) => item.slug === 'users');
+  const sessions = collection?.fields.find((field) => field.name === 'sessions');
+  const marker = sessions?.fields.find((field) => field.name === 'mfa_factor');
   if (
+    marker?.hidden !== true ||
+    marker.saveToJWT !== false ||
     collection?.endpoints !== false ||
     config.auth.jwtOrder.join(',') !== 'Bearer' ||
     config.admin.disable !== true ||
