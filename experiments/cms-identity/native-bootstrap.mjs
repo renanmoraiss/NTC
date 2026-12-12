@@ -11,7 +11,7 @@ export class BootstrapClosed extends Error {
 }
 
 export async function bootstrapNativeAdministrator(payload, input) {
-  readProbeEnvironment();
+  const { connectionString } = readProbeEnvironment();
   if (
     process.env.CI !== 'true' ||
     process.env.GITHUB_ACTIONS !== 'true' ||
@@ -35,6 +35,7 @@ export async function bootstrapNativeAdministrator(payload, input) {
   const db = payload.db;
   const users = payload.collections.users?.config;
   if (
+    db.poolOptions?.connectionString !== connectionString ||
     payload.config.admin.disable !== true ||
     payload.config.graphQL.disable !== true ||
     users?.endpoints !== false ||
