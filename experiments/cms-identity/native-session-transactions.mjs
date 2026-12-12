@@ -191,3 +191,56 @@ export async function inspectNativeSession(payload, token) {
   if (!user || !(await persistedSession(payload, user))) return null;
   return { id: user.id, role: user.role, assurance: 'password' };
 }
+
+// Somente chamadas internas confiáveis da prova CI. O callback não é entrada HTTP.
+// O cliente pg confirma o commit; a fila reserva conexão para o JWT nativo.
+export async function withNativeSessionLock(payload, token, work) {
+  return serial(payload, async () => {
+    const client = await payload.db.pool.connect();
+    let commitStarted = false;
+    let discard = false;
+    try {
+      await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
+      await client.query("SET LOCAL lock_timeout = '5s'");
+      await client.query("SET LOCAL statement_timeout = '10s'");
+      const identity = await client.query(
+        "SELECT current_database() = 'ntc_cms_poc' AND current_user = 'ntc_cms_poc' AS allowed",
+      );
+      if (identity.rows[0]?.allowed !== true) throw new SessionDenied();
+      const marker = await client.query(
+        'SELECT consumed FROM public.ntc_identity_bootstrap WHERE singleton = 1 FOR UPDATE',
+      );
+      if (marker.rows.length !== 1 || marker.rows[0].consumed !== true) throw new SessionDenied();
+      const user = await nativeUser(payload, token);
+      if (!user) throw new SessionDenied();
+      const query = `
+        SELECT u.id, s.id AS sid,
+          s.created_at > clock_timestamp() - interval '5 minutes' AS fresh
+        FROM public.users u JOIN public.users_sessions s ON s._parent_id = u.id
+        WHERE u.id = $1 AND s.id = $2 AND s.expires_at > clock_timestamp()
+          AND u.status = 'active' AND u._verified IS TRUE
+        FOR UPDATE OF u, s
+      `;
+      const session = await client.query(query, [user.id, user._sid]);
+      if (session.rows.length !== 1) throw new SessionDenied();
+      const result = await work(client, session.rows[0]);
+      commitStarted = true;
+      await client.query('COMMIT');
+      return result;
+    } catch (error) {
+      if (commitStarted) {
+        discard = true;
+        throw new Error('Resultado do commit de fator não confirmado.');
+      }
+      try {
+        await client.query('ROLLBACK');
+      } catch {
+        discard = true;
+        throw new Error('Rollback de fator não confirmado.');
+      }
+      throw error;
+    } finally {
+      client.release(discard);
+    }
+  });
+}
