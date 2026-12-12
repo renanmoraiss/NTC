@@ -185,11 +185,7 @@ function collection(name, singular, plural, fields, title = 'title') {
 }
 
 function record(name, singular, plural, fields) {
-  return collection(name, singular, plural, [
-    slug(),
-    textField('title', 'Título', true),
-    ...fields,
-  ]);
+  return collection(name, singular, plural, [slug(), textField('title', 'Título', true), ...fields]);
 }
 
 export function createContentCollections() {
