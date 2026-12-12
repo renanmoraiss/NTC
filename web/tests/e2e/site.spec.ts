@@ -934,30 +934,43 @@ for (const path of representativePaths.filter((path) => !['/', '/contato/'].incl
   });
 }
 
-test('acessibilidade automatizada desktop, mobile e submenu aberto', async ({ page }) => {
-  for (const width of [1440, 390]) {
-    await page.setViewportSize({ width, height: 1000 });
-    for (const path of ['/', '/contato/']) {
+// Cada cenário tem orçamento e trace próprios, sem aumentar o timeout padrão.
+for (const width of [1440, 390]) {
+  for (const path of ['/', '/contato/']) {
+    test(`acessibilidade automatizada de ${path} a ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 1000 });
       await page.goto(path);
       expect(
         (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())
           .violations,
+        `${path} a ${width}px`,
       ).toEqual([]);
-    }
+    });
+  }
+
+  test(`acessibilidade automatizada com submenu aberto a ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto('/contato/');
     await waitForInteractiveNavigation(page);
     if (width < 1180) {
       const menu = page.locator('#mobile-navigation-details');
       await menu.locator(':scope > summary').click();
-      await menu.locator('details[data-group="about"] > summary').click();
+      await expect(menu).toHaveAttribute('open', '');
+      const about = menu.locator('details[data-group="about"]');
+      await about.locator('summary').click();
+      await expect(about).toHaveAttribute('open', '');
     } else {
-      await page.getByRole('button', { name: 'Sobre o NTC' }).click();
+      const about = page.getByRole('button', { name: 'Sobre o NTC' });
+      await about.click();
+      await expect(about).toHaveAttribute('aria-expanded', 'true');
     }
     expect(
       (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())
         .violations,
+      `submenu aberto a ${width}px`,
     ).toEqual([]);
-  }
-});
+  });
+}
 
 test('CSP permite hidratação, bloqueia indexação e troca nonce por resposta', async ({
   page,
