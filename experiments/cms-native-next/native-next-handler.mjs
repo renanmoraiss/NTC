@@ -1,9 +1,13 @@
-import { buildNativeHttpConfig, dispatchNativeHttp } from './native-http-boundary.mjs';
-import { readNativeNextEnvironment } from './native-next-environment.mjs';
+import {
+  buildNativeHttpConfig,
+  dispatchNativeHttp,
+  isNativeHttpPath,
+} from './native-http-boundary.mjs';
+import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-next-environment.mjs';
 
 const { origin, secret } = readNativeNextEnvironment();
 const host = new URL(origin).host;
-const paths = new Set(['/api/users/login', '/api/users/logout']);
+const mfaContext = readNativeNextMfaContext();
 let config;
 
 function reject(status, error) {
@@ -48,7 +52,7 @@ export async function nativeNextHandler(request) {
   }
 
   const url = new URL(request.url);
-  if (request.method !== 'POST' || url.search || !paths.has(url.pathname)) {
+  if (request.method !== 'POST' || url.search || !isNativeHttpPath(url.pathname)) {
     return reject(404, 'not_found');
   }
   if (headers.get('content-type') !== 'application/json') {
@@ -87,7 +91,7 @@ export async function nativeNextHandler(request) {
         headers,
         body: Buffer.concat(chunks),
       }),
-      { origin, config, cacheKey: 'ntc-native-next' },
+      { origin, config, cacheKey: 'ntc-native-next', mfaContext },
     );
   } catch {
     return reject(500, 'internal_error');
