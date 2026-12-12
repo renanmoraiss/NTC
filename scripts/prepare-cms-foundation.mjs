@@ -43,6 +43,9 @@ for (const name of [
   'native-auth-ci.mjs',
   'native-auth-diagnostics.mjs',
   'native-identity-ci.sql',
+  'native-bootstrap.mjs',
+  'native-bootstrap-ci.mjs',
+  'native-bootstrap-ci.sql',
 ]) {
   copyFileSync(join(identity, name), join(target, name));
 }

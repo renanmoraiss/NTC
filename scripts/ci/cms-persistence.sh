@@ -186,3 +186,12 @@ timeout 90s node native-auth-ci.mjs
 [[ "$(owner_sql -c 'SELECT count(*) FROM foundation_probes')" == 0 ]]
 verify_schema
 mark 'OK: 03B.2A, identidade nativa, verificação de e-mail, login e logout; zero sessões residuais.'
+
+# 03B.2B: executar após a prova 03B.2A, sem alterar suas verificações.
+owner_sql < native-bootstrap-ci.sql >/dev/null
+timeout 90s node native-bootstrap-ci.mjs
+[[ "$(owner_sql -c 'SELECT count(*) = 1 AND bool_and(consumed AND administrator_id IS NOT NULL) FROM ntc_identity_bootstrap')" == t ]]
+[[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0 AND (SELECT count(*) FROM foundation_probes) = 0')" == t ]]
+[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
+[[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
+mark 'OK: 03B.2B, bootstrap transacional de uso único, rollback e 50 chamadas concorrentes.'
