@@ -65,10 +65,8 @@ async function fixture(payload, prefix, role, verify = true) {
     });
     const verificationToken = stored._verificationToken;
     assert.ok(typeof verificationToken === 'string' && verificationToken.length > 0);
-    assert.equal(
-      await payload.verifyEmail({ collection: 'users', token: verificationToken }),
-      true,
-    );
+    const verification = { collection: 'users', token: verificationToken };
+    assert.equal(await payload.verifyEmail(verification), true);
   }
   return { id: created.id, data };
 }
@@ -156,10 +154,8 @@ try {
   const blocker = await a.db.pool.connect();
   try {
     await blocker.query('BEGIN');
-    await blocker.query(
-      'SELECT id FROM public.users_sessions WHERE _parent_id = $1 FOR UPDATE',
-      [editor.id],
-    );
+    const lockSQL = 'SELECT id FROM public.users_sessions WHERE _parent_id = $1 FOR UPDATE';
+    await blocker.query(lockSQL, [editor.id]);
     const completion = change(b, adminA.id, editor.id, 'status', 'suspended').then(
       (value) => ({ value }),
       (error) => ({ error }),
@@ -252,9 +248,8 @@ try {
   const results = await completion;
   assert.equal(blocked, true);
   assert.equal(results.filter((r) => r.status === 'fulfilled' && r.value.changed).length, 1);
-  const denied = results.filter(
-    (r) => r.status === 'rejected' && r.reason instanceof AccountChangeDenied,
-  );
+  const isDenied = (r) => r.status === 'rejected' && r.reason instanceof AccountChangeDenied;
+  const denied = results.filter(isDenied);
   assert.equal(denied.length, 49);
   assert.equal(await countEligible(b), 1);
   const aState = await state(b, adminA.id);
