@@ -51,6 +51,17 @@ for (const name of [
 ]) {
   copyFileSync(join(identity, name), join(target, name));
 }
+// Aplicação Next descartável, separada do painel histórico e do site público.
+const nativeNext = join(root, 'experiments', 'cms-native-next');
+for (const name of [
+  'next.config.mjs',
+  'native-next-environment.mjs',
+  'native-next-handler.mjs',
+  'native-next-ci.mjs',
+]) {
+  copyFileSync(join(nativeNext, name), join(target, name));
+}
+cpSync(join(nativeNext, 'app'), join(target, 'app'), { recursive: true });
 copyFileSync(join(source, 'package.template.json'), join(target, 'package.json'));
 copyFileSync(join(source, 'package-lock.json'), join(target, 'package-lock.json'));
 cpSync(join(source, 'migrations'), join(target, 'migrations'), { recursive: true });
