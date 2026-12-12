@@ -1,11 +1,26 @@
 import { createNativeMfaBoundary } from './native-mfa-boundary.mjs';
 
 const deny = () => false;
-const reserved = new Set(['admin', 'api', 'contato', 'feed', 'home', 'search', 'sitemap']);
+const reserved = new Set([
+  'admin',
+  'api',
+  'category',
+  'contato',
+  'feed',
+  'home',
+  'search',
+  'sitemap',
+  'tag',
+]);
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function validContentSlug(value) {
-  return typeof value === 'string' && value.length <= 160 && slugPattern.test(value);
+  return (
+    typeof value === 'string' &&
+    value.length <= 160 &&
+    value.trim() === value &&
+    slugPattern.test(value)
+  );
 }
 
 export function editorialPath(slug) {
@@ -57,7 +72,12 @@ function choice(name, label, options, defaultValue) {
 function link(name, label) {
   return {
     ...textField(name, label, false, 2048),
-    validate: (value) => !value || validContentLink(value) || 'Use caminho local ou HTTPS válido.',
+    validate: (value) =>
+      value === undefined ||
+      value === null ||
+      value === '' ||
+      validContentLink(value) ||
+      'Use caminho local ou HTTPS válido.',
   };
 }
 
