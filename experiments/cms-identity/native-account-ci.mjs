@@ -63,9 +63,10 @@ async function fixture(payload, prefix, role, verify = true) {
       overrideAccess: true,
       showHiddenFields: true,
     });
-    assert.ok(typeof stored._verificationToken === 'string' && stored._verificationToken.length > 0);
+    const verificationToken = stored._verificationToken;
+    assert.ok(typeof verificationToken === 'string' && verificationToken.length > 0);
     assert.equal(
-      await payload.verifyEmail({ collection: 'users', token: stored._verificationToken }),
+      await payload.verifyEmail({ collection: 'users', token: verificationToken }),
       true,
     );
   }
