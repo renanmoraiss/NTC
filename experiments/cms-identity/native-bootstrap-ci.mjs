@@ -87,7 +87,10 @@ try {
 
   stage = 'conta existente';
   await assertUnused(a, 1);
-  await assert.rejects(bootstrapNativeAdministrator(a, credentials('existing-ci')), BootstrapClosed);
+  await assert.rejects(
+    bootstrapNativeAdministrator(a, credentials('existing-ci')),
+    BootstrapClosed,
+  );
   await assertUnused(b, 1);
   // Remover somente a fixture já validada pela prova anterior 03B.2A.
   const previous = await a.find({ collection: 'users', limit: 2, overrideAccess: true });
@@ -100,6 +103,7 @@ try {
   stage = 'injeção de papel';
   await assert.rejects(
     bootstrapNativeAdministrator(a, { ...credentials('invalid-ci'), role: 'author' }),
+    { message: 'Credencial sintética inválida.' },
   );
   await assertUnused(b, 0);
 
