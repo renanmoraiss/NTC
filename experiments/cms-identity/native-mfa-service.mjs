@@ -87,13 +87,13 @@ export function createNativeMfaService(payload, context) {
       const factor = await readFactor(client, session.id);
       if (factor?.state !== 'active' || factor.locked) return false;
       const digest = recoveryDigest(factor.factor_id, code);
-      const consumed = digest
-        ? await client.query(
-            'DELETE FROM public.ntc_native_recovery WHERE factor_id = $1 AND digest = $2',
-            [factor.factor_id, digest],
-          )
-        : null;
-      if (consumed?.rowCount !== 1) {
+      if (!digest) {
+        await recordFailure(client, session.id, factor);
+        return false;
+      }
+      const query = 'DELETE FROM public.ntc_native_recovery WHERE factor_id = $1 AND digest = $2';
+      const consumed = await client.query(query, [factor.factor_id, digest]);
+      if (consumed.rowCount !== 1) {
         await recordFailure(client, session.id, factor);
         return false;
       }
