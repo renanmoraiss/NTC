@@ -104,7 +104,7 @@ async function codes(payload, seed) {
     const previous = codeAt(seed, step - 1);
     const current = codeAt(seed, step);
     const next = codeAt(seed, step + 1);
-    if (now % 30 <= 22 && previous !== current && current !== next) {
+    if (now % 30 <= 12 && previous !== current && current !== next) {
       return { previous, current, step };
     }
     await delay((31 - (now % 30)) * 1000);
