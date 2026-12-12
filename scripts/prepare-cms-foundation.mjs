@@ -56,6 +56,7 @@ const nativeNext = join(root, 'experiments', 'cms-native-next');
 for (const name of [
   'next.config.mjs',
   'native-next-environment.mjs',
+  'native-next-environment.test.mjs',
   'native-next-handler.mjs',
   'native-next-ci.mjs',
 ]) {
