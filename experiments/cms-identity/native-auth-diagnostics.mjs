@@ -1,6 +1,7 @@
 // Somente metadados conhecidos; nunca serializar erro, mensagem, query ou parâmetros.
 const names = new Set([
   'APIError',
+  'AccountChangeDenied',
   'AssertionError',
   'AuthenticationError',
   'DatabaseError',
@@ -29,6 +30,7 @@ const codes = new Set([
   '42883',
   '42P01',
   '42P02',
+  '55P03',
   '57014',
   'ECONNREFUSED',
   'ETIMEDOUT',
