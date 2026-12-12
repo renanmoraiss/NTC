@@ -18,8 +18,7 @@ const actions = new Set([
   'limit.account',
 ]);
 const outcomes = new Set(['accepted', 'denied', 'error']);
-const validId = (id) =>
-  id === null || (Number.isSafeInteger(id) && id > 0 && id <= 2147483647);
+const validId = (id) => id === null || (Number.isSafeInteger(id) && id > 0 && id <= 2147483647);
 
 // Contrato fechado: nenhum campo livre, e-mail, token, IP, segredo ou mensagem.
 export function securityEvent(action, outcome, actorId = null, targetId = null) {
