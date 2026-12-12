@@ -51,7 +51,7 @@ export async function admitNativeHttp(payload, key, email = null) {
     const origin = await claim(client, 'loopback', windowId, originLimit);
     let allowed = origin !== null;
     if (allowed) {
-      if (origin === originLimit) await auditSecurity(client, 'limit.origin', 'denied');
+      if (origin === originLimit) await auditSecurity(client, 'limit.origin', 'accepted');
       await client.query(
         "DELETE FROM ntc_security.admission WHERE scope <> 'loopback' AND window_id < $1",
         [windowId],
@@ -59,7 +59,7 @@ export async function admitNativeHttp(payload, key, email = null) {
       if (account) {
         const hits = await claim(client, account, windowId, accountLimit);
         allowed = hits !== null;
-        if (hits === accountLimit) await auditSecurity(client, 'limit.account', 'denied');
+        if (hits === accountLimit) await auditSecurity(client, 'limit.account', 'accepted');
       }
     }
     commitStarted = true;
