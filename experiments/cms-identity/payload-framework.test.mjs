@@ -16,6 +16,7 @@ import {
 } from 'payload';
 import { createClosedPayloadBoundary } from './payload-closed-boundary.mjs';
 import './native-identity-boundary.test.mjs';
+import './native-next-environment.test.mjs';
 
 let payload;
 let config;
@@ -201,5 +202,3 @@ test('adaptador permanece desconectado ao final dos testes', () => {
   assert.equal(payload.db.pool, undefined);
   assert.equal(payload.db.drizzle, undefined);
 });
-
-import './native-next-environment.test.mjs';
