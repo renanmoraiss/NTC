@@ -176,3 +176,13 @@ timeout 90s node ci-persistence.mjs delete
 [[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM foundation_probes) = 0 AND (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0')" == t ]]
 verify_schema
 mark 'OK: terceira conexão leu atualização, excluiu registro e preservou histórico; zero contas e sessões.'
+
+# 03B.2A: apenas depois de todas as verificações históricas, no mesmo contêiner efêmero.
+# A extensão não entra no histórico de migrations nem é copiada para o painel 02B.
+owner_sql < native-identity-ci.sql >/dev/null
+timeout 90s node native-auth-ci.mjs
+[[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(email = 'native-ci@example.invalid' AND role = 'administrator' AND status = 'active' AND _verified IS TRUE AND _verification_token IS NULL) FROM users")" == t ]]
+[[ "$(owner_sql -c 'SELECT count(*) FROM users_sessions')" == 0 ]]
+[[ "$(owner_sql -c 'SELECT count(*) FROM foundation_probes')" == 0 ]]
+verify_schema
+mark 'OK: 03B.2A, identidade nativa, verificação de e-mail, login e logout; zero sessões residuais.'
