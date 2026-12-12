@@ -5,6 +5,7 @@ import { getPayload } from 'payload';
 import { buildNativeHttpConfig } from './native-http-boundary.mjs';
 import { readNativeNextEnvironment } from './native-next-environment.mjs';
 import { describeNativeFailure } from './native-auth-diagnostics.mjs';
+import { proveHttpSessions } from './native-http-session-ci.mjs';
 
 const { origin, secret } = readNativeNextEnvironment();
 const email = 'next-ci@example.invalid';
@@ -68,6 +69,8 @@ try {
   stage = 'inicialização da fixture';
   const config = await buildNativeHttpConfig({ origin, secret });
   payload = await getPayload({ config, key: 'ntc-native-next-fixture' });
+  assert.equal(payload.collections.users.config.endpoints, false);
+  assert.deepEqual(payload.config.endpoints, []);
   stage = 'fixture';
   assert.equal((await payload.find({ collection: 'users', limit: 1 })).totalDocs, 0);
   assert.equal(await sessionCount(), 0);
@@ -177,6 +180,10 @@ try {
   assert.ok(expired[0].startsWith('ntc-native-ci-token=;'));
   assert.equal(await sessionCount(), 0);
   await denied('/api/users/logout', { headers: { Cookie: cookie } }, [401]);
+  assert.equal(await sessionCount(), 0);
+  stage = 'protocolo cooperante via HTTP';
+  const proof = { payload, request, actorId: created.id, prefix: 'next-session' };
+  await proveHttpSessions(proof);
   assert.equal(await sessionCount(), 0);
   await payload.delete({ collection: 'users', id: created.id, overrideAccess: true });
   assert.equal((await payload.find({ collection: 'users', limit: 1 })).totalDocs, 0);
