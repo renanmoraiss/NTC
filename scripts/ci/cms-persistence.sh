@@ -65,7 +65,7 @@ cleanup() {
       status=1
     fi
   fi
-  unset NTC_CMS_NATIVE_NEXT_CI NTC_CMS_NATIVE_NEXT_SECRET
+  unset NTC_CMS_NATIVE_NEXT_CI NTC_CMS_NATIVE_NEXT_SECRET NTC_CMS_NATIVE_MFA_KEY NTC_CMS_NATIVE_MFA_SCOPE
   unset NTC_CMS_POC_DATABASE_URL NTC_CMS_PERSISTENCE_LABEL NTC_CMS_POC PGPASSWORD admin_password owner_password
   if [[ -n "$container" ]]; then
     if docker_cmd rm -fv "$container" >/dev/null; then
@@ -219,7 +219,13 @@ timeout 90s node native-bootstrap-ci.mjs
 mark 'OK: 03B.2B, bootstrap transacional de uso único, rollback e 50 chamadas concorrentes.'
 
 # 03B.2C.1: HTTP nativo isolado, depois de validar integralmente o bootstrap.
+owner_sql < native-totp-ci.sql >/dev/null
+owner_sql < native-mfa-ci.sql >/dev/null
 timeout 90s node native-http-ci.mjs
+[[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM ntc_native_recovery) = 0 AND (SELECT count(*) FROM ntc_native_totp) = 0')" == t ]]
+owner_sql -c 'DROP TABLE public.ntc_native_recovery; DROP TABLE public.ntc_native_totp; ALTER TABLE public.users_sessions DROP COLUMN mfa_factor' >/dev/null
+[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
+[[ "$(owner_sql -c "SELECT count(*) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users_sessions' AND column_name = 'mfa_factor'")" == 0 ]]
 [[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0 AND (SELECT count(*) FROM foundation_probes) = 0')" == t ]]
 [[ "$(owner_sql -c 'SELECT count(*) = 1 AND bool_and(consumed AND administrator_id IS NOT NULL) FROM ntc_identity_bootstrap')" == t ]]
 mark 'OK: 03B.2C.1, HTTP nativo restrito, login, logout e zero sessões residuais.'
@@ -263,12 +269,18 @@ owner_sql -c 'DROP TABLE public.ntc_native_totp' >/dev/null
 [[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
 mark 'OK: 03C, fator TOTP e consumo concorrente; fixture descartada, assurance password.'
 
-# 03B.2C.2: servidor Next separado, sem abrir painel ou alterar o fluxo 02B.
+# 03B.2C.2 / 03C: servidor Next separado, sem abrir painel ou alterar o fluxo 02B.
+owner_sql < native-totp-ci.sql >/dev/null
+owner_sql < native-mfa-ci.sql >/dev/null
 [[ -z "$(ss -H -ltn 'sport = :3201')" ]] || { echo 'Porta Next nativa ocupada.' >&2; exit 1; }
 export NTC_CMS_NATIVE_NEXT_CI=1
 export NTC_CMS_NATIVE_NEXT_SECRET="$(openssl rand -hex 32)"
 [[ "$NTC_CMS_NATIVE_NEXT_SECRET" =~ ^[a-f0-9]{64}$ ]]
 echo "::add-mask::$NTC_CMS_NATIVE_NEXT_SECRET"
+export NTC_CMS_NATIVE_MFA_KEY="$(openssl rand -hex 32)"
+export NTC_CMS_NATIVE_MFA_SCOPE="$(node -e 'process.stdout.write(require("node:crypto").randomUUID())')"
+[[ "$NTC_CMS_NATIVE_MFA_KEY" =~ ^[a-f0-9]{64}$ && "$NTC_CMS_NATIVE_MFA_KEY" != "$NTC_CMS_NATIVE_NEXT_SECRET" ]]
+echo "::add-mask::$NTC_CMS_NATIVE_MFA_KEY"
 [[ -f tsconfig.json && -f native-next/next.config.mjs && ! -e native-next/tsconfig.json ]]
 setsid env NODE_ENV=development node node_modules/next/dist/bin/next dev native-next --hostname 127.0.0.1 --port 3201 &
 native_next_pid=$!
@@ -284,8 +296,13 @@ done
 [[ "$ready" == 1 ]]
 mark 'OK: Next nativo vinculado somente a 127.0.0.1:3201.'
 timeout 300s node native-next/native-next-ci.mjs
+[[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM ntc_native_recovery) = 0 AND (SELECT count(*) FROM ntc_native_totp) = 0')" == t ]]
+owner_sql -c 'DROP TABLE public.ntc_native_recovery; DROP TABLE public.ntc_native_totp; ALTER TABLE public.users_sessions DROP COLUMN mfa_factor' >/dev/null
+[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
+[[ "$(owner_sql -c "SELECT count(*) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users_sessions' AND column_name = 'mfa_factor'")" == 0 ]]
 [[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0 AND (SELECT count(*) FROM foundation_probes) = 0')" == t ]]
 [[ "$(owner_sql -c 'SELECT count(*) = 1 AND bool_and(consumed AND administrator_id IS NOT NULL) FROM ntc_identity_bootstrap')" == t ]]
 [[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
 [[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
 mark 'OK: 03B.2C.2, autenticação nativa via Next e superfície administrativa fechada.'
+mark 'OK: 03C, MFA e recovery em HTTP e Next, SID rotacionado, RBAC e fixtures descartadas.'
