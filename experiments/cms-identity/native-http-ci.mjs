@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import http from 'node:http';
-import { postgresAdapter } from '@payloadcms/db-postgres';
 import { getPayload } from 'payload';
 import { readProbeEnvironment } from './environment.mjs';
 import { describeNativeFailure } from './native-auth-diagnostics.mjs';
@@ -19,7 +18,7 @@ if (
 ) {
   throw new Error('Prova HTTP nativa exclusiva do CI hospedado.');
 }
-const { connectionString } = readProbeEnvironment();
+readProbeEnvironment();
 const email = 'http-ci@example.invalid';
 const password = randomBytes(32).toString('hex');
 const cacheKey = 'default';
@@ -93,6 +92,9 @@ function request(path, { method = 'POST', data = {}, headers = {}, raw } = {}) {
         ...headers,
       },
     };
+    if (Object.hasOwn(headers, 'Origin') && headers.Origin === undefined) {
+      delete options.headers.Origin;
+    }
     const req = http.request(origin + path, options, (res) => {
       const chunks = [];
       res.on('data', (chunk) => chunks.push(chunk));
@@ -137,13 +139,13 @@ try {
   config = await buildNativeHttpConfig({
     origin,
     secret: randomBytes(32).toString('hex'),
-    db: postgresAdapter({
-      pool: { connectionString, max: 2, connectionTimeoutMillis: 5000 },
-      push: false,
-      disableCreateDatabase: true,
-    }),
   });
   payload = await getPayload({ config, key: cacheKey });
+  stage = 'contrato de endpoints';
+  assert.deepEqual(
+    payload.collections.users.config.endpoints.map((item) => item.method + ':' + item.path).sort(),
+    ['post:/login', 'post:/logout'],
+  );
   stage = 'fixture';
   const empty = await payload.find({ collection: 'users', limit: 1, overrideAccess: true });
   assert.equal(empty.totalDocs, 0);
@@ -175,6 +177,7 @@ try {
     { Origin: 'null' },
     { Origin: 'https://example.invalid' },
     { Host: 'example.invalid' },
+    { Forwarded: 'host=example.invalid' },
     { 'X-Forwarded-Host': 'example.invalid' },
     { 'X-Forwarded-Proto': 'https' },
     { 'Sec-Fetch-Site': 'cross-site' },
@@ -184,6 +187,7 @@ try {
   ]) {
     await deny('/api/users/login', { data: login, headers }, 403);
   }
+  await deny('/api/users/login', { data: login, headers: { Origin: undefined } }, 403);
   await deny('/api/users/login', { data: login, headers: { Origin: '' } }, 403);
   await deny('/api/users/login?depth=2', { data: login }, 404);
   await deny('/api/users/login', { data: { ...login, role: 'administrator' } }, 400);
