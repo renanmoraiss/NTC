@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig } from 'payload';
+import { describeNativeFailure } from './native-auth-diagnostics.mjs';
 import { createNativeIdentityBoundary, permitsNativeAction } from './native-identity-boundary.mjs';
 
 test('03B: configuração sanitizada tem identidade única e acesso fechado', async () => {
@@ -124,4 +125,30 @@ test('03B: fixture SQL possui delimitadores PL/pgSQL completos e idênticos', ()
   assert.ok(sql.includes('END;\n' + tag + ';\n'));
   assert.ok(sql.startsWith('-- Exclusivo do banco efêmero'));
   assert.ok(sql.trimEnd().endsWith('COMMIT;'));
+});
+
+test('03B: fixture SQL usa o nome físico do token na versão fixada', () => {
+  const sql = readFileSync(new URL('./native-identity-ci.sql', import.meta.url), 'utf8');
+  assert.match(sql, /ADD COLUMN _verificationtoken varchar;/);
+  assert.doesNotMatch(sql, /_verification_token/);
+});
+
+test('03B: diagnóstico preserva SQLSTATE conhecido e omite dados de erro', () => {
+  const cause = {
+    name: 'DatabaseError',
+    code: '42703',
+    message: 'synthetic-sensitive-value',
+    query: 'synthetic-sensitive-value',
+  };
+  const error = { name: 'DrizzleQueryError', cause, detail: 'synthetic-sensitive-value' };
+  assert.equal(
+    describeNativeFailure(error),
+    'DrizzleQueryError/unknown/unknown -> DatabaseError/42703/unknown',
+  );
+  assert.equal(
+    describeNativeFailure({ name: 'arbitrary', code: 'secret', status: 'secret' }),
+    'unknown/unknown/unknown',
+  );
+  cause.cause = cause;
+  assert.equal(describeNativeFailure(cause), 'DatabaseError/42703/unknown');
 });
