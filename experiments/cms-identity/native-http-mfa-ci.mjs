@@ -334,10 +334,10 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix }) {
       field: 'status',
       value: 'suspended',
     };
-    assert.equal((await changeNativeAccount(payload, suspended)).changed, true);
+    assert.equal((await changeNativeAccount(payload, suspended, true)).changed, true);
     refused(await post(accessPath, restored), 401);
     refused(await post(accessPath, current), 401);
-    await changeNativeAccount(payload, { ...suspended, value: 'active' });
+    await changeNativeAccount(payload, { ...suspended, value: 'active' }, true);
     const reactivated = await login(editor);
     refused(await post(accessPath, reactivated), 403);
     assert.equal((await post(logoutPath, reactivated)).status, 200);
