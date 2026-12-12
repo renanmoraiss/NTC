@@ -208,6 +208,12 @@ try {
   });
   assert.equal(await auth(a, fresh), null);
   assert.equal((await state(a, editor.id)).status, 'suspended');
+  assert.deepEqual(await change(b, adminA.id, editor.id, 'status', 'active'), {
+    changed: true,
+    revokedSessions: 0,
+  });
+  assert.equal((await state(a, editor.id)).sessions, 0);
+  assert.equal(await auth(a, fresh), null);
   assert.ok((await auth(b, adminTokenA))?.id === adminA.id);
   assert.ok((await auth(b, adminTokenB))?.id === adminB.id);
   console.log('OK: mudança de papel e suspensão revogaram JWTs nativos já emitidos.');
@@ -245,10 +251,10 @@ try {
   const results = await completion;
   assert.equal(blocked, true);
   assert.equal(results.filter((r) => r.status === 'fulfilled' && r.value.changed).length, 1);
-  assert.equal(
-    results.filter((r) => r.status === 'rejected' && r.reason instanceof AccountChangeDenied).length,
-    49,
+  const denied = results.filter(
+    (r) => r.status === 'rejected' && r.reason instanceof AccountChangeDenied,
   );
+  assert.equal(denied.length, 49);
   assert.equal(await countEligible(b), 1);
   const aState = await state(b, adminA.id);
   const survivor = aState.role === 'administrator' ? adminA : adminB;
@@ -258,10 +264,8 @@ try {
   assert.equal(await auth(b, loserToken), null);
   assert.ok((await auth(b, survivorToken))?.id === survivor.id);
   await assert.rejects(change(a, survivor.id, survivor.id, 'role', 'author'), AccountChangeDenied);
-  await assert.rejects(
-    change(a, survivor.id, survivor.id, 'status', 'suspended'),
-    AccountChangeDenied,
-  );
+  const suspendLast = change(a, survivor.id, survivor.id, 'status', 'suspended');
+  await assert.rejects(suspendLast, AccountChangeDenied);
   await assert.rejects(change(a, loser.id, survivor.id, 'role', 'author'), AccountChangeDenied);
   assert.equal(await countEligible(b), 1);
   assert.equal((await state(b, pending.id))._verified, false);
