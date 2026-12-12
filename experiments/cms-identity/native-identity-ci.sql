@@ -19,5 +19,5 @@ ALTER TABLE public.users
   ADD COLUMN role public.enum_users_role NOT NULL,
   ADD COLUMN status public.enum_users_status NOT NULL,
   ADD COLUMN _verified boolean,
-  ADD COLUMN _verification_token varchar;
+  ADD COLUMN _verificationtoken varchar;
 COMMIT;
