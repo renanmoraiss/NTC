@@ -14,6 +14,8 @@ import {
   SessionDenied,
 } from './native-session-transactions.mjs';
 import { cookiePrefix, readSessionCookie } from './native-session-cookie.mjs';
+import { admitNativeHttp } from './native-admission.mjs';
+import { auditSecurity } from './native-security-events.mjs';
 
 const paths = new Set([
   '/api/users/login',
@@ -25,6 +27,7 @@ const paths = new Set([
   '/api/ntc/mfa/regenerate',
   '/api/ntc/access',
   '/api/ntc/audit-access',
+  '/api/ntc/sessions/revoke-others',
 ]);
 const codePaths = new Set([
   '/api/ntc/mfa/activate',
@@ -90,7 +93,10 @@ export async function buildNativeHttpConfig({ origin, secret }) {
   const collection = config.collections.find((item) => item.slug === 'users');
   const sessions = collection?.fields.find((field) => field.name === 'sessions');
   const marker = sessions?.fields.find((field) => field.name === 'mfa_factor');
+  const activity = sessions?.fields.find((field) => field.name === 'mfa_seen');
   if (
+    activity?.hidden !== true ||
+    activity.saveToJWT !== false ||
     marker?.hidden !== true ||
     marker.saveToJWT !== false ||
     collection?.endpoints !== false ||
@@ -170,23 +176,30 @@ export async function dispatchNativeHttp(request, { origin, config, cacheKey, mf
     return response(400, { error: 'invalid_request' });
   }
 
+  let payload;
+  let admitted = false;
   try {
-    const payload = await getPayload({ config, key: cacheKey });
+    payload = await getPayload({ config, key: cacheKey });
+    const email = login ? data.email : null;
+    admitted = await admitNativeHttp(payload, mfaContext.admissionKey, email);
+    if (!admitted) return response(429, { error: 'rate_limited' });
     const collectionAuthConfig = payload.collections.users.config.auth;
     const cookieOptions = { collectionAuthConfig, cookiePrefix };
     const safe = response(200, login ? { assurance: 'password' } : { signedOut: true });
     let cookie;
     if (login) {
-      const result = await loginNativeSession(payload, data);
+      const result = await loginNativeSession(payload, data, true);
       cookie = generatePayloadCookie({ ...cookieOptions, token: result.token });
     } else {
       const token = readSessionCookie(request.headers.get('cookie'));
       if (!token) throw new SessionDenied();
       if (path !== '/api/users/logout') {
         const mfa = createNativeMfaService(payload, mfaContext);
-        return await dispatchMfa(path, data, token, mfa, cookieOptions);
+        const result = await dispatchMfa(path, data, token, mfa, cookieOptions);
+        if (result.status === 403) await auditSecurity(payload.db.pool, 'http.denial', 'denied');
+        return result;
       }
-      await logoutNativeSession(payload, token);
+      await logoutNativeSession(payload, token, true);
       cookie = generateExpiredPayloadCookie(cookieOptions);
     }
     safe.headers.append('Set-Cookie', cookie);
@@ -194,11 +207,23 @@ export async function dispatchNativeHttp(request, { origin, config, cacheKey, mf
   } catch (error) {
     // Não propagar mensagens, tokens, documentos ou erros de banco.
     const knownDenial = error instanceof SessionDenied || credentialErrors.has(error?.name);
+    if (admitted) {
+      try {
+        const action = knownDenial ? 'http.denial' : 'http.error';
+        await auditSecurity(payload.db.pool, action, knownDenial ? 'denied' : 'error');
+      } catch {
+        return response(500, { error: 'authentication_failed' });
+      }
+    }
     return response(knownDenial ? 401 : 500, { error: 'authentication_failed' });
   }
 }
 
 async function dispatchMfa(path, data, token, mfa, cookieOptions) {
+  if (path === '/api/ntc/sessions/revoke-others') {
+    const result = await mfa.revokeOthers(token);
+    return result ? response(200, result) : response(403, { error: 'forbidden' });
+  }
   if (path === '/api/ntc/access' || path === '/api/ntc/audit-access') {
     const action = path === '/api/ntc/access' ? 'admin.access' : 'audit.read';
     const allowed = await mfa.authorize(token, action);
