@@ -30,19 +30,37 @@ function fixtures() {
     ),
     item('services', 'service', 'Synthetic service', {}, { page: 'entry' }),
     item('laboratories', 'lab', 'Synthetic laboratory', { code: 'SYN' }, { services: ['service'] }),
-    item('equipment', 'equipment', 'Synthetic equipment', { kind: 'equipment' }, {
-      laboratory: 'lab',
-    }),
+    item(
+      'equipment',
+      'equipment',
+      'Synthetic equipment',
+      { kind: 'equipment' },
+      {
+        laboratory: 'lab',
+      },
+    ),
     item('people', 'person', 'Synthetic person', { membership: 'unverified' }),
     item('partners', 'partner', 'Synthetic partner'),
-    item('publications', 'publication', 'Synthetic publication', { year: 2020 }, {
-      people: ['person'],
-    }),
-    item('projects', 'project', 'Synthetic project', {}, {
-      people: ['person'],
-      partners: ['partner'],
-      laboratories: ['lab'],
-    }),
+    item(
+      'publications',
+      'publication',
+      'Synthetic publication',
+      { year: 2020 },
+      {
+        people: ['person'],
+      },
+    ),
+    item(
+      'projects',
+      'project',
+      'Synthetic project',
+      {},
+      {
+        people: ['person'],
+        partners: ['partner'],
+        laboratories: ['lab'],
+      },
+    ),
   ];
 }
 
@@ -137,11 +155,7 @@ async function lookup(payload, record, options) {
     overrideAccess: true,
     draft: true,
   });
-  if (
-    !Array.isArray(found.docs) ||
-    found.docs.length > 1 ||
-    found.totalDocs !== found.docs.length
-  )
+  if (!Array.isArray(found.docs) || found.docs.length > 1 || found.totalDocs !== found.docs.length)
     throw new Error('Ambiguous synthetic batch identity');
   return found.docs[0];
 }
@@ -150,7 +164,10 @@ async function lookup(payload, record, options) {
 export async function runSyntheticBatch(payload, owner, { failAfter = null } = {}) {
   if (!validId(owner)) throw new Error('Invalid synthetic batch owner');
   const records = fixtures();
-  if (failAfter !== null && (!Number.isInteger(failAfter) || failAfter < 1 || failAfter > records.length))
+  if (
+    failAfter !== null &&
+    (!Number.isInteger(failAfter) || failAfter < 1 || failAfter > records.length)
+  )
     throw new Error('Invalid synthetic failure injection');
   const tx = await payload.db.beginTransaction();
   if (tx == null) throw new Error('Transactions required');
@@ -190,7 +207,8 @@ export async function runSyntheticBatch(payload, owner, { failAfter = null } = {
           req,
           data,
         });
-        if (!matches(doc, record, data, owner)) throw new Error('Synthetic batch creation mismatch');
+        if (!matches(doc, record, data, owner))
+          throw new Error('Synthetic batch creation mismatch');
         created++;
       }
       // Payload numeric IDs are collection-local. Do not compare them across collections.

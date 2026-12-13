@@ -66,7 +66,10 @@ try {
   );
   const completed = results.filter((item) => item.status === 'fulfilled');
   assert.ok(completed.length >= 1, 'No independently confirmed batch');
-  assert.equal(completed.reduce((sum, item) => sum + item.value.created, 0), 10);
+  assert.equal(
+    completed.reduce((sum, item) => sum + item.value.created, 0),
+    10,
+  );
   assert.ok(completed.every((item) => item.value.verified === 10));
   for (const item of results) {
     if (item.status !== 'rejected') continue;
@@ -84,7 +87,10 @@ try {
     assert.ok(recognized, 'Unexpected concurrent rejection');
   }
   const first = await counts();
-  assert.deepEqual(first.map(([docs]) => docs), [2, 1, 1, 1, 1, 1, 1, 1, 1, 0]);
+  assert.deepEqual(
+    first.map(([docs]) => docs),
+    [2, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+  );
   assert.ok(first.slice(0, 9).every(([docs, versions]) => versions >= docs));
   assert.deepEqual(first[9], [0, 0]);
   assert.deepEqual(await runSyntheticBatch(payload, owner.id), {

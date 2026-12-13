@@ -22,7 +22,11 @@ function git(args) {
   assert.equal(result.status, 0, 'Git verification failed');
   return result.stdout.trim();
 }
-assert.equal(git(['status', '--porcelain=v1', '--untracked-files=all']), '', 'Clean checkout required');
+assert.equal(
+  git(['status', '--porcelain=v1', '--untracked-files=all']),
+  '',
+  'Clean checkout required',
+);
 git([
   'diff',
   '--exit-code',
@@ -57,7 +61,11 @@ const payloads = files.map(([source, destination]) => ({
 }));
 for (const [name, expected] of Object.entries(hashes)) {
   const bytes = readFileSync(join(experiments, 'cms-migration', 'migrations', name));
-  assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, 'Migration hash mismatch');
+  assert.equal(
+    createHash('sha256').update(bytes).digest('hex'),
+    expected,
+    'Migration hash mismatch',
+  );
   payloads.push({ destination: join('import-migrations', name), bytes });
 }
 // All inputs read and checked before creating the new isolated directory.
@@ -66,4 +74,6 @@ mkdirSync(target);
 mkdirSync(join(target, 'import-migrations'));
 for (const item of payloads)
   writeFileSync(join(target, item.destination), item.bytes, { flag: 'wx' });
-console.log('Prepared isolated batch proof with reviewed migrations. No database or install operation.');
+console.log(
+  'Prepared isolated batch proof with reviewed migrations. No database or install operation.',
+);

@@ -44,7 +44,10 @@ test('conflito tardio preserva dados e rollback de criações anteriores', async
   const p = fakeBatchPayload();
   await runSyntheticBatch(p, 1);
   const rows = p.rows();
-  rows.splice(rows.findIndex((row) => row.collection === 'partners'), 1);
+  rows.splice(
+    rows.findIndex((row) => row.collection === 'partners'),
+    1,
+  );
   const project = rows.find((row) => row.collection === 'projects');
   project.description = 'Existing editorial modification';
   const before = JSON.stringify(rows);
@@ -55,9 +58,15 @@ test('conflito tardio preserva dados e rollback de criações anteriores', async
 
 test('mudança opcional, status publicado ou relação reordenada são conflitos', async () => {
   for (const mutate of [
-    (rows) => { rows.find((row) => row.collection === 'projects').description = 'Changed'; },
-    (rows) => { rows.find((row) => row.collection === 'entries')._status = 'published'; },
-    (rows) => { rows.find((row) => row.collection === 'entries').categories.reverse(); },
+    (rows) => {
+      rows.find((row) => row.collection === 'projects').description = 'Changed';
+    },
+    (rows) => {
+      rows.find((row) => row.collection === 'entries')._status = 'published';
+    },
+    (rows) => {
+      rows.find((row) => row.collection === 'entries').categories.reverse();
+    },
   ]) {
     const p = fakeBatchPayload();
     await runSyntheticBatch(p, 1);
@@ -69,7 +78,10 @@ test('mudança opcional, status publicado ou relação reordenada são conflitos
 });
 
 test('transação indisponível, owner divergente e rollback incerto impedem sucesso', async () => {
-  await assert.rejects(() => runSyntheticBatch(fakeBatchPayload({ disabled: true }), 1), /Transactions required/);
+  await assert.rejects(
+    () => runSyntheticBatch(fakeBatchPayload({ disabled: true }), 1),
+    /Transactions required/,
+  );
   const p = fakeBatchPayload();
   await assert.rejects(() => runSyntheticBatch(p, 2), /owner mismatch/);
   assert.equal(p.rows().length, 0);
@@ -80,7 +92,10 @@ test('transação indisponível, owner divergente e rollback incerto impedem suc
 });
 
 test('resposta perdida antes ou depois de commit não gera retry automático', async () => {
-  for (const [mode, count] of [['throw-before', 0], ['throw-after', 10]]) {
+  for (const [mode, count] of [
+    ['throw-before', 0],
+    ['throw-after', 10],
+  ]) {
     const p = fakeBatchPayload({ commitMode: mode });
     await assert.rejects(() => runSyntheticBatch(p, 1), /commit unknown/);
     assert.equal(p.rows().length, count);
@@ -104,9 +119,16 @@ test('commit silenciosamente revertido ou identidade substituída não retorna s
 
 test('50 tentativas concorrentes simuladas preservam um único lote', async () => {
   const p = fakeBatchPayload();
-  const results = await Promise.allSettled(Array.from({ length: 50 }, () => runSyntheticBatch(p, 1)));
+  const results = await Promise.allSettled(
+    Array.from({ length: 50 }, () => runSyntheticBatch(p, 1)),
+  );
   assert.equal(results.filter((result) => result.status === 'fulfilled').length, 1);
-  assert.equal(results.filter((result) => result.status === 'rejected' && /commit unknown/.test(result.reason.message)).length, 49);
+  assert.equal(
+    results.filter(
+      (result) => result.status === 'rejected' && /commit unknown/.test(result.reason.message),
+    ).length,
+    49,
+  );
   assert.equal(p.rows().length, 10);
   assert.deepEqual(await runSyntheticBatch(p, 1), { created: 0, unchanged: 10, verified: 10 });
 });

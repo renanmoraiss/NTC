@@ -1,5 +1,9 @@
 // Serializable snapshot simulation; does not implement PostgreSQL or Payload semantics.
-export function fakeBatchPayload({ commitMode = 'normal', disabled = false, rollbackFails = false } = {}) {
+export function fakeBatchPayload({
+  commitMode = 'normal',
+  disabled = false,
+  rollbackFails = false,
+} = {}) {
   let rows = [];
   let epoch = 0;
   let nextTx = 0;
@@ -50,7 +54,12 @@ export function fakeBatchPayload({ commitMode = 'normal', disabled = false, roll
     },
     async findByID(opts) {
       scope(opts);
-      return { id: 1, email: 'import-batch-proof@example.invalid', role: 'author', status: 'active' };
+      return {
+        id: 1,
+        email: 'import-batch-proof@example.invalid',
+        role: 'author',
+        status: 'active',
+      };
     },
     async find(opts) {
       const state = scope(opts, false);
@@ -63,9 +72,10 @@ export function fakeBatchPayload({ commitMode = 'normal', disabled = false, roll
     },
     async create(opts) {
       const state = scope(opts);
-      if (opts.draft !== true || opts.data._status !== 'draft')
-        throw new Error('Draft required');
-      if (state.rows.some((row) => row.collection === opts.collection && row.slug === opts.data.slug))
+      if (opts.draft !== true || opts.data._status !== 'draft') throw new Error('Draft required');
+      if (
+        state.rows.some((row) => row.collection === opts.collection && row.slug === opts.data.slug)
+      )
         throw new Error('Unique slug conflict');
       const row = { ...copy(opts.data), collection: opts.collection, id: ++nextId };
       state.rows.push(row);
