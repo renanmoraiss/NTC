@@ -1,0 +1,96 @@
+// Evidência local complementar. Não executa migrations, deploy ou GitHub Actions.
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { randomUUID } from 'node:crypto';
+
+const root = resolve(import.meta.dirname, '../..');
+const folder = 'experiments/cms-migration';
+const [major, minor, patch] = process.versions.node.split('.').map(Number);
+if (major !== 24 || minor < 22 || (minor === 22 && patch < 3)) {
+  throw new Error('Use Node 24.22.3 ou posterior da linha 24 (CI: 24.23.0).');
+}
+if (process.argv.length !== 2 || process.env.CI || process.env.GITHUB_ACTIONS || process.env.VERCEL) {
+  throw new Error('Roteiro exclusivamente local, sem argumentos.');
+}
+
+function git(args) {
+  const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', windowsHide: true });
+  if (result.error || result.status !== 0) throw new Error('Consulta Git falhou.');
+  return result.stdout.trim();
+}
+const head = git(['rev-parse', 'HEAD']);
+if (!/^[a-f0-9]{40}$/.test(head)) throw new Error('SHA inválido.');
+const clean = () => git(['status', '--porcelain=v1', '--untracked-files=all']) === '';
+if (!clean()) throw new Error('Checkout com alterações. Não atribuir testes a SHA diferente.');
+
+const tests = [
+  'reconciliation.test.mjs',
+  'route-reconciliation.test.mjs',
+  'institutional-reconciliation.test.mjs',
+  'semantic-transformation.test.mjs',
+  'import-review.test.mjs',
+  'synthetic-import.test.mjs',
+];
+const reports = [
+  'reconciliation-cli.mjs',
+  'institutional-reconciliation-cli.mjs',
+  'semantic-transformation-cli.mjs',
+  'import-review-cli.mjs',
+];
+const evidence = {
+  schemaVersion: 1,
+  head,
+  platform: process.platform,
+  architecture: process.arch,
+  node: process.versions.node,
+  startedAt: new Date().toISOString(),
+  scope: 'local-complementary-no-database',
+  steps: [],
+  passed: false,
+  ciApproved: false,
+  databaseTested: false,
+};
+
+function run(label, args, report = false) {
+  console.log('Verificação: ' + label);
+  const start = Date.now();
+  const result = spawnSync(process.execPath, args, {
+    cwd: root,
+    windowsHide: true,
+    encoding: 'utf8',
+    stdio: report ? ['ignore', 'pipe', 'inherit'] : ['ignore', 'inherit', 'inherit'],
+    maxBuffer: 32 * 1024 * 1024,
+  });
+  const step = {
+    label,
+    exitCode: result.status,
+    durationMs: Date.now() - start,
+    passed: !result.error && result.status === 0 && !result.signal,
+  };
+  if (report && step.passed) {
+    try {
+      const data = JSON.parse(result.stdout);
+      if (data.readyForImport !== false) throw new Error('Unexpected authorization');
+    } catch {
+      step.passed = false;
+    }
+  }
+  evidence.steps.push(step);
+  console.log(step.passed ? 'OK' : 'FALHA');
+}
+
+for (const name of tests) run(name, ['--test', folder + '/' + name]);
+for (const name of reports) run(name, [folder + '/' + name], true);
+run('Prettier fixado — repositório inteiro', ['scripts/check-format.mjs']);
+evidence.finishedAt = new Date().toISOString();
+evidence.checkoutUnchanged = clean() && git(['rev-parse', 'HEAD']) === head;
+evidence.passed = evidence.checkoutUnchanged && evidence.steps.every((step) => step.passed);
+const destination = join(root, '.local', 'cms-import-review');
+mkdirSync(destination, { recursive: true });
+const file = join(destination, head.slice(0, 12) + '-' + randomUUID() + '.json');
+writeFileSync(file, JSON.stringify(evidence, null, 2) + '\n', { flag: 'wx' });
+console.log('Relatório local: ' + file);
+console.log('Resultado complementar: ' + (evidence.passed ? 'OK' : 'FALHA'));
+console.log('CI obrigatório e PostgreSQL real não homologados por este roteiro.');
+if (!evidence.passed) process.exitCode = 1;
