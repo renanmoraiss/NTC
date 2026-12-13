@@ -135,7 +135,12 @@ try {
             rights: 'unverified',
             _status: 'draft',
           },
-          file: { data: Buffer.from(bytes), name: filename, mimetype: metadata.mime, size: bytes.length },
+          file: {
+            data: Buffer.from(bytes),
+            name: filename,
+            mimetype: metadata.mime,
+            size: bytes.length,
+          },
         });
         assert.ok(mediaMatches(media), 'Synthetic media creation mismatch');
         entry = await payload.create({
@@ -183,7 +188,11 @@ try {
     assert.ok(mediaMatches(persistedMedia[0]));
     assert.ok(entryMatches(persistedEntries[0], media.id));
     assert.deepEqual(await reconcile(), {
-      verified: [filename], missing: [], conflicting: [], orphaned: [], unexpected: [],
+      verified: [filename],
+      missing: [],
+      conflicting: [],
+      orphaned: [],
+      unexpected: [],
     });
     return { created, storage: object.state, mediaId: media.id, entryId: entry.id };
   };
@@ -192,7 +201,11 @@ try {
   await assert.rejects(run(true), /Injected database rollback/);
   assert.deepEqual(await counts(), [0, 0, 0, 0], 'Rollback must include versions');
   assert.deepEqual(await reconcile(), {
-    verified: [], missing: [], conflicting: [], orphaned: [filename], unexpected: [],
+    verified: [],
+    missing: [],
+    conflicting: [],
+    orphaned: [filename],
+    unexpected: [],
   });
   const recovered = await run();
   assert.equal(recovered.created, true);
