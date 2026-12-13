@@ -38,6 +38,7 @@ const tests = [
   'synthetic-import.test.mjs',
   'effective-posts.test.mjs',
   'effective-pages.test.mjs',
+  'specialized-pages.test.mjs',
 ];
 const reports = [
   'reconciliation-cli.mjs',
@@ -46,6 +47,7 @@ const reports = [
   'import-review-cli.mjs',
   'effective-posts-cli.mjs',
   'effective-pages-cli.mjs',
+  'specialized-pages-cli.mjs',
 ];
 const evidence = {
   schemaVersion: 1,
