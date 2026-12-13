@@ -63,11 +63,20 @@ test('recusa travessia de caminho, identidade incorreta e conteúdo preexistente
   const root = directory(t);
   const bytes = await fixture();
   const name = filename(bytes);
-  await assert.rejects(storeProofMedia(root, '../' + name, bytes, 'image/png', sharp), /Invalid proof storage name/);
-  await assert.rejects(storeProofMedia(root, name.replace(digest(bytes), 'b'.repeat(64)), bytes, 'image/png', sharp), /identity mismatch/);
+  await assert.rejects(
+    storeProofMedia(root, '../' + name, bytes, 'image/png', sharp),
+    /Invalid proof storage name/,
+  );
+  await assert.rejects(
+    storeProofMedia(root, name.replace(digest(bytes), 'b'.repeat(64)), bytes, 'image/png', sharp),
+    /identity mismatch/,
+  );
   const existing = Buffer.from('different');
   writeFileSync(join(root, name), existing);
-  await assert.rejects(storeProofMedia(root, name, bytes, 'image/png', sharp), /Stored media conflict/);
+  await assert.rejects(
+    storeProofMedia(root, name, bytes, 'image/png', sharp),
+    /Stored media conflict/,
+  );
   assert.deepEqual(readFileSync(join(root, name)), existing);
 });
 
@@ -75,9 +84,15 @@ test('falhas antes e depois da promoção mantêm resultado recuperável', async
   const root = directory(t);
   const bytes = await fixture();
   const name = filename(bytes);
-  await assert.rejects(storeProofMedia(root, name, bytes, 'image/png', sharp, 'before-link'), /before promotion/);
+  await assert.rejects(
+    storeProofMedia(root, name, bytes, 'image/png', sharp, 'before-link'),
+    /before promotion/,
+  );
   assert.deepEqual(readdirSync(root), []);
-  await assert.rejects(storeProofMedia(root, name, bytes, 'image/png', sharp, 'after-link'), /uncertain promotion/);
+  await assert.rejects(
+    storeProofMedia(root, name, bytes, 'image/png', sharp, 'after-link'),
+    /uncertain promotion/,
+  );
   assert.deepEqual(reconcileProofMedia(root, []).orphaned, [name]);
   assert.equal((await storeProofMedia(root, name, bytes, 'image/png', sharp)).state, 'unchanged');
 });
@@ -96,8 +111,11 @@ test('reconciliação distingue ausência, conflito, órfão e staging sem exclu
   writeFileSync(join(root, '.stage-abandoned'), 'partial');
   const before = readdirSync(root).sort();
   assert.deepEqual(reconcileProofMedia(root, rows.slice(0, 3)), {
-    verified: [names[0]], missing: [names[1]], conflicting: [names[2]],
-    orphaned: [names[3]], unexpected: ['.stage-abandoned'],
+    verified: [names[0]],
+    missing: [names[1]],
+    conflicting: [names[2]],
+    orphaned: [names[3]],
+    unexpected: ['.stage-abandoned'],
   });
   assert.deepEqual(readdirSync(root).sort(), before);
   assert.throws(() => reconcileProofMedia(root, [rows[0], rows[0]]), /duplicate metadata/);
