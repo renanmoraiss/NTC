@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { buildIdentityPlan } from './identity-plan.mjs';
 import { buildPayloadContract } from './payload-contract.mjs';
 import { resolveSourceFields } from './source-resolution.mjs';
+import { proposePersistentIdentities } from './persistent-identities.mjs';
 import { loadContentCollections } from './payload-contract-schema.mjs';
 import { auditMedia, readAsset } from './media-integrity.mjs';
 import { reviewEffectivePosts } from './effective-posts.mjs';
@@ -27,22 +28,32 @@ if (Object.keys(categoryTitles).sort().join(',') !== 'compositos,cursos,eventos,
 }
 const posts = reviewEffectivePosts(input.catalog, input.manifest);
 const specialized = reviewSpecializedPages(input);
+const mediaAudit = auditMedia(input.manifest, [], (path) => readAsset(root, path));
 const plan = buildIdentityPlan({
   ...input,
   categoryTitles,
   posts,
   specialized,
-  mediaAudit: auditMedia(input.manifest, [], (path) => readAsset(root, path)),
+  mediaAudit,
 });
 const resolution = resolveSourceFields(plan, input, posts, specialized);
+const collections = await loadContentCollections();
 const report = buildPayloadContract(
   resolution.plan,
-  await loadContentCollections(),
+  collections,
   reviewEffectivePages(loadEffectivePageSources()),
   posts,
   input.manifest,
 );
-console.log(JSON.stringify({ ...report, sourceResolution: resolution.review }, null, 2));
+const identities = proposePersistentIdentities(resolution.plan, report, collections, mediaAudit);
+console.log(
+  JSON.stringify(
+    { ...report, sourceResolution: resolution.review, persistentIdentities: identities },
+    null,
+    2,
+  ),
+);
+console.error('Identidades persistentes: ' + JSON.stringify(identities.summary));
 console.error('Resolução: ' + JSON.stringify(resolution.review.summary));
 console.error('Contrato: ' + JSON.stringify(report.summary));
 if (
@@ -50,6 +61,8 @@ if (
   report.summary.blocked !== report.summary.records ||
   report.summary.recordsWithPendingFields !== report.summary.records ||
   report.summary.fieldIssues !== 0 ||
-  resolution.review.summary.authorized !== 0
+  resolution.review.summary.authorized !== 0 ||
+  identities.summary.authorized !== 0 ||
+  identities.summary.records !== report.summary.records
 )
   process.exitCode = 1;
