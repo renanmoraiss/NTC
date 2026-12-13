@@ -20,31 +20,76 @@ function fixture() {
       record('entries', 'post', { kind: 'post', sourceDate: '2020-01-01T01:02:03' }),
       record('laboratories', 'lab', { code: 'L', title: 'Lab' }),
       record('equipment', 'software/0', { title: 'Software' }, 'review-required'),
-      record('publications', 'number/1', { title: 'Paper', year: 2020, authors, citationSource: 'Journal' }, 'review-required'),
+      record(
+        'publications',
+        'number/1',
+        { title: 'Paper', year: 2020, authors, citationSource: 'Journal' },
+        'review-required',
+      ),
       record('projects', 'nodes/1', { sourceRoot: 'nodes/1' }, 'review-required'),
       record('media', 'web/public/images/a.png', { rights: 'unverified' }, 'review-required'),
     ],
   };
   const input = {
     infrastructure: {
-      labs: [{ slug: 'lab', code: 'L', name: 'Lab', pnipe: 'https://example.invalid/lab', pages: '1' }],
+      labs: [
+        { slug: 'lab', code: 'L', name: 'Lab', pnipe: 'https://example.invalid/lab', pages: '1' },
+      ],
       software: [{ name: 'Software', vendor: 'Vendor', license: 'License' }],
     },
   };
-  const posts = { posts: [{
-    slug: 'post',
-    status: 'recognized',
-    sourceDate: '2020-01-01T01:02:03',
-    presentation: { excerpt: 'Excerpt', dateInput: '2020-01-01', archiveNote: null },
-  }] };
-  const specialized = { pages: [
-    { slug: 'publicacoes', groups: [{ year: 2020, records: [{ number: 1, title: 'Paper', authors, citationSource: 'Journal', source: 'publication/1' }] }] },
-    { slug: 'projetos', cards: [{ sourceRoot: 'nodes/1', review: { blocks: [
-      { source: 'nodes/0/children/0', data: { blockType: 'heading', text: 'Area' } },
-      { source: 'nodes/0/children/1', data: { blockType: 'heading', text: 'Project' } },
-      { source: 'nodes/0/children/2', data: { blockType: 'paragraph', runs: [{ text: 'Description', format: 'plain' }] } },
-    ] } }] },
-  ] };
+  const posts = {
+    posts: [
+      {
+        slug: 'post',
+        status: 'recognized',
+        sourceDate: '2020-01-01T01:02:03',
+        presentation: { excerpt: 'Excerpt', dateInput: '2020-01-01', archiveNote: null },
+      },
+    ],
+  };
+  const specialized = {
+    pages: [
+      {
+        slug: 'publicacoes',
+        groups: [
+          {
+            year: 2020,
+            records: [
+              {
+                number: 1,
+                title: 'Paper',
+                authors,
+                citationSource: 'Journal',
+                source: 'publication/1',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        slug: 'projetos',
+        cards: [
+          {
+            sourceRoot: 'nodes/1',
+            review: {
+              blocks: [
+                { source: 'nodes/0/children/0', data: { blockType: 'heading', text: 'Area' } },
+                { source: 'nodes/0/children/1', data: { blockType: 'heading', text: 'Project' } },
+                {
+                  source: 'nodes/0/children/2',
+                  data: {
+                    blockType: 'paragraph',
+                    runs: [{ text: 'Description', format: 'plain' }],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    ],
+  };
   return { plan, input, posts, specialized };
 }
 const run = (f) => resolveSourceFields(f.plan, f.input, f.posts, f.specialized);

@@ -146,8 +146,12 @@ export function resolveSourceFields(plan, input, posts, specialized) {
         records: records.length,
         enrichedRecords: new Set(evidence.map((item) => item.id)).size,
         resolvedFieldCandidates: evidence.length,
-        slugDecisions: decisions.filter((item) => item.identityDecision === 'approve-persistent-slug').length,
-        mediaIdentityDecisions: decisions.filter((item) => item.identityDecision === 'media-path-and-storage-identity').length,
+        slugDecisions: decisions.filter(
+          (item) => item.identityDecision === 'approve-persistent-slug',
+        ).length,
+        mediaIdentityDecisions: decisions.filter(
+          (item) => item.identityDecision === 'media-path-and-storage-identity',
+        ).length,
         ownerDecisions: decisions.length,
         authorized: 0,
       },
