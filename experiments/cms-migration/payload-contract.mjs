@@ -16,7 +16,9 @@ const canonical = (value) =>
         )
       : value;
 export const fingerprint = (value) =>
-  createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
+  createHash('sha256')
+    .update(JSON.stringify(canonical(value)))
+    .digest('hex');
 
 function describeField(field) {
   const result = { name: field.name, type: field.type, required: !!field.required };
@@ -88,7 +90,8 @@ export function reviewBody(field, blocks, mediaKeys) {
   const candidates = [];
   if (!field || field.type !== 'blocks' || !Array.isArray(blocks))
     throw new Error('Invalid body contract');
-  if (blocks.length > (field.maxRows ?? Infinity)) issues.push({ path: 'body', code: 'block-limit' });
+  if (blocks.length > (field.maxRows ?? Infinity))
+    issues.push({ path: 'body', code: 'block-limit' });
   blocks.forEach((block, index) => {
     const path = 'body/' + index;
     const value = block.data;
@@ -254,6 +257,10 @@ export function buildPayloadContract(plan, collections, pages, posts, manifest) 
     issues,
     unresolved: plan.unresolved,
     deferred: plan.deferred,
-    globalBlockers: [...plan.globalBlockers, 'candidate-fields-only', 'persistent-provenance-review'],
+    globalBlockers: [
+      ...plan.globalBlockers,
+      'candidate-fields-only',
+      'persistent-provenance-review',
+    ],
   };
 }

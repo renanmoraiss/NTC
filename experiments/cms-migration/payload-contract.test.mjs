@@ -4,7 +4,9 @@ import { buildPayloadContract, fingerprint, reviewBody } from './payload-contrac
 import { loadContentCollections } from './payload-contract-schema.mjs';
 
 const schema = await loadContentCollections();
-const body = schema.find((item) => item.slug === 'entries').fields.find((item) => item.name === 'body');
+const body = schema
+  .find((item) => item.slug === 'entries')
+  .fields.find((item) => item.name === 'body');
 const fixture = (collection, key, data, identityStatus = 'stable-source', relations = []) => ({
   collection,
   key,
