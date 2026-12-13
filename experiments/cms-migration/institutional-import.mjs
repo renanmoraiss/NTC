@@ -177,7 +177,8 @@ export function compileInstitutionalBatch(contract, identities, collections) {
     summary: {
       records: ordered.length,
       topLevelRelations: ordered.reduce(
-        (count, item) => count + item.bindings.reduce((sum, binding) => sum + binding.targets.length, 0),
+        (count, item) =>
+          count + item.bindings.reduce((sum, binding) => sum + binding.targets.length, 0),
         0,
       ),
       nestedMediaRelations: ordered.reduce(

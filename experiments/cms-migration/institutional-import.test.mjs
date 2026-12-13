@@ -20,14 +20,24 @@ const record = (id, fields, relations = [], body = null) => ({
 });
 function fixture() {
   const records = [
-    record(entry, { slug: 'fixture', title: 'Entry', kind: 'post' }, [
-      { field: 'categories', collection: 'categories', key: 'fixture' },
-    ], { issues: [], candidates: [{
-      index: 0,
-      source: 'nodes/0',
-      fields: { blockType: 'image', alt: 'Fixture' },
-      relations: [{ field: 'media', collection: 'media', key: 'web/public/images/fixture.png' }],
-    }] }),
+    record(
+      entry,
+      { slug: 'fixture', title: 'Entry', kind: 'post' },
+      [{ field: 'categories', collection: 'categories', key: 'fixture' }],
+      {
+        issues: [],
+        candidates: [
+          {
+            index: 0,
+            source: 'nodes/0',
+            fields: { blockType: 'image', alt: 'Fixture' },
+            relations: [
+              { field: 'media', collection: 'media', key: 'web/public/images/fixture.png' },
+            ],
+          },
+        ],
+      },
+    ),
     record(cat, { slug: 'fixture', title: 'Category' }),
     record(media, { sourcePath: 'web/public/images/fixture.png', rights: 'unverified' }),
   ];
@@ -49,7 +59,13 @@ function fixture() {
     candidateFingerprint: fingerprint(item),
     status: 'pending-review',
     ...(item.id === media
-      ? { kind: 'media', proposedFilename: 'fixture.png', byteDigest: 'a'.repeat(64), bytes: 20, mime: 'image/png' }
+      ? {
+          kind: 'media',
+          proposedFilename: 'fixture.png',
+          byteDigest: 'a'.repeat(64),
+          bytes: 20,
+          mime: 'image/png',
+        }
       : { kind: 'existing-source-slug', proposedSlug: 'fixture' }),
   }));
   const identities = {
@@ -76,7 +92,10 @@ test('lote ordena relações de topo e imagens internas sem gerar IDs físicos',
   const input = fixture();
   const before = JSON.stringify(input);
   const result = compile(input);
-  assert.deepEqual(result.operations.map((item) => item.id), [cat, media, entry]);
+  assert.deepEqual(
+    result.operations.map((item) => item.id),
+    [cat, media, entry],
+  );
   assert.deepEqual(result.operations[2].dependencies, [cat, media]);
   assert.equal(result.operations[2].body[0].mediaTarget, media);
   assert.equal(result.summary.nestedMediaRelations, 1);
@@ -122,13 +141,29 @@ test('classificação exige proveniência persistente, não apenas igualdade de 
     lookup: { field: 'slug', value: 'fixture' },
   };
   const doc = { id: 7, lookupValue: 'fixture', status: 'draft', projectedData };
-  const row = { id: entry, collection: 'entries', documentId: 7, operationFingerprint: expected.operationFingerprint, dataFingerprint: expected.dataFingerprint };
+  const row = {
+    id: entry,
+    collection: 'entries',
+    documentId: 7,
+    operationFingerprint: expected.operationFingerprint,
+    dataFingerprint: expected.dataFingerprint,
+  };
   assert.equal(classifyManagedDraft(expected, [], []), 'create-candidate');
   assert.equal(classifyManagedDraft(expected, [doc], []), 'conflict-unmanaged');
   assert.equal(classifyManagedDraft(expected, [], [row]), 'conflict-missing-document');
   assert.equal(classifyManagedDraft(expected, [doc], [row]), 'same-candidate');
   assert.equal(classifyManagedDraft(expected, [doc, doc], [row]), 'conflict-ambiguous');
   assert.equal(classifyManagedDraft(expected, [{ ...doc, id: 8 }], [row]), 'conflict-divergent');
-  assert.equal(classifyManagedDraft(expected, [{ ...doc, status: 'published' }], [row]), 'conflict-divergent');
-  assert.equal(classifyManagedDraft(expected, [{ ...doc, projectedData: { ...projectedData, categories: [8, 9] } }], [row]), 'conflict-divergent');
+  assert.equal(
+    classifyManagedDraft(expected, [{ ...doc, status: 'published' }], [row]),
+    'conflict-divergent',
+  );
+  assert.equal(
+    classifyManagedDraft(
+      expected,
+      [{ ...doc, projectedData: { ...projectedData, categories: [8, 9] } }],
+      [row],
+    ),
+    'conflict-divergent',
+  );
 });
