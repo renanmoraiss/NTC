@@ -50,3 +50,20 @@ node experiments/cms-migration/institutional-reconciliation-cli.mjs
 ```
 
 Ainda faltam revisão das identidades pendentes, mapeamento de conteúdo e campos semânticos, conciliação integral dos módulos e equivalência de renderização, hashes de arquivos reais, migrations reproduzíveis e importação transacional. A aprovação pós-merge da fase 04 permanece bloqueada. Não integrar nem publicar.
+
+## Complemento — transformação semântica candidata
+
+A projeção somente leitura percorre o snapshot editorial completo, não o resultado dos componentes públicos. Cada bloco candidato referencia sua posição original; o ledger classifica os nós textuais do corpo como mapeados, espaços estruturais ou deferidos. Cada bloco registra os caminhos de texto usados. Links incompatíveis não são inseridos nos trechos, mas permanecem no ledger com destino original. A política local/HTTPS reproduz a validação candidata da fase 04, com estado explícito de HTTPS não verificado quando URL não existe. Não executar HTML, reconstruir layout, criar IDs de mídia, resolver destinos pela rede ou alterar datas originais.
+
+Candidatos de imagem incluem referência fora do campo data, nunca um ID inventado; exigem relação real, direitos, validação binária e revisão de alternativa. Atributos de layout, âncoras, metadados e semântica temporal são registrados para revisão. Os formulários permanecem sob controle do código: 18 nós textuais em seis páginas não fazem parte do corpo editorial de 3123 nós. Blocos acima do limite não são truncados. readyForImport permanece false.
+
+Conferência no ambiente JavaScript isolado: {"pages":32,"nodeCount":3123,"formTextCount":18,"coverage":{"structural-whitespace":2085,"mapped":1031,"deferred":7},"mappedExact":1031,"linkCounts":{"incompatible":138,"https-unverified":1,"compatible":170},"blockCounts":{"paragraph":406,"heading":91,"image":16,"list":30},"images":107,"issueCounts":{"attribute-review":724,"link-review":139,"paragraph-review":21,"deferred-text-review":1,"media-resolution-required":107,"media-alt-review":88,"image-block-review":64,"list-review":2,"heading-inline-review":46,"forms-review":6,"figure-layout-review":25,"time-semantics-review":17,"media-format-review":1},"deterministic":true,"unchanged":true}. Comparação por referência dos caracteres de todos os trechos mapeados comprovou igualdade exata, sem duplicação de caminhos. Não confundir essa prova com equivalência do texto público: os componentes filtram suplementos históricos e usam fontes complementares. O ambiente não dispõe de URL nativa; um HTTPS ficou pendente. As referências deferidas apontam ao snapshot original, não a conteúdo descartado.
+
+Nove cenários sintéticos adicionais passaram com as mesmas funções. Executar no Node 24:
+
+```powershell
+node --test experiments/cms-migration/semantic-transformation.test.mjs
+node experiments/cms-migration/semantic-transformation-cli.mjs
+```
+
+A suíte Node, Prettier fixado, comparação com o validador real, equivalência com extratores públicos, resolução de relações e identidades, geração de migrations e importação PostgreSQL continuam pendentes. Sem alteração de runtime, proteção, workflow ou main. Não integrar nem publicar.
