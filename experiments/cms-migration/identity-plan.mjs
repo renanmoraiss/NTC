@@ -10,14 +10,19 @@ const fields = {
   people: { portrait: ['media', false] },
   partners: { logo: ['media', false] },
   publications: { people: ['people', true] },
-  projects: { people: ['people', true], partners: ['partners', true], laboratories: ['laboratories', true] },
+  projects: {
+    people: ['people', true],
+    partners: ['partners', true],
+    laboratories: ['laboratories', true],
+  },
   media: {},
 };
 
 const idOf = (item) => item.collection + ':' + item.key;
 const keyValid = (value) =>
   typeof value === 'string' && value.length > 0 && value.length <= 500 && !/[\s\\]/u.test(value);
-const stableSlug = (value) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) && value.length <= 160;
+const stableSlug = (value) =>
+  typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) && value.length <= 160;
 
 export function reviewIdentityGraph(records) {
   const byId = new Map();
@@ -117,6 +122,12 @@ export function buildIdentityPlan(input) {
   const unresolved = [];
   const deferred = baseline.deferred.filter(
     (item) => item.reason === 'archive-without-catalog-members',
+  );
+  deferred.push(
+    { source: 'effective-pages', reason: 'editorial-body-and-visual-placement-review' },
+    { source: 'teamRecords', reason: 'historical-biography-and-profile-fields-review' },
+    { source: 'specialized-pages/projetos', reason: 'project-content-and-identity-review' },
+    { source: 'media', reason: 'rights-alt-decoding-and-storage-review' },
   );
   const find = (collection, key) => {
     const record = records.find((item) => item.collection === collection && item.key === key);
@@ -231,7 +242,9 @@ export function buildIdentityPlan(input) {
   };
   const seenPeople = new Set();
   for (const [index, person] of input.currentTeam.entries()) {
-    if (!stableSlug(person.slug) || seenPeople.has(person.slug)) throw new Error('Invalid current identity');
+    if (!stableSlug(person.slug) || seenPeople.has(person.slug)) {
+      throw new Error('Invalid current identity');
+    }
     seenPeople.add(person.slug);
     const record = add(
       'people',
