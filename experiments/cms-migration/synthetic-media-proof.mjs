@@ -7,11 +7,11 @@ import { getPayload } from 'payload';
 import config from './payload.config.mjs';
 import { decodeMedia, reconcileProofMedia, storeProofMedia } from './media-storage-proof.mjs';
 
+assert.equal(process.argv.length, 2, 'No arguments accepted');
 const root = join(import.meta.dirname, 'proof-objects');
 const stat = lstatSync(root);
 assert.ok(stat.isDirectory() && !stat.isSymbolicLink());
 assert.deepEqual(readdirSync(root), [], 'Fresh object directory required');
-const payload = await getPayload({ config });
 const options = { depth: 0, overrideAccess: true, draft: true };
 const sourcePath = 'synthetic/media-proof.png';
 const title = 'Synthetic media proof';
@@ -25,6 +25,7 @@ const bytes = await sharp({
 const metadata = await decodeMedia(bytes, 'image/png', sharp);
 const pathDigest = createHash('sha256').update(JSON.stringify(sourcePath)).digest('hex');
 const filename = 'ntc-' + pathDigest + '-' + metadata.sha256 + '.png';
+const payload = await getPayload({ config });
 const relationId = (value) => (value && typeof value === 'object' ? value.id : value);
 const find = async (collection, req) => {
   const result = await payload.find({ collection, ...options, req, limit: 2 });
