@@ -39,6 +39,7 @@ const tests = [
   'effective-posts.test.mjs',
   'effective-pages.test.mjs',
   'specialized-pages.test.mjs',
+  'media-integrity.test.mjs',
 ];
 const reports = [
   'reconciliation-cli.mjs',
@@ -48,6 +49,7 @@ const reports = [
   'effective-posts-cli.mjs',
   'effective-pages-cli.mjs',
   'specialized-pages-cli.mjs',
+  'media-integrity-cli.mjs',
 ];
 const evidence = {
   schemaVersion: 1,
@@ -83,6 +85,10 @@ function run(label, args, report = false) {
     try {
       const data = JSON.parse(result.stdout);
       if (data.readyForImport !== false) throw new Error('Unexpected authorization');
+      if (label === 'media-integrity-cli.mjs') {
+        if (data.integrityPassed !== true) throw new Error('Media integrity failed');
+        step.mediaSummary = data.summary;
+      }
     } catch {
       step.passed = false;
     }
