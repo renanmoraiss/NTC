@@ -36,12 +36,14 @@ const tests = [
   'semantic-transformation.test.mjs',
   'import-review.test.mjs',
   'synthetic-import.test.mjs',
+  'effective-posts.test.mjs',
 ];
 const reports = [
   'reconciliation-cli.mjs',
   'institutional-reconciliation-cli.mjs',
   'semantic-transformation-cli.mjs',
   'import-review-cli.mjs',
+  'effective-posts-cli.mjs',
 ];
 const evidence = {
   schemaVersion: 1,
