@@ -109,9 +109,25 @@ test('catálogo real cobre dez coleções sem atribuir IDs, contatos ou direitos
   assert.equal(report.summary.records, 368);
   assert.equal(report.summary.blocked, 368);
   assert.equal(report.summary.errors, 0);
-  assert.equal(report.records.filter((item) => item.collection === 'people' && item.identityStatus === 'review-required').length, 13);
-  assert.ok(report.records.filter((item) => item.collection === 'publications').every((item) => item.relations.length === 0));
-  assert.ok(report.records.filter((item) => item.collection === 'media').every((item) => item.data.rights === 'unverified'));
+  assert.equal(report.summary.stableSourceKeys, 140);
+  assert.equal(report.summary.reviewRequired, 228);
+  assert.equal(report.records.filter((item) => item.collection === 'entries' && item.relations.some((ref) => ref.field === 'cover')).length, 18);
+  assert.equal(
+    report.records.filter(
+      (item) => item.collection === 'people' && item.identityStatus === 'review-required',
+    ).length,
+    13,
+  );
+  assert.ok(
+    report.records
+      .filter((item) => item.collection === 'publications')
+      .every((item) => item.relations.length === 0),
+  );
+  assert.ok(
+    report.records
+      .filter((item) => item.collection === 'media')
+      .every((item) => item.data.rights === 'unverified'),
+  );
   assert.ok(report.records.every((item) => item.blockers.includes('owner-not-resolved')));
   assert.equal(JSON.stringify(sources), before);
   assert.deepEqual(buildIdentityPlan(sources), report);
