@@ -3,11 +3,21 @@ set +x
 set -euo pipefail
 umask 077
 
-if [[ "${CI:-}" != true || "${GITHUB_ACTIONS:-}" != true ||
-      "${RUNNER_ENVIRONMENT:-}" != github-hosted || "${RUNNER_OS:-}" != Linux ||
-      "${NTC_CMS_ADMIN_HTTP_CI:-}" != 1 || -n "${VERCEL:-}" || "$#" != 0 ]]; then
-  echo 'Ambiente CMS CI não autorizado.' >&2
-  exit 64
+local_mode=0
+if [[ "$#" == 1 && "$1" == --local-docker-poc ]]; then
+  if [[ "${NTC_CMS_ADMIN_HTTP_LOCAL:-}" != 1 || -n "${CI:-}${GITHUB_ACTIONS:-}${RUNNER_ENVIRONMENT:-}${RUNNER_OS:-}${GITHUB_SHA:-}${GITHUB_RUN_ID:-}${GITHUB_RUN_ATTEMPT:-}${RUNNER_TEMP:-}${NTC_CMS_ADMIN_HTTP_CI:-}${VERCEL:-}" ||
+        "$(uname -s)" != Linux || "$(id -u)" == 0 ]]; then
+    echo 'Ambiente HTTP local não autorizado.' >&2
+    exit 64
+  fi
+  local_mode=1
+else
+  if [[ "${CI:-}" != true || "${GITHUB_ACTIONS:-}" != true ||
+        "${RUNNER_ENVIRONMENT:-}" != github-hosted || "${RUNNER_OS:-}" != Linux ||
+        "${NTC_CMS_ADMIN_HTTP_CI:-}" != 1 || -n "${VERCEL:-}${NTC_CMS_ADMIN_HTTP_LOCAL:-}" || "$#" != 0 ]]; then
+    echo 'Ambiente CMS CI não autorizado.' >&2
+    exit 64
+  fi
 fi
 
 unset DOCKER_HOST DOCKER_CONTEXT
@@ -19,11 +29,32 @@ root="$(cd -- "$(dirname -- "$0")/../.." && pwd -P)"
 target="$root/.local/cms-admin"
 [[ -f "$target/payload.config.js" && -f "$target/ci-auth-smoke.mjs" && -d "$target/node_modules" ]]
 [[ ! -e "$target/.env" ]]
-[[ -z "$(ss -H -ltn 'sport = :5432')" ]] || { echo 'Porta experimental ocupada.' >&2; exit 1; }
-[[ "${GITHUB_SHA:-}" =~ ^[a-f0-9]{40}$ && "${GITHUB_RUN_ID:-}" =~ ^[0-9]+$ && "${GITHUB_RUN_ATTEMPT:-}" =~ ^[0-9]+$ ]]
+db_port=5432
+publish=(--publish 127.0.0.1:5432:5432)
+if [[ "$local_mode" == 1 ]]; then
+  [[ "$root" == "$HOME/"* && -z "$(git -C "$root" status --porcelain)" ]]
+  [[ "$(uname -r | tr '[:upper:]' '[:lower:]')" == *microsoft* ]]
+  wslinfo_bin="$(command -v wslinfo || true)"
+  if [[ -z "$wslinfo_bin" ]]; then wslinfo_bin=/usr/lib/wsl/wslinfo; fi
+  [[ -x "$wslinfo_bin" && "$("$wslinfo_bin" --networking-mode)" == nat ]]
+  [[ -z "$(docker --host unix:///var/run/docker.sock ps -aq)" ]]
+  db_port=15432
+  publish=(--publish 127.0.0.1:15432:5432)
+  sha="$(git -C "$root" rev-parse HEAD)"
+  [[ "$sha" =~ ^[a-f0-9]{40}$ ]]
+  evidence_root="$HOME/ntc-quality-evidence/$sha"
+  mkdir -p "$evidence_root"
+  evidence="$(mktemp -d "$evidence_root/admin-http-local.XXXXXXXX")"
+  report="$evidence/ntc-cms-admin-http-local.txt"
+  printf 'CMS Admin HTTP LOCAL (not hosted CI)\nsha=%s\nmode=local-docker\n' "$sha" > "$report"
+  echo "Evidências locais (não CI): $evidence"
+else
+  [[ "${GITHUB_SHA:-}" =~ ^[a-f0-9]{40}$ && "${GITHUB_RUN_ID:-}" =~ ^[0-9]+$ && "${GITHUB_RUN_ATTEMPT:-}" =~ ^[0-9]+$ ]]
+  report="${RUNNER_TEMP:?}/ntc-cms-admin-http.txt"
+  printf 'CMS Admin HTTP\nsha=%s\nrun=%s\nattempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$report"
+fi
+[[ -z "$(ss -H -ltn "sport = :$db_port")" ]] || { echo 'Porta experimental ocupada.' >&2; exit 1; }
 [[ -z "$(ss -H -ltn 'sport = :3200')" ]] || { echo 'Porta administrativa ocupada.' >&2; exit 1; }
-report="${RUNNER_TEMP:?}/ntc-cms-admin-http.txt"
-printf 'CMS Admin HTTP\nsha=%s\nrun=%s\nattempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$report"
 mark() {
   printf '%s\n' "$1" >> "$report"
   printf '%s\n' "$1"
@@ -36,8 +67,8 @@ server_pid=''
 admin_password="$(openssl rand -hex 32)"
 owner_password="$(openssl rand -hex 32)"
 [[ "$admin_password" =~ ^[a-f0-9]{64}$ && "$owner_password" =~ ^[a-f0-9]{64}$ && "$admin_password" != "$owner_password" ]]
-echo "::add-mask::$admin_password"
-echo "::add-mask::$owner_password"
+if [[ "$local_mode" == 0 ]]; then echo "::add-mask::$admin_password"; fi
+if [[ "$local_mode" == 0 ]]; then echo "::add-mask::$owner_password"; fi
 
 docker_cmd() {
   docker --host unix:///var/run/docker.sock "$@"
@@ -71,6 +102,10 @@ cleanup() {
   if [[ -n "$container" ]]; then
     if docker_cmd rm -fv "$container" >/dev/null; then
       mark 'OK: contêiner CMS e volume removidos.' || status=1
+      if [[ "$local_mode" == 1 && -n "$(ss -H -ltn "sport = :$db_port")" ]]; then
+        echo 'Porta PostgreSQL permaneceu ocupada.' >&2
+        status=1
+      fi
     else
       status=1
       echo 'Falha na remoção do contêiner CMS.' >&2
@@ -90,7 +125,7 @@ docker_cmd pull --platform linux/amd64 "$image"
 container="$(POSTGRES_PASSWORD="$admin_password" docker_cmd create \
   --platform linux/amd64 \
   --network bridge \
-  --publish 127.0.0.1:5432:5432 \
+  "${publish[@]}" \
   --security-opt no-new-privileges \
   --env POSTGRES_PASSWORD \
   --env POSTGRES_USER=postgres \
@@ -108,7 +143,7 @@ container="$(POSTGRES_PASSWORD="$admin_password" docker_cmd create \
 [[ "$(docker_cmd inspect --format '{{len .HostConfig.Binds}}' "$container")" == 0 ]]
 [[ "$(docker_cmd inspect --format '{{range .Mounts}}{{.Type}}:{{.Destination}}{{end}}' "$container")" == 'volume:/var/lib/postgresql' ]]
 docker_cmd start "$container" >/dev/null
-[[ "$(docker_cmd port "$container" 5432/tcp)" == '127.0.0.1:5432' ]]
+[[ "$(docker_cmd port "$container" 5432/tcp)" == "127.0.0.1:$db_port" ]]
 mark 'OK: publicação TCP restrita ao loopback do runner, sem bind mounts.'
 
 psql_run() {
@@ -162,13 +197,13 @@ SQL
 mark 'OK: PostgreSQL 18.7, banco vazio, proprietário sem privilégios e PUBLIC revogado.'
 
 export NTC_CMS_ADMIN_POC=1
-export NTC_CMS_ADMIN_DATABASE_URL="postgresql://ntc_cms_admin_poc:$owner_password@127.0.0.1:5432/ntc_cms_admin_poc"
+export NTC_CMS_ADMIN_DATABASE_URL="postgresql://ntc_cms_admin_poc:$owner_password@127.0.0.1:$db_port/ntc_cms_admin_poc"
 export NTC_CMS_ADMIN_SECRET="$(openssl rand -hex 32)"
 export NTC_CMS_ADMIN_TEST_PASSWORD="$(openssl rand -hex 32)"
 [[ "$NTC_CMS_ADMIN_SECRET" =~ ^[a-f0-9]{64}$ && "$NTC_CMS_ADMIN_TEST_PASSWORD" =~ ^[a-f0-9]{64}$ ]]
-echo "::add-mask::$NTC_CMS_ADMIN_DATABASE_URL"
-echo "::add-mask::$NTC_CMS_ADMIN_SECRET"
-echo "::add-mask::$NTC_CMS_ADMIN_TEST_PASSWORD"
+if [[ "$local_mode" == 0 ]]; then echo "::add-mask::$NTC_CMS_ADMIN_DATABASE_URL"; fi
+if [[ "$local_mode" == 0 ]]; then echo "::add-mask::$NTC_CMS_ADMIN_SECRET"; fi
+if [[ "$local_mode" == 0 ]]; then echo "::add-mask::$NTC_CMS_ADMIN_TEST_PASSWORD"; fi
 export PAYLOAD_DISABLE_DEPENDENCY_CHECKER=true
 export NEXT_TELEMETRY_DISABLED=1
 cd "$target"
