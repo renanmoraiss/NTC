@@ -93,3 +93,22 @@ node experiments/cms-migration/import-review-cli.mjs
 - Testar concorrência, conflito, falha após escrita e rollback integral; resolver mídia, direitos e armazenamento antes de importar os documentos que dependem dela.
 
 Nenhuma migration foi gerada ou aplicada. O CLI Node, Prettier e CI integral não foram executados. A homologação pós-merge da fase 04 permanece bloqueada. Não integrar, expor painel ou publicar.
+
+## Complemento — infraestrutura de prova transacional
+
+A preparação cria uma pasta nova .local/cms-import-proof, usa o lockfile fixado da foundation e copia apenas o modelo fechado e sua identidade nativa. Não substitui migrations históricas. A configuração usa push false, pasta de migrations própria, transações serializáveis, role e banco dedicados em loopback, comentário de identificação do banco e verificação de privilégios. Não inicia servidor HTTP nem cria banco automaticamente. O comentário é uma proteção operacional adicional, não comprovação de ausência de dados reais. Exigir instância descartável e banco novo, nunca reutilizar banco institucional. Sem alterações de CI.
+
+A prova usa somente duas fixtures fixas, um usuário sintético nativo, Local API e transactionID compartilhado; overrideAccess true restrito a essa prova experimental, sem endpoints e sem uso em produção. Rascunhos são criados em uma transação; falha injetada depois da primeira criação deve desfazer documentos e versões. Repetição exige correspondência dos campos sintéticos verificados e não cria novas versões. Divergência aborta, sem update ou delete. Isso não constitui verificação completa de procedência editorial, nem importador real. A fixture de usuário é criada fora do lote; rollback do lote não apaga esse usuário.
+
+Seis cenários passaram com um adaptador simulado em JavaScript isolado: criação, repetição, rollback, conflito, transação indisponível e falhas de identidade/rollback. Não há PostgreSQL nem Node 24 disponíveis no ambiente desta revisão; os scripts de configuração e prova real não foram executados. A versão de Node disponível é 22.16.0. A API de transações foi conferida na documentação do Payload (https://payloadcms.com/docs/database/transactions). Validar a versão fixada na execução real.
+
+A geração e aplicação de migrations nativas ainda exigem instalação pelo lockfile, banco descartável preparado separadamente e revisão do SQL produzido. O diretório de destino é ignorado pelo Git; nenhum SQL gerado foi versionado. Não usar comandos destrutivos de migration. A configuração é candidata e deve ser validada em Node 24.22.3 ou posterior da linha 24 com npm 11. A prova real também precisa ser ampliada para concorrência, divergência e recuperação após falha no commit; o teste simulado não demonstra isolamento PostgreSQL.
+
+Verificações sem banco:
+
+```powershell
+node --test experiments/cms-migration/synthetic-import.test.mjs
+node experiments/cms-migration/prepare-import-proof.mjs
+```
+
+O segundo comando apenas prepara arquivos; requer Node 24. Não executar migration nem prova real até revisar a configuração e confirmar isolamento. Prettier, suíte Node integral, instalação, geração de migrations, PostgreSQL, CI e homologação pós-merge permanecem pendentes. Nenhum dado institucional importado, sem publicação.
