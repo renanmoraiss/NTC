@@ -124,7 +124,8 @@ function run(label, args, report = false) {
           identities.identityFingerprint !== data.identityFingerprint ||
           identities.contractFingerprint !== data.contractFingerprint ||
           identities.summary.newSlugProposals !== data.sourceResolution.summary.slugDecisions ||
-          identities.summary.mediaIdentities !== data.sourceResolution.summary.mediaIdentityDecisions
+          identities.summary.mediaIdentities !==
+            data.sourceResolution.summary.mediaIdentityDecisions
         ) {
           throw new Error('Persistent identity review mismatch');
         }

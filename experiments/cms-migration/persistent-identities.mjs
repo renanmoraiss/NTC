@@ -100,7 +100,9 @@ export function proposePersistentIdentities(plan, contract, collections, mediaAu
       mediaUsed.add(record.key);
       const supported = collection.upload.mimeTypes.includes(file.mime);
       if (supported !== file.cmsCompatible) throw new Error('Media format contract mismatch');
-      const extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[file.mime];
+      const extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[
+        file.mime
+      ];
       const pathDigest = fingerprint(record.key);
       // Portable ASCII basename: path identity and byte revision remain distinct.
       const filename = supported ? 'ntc-' + pathDigest + '-' + file.sha256 + '.' + extension : null;
@@ -115,7 +117,11 @@ export function proposePersistentIdentities(plan, contract, collections, mediaAu
         mime: file.mime,
         proposedFilename: filename,
         rights: 'unverified',
-        blockers: ['rights-authorization', 'decode-and-storage', ...(!supported ? ['format-incompatible'] : [])],
+        blockers: [
+          'rights-authorization',
+          'decode-and-storage',
+          ...(!supported ? ['format-incompatible'] : []),
+        ],
       });
       continue;
     }

@@ -43,8 +43,7 @@ function review(records, files = []) {
   };
   return { plan, contract, audit: { readyForImport: false, integrityPassed: true, files } };
 }
-const run = (input) =>
-  proposePersistentIdentities(input.plan, input.contract, schema, input.audit);
+const run = (input) => proposePersistentIdentities(input.plan, input.contract, schema, input.audit);
 
 test('propõe slugs sem modificar identidade, ordem ou autorização', () => {
   const input = review([
@@ -57,10 +56,17 @@ test('propõe slugs sem modificar identidade, ordem ou autorização', () => {
   ]);
   const before = JSON.stringify(input);
   const result = run(input);
-  assert.deepEqual(result.proposals.map((item) => item.proposedSlug), [
-    'alvaro-da-silva', 'software-cad-1-0', 'parceiro-a-b', 'publicacao-2020-2',
-    'projeto-projeto-x', 'noticia',
-  ]);
+  assert.deepEqual(
+    result.proposals.map((item) => item.proposedSlug),
+    [
+      'alvaro-da-silva',
+      'software-cad-1-0',
+      'parceiro-a-b',
+      'publicacao-2020-2',
+      'projeto-projeto-x',
+      'noticia',
+    ],
+  );
   assert.equal(result.summary.newSlugProposals, 5);
   assert.equal(result.summary.conflicts, 0);
   assert.equal(result.summary.authorized, 0);
@@ -69,11 +75,13 @@ test('propõe slugs sem modificar identidade, ordem ou autorização', () => {
 });
 
 test('colisões de nomes não fundem registros e não alteram slugs existentes', () => {
-  const result = run(review([
-    record('people', 'alvaro', { title: 'Álvaro' }, 'stable-source'),
-    record('people', 'formerTeam/0', { title: 'Alvaro' }),
-    record('partners', 'partnerRecords/0', { title: 'Alvaro' }),
-  ]));
+  const result = run(
+    review([
+      record('people', 'alvaro', { title: 'Álvaro' }, 'stable-source'),
+      record('people', 'formerTeam/0', { title: 'Alvaro' }),
+      record('partners', 'partnerRecords/0', { title: 'Alvaro' }),
+    ]),
+  );
   assert.equal(result.summary.conflicts, 2);
   assert.equal(result.proposals[0].proposedSlug, 'alvaro');
   assert.equal(result.proposals[1].status, 'conflict-review');
@@ -81,10 +89,12 @@ test('colisões de nomes não fundem registros e não alteram slugs existentes',
 });
 
 test('slug editorial reservado e nome sem representação são conflitos', () => {
-  const result = run(review([
-    record('entries', 'admin', { title: 'Admin' }, 'stable-source'),
-    record('people', 'formerTeam/0', { title: '???' }),
-  ]));
+  const result = run(
+    review([
+      record('entries', 'admin', { title: 'Admin' }, 'stable-source'),
+      record('people', 'formerTeam/0', { title: '???' }),
+    ]),
+  );
   assert.equal(result.summary.conflicts, 2);
 });
 
