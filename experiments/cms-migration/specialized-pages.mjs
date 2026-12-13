@@ -46,12 +46,17 @@ export function reviewSpecializedPages(input) {
   const infrastructure = (value) => literal(components, 'report-infrastructure', value);
   const render = (value) => literal(components, 'institutional-page', value);
   const lookup = (slug) => {
-    const matches = input.catalog.pages.filter((page) => page.slug === slug && page.kind === 'page');
+    const matches = input.catalog.pages.filter(
+      (page) => page.slug === slug && page.kind === 'page',
+    );
     if (matches.length !== 1) throw new Error('Missing or duplicate page: ' + slug);
     return matches[0];
   };
 
-  unique(input.currentTeam.map((person) => person.slug), 'current member slug');
+  unique(
+    input.currentTeam.map((person) => person.slug),
+    'current member slug',
+  );
   const coordinator = input.currentTeam.find(
     (person) => person.name === 'Antonio Carlos Ancelotti Junior',
   );
@@ -171,7 +176,10 @@ export function reviewSpecializedPages(input) {
     blockers: ['person-identity-review', 'media-resolution-required', 'layout-review'],
   };
 
-  unique(input.infrastructure.labs.map((lab) => lab.slug), 'physical laboratory');
+  unique(
+    input.infrastructure.labs.map((lab) => lab.slug),
+    'physical laboratory',
+  );
   const equipmentPage = {
     slug: lookup('equipamentos').slug,
     heading: infrastructure('Principais equipamentos'),
@@ -201,7 +209,10 @@ export function reviewSpecializedPages(input) {
   };
 
   const groups = ['industrias', 'academico', 'instituicoes'];
-  unique(input.partners.map((partner) => partner.label), 'partner label');
+  unique(
+    input.partners.map((partner) => partner.label),
+    'partner label',
+  );
   const partnersPage = {
     slug: lookup('parceiros').slug,
     groups: groups.map((key) => ({
@@ -233,7 +244,10 @@ export function reviewSpecializedPages(input) {
   };
 
   const publications = input.publications(lookup('publicacoes').nodes);
-  unique(publications.map((item) => item.number), 'publication number');
+  unique(
+    publications.map((item) => item.number),
+    'publication number',
+  );
   const years = [...new Set(publications.map((item) => item.year))].sort((a, b) => b - a);
   const publicationsPage = {
     slug: 'publicacoes',
