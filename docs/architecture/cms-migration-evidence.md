@@ -1,0 +1,30 @@
+# Fase 05 — evidência de persistência e fontes efetivas
+
+## Evidência local
+
+Referência: commit 3d0ddc033d6aa4ff0f21866f4482ed11b2f0271b. O mantenedor enviou a saída local de Node 24.23.0 e npm 11.21.3: 46 testes aprovados, quatro CLIs aprovados, Prettier integral aprovado, checkout limpo. Instalação estrita da PoC: 286 pacotes instalados, 287 auditados, zero vulnerabilidades conhecidas e zero scripts de instalação não revisados. PostgreSQL 18.7 no Windows; banco novo ntc_cms_import_poc, role dedicada, schema public inicialmente vazio. Migration 20261213_021805_content_import registrada no batch 1, Ran Yes.
+
+Resultado da prova enviado pelo mantenedor: quatro tentativas simultâneas, uma concluída e três rejeitadas; Synthetic transaction, rollback, contention and conflict proof passed. O roteiro também verifica rollback de documentos e versões após falha injetada, estabilidade na repetição, vínculo e rascunhos, rejeição de divergência e preservação da edição sintética. Não equivale a teste de carga, restauração, migração de banco existente, importação institucional ou CI completo. Preservar banco e evidência; a prova exige banco inicialmente sem fixtures, não repetir nela.
+
+O ZIP fornecido foi reaberto: snapshot com 64 tabelas, 573 colunas, 46 enums, 298 índices e 111 chaves estrangeiras. Os hashes SHA-256 dos três arquivos originais estão fixados em adopt-reviewed-migration.mjs. A adoção usa Prettier 3.10.1, verifica igualdade exata dos dois corpos SQL e igualdade semântica do snapshot JSON, registra hashes originais e formatados e não altera migrations da foundation, banco ou runtime. O índice é normalizado pelo formatador fixado e conferido quanto ao nome/import esperado. Não foi executada a adoção neste ambiente. A cópia versionada será gerada pelo mantenedor que possui os bytes originais e as dependências. Ainda não é usada automaticamente pelo preparador experimental.
+
+## Fontes efetivas da apresentação
+
+O snapshot bruto é evidência de origem, não fonte única de todos os textos efetivamente publicados. Revisão de InstitutionalPage e extractPostArticle no commit de referência determina a separação abaixo; não alterar conteúdo nem renderer nesta etapa.
+
+- 18 notícias: reutilizar extractPostArticle em web/src/lib/post-article.ts. A imagem de abertura e corpo vêm do extrator; não importar navegação, autoria, comentários ou metadados duplicados do HTML histórico. O registro de 2019 sem corpo mantém a nota de arquivo do componente, sem fabricar texto. A categoria de apresentação, data, link de retorno e alternativa de imagem precisam manter a semântica atual.
+- quem-somos: AboutPage e fontes da equipe atual/histórica; não usar corpo histórico bruto como substituto.
+- parceiros: PartnerDirectory e records.ts.
+- equipamentos: EquipmentInventory e report-infrastructure.json.
+- analise-termica, ensaios-mecanicos, ensaios-nao-destrutivos e processamento-e-fabricacao: LaboratoryContent e laboratory-pages.ts.
+- caracterizacao-de-materiais e projeto-de-p-e-d: componentes específicos MaterialCharacterizationContent e ResearchDevelopmentContent.
+- ultimas-noticias e eventos: introduções do renderer e YearlyArchiveListing, com taxonomia e filtragem existentes.
+- cursos: texto institucional atualmente definido no renderer, não anúncios históricos removidos.
+- projetos: projectContent, seis cartões e linhas de apoio, além da introdução do renderer.
+- publicacoes: getPublicationRecords, introdução do renderer e agrupamento anual; não reconstruir autores por coincidência de nomes.
+
+A lista cobre as 14 páginas e 18 notícias do catálogo; não representa ainda extração ou teste de equivalência. Preservar também TechnicalVisual, formulários, títulos, navegação, arquivos, rotas complementares e redirecionamentos, sob controle do código até integração pública validada. Mídia, direitos, identidade estável de software/projetos/parceiros, pessoas pendentes e relações continuam bloqueios. Importação real permanece negada.
+
+## Estado de homologação
+
+EA.7 continua vigente; CI pós-merge da fase 04 bloqueado por faturamento. Esta evidência é complementar e não altera critérios de merge, proteção, workflows ou deploy. Não integrar. Sem custo adicional contratado.
