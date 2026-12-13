@@ -43,6 +43,7 @@ const tests = [
   'identity-plan.test.mjs',
   'payload-contract.test.mjs',
   'synthetic-batch.test.mjs',
+  'source-resolution.test.mjs',
 ];
 const reports = [
   'reconciliation-cli.mjs',
@@ -105,6 +106,15 @@ function run(label, args, report = false) {
           throw new Error('Unexpected writable contract');
         }
         step.payloadContractSummary = data.summary;
+        if (
+          data.sourceResolution?.readyForImport !== false ||
+          data.sourceResolution.summary.authorized !== 0 ||
+          data.sourceResolution.summary.records !== data.summary.records ||
+          data.sourceResolution.enrichedIdentityFingerprint !== data.identityFingerprint
+        ) {
+          throw new Error('Source resolution mismatch');
+        }
+        step.sourceResolutionSummary = data.sourceResolution.summary;
       }
     } catch {
       step.passed = false;
