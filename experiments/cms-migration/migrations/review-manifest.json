@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "reviewedMigration": "20261213_021805_content_import",
+  "testedCommit": "3d0ddc033d6aa4ff0f21866f4482ed11b2f0271b",
+  "formatter": "3.10.1",
+  "artifacts": [
+    {
+      "name": "20261213_021805_content_import.json",
+      "originalSha256": "3c0604bfbcd0a3d1a4aa7c199b2ad44012e2b9f202c8176696b9d08669d4f411",
+      "formattedSha256": "ed1018c45d0377538539284dee9528958b39bdc5bd501bdc7e220b6d592a7975"
+    },
+    {
+      "name": "20261213_021805_content_import.ts",
+      "originalSha256": "7abcd66128f9b07b6ba92e70f08b2021fcb812468d9366bf3eff276424e5d9b7",
+      "formattedSha256": "2cb950cc23a3724a797e8dd35976fff8eff1388507ff2a452d573b33bd066aa9"
+    },
+    {
+      "name": "index.ts",
+      "originalSha256": "3731733d5b44607f6c09c389307899523104a5db28474a750fb1c4dd64977b84",
+      "formattedSha256": "268ac168523e0f293f5847eff08410cb8c0c8a59fec34fcc02cd69aed12b6ab8"
+    }
+  ]
+}
