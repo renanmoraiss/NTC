@@ -45,6 +45,7 @@ const tests = [
   'synthetic-batch.test.mjs',
   'source-resolution.test.mjs',
   'persistent-identities.test.mjs',
+  'media-storage-proof.test.mjs',
 ];
 const reports = [
   'reconciliation-cli.mjs',
@@ -57,6 +58,7 @@ const reports = [
   'media-integrity-cli.mjs',
   'identity-plan-cli.mjs',
   'payload-contract-cli.mjs',
+  'media-decode-cli.mjs',
 ];
 const evidence = {
   schemaVersion: 1,
@@ -95,6 +97,17 @@ function run(label, args, report = false) {
       if (label === 'media-integrity-cli.mjs') {
         if (data.integrityPassed !== true) throw new Error('Media integrity failed');
         step.mediaSummary = data.summary;
+      }
+      if (label === 'media-decode-cli.mjs') {
+        const summary = data.summary;
+        if (
+          summary.errors !== 0 ||
+          summary.authorized !== 0 ||
+          summary.decoded + summary.incompatible !== summary.files
+        ) {
+          throw new Error('Media decoding evidence failed');
+        }
+        step.mediaDecodeSummary = summary;
       }
       if (label === 'identity-plan-cli.mjs') {
         if (data.summary.errors || data.summary.blocked !== data.summary.records) {
