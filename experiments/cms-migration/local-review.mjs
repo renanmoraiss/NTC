@@ -41,6 +41,7 @@ const tests = [
   'specialized-pages.test.mjs',
   'media-integrity.test.mjs',
   'identity-plan.test.mjs',
+  'payload-contract.test.mjs',
 ];
 const reports = [
   'reconciliation-cli.mjs',
@@ -52,6 +53,7 @@ const reports = [
   'specialized-pages-cli.mjs',
   'media-integrity-cli.mjs',
   'identity-plan-cli.mjs',
+  'payload-contract-cli.mjs',
 ];
 const evidence = {
   schemaVersion: 1,
@@ -96,6 +98,12 @@ function run(label, args, report = false) {
           throw new Error('Identity review failed');
         }
         step.identitySummary = data.summary;
+      }
+      if (label === 'payload-contract-cli.mjs') {
+        if (data.summary.blocked !== data.summary.records) {
+          throw new Error('Unexpected writable contract');
+        }
+        step.payloadContractSummary = data.summary;
       }
     } catch {
       step.passed = false;
