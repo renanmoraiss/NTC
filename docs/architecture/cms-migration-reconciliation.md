@@ -35,3 +35,18 @@ node experiments/cms-migration/reconciliation-cli.mjs
 ```
 
 A expansão ainda não reconcilia os registros de equipe e parceiros, as substituições editoriais, a apresentação técnica, todos os dados de navegação, a transformação semântica ou as migrations. Não gravar em banco. Node, Prettier e CI integral pendentes; preservar a branch isolada.
+
+## Complemento — fontes institucionais
+
+A projeção de leitura dos módulos reais (sem executar TypeScript no ambiente isolado) confirmou 12 integrantes vigentes, 14 perfis históricos e 25 entradas na lista de ex-integrantes conforme a lógica de filtragem atual. A reconciliação identifica 24 pessoas com slug explícito ({"current":12,"former":12}) e 13 ocorrências sem identidade estável, mantidas pendentes. Perfis históricos vinculados ao mesmo slug não criam uma segunda pessoa nem revogam vínculo vigente. Nomes semelhantes geram revisão, nunca fusão automática.
+
+Foram mapeados 17 parceiros, 44 referências bibliográficas, 4 áreas técnicas, 7 relações laboratório/técnica, 6 cartões de projetos e 14 fontes editoriais. Ocorrências: {}. Os números bibliográficos são referências locais, não identificadores universais. Nenhuma ligação autor/pessoa, slug de parceiro ou projeto é inferida. Os cartões de projetos preservam posições do layout atual, não IDs estáveis de importação. A reconciliação não declara autorização de publicação, disponibilidade de serviços ou vínculo profissional novo.
+
+Sete cenários sintéticos adicionais passaram no ambiente JavaScript isolado. A leitura dos módulos foi projetada por extração restrita de campos para conferência de contagem; a execução real do adaptador TypeScript, do extrator bibliográfico existente e da suíte Node não foi realizada. O CLI separado usa Node 24, importação nativa dos módulos locais e um hook temporário restrito às duas importações sem extensão de team-history.ts. Não altera o código público nem requer dependências novas.
+
+```powershell
+node --test experiments/cms-migration/institutional-reconciliation.test.mjs
+node experiments/cms-migration/institutional-reconciliation-cli.mjs
+```
+
+Ainda faltam revisão das identidades pendentes, mapeamento de conteúdo e campos semânticos, conciliação integral dos módulos e equivalência de renderização, hashes de arquivos reais, migrations reproduzíveis e importação transacional. A aprovação pós-merge da fase 04 permanece bloqueada. Não integrar nem publicar.
