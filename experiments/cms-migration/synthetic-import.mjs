@@ -8,22 +8,37 @@ function fixtureRecords() {
 }
 
 export async function runSyntheticImport(payload, owner, { failAfterFirst = false } = {}) {
-  // Fixed synthetic records only. No input plan, external source or update/delete operation.
   const validId = (id) => (Number.isSafeInteger(id) && id > 0) ||
     (typeof id === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(id));
   if (!validId(owner)) throw new Error('Invalid synthetic owner');
   const transactionID = await payload.db.beginTransaction();
   if (transactionID == null) throw new Error('Transactions required');
   const req = { transactionID };
-  const options = { req, depth: 0, overrideAccess: true, draft: true };
+  const readOptions = { depth: 0, overrideAccess: true, draft: true };
+  const options = { ...readOptions, req };
   const records = fixtureRecords();
   const result = { created: 0, unchanged: 0 };
+  const expectedIds = [];
   let categoryId;
   const relationId = (value) => value && typeof value === 'object' ? value.id : value;
   const sameBody = (body) => Array.isArray(body) && body.length === 1 &&
     body[0].blockType === 'paragraph' && Array.isArray(body[0].runs) &&
     body[0].runs.length === 1 && body[0].runs[0].text === 'Synthetic content' &&
     body[0].runs[0].format === 'plain' && !body[0].runs[0].href;
+  const matches = (doc, record) => doc && validId(doc.id) &&
+    doc.slug === record.slug && doc.title === record.title &&
+    relationId(doc.owner) === owner && doc._status === 'draft' &&
+    (record.collection !== 'entries' || (doc.kind === 'post' &&
+      Array.isArray(doc.categories) && doc.categories.length === 1 &&
+      relationId(doc.categories[0]) === categoryId && sameBody(doc.body)));
+  const lookup = async (record, opts) => {
+    const found = await payload.find({ ...opts, collection: record.collection,
+      where: { slug: { equals: record.slug } }, limit: 2 });
+    if (!Array.isArray(found.docs) || found.totalDocs > 1 || found.docs.length > 1 ||
+        found.totalDocs !== found.docs.length) throw new Error('Ambiguous synthetic identity');
+    return found.docs[0];
+  };
+  // Only fixed fixtures are accepted. No updates, deletes or automatic retry.
   try {
     const actor = await payload.findByID({ collection: 'users', id: owner,
       req, depth: 0, overrideAccess: true });
@@ -34,32 +49,20 @@ export async function runSyntheticImport(payload, owner, { failAfterFirst = fals
     for (const [index, record] of records.entries()) {
       const { collection, ...data } = record;
       if (collection === 'entries') data.categories = [categoryId];
-      const found = await payload.find({ ...options, collection,
-        where: { slug: { equals: record.slug } }, limit: 2 });
-      if (found.totalDocs > 1 || found.docs.length > 1 ||
-          found.totalDocs !== found.docs.length) throw new Error('Ambiguous synthetic identity');
-      let doc = found.docs[0];
+      let doc = await lookup(record, options);
       if (doc) {
-        if (doc.slug !== record.slug || doc.title !== record.title ||
-            relationId(doc.owner) !== owner || doc._status !== 'draft' ||
-            (collection === 'entries' && (doc.kind !== 'post' ||
-              !Array.isArray(doc.categories) || doc.categories.length !== 1 ||
-              relationId(doc.categories[0]) !== categoryId || !sameBody(doc.body)))) {
-          throw new Error('Synthetic record conflict');
-        }
+        if (!matches(doc, record)) throw new Error('Synthetic record conflict');
         result.unchanged++;
       } else {
         doc = await payload.create({ ...options, collection,
           data: { ...data, owner, _status: 'draft' } });
-        if (doc._status !== 'draft') throw new Error('Synthetic record not a draft');
+        if (!matches(doc, record)) throw new Error('Synthetic creation mismatch');
         result.created++;
       }
-      if (!validId(doc.id)) throw new Error('Invalid persisted identifier');
+      expectedIds.push(doc.id);
       if (collection === 'categories') categoryId = doc.id;
       if (index === 0 && failAfterFirst) throw new Error('Injected synthetic failure');
     }
-    await payload.db.commitTransaction(transactionID);
-    return result;
   } catch (error) {
     try {
       await payload.db.rollbackTransaction(transactionID);
@@ -68,4 +71,28 @@ export async function runSyntheticImport(payload, owner, { failAfterFirst = fals
     }
     throw error;
   }
+  try {
+    await payload.db.commitTransaction(transactionID);
+  } catch (error) {
+    // A failed acknowledgement cannot establish whether the server committed.
+    // Best effort cleanup, never claim rollback or retry on this path.
+    try {
+      await payload.db.rollbackTransaction(transactionID);
+    } catch (cleanupError) {
+      throw new AggregateError([error, cleanupError], 'Commit outcome unknown; cleanup failed');
+    }
+    throw new Error('Commit outcome unknown; reconcile before retry', { cause: error });
+  }
+  // A resolved commit call is not sufficient evidence of persistence.
+  try {
+    for (const [index, record] of records.entries()) {
+      const doc = await lookup(record, readOptions);
+      if (!matches(doc, record) || doc.id !== expectedIds[index]) {
+        throw new Error('Persisted synthetic identity or content mismatch');
+      }
+    }
+  } catch (error) {
+    throw new Error('Commit not independently confirmed; reconcile before retry', { cause: error });
+  }
+  return result;
 }
