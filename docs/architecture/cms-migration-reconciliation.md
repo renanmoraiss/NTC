@@ -20,3 +20,18 @@ A saída JSON conserva referências originais para revisão local; não publicar
 Seis cenários executados com as mesmas funções em ambiente JavaScript isolado, sem dependências. Inventário real: {"pages":14,"posts":18,"forms":6,"links":309,"images":107,"categories":3,"manifest":139}. Registros: {"entries":32,"categories":3,"laboratories":6,"equipment":71,"software-inventory":9}. Ocorrências: {"link-incompatible":138,"media-alt-review":88,"https-review":1,"forms-review":6}. Repetição produziu relatório idêntico. Corrige a classificação preliminar de 139 links: 138 incompatíveis nesta triagem e um HTTPS pendente. Não equivale à prova de idempotência em PostgreSQL. Suíte Node, Prettier fixado e CI integral ainda não executados.
 
 Faltam catálogo completo de rotas, módulos locais de equipe, serviços, parceiros, projetos e publicações, fotografias do relatório, transformação semântica, validação integral de slugs e links pelo modelo, resolução explícita de incompatibilidades, migrations reproduzíveis, armazenamento de mídia e importação transacional com prova de rollback e repetição em banco descartável. Nenhum dado real importado. Não ampliar o roadmap.
+
+## Complemento — rotas e fotografias
+
+O fixture histórico contém 82 caminhos, e a busca é coberta separadamente no E2E. Não tratar a antiga contagem de 83 como inventário exaustivo. A reconciliação estática classifica 95 caminhos, dos quais 82 são do fixture e 13 complementares. Grupos: {"editorial":32,"redirect":27,"application":5,"legacy-directory":17,"archive":8,"physical-laboratory":6}. Zero ocorrências de rotas nesta conferência. A classificação deriva das regras atuais de page.tsx, taxonomias e arquivo de notícias; não comprova resposta HTTP nem equivalência visual. Revisar novamente quando os handlers mudarem. Preservar redirecionamentos para Home, Cursos e Parceiros; não recriar registros descontinuados. O arquivo de autores não atribui autoria pessoal.
+
+O relatório fotográfico registra 92 referências, 92 IDs distintos, 8 IDs presentes no manifesto e 84 IDs ausentes. Ausência não significa arquivo perdido: o site seleciona fotografias, não incorpora automaticamente todo o relatório. Não buscar ou fabricar imagens, nem presumir autorização. A conferência não lê binários.
+
+Cinco cenários adicionais executados em JavaScript isolado com as mesmas funções. Executar na raiz:
+
+```powershell
+node --test experiments/cms-migration/*.test.mjs
+node experiments/cms-migration/reconciliation-cli.mjs
+```
+
+A expansão ainda não reconcilia os registros de equipe e parceiros, as substituições editoriais, a apresentação técnica, todos os dados de navegação, a transformação semântica ou as migrations. Não gravar em banco. Node, Prettier e CI integral pendentes; preservar a branch isolada.
