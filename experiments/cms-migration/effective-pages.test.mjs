@@ -46,7 +46,12 @@ test('caracterização e P&D usam os módulos especializados, não propostas edi
   const input = loadEffectivePageSources();
   const report = reviewEffectivePages(input);
   for (const [slug, records, field, prefix] of [
-    ['caracterizacao-de-materiais', input.characterization, 'techniques', 'characterizationServices'],
+    [
+      'caracterizacao-de-materiais',
+      input.characterization,
+      'techniques',
+      'characterizationServices',
+    ],
     ['projeto-de-p-e-d', input.research, 'topics', 'researchDevelopmentAreas'],
   ]) {
     const page = report.pages.find((item) => item.slug === slug);
@@ -74,6 +79,8 @@ test('diretórios e arquivos não duplicam entidades em blocos de texto', () => 
   assert.equal(page('eventos').references[0].kind, 'generated-archive');
   assert.equal(page('ultimas-noticias').references[0].kind, 'generated-archive');
   assert.ok(page('quem-somos').issues.includes('specialized-body-not-projected'));
+  assert.equal(page('quem-somos').media[0].caption, null);
+  assert.equal(page('projeto-de-p-e-d').blocks[0].data.runs[0].text, 'Pesquisa & Desenvolvimento');
 });
 
 test('recusa catálogo divergente e mudança de texto literal no renderer', () => {
