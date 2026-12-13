@@ -72,9 +72,23 @@ export function reviewEffectivePages(input) {
     const image = (value, source, role) => {
       media.push({ source, role, src: value.src, alt: value.alt, caption: value.caption ?? null });
     };
+    const componentImage = (component, value) => {
+      const source = normalize(input.components[component]);
+      if (
+        !source.includes('src="' + value.src + '"') ||
+        !source.includes('alt="' + value.alt + '"') ||
+        !source.includes('<figcaption>' + value.caption + '</figcaption>')
+      ) {
+        throw new Error('Presentation image changed: ' + component);
+      }
+      image(value, 'components/' + component + '.tsx#overviewFigure', 'overview');
+    };
     const ref = (source, kind, keys = []) => references.push({ source, kind, keys });
     const visual = input.visuals[page.slug];
-    if (visual) image(visual, 'technicalVisuals/' + page.slug, 'page-visual');
+    if (visual) {
+      const displayed = page.slug === 'quem-somos' ? { ...visual, caption: null } : visual;
+      image(displayed, 'technicalVisuals/' + page.slug, 'page-visual');
+    }
 
     if (techniques.includes(page.slug)) {
       const lab = input.laboratories[page.slug];
@@ -135,15 +149,11 @@ export function reviewEffectivePages(input) {
         characterization,
         'A relação de técnicas inclui métodos descritos em nossa atuação. A disponibilidade de cada ensaio e o escopo aplicável devem ser confirmados com o NTC.',
       );
-      image(
-        {
-          src: '/images/content/7b3956b45d027332b991.jpg',
-          alt: 'Amostras de materiais compósitos estruturais',
-          caption: 'Compósitos estruturais',
-        },
-        'components/material-characterization-content.tsx#overviewFigure',
-        'overview',
-      );
+      componentImage(characterization, {
+        src: '/images/content/7b3956b45d027332b991.jpg',
+        alt: 'Amostras de materiais compósitos estruturais',
+        caption: 'Compósitos estruturais',
+      });
       literal(characterization, 'Nossos Serviços de Caracterização', 'heading');
       input.characterization.forEach((service, index) => {
         const path = 'characterizationServices/' + index;
@@ -152,6 +162,8 @@ export function reviewEffectivePages(input) {
         list(service.techniques, path + '/techniques');
       });
     } else if (page.slug === 'projeto-de-p-e-d') {
+      literal(research, 'Pesquisa &amp; Desenvolvimento');
+      blocks.at(-1).data.runs[0].text = 'Pesquisa & Desenvolvimento';
       literal(research, 'Projetos de Inovação Tecnológica', 'heading');
       literal(
         research,
@@ -161,15 +173,11 @@ export function reviewEffectivePages(input) {
         research,
         'Atuamos em áreas como petróleo e gás, indústria aeronáutica, energia e próteses ortopédicas, com desenvolvimento experimental e transferência de tecnologia.',
       );
-      image(
-        {
-          src: '/images/ntc-laboratory-4269.jpg',
-          alt: 'Atividade laboratorial de pesquisa e desenvolvimento em materiais compósitos',
-          caption: 'Pesquisa e desenvolvimento em materiais compósitos',
-        },
-        'components/research-development-content.tsx#overviewFigure',
-        'overview',
-      );
+      componentImage(research, {
+        src: '/images/ntc-laboratory-4269.jpg',
+        alt: 'Atividade laboratorial de pesquisa e desenvolvimento em materiais compósitos',
+        caption: 'Pesquisa e desenvolvimento em materiais compósitos',
+      });
       literal(research, 'Serviços de P&amp;D', 'heading');
       // JSX entity is displayed as an ampersand; preserve the source reference.
       blocks.at(-1).data.text = 'Serviços de P&D';
@@ -192,7 +200,10 @@ export function reviewEffectivePages(input) {
       ref('archive.ts#newsArchivePosts', 'generated-archive');
     } else if (page.slug === 'eventos') {
       literal(renderer, 'Participação em eventos', 'heading');
-      literal(renderer, 'Congressos, encontros técnicos e atividades acadêmicas de que participamos.');
+      literal(
+        renderer,
+        'Congressos, encontros técnicos e atividades acadêmicas de que participamos.',
+      );
       ref('archive.ts#archivePosts(eventos)', 'generated-archive');
     } else if (page.slug === 'cursos') {
       literal(renderer, 'Formação e capacitação técnica', 'heading');
