@@ -4,6 +4,7 @@ import { buildIdentityPlan } from './identity-plan.mjs';
 import { buildPayloadContract } from './payload-contract.mjs';
 import { resolveSourceFields } from './source-resolution.mjs';
 import { proposePersistentIdentities } from './persistent-identities.mjs';
+import { compileInstitutionalBatch } from './institutional-import.mjs';
 import { loadContentCollections } from './payload-contract-schema.mjs';
 import { auditMedia, readAsset } from './media-integrity.mjs';
 import { reviewEffectivePosts } from './effective-posts.mjs';
@@ -46,13 +47,20 @@ const report = buildPayloadContract(
   input.manifest,
 );
 const identities = proposePersistentIdentities(resolution.plan, report, collections, mediaAudit);
+const batch = compileInstitutionalBatch(report, identities, collections);
 console.log(
   JSON.stringify(
-    { ...report, sourceResolution: resolution.review, persistentIdentities: identities },
+    {
+      ...report,
+      sourceResolution: resolution.review,
+      persistentIdentities: identities,
+      institutionalBatch: batch,
+    },
     null,
     2,
   ),
 );
+console.error('Lote institucional: ' + JSON.stringify(batch.summary));
 console.error('Identidades persistentes: ' + JSON.stringify(identities.summary));
 console.error('Resolução: ' + JSON.stringify(resolution.review.summary));
 console.error('Contrato: ' + JSON.stringify(report.summary));
@@ -63,6 +71,10 @@ if (
   report.summary.fieldIssues !== 0 ||
   resolution.review.summary.authorized !== 0 ||
   identities.summary.authorized !== 0 ||
-  identities.summary.records !== report.summary.records
+  identities.summary.records !== report.summary.records ||
+  batch.summary.records !== report.summary.records ||
+  batch.summary.blocked !== report.summary.records ||
+  batch.summary.authorized !== 0 ||
+  batch.summary.topLevelRelations !== report.summary.symbolicRelations
 )
   process.exitCode = 1;
