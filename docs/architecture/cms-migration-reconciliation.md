@@ -126,3 +126,7 @@ O roteiro real agora contém quatro chamadas concorrentes sobre banco recém-mig
 ## Revisão local complementar
 
 Disponível em [procedimento de revisão local](cms-import-local-review.md). O roteiro registra seis suítes, quatro CLIs sem banco e Prettier em evidência local vinculada ao SHA, com falha explícita e sem autorização de importação. Não substitui os gates. O ambiente desta intervenção dispõe apenas de Node 22.16.0 e npm 10.9.2, sem PostgreSQL ou Prettier instalado; roteiro integral não executado. A geração da migration continua condicionada a Node 24, instalação estrita, banco descartável e revisão do SQL. Não foram criados novos cenários simulados nem alterados workflows.
+
+## Evidência local de persistência
+
+A execução complementar em Node 24 e a primeira prova sintética em PostgreSQL 18.7 foram concluídas pelo mantenedor no commit 3d0ddc0. Ver [evidência e fontes efetivas](cms-migration-evidence.md), que atualiza as limitações de execução registradas acima sem apagar o histórico. A migration gerada e revisada será adotada com hashes conferidos, preservação do SQL e formatação fixada. Ainda não há autorização de importação institucional ou homologação do CI.
