@@ -67,3 +67,29 @@ node experiments/cms-migration/semantic-transformation-cli.mjs
 ```
 
 A suíte Node, Prettier fixado, comparação com o validador real, equivalência com extratores públicos, resolução de relações e identidades, geração de migrations e importação PostgreSQL continuam pendentes. Sem alteração de runtime, proteção, workflow ou main. Não integrar nem publicar.
+
+## Complemento — contrato de importação e grafo de dependências
+
+O contrato de revisão para cinco coleções usa chave lógica collection/slug, referência de origem, campos candidatos, relações lógicas e bloqueios. Não fornece owner, ID de banco, status de publicação, datas normalizadas ou corpo editorial parcial. As categorias são obtidas da taxonomia local; Cursos sem membros no catálogo permanece referenciado como arquivo, não é descartado. Equipamentos e recursos preservam identificadores, ano, marca, modelo e observações. Fotos, fonte documental, links e conteúdo técnico ainda exigem resolução. Software e as outras cinco coleções permanecem explicitamente pendentes.
+
+A ordenação exige que as dependências precedam os registros, detecta colisões, tipos de relação inválidos, cardinalidade incorreta, alvos ausentes e propaga bloqueios. O classificador de snapshot é uma simulação: candidato a criar, candidato idêntico, conflito ou bloqueado. Não efetua atualização, exclusão ou escrita; registros externos ao plano ficam intocados. O campo managed usado pelo classificador é apenas uma entrada hipotética de prova, não uma garantia de procedência. A futura integração deve obter procedência no servidor e comparar dados efetivos, sob transação e unicidade do banco. Nunca aceitar este relatório como autorização.
+
+Conferência das fontes reais no ambiente JavaScript isolado: {"records":116,"collections":{"categories":3,"entries":32,"services":4,"laboratories":6,"equipment":71},"relations":104,"deferred":15,"graphIssues":[],"blocked":113,"operations":{"create-candidate":3,"blocked":113},"sourceTitles":4}. O CLI registra SHA-256 dos bytes das três fontes locais, que deverão ser conferidos novamente na execução futura. A extração da taxonomia é restrita ao formato atual e exige as quatro chaves esperadas. Não executa código do site.
+
+Oito cenários sintéticos adicionais passaram com as mesmas funções. Executar na raiz:
+
+```powershell
+node --test experiments/cms-migration/import-review.test.mjs
+node experiments/cms-migration/import-review-cli.mjs
+```
+
+### Requisitos de persistência ainda não implementados
+
+- Gerar migration nativa Payload/Drizzle com versões fixadas, revisar SQL, constraints e relações; não usar push em banco existente.
+- Aplicar somente em banco descartável de teste, com usuário sem privilégios elevados; testar instalação limpa e restauração.
+- Resolver owner existente pelo servidor, manter acesso fechado, usar transação única e IDs reais; não criar nova identidade.
+- Impor unicidade da chave por coleção, incluindo namespace comum de páginas/notícias; conferir também comportamento dos rascunhos e versões.
+- Revalidar hashes e registros sob transação, recusar divergência, não sobrescrever edições, não excluir ausentes. Repetição idêntica não pode gerar documento ou versão adicional.
+- Testar concorrência, conflito, falha após escrita e rollback integral; resolver mídia, direitos e armazenamento antes de importar os documentos que dependem dela.
+
+Nenhuma migration foi gerada ou aplicada. O CLI Node, Prettier e CI integral não foram executados. A homologação pós-merge da fase 04 permanece bloqueada. Não integrar, expor painel ou publicar.
