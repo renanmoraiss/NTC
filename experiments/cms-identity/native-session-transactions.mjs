@@ -1,6 +1,6 @@
 import { sql } from '@payloadcms/db-postgres';
 import { createLocalReq, executeAuthStrategies, logoutOperation } from 'payload';
-import { readProbeEnvironment } from './environment.mjs';
+import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
 import { securityEvent } from './native-security-events.mjs';
 
 // Limitar a uma transação de sessão por instância: o contador de falhas nativo
@@ -18,13 +18,7 @@ function requireClosed(payload) {
   const { connectionString } = readProbeEnvironment();
   const users = payload.collections.users?.config;
   if (
-    process.env.CI !== 'true' ||
-    process.env.GITHUB_ACTIONS !== 'true' ||
-    process.env.RUNNER_ENVIRONMENT !== 'github-hosted' ||
-    process.env.RUNNER_OS !== 'Linux' ||
-    process.env.NTC_CMS_PERSISTENCE_CI !== '1' ||
-    process.env.VERCEL ||
-    !/^ci-[a-f0-9]{32}$/.test(process.env.NTC_CMS_PERSISTENCE_LABEL ?? '') ||
+    !isPersistenceFixtureAllowed() ||
     payload.db.poolOptions?.connectionString !== connectionString ||
     payload.db.poolOptions?.max < 2 ||
     !Number.isInteger(payload.db.poolOptions?.max) ||

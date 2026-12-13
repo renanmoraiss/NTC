@@ -1,6 +1,6 @@
 import { sql } from '@payloadcms/db-postgres';
 import { createLocalReq } from 'payload';
-import { readProbeEnvironment } from './environment.mjs';
+import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
 
 // Fronteira interna experimental, sem rota ou chamada a partir de dados HTTP.
 export class BootstrapClosed extends Error {
@@ -12,14 +12,7 @@ export class BootstrapClosed extends Error {
 
 export async function bootstrapNativeAdministrator(payload, input) {
   const { connectionString } = readProbeEnvironment();
-  if (
-    process.env.CI !== 'true' ||
-    process.env.GITHUB_ACTIONS !== 'true' ||
-    process.env.RUNNER_ENVIRONMENT !== 'github-hosted' ||
-    process.env.RUNNER_OS !== 'Linux' ||
-    process.env.NTC_CMS_PERSISTENCE_CI !== '1' ||
-    process.env.VERCEL
-  ) {
+  if (!isPersistenceFixtureAllowed()) {
     throw new Error('Bootstrap experimental não autorizado.');
   }
   if (
