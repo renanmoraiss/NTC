@@ -5,7 +5,7 @@ import {
   generatePayloadCookie,
   getPayload,
 } from 'payload';
-import { readProbeEnvironment } from './environment.mjs';
+import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
 import { createNativeMfaBoundary } from './native-mfa-boundary.mjs';
 import { createNativeMfaService } from './native-mfa-service.mjs';
 import {
@@ -50,16 +50,7 @@ const credentialErrors = new Set([
 
 export async function buildNativeHttpConfig({ origin, secret }) {
   const { connectionString } = readProbeEnvironment();
-  if (
-    process.env.CI !== 'true' ||
-    process.env.GITHUB_ACTIONS !== 'true' ||
-    process.env.RUNNER_ENVIRONMENT !== 'github-hosted' ||
-    process.env.RUNNER_OS !== 'Linux' ||
-    process.env.NTC_CMS_PERSISTENCE_CI !== '1' ||
-    process.env.VERCEL ||
-    !/^ci-[a-f0-9]{32}$/.test(process.env.NTC_CMS_PERSISTENCE_LABEL ?? '') ||
-    !/^http:\/\/127[.]0[.]0[.]1:[0-9]{1,5}$/.test(origin)
-  ) {
+  if (!isPersistenceFixtureAllowed() || !/^http:\/\/127[.]0[.]0[.]1:[0-9]{1,5}$/.test(origin)) {
     throw new Error('Fronteira HTTP experimental não autorizada.');
   }
   const boundary = createNativeMfaBoundary();

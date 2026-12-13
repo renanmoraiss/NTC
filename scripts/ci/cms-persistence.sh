@@ -3,11 +3,21 @@ set +x
 set -euo pipefail
 umask 077
 
-if [[ "${CI:-}" != true || "${GITHUB_ACTIONS:-}" != true ||
-      "${RUNNER_ENVIRONMENT:-}" != github-hosted || "${RUNNER_OS:-}" != Linux ||
-      "${NTC_CMS_PERSISTENCE_CI:-}" != 1 || -n "${VERCEL:-}" || "$#" != 0 ]]; then
-  echo 'Ambiente CMS CI não autorizado.' >&2
-  exit 64
+local_mode=0
+if [[ "$#" == 1 && "$1" == --local-docker-poc ]]; then
+  if [[ "${NTC_CMS_PERSISTENCE_LOCAL:-}" != 1 || -n "${CI:-}${GITHUB_ACTIONS:-}${RUNNER_ENVIRONMENT:-}${RUNNER_OS:-}${GITHUB_SHA:-}${GITHUB_RUN_ID:-}${GITHUB_RUN_ATTEMPT:-}${RUNNER_TEMP:-}${NTC_CMS_PERSISTENCE_CI:-}${NTC_CMS_NATIVE_NEXT_CI:-}${NTC_CMS_NATIVE_NEXT_LOCAL:-}${NTC_CMS_MODEL_CI:-}${NTC_CMS_MODEL_LOCAL:-}${VERCEL:-}" ||
+        "$(uname -s)" != Linux || "$(id -u)" == 0 ]]; then
+    echo 'Ambiente CMS local não autorizado.' >&2
+    exit 64
+  fi
+  local_mode=1
+else
+  if [[ "${CI:-}" != true || "${GITHUB_ACTIONS:-}" != true ||
+        "${RUNNER_ENVIRONMENT:-}" != github-hosted || "${RUNNER_OS:-}" != Linux ||
+        "${NTC_CMS_PERSISTENCE_CI:-}" != 1 || -n "${VERCEL:-}${NTC_CMS_PERSISTENCE_LOCAL:-}${NTC_CMS_NATIVE_NEXT_LOCAL:-}${NTC_CMS_MODEL_LOCAL:-}" || "$#" != 0 ]]; then
+    echo 'Ambiente CMS CI não autorizado.' >&2
+    exit 64
+  fi
 fi
 
 unset DOCKER_HOST DOCKER_CONTEXT
@@ -19,10 +29,33 @@ root="$(cd -- "$(dirname -- "$0")/../.." && pwd -P)"
 target="$root/.local/cms-foundation"
 [[ -f "$target/payload.config.js" && -f "$target/ci-persistence.mjs" && -d "$target/node_modules" ]]
 [[ ! -e "$target/.env" ]]
-[[ -z "$(ss -H -ltn 'sport = :5432')" ]] || { echo 'Porta experimental ocupada.' >&2; exit 1; }
-[[ "${GITHUB_SHA:-}" =~ ^[a-f0-9]{40}$ && "${GITHUB_RUN_ID:-}" =~ ^[0-9]+$ && "${GITHUB_RUN_ATTEMPT:-}" =~ ^[0-9]+$ ]]
-report="${RUNNER_TEMP:?}/ntc-cms-persistence.txt"
-printf 'CMS Foundation persistence\nsha=%s\nrun=%s\nattempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$report"
+db_port=5432
+publish=(--publish 127.0.0.1:5432:5432)
+if [[ "$local_mode" == 1 ]]; then
+  [[ "$root" == "$HOME/"* && -z "$(git -C "$root" status --porcelain)" ]]
+  [[ "$(uname -r | tr '[:upper:]' '[:lower:]')" == *microsoft* ]]
+  wslinfo_bin="$(command -v wslinfo || true)"
+  if [[ -z "$wslinfo_bin" ]]; then wslinfo_bin=/usr/lib/wsl/wslinfo; fi
+  [[ -x "$wslinfo_bin" && "$("$wslinfo_bin" --networking-mode)" == nat ]]
+  [[ -z "$(docker --host unix:///var/run/docker.sock ps -aq)" ]]
+  db_port=15433
+  publish=(--publish 127.0.0.1:15433:5432)
+  sha="$(git -C "$root" rev-parse HEAD)"
+  [[ "$sha" =~ ^[a-f0-9]{40}$ ]]
+  evidence_root="$HOME/ntc-quality-evidence/$sha"
+  mkdir -p "$evidence_root"
+  evidence="$(mktemp -d "$evidence_root/cms-persistence-local.XXXXXXXX")"
+  report="$evidence/ntc-cms-persistence-local.txt"
+  printf 'CMS Foundation persistence LOCAL (not hosted CI)\nsha=%s\nmode=local-docker\n' "$sha" > "$report"
+  echo "Evidências locais (não CI): $evidence"
+  [[ ! -e "$target/native-next/.env" && ! -e "$target/native-next/.env.local" && ! -e "$target/native-next/.env.development" && ! -e "$target/native-next/.env.development.local" ]]
+else
+  [[ "${GITHUB_SHA:-}" =~ ^[a-f0-9]{40}$ && "${GITHUB_RUN_ID:-}" =~ ^[0-9]+$ && "${GITHUB_RUN_ATTEMPT:-}" =~ ^[0-9]+$ ]]
+  report="${RUNNER_TEMP:?}/ntc-cms-persistence.txt"
+  printf 'CMS Foundation persistence\nsha=%s\nrun=%s\nattempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$report"
+fi
+[[ -z "$(ss -H -ltn "sport = :$db_port")" ]] || { echo 'Porta experimental ocupada.' >&2; exit 1; }
+[[ -z "$(ss -H -ltn 'sport = :3201')" ]] || { echo 'Porta Next nativa ocupada.' >&2; exit 1; }
 mark() {
   printf '%s\n' "$1" >> "$report"
   printf '%s\n' "$1"
@@ -35,8 +68,8 @@ native_next_pid=''
 admin_password="$(openssl rand -hex 32)"
 owner_password="$(openssl rand -hex 32)"
 [[ "$admin_password" =~ ^[a-f0-9]{64}$ && "$owner_password" =~ ^[a-f0-9]{64}$ && "$admin_password" != "$owner_password" ]]
-echo "::add-mask::$admin_password"
-echo "::add-mask::$owner_password"
+if [[ "$local_mode" == 0 ]]; then echo "::add-mask::$admin_password"; fi
+if [[ "$local_mode" == 0 ]]; then echo "::add-mask::$owner_password"; fi
 
 docker_cmd() {
   docker --host unix:///var/run/docker.sock "$@"
@@ -65,11 +98,15 @@ cleanup() {
       status=1
     fi
   fi
-  unset NTC_CMS_NATIVE_NEXT_CI NTC_CMS_NATIVE_NEXT_SECRET NTC_CMS_NATIVE_MFA_KEY NTC_CMS_NATIVE_MFA_SCOPE NTC_CMS_NATIVE_ADMISSION_KEY
+  unset NTC_CMS_NATIVE_NEXT_CI NTC_CMS_NATIVE_NEXT_LOCAL NTC_CMS_NATIVE_NEXT_SECRET NTC_CMS_NATIVE_MFA_KEY NTC_CMS_NATIVE_MFA_SCOPE NTC_CMS_NATIVE_ADMISSION_KEY
   unset NTC_CMS_POC_DATABASE_URL NTC_CMS_PERSISTENCE_LABEL NTC_CMS_POC PGPASSWORD admin_password owner_password
   if [[ -n "$container" ]]; then
     if docker_cmd rm -fv "$container" >/dev/null; then
       mark 'OK: contêiner CMS e volume removidos.' || status=1
+      if [[ "$local_mode" == 1 && -n "$(ss -H -ltn "sport = :$db_port")" ]]; then
+        echo 'Porta PostgreSQL permaneceu ocupada.' >&2
+        status=1
+      fi
     else
       status=1
       echo 'Falha na remoção do contêiner CMS.' >&2
@@ -89,7 +126,7 @@ docker_cmd pull --platform linux/amd64 "$image"
 container="$(POSTGRES_PASSWORD="$admin_password" docker_cmd create \
   --platform linux/amd64 \
   --network bridge \
-  --publish 127.0.0.1:5432:5432 \
+  "${publish[@]}" \
   --security-opt no-new-privileges \
   --env POSTGRES_PASSWORD \
   --env POSTGRES_USER=postgres \
@@ -107,7 +144,7 @@ container="$(POSTGRES_PASSWORD="$admin_password" docker_cmd create \
 [[ "$(docker_cmd inspect --format '{{len .HostConfig.Binds}}' "$container")" == 0 ]]
 [[ "$(docker_cmd inspect --format '{{range .Mounts}}{{.Type}}:{{.Destination}}{{end}}' "$container")" == 'volume:/var/lib/postgresql' ]]
 docker_cmd start "$container" >/dev/null
-[[ "$(docker_cmd port "$container" 5432/tcp)" == '127.0.0.1:5432' ]]
+[[ "$(docker_cmd port "$container" 5432/tcp)" == "127.0.0.1:$db_port" ]]
 mark 'OK: publicação TCP restrita ao loopback do runner, sem bind mounts.'
 
 psql_run() {
@@ -164,10 +201,15 @@ SQL
 mark 'OK: PostgreSQL 18.7, banco vazio, proprietário sem privilégios e PUBLIC revogado.'
 
 export NTC_CMS_POC=1
-export NTC_CMS_POC_DATABASE_URL="postgresql://ntc_cms_poc:$owner_password@127.0.0.1:5432/ntc_cms_poc"
-echo "::add-mask::$NTC_CMS_POC_DATABASE_URL"
-export NTC_CMS_PERSISTENCE_LABEL="ci-$(openssl rand -hex 16)"
-[[ "$NTC_CMS_PERSISTENCE_LABEL" =~ ^ci-[a-f0-9]{32}$ ]]
+export NTC_CMS_POC_DATABASE_URL="postgresql://ntc_cms_poc:$owner_password@127.0.0.1:$db_port/ntc_cms_poc"
+if [[ "$local_mode" == 0 ]]; then echo "::add-mask::$NTC_CMS_POC_DATABASE_URL"; fi
+if [[ "$local_mode" == 1 ]]; then
+  export NTC_CMS_PERSISTENCE_LABEL="local-$(openssl rand -hex 16)"
+  [[ "$NTC_CMS_PERSISTENCE_LABEL" =~ ^local-[a-f0-9]{32}$ ]]
+else
+  export NTC_CMS_PERSISTENCE_LABEL="ci-$(openssl rand -hex 16)"
+  [[ "$NTC_CMS_PERSISTENCE_LABEL" =~ ^ci-[a-f0-9]{32}$ ]]
+fi
 export PAYLOAD_DISABLE_DEPENDENCY_CHECKER=true
 export NODE_ENV=production
 export NEXT_TELEMETRY_DISABLED=1
@@ -328,7 +370,11 @@ model_sql() {
   PGPASSWORD="$owner_password" psql_run ntc_cms_poc ntc_cms_model_poc "$@"
 }
 [[ "$(model_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 0 ]]
-NTC_CMS_MODEL_CI=1 NODE_ENV=development timeout 90s node content-model-ci.mjs
+if [[ "$local_mode" == 1 ]]; then
+  NTC_CMS_MODEL_LOCAL=1 NODE_ENV=development timeout 90s node content-model-ci.mjs
+else
+  NTC_CMS_MODEL_CI=1 NODE_ENV=development timeout 90s node content-model-ci.mjs
+fi
 # pushDevSchema pode sair com código zero se não aplicar o schema: exigir evidência física.
 [[ "$(model_sql -c "SELECT (SELECT count(*) FROM entries) = 2 AND (SELECT count(*) FROM laboratories) = 1 AND (SELECT count(*) FROM equipment) = 1 AND (SELECT count(*) FROM users) = 1 AND (SELECT count(*) FROM media) = 0")" == t ]]
 [[ "$(model_sql -c "SELECT count(*) = 1 AND bool_and(name = 'dev' AND batch = -1) FROM payload_migrations")" == t ]]
@@ -344,17 +390,21 @@ owner_sql < native-totp-ci.sql >/dev/null
 owner_sql < native-mfa-ci.sql >/dev/null
 admin_sql < native-security-ci.sql >/dev/null
 [[ -z "$(ss -H -ltn 'sport = :3201')" ]] || { echo 'Porta Next nativa ocupada.' >&2; exit 1; }
-export NTC_CMS_NATIVE_NEXT_CI=1
+if [[ "$local_mode" == 1 ]]; then
+  export NTC_CMS_NATIVE_NEXT_LOCAL=1
+else
+  export NTC_CMS_NATIVE_NEXT_CI=1
+fi
 export NTC_CMS_NATIVE_NEXT_SECRET="$(openssl rand -hex 32)"
 [[ "$NTC_CMS_NATIVE_NEXT_SECRET" =~ ^[a-f0-9]{64}$ ]]
-echo "::add-mask::$NTC_CMS_NATIVE_NEXT_SECRET"
+if [[ "$local_mode" == 0 ]]; then echo "::add-mask::$NTC_CMS_NATIVE_NEXT_SECRET"; fi
 export NTC_CMS_NATIVE_MFA_KEY="$(openssl rand -hex 32)"
 export NTC_CMS_NATIVE_MFA_SCOPE="$(node -e 'process.stdout.write(require("node:crypto").randomUUID())')"
 [[ "$NTC_CMS_NATIVE_MFA_KEY" =~ ^[a-f0-9]{64}$ && "$NTC_CMS_NATIVE_MFA_KEY" != "$NTC_CMS_NATIVE_NEXT_SECRET" ]]
-echo "::add-mask::$NTC_CMS_NATIVE_MFA_KEY"
+if [[ "$local_mode" == 0 ]]; then echo "::add-mask::$NTC_CMS_NATIVE_MFA_KEY"; fi
 export NTC_CMS_NATIVE_ADMISSION_KEY="$(openssl rand -hex 32)"
 [[ "$NTC_CMS_NATIVE_ADMISSION_KEY" =~ ^[a-f0-9]{64}$ && "$NTC_CMS_NATIVE_ADMISSION_KEY" != "$NTC_CMS_NATIVE_MFA_KEY" && "$NTC_CMS_NATIVE_ADMISSION_KEY" != "$NTC_CMS_NATIVE_NEXT_SECRET" ]]
-echo "::add-mask::$NTC_CMS_NATIVE_ADMISSION_KEY"
+if [[ "$local_mode" == 0 ]]; then echo "::add-mask::$NTC_CMS_NATIVE_ADMISSION_KEY"; fi
 [[ -f tsconfig.json && -f native-next/next.config.mjs && ! -e native-next/tsconfig.json ]]
 setsid env NODE_ENV=development node node_modules/next/dist/bin/next dev native-next --hostname 127.0.0.1 --port 3201 &
 native_next_pid=$!

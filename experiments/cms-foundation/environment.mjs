@@ -1,6 +1,47 @@
 const databaseName = 'ntc_cms_poc';
 
+export function isLocalPersistenceAllowed(env = process.env) {
+  return (
+    env.NTC_CMS_PERSISTENCE_LOCAL === '1' &&
+    env.NTC_CMS_POC === '1' &&
+    !env.CI &&
+    !env.GITHUB_ACTIONS &&
+    !env.RUNNER_ENVIRONMENT &&
+    !env.RUNNER_OS &&
+    !env.GITHUB_SHA &&
+    !env.GITHUB_RUN_ID &&
+    !env.GITHUB_RUN_ATTEMPT &&
+    !env.RUNNER_TEMP &&
+    !env.NTC_CMS_PERSISTENCE_CI &&
+    !env.NTC_CMS_NATIVE_NEXT_CI &&
+    !env.NTC_CMS_MODEL_CI &&
+    !env.VERCEL &&
+    /^local-[a-f0-9]{32}$/.test(env.NTC_CMS_PERSISTENCE_LABEL ?? '')
+  );
+}
+
+export function isPersistenceFixtureAllowed(env = process.env) {
+  return (
+    isLocalPersistenceAllowed(env) ||
+    (!env.NTC_CMS_PERSISTENCE_LOCAL &&
+      !env.NTC_CMS_NATIVE_NEXT_LOCAL &&
+      !env.NTC_CMS_MODEL_LOCAL &&
+      !env.VERCEL &&
+      env.NTC_CMS_POC === '1' &&
+      env.CI === 'true' &&
+      env.GITHUB_ACTIONS === 'true' &&
+      env.RUNNER_ENVIRONMENT === 'github-hosted' &&
+      env.RUNNER_OS === 'Linux' &&
+      env.NTC_CMS_PERSISTENCE_CI === '1' &&
+      /^ci-[a-f0-9]{32}$/.test(env.NTC_CMS_PERSISTENCE_LABEL ?? ''))
+  );
+}
+
 export function readProbeEnvironment(env = process.env) {
+  if (env.NTC_CMS_PERSISTENCE_LOCAL && !isLocalPersistenceAllowed(env)) {
+    throw new Error('Ambiente de persistência Docker local não autorizado.');
+  }
+  const localDocker = isLocalPersistenceAllowed(env);
   if (env.NTC_CMS_POC !== '1') {
     throw new Error('Prova de conceito não autorizada: defina NTC_CMS_POC=1.');
   }
@@ -15,14 +56,17 @@ export function readProbeEnvironment(env = process.env) {
   if (
     !['postgres:', 'postgresql:'].includes(url.protocol) ||
     url.hostname !== '127.0.0.1' ||
-    url.port !== '5432' ||
+    url.port !== (localDocker ? '15433' : '5432') ||
+    (localDocker && !/^[a-f0-9]{64}$/.test(url.password)) ||
     url.username !== databaseName ||
     !url.password ||
     url.pathname !== '/' + databaseName ||
     url.search ||
     url.hash
   ) {
-    throw new Error('Use somente o banco e usuário descartáveis ntc_cms_poc em 127.0.0.1:5432.');
+    throw new Error(
+      'Use somente o banco e usuário descartáveis ntc_cms_poc na porta local autorizada.',
+    );
   }
 
   return { connectionString: url.href };

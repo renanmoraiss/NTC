@@ -10,19 +10,10 @@ import {
   registerFirstUserOperation,
 } from 'payload';
 import { describeNativeFailure } from './native-auth-diagnostics.mjs';
-import { readProbeEnvironment } from './environment.mjs';
+import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
 import { createNativeIdentityBoundary, permitsNativeAction } from './native-identity-boundary.mjs';
 
-if (
-  process.argv.length !== 2 ||
-  process.env.CI !== 'true' ||
-  process.env.GITHUB_ACTIONS !== 'true' ||
-  process.env.RUNNER_ENVIRONMENT !== 'github-hosted' ||
-  process.env.RUNNER_OS !== 'Linux' ||
-  process.env.NTC_CMS_PERSISTENCE_CI !== '1' ||
-  process.env.VERCEL ||
-  !/^ci-[a-f0-9]{32}$/.test(process.env.NTC_CMS_PERSISTENCE_LABEL ?? '')
-) {
+if (process.argv.length !== 2 || !isPersistenceFixtureAllowed()) {
   throw new Error('Autenticação sintética exclusiva do CI hospedado.');
 }
 
