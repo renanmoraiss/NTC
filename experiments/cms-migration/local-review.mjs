@@ -42,6 +42,7 @@ const tests = [
   'media-integrity.test.mjs',
   'identity-plan.test.mjs',
   'payload-contract.test.mjs',
+  'synthetic-batch.test.mjs',
 ];
 const reports = [
   'reconciliation-cli.mjs',
