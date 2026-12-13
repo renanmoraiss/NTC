@@ -112,3 +112,13 @@ node experiments/cms-migration/prepare-import-proof.mjs
 ```
 
 O segundo comando apenas prepara arquivos; requer Node 24. Não executar migration nem prova real até revisar a configuração e confirmar isolamento. Prettier, suíte Node integral, instalação, geração de migrations, PostgreSQL, CI e homologação pós-merge permanecem pendentes. Nenhum dado institucional importado, sem publicação.
+
+## Complemento — concorrência e confirmação de commit
+
+O importador sintético agora separa falhas antes do commit das falhas de confirmação. Após commit resolvido, consulta os dois registros sem transactionID e exige exatamente os IDs criados ou encontrados, vínculo, estado draft e campos da fixture. Se a confirmação falhar, retorna erro; não desfaz uma transação já finalizada nem tenta automaticamente novo lote. Se commit lançar erro, tenta limpeza e informa resultado incerto mesmo quando a limpeza resolve. Isso não substitui uma estratégia de reconciliação durável para dados reais.
+
+Motivação adicional: relato upstream https://github.com/payloadcms/payload/issues/19920 sobre commit rejeitado sem propagação. Não foi confirmada a aplicabilidade à versão 3.94.2 fixada neste projeto. A verificação independente é defesa adicional, não correção do framework.
+
+A suíte simulada anterior foi ampliada de seis para onze cenários (não somar novamente os seis substituídos). Todos os onze passaram no ambiente JavaScript isolado com as mesmas funções: inclui 50 transações simuladas concorrentes, commit revertido silenciosamente, exceção antes/depois de persistir e troca de ID na releitura. O adaptador simula snapshots e conflitos por epoch; não é PostgreSQL, não prova SQLSTATE, constraint, isolamento real ou atomicidade de versões.
+
+O roteiro real agora contém quatro chamadas concorrentes sobre banco recém-migrado e exige exatamente duas criações confirmadas, contagens de documentos e versões estáveis na repetição e classificação de rejeições por SQLSTATE conhecido. Erro desconhecido é falha da prova, inclusive erro de confirmação sem SQLSTATE. Inclui edição deliberada apenas da fixture sintética, seguida de rejeição de sobrescrita. A prova real não foi executada: não há migration gerada, Node 24 ou PostgreSQL disponíveis para esta execução. Sem mudança de dependências, CI, main ou publicação. Continua proibida a importação institucional e a integração antes da homologação.
