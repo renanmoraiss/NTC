@@ -44,11 +44,11 @@ test('conflito tardio preserva dados e rollback de criações anteriores', async
   const p = fakeBatchPayload();
   await runSyntheticBatch(p, 1);
   const rows = p.rows();
-  rows.splice(rows.findIndex((row) => row.slug.endsWith('category-a')), 1);
+  rows.splice(rows.findIndex((row) => row.collection === 'partners'), 1);
   const project = rows.find((row) => row.collection === 'projects');
   project.description = 'Existing editorial modification';
   const before = JSON.stringify(rows);
-  // Missing category is provisionally recreated, but the original entry relation now conflicts.
+  // The missing partner is provisionally recreated, then the existing project conflicts.
   await assert.rejects(() => runSyntheticBatch(p, 1), /conflict/);
   assert.equal(JSON.stringify(p.rows()), before);
 });
@@ -109,4 +109,18 @@ test('50 tentativas concorrentes simuladas preservam um único lote', async () =
   assert.equal(results.filter((result) => result.status === 'rejected' && /commit unknown/.test(result.reason.message)).length, 49);
   assert.equal(p.rows().length, 10);
   assert.deepEqual(await runSyntheticBatch(p, 1), { created: 0, unchanged: 10, verified: 10 });
+});
+
+test('identidades físicas repetidas na mesma coleção são recusadas', async () => {
+  const p = fakeBatchPayload();
+  const create = p.create;
+  let firstId;
+  p.create = async (opts) => {
+    const doc = await create(opts);
+    if (opts.collection !== 'categories') return doc;
+    if (firstId === undefined) firstId = doc.id;
+    return { ...doc, id: firstId };
+  };
+  await assert.rejects(() => runSyntheticBatch(p, 1), /Duplicate persisted identity/);
+  assert.equal(p.rows().length, 0);
 });
