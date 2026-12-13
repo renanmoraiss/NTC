@@ -75,7 +75,6 @@ payload-contract carrega createContentCollections do modelo fechado usando um ho
 
 A CLI reexecuta a leitura das mídias e projeções antes da revisão, informa os campos com problemas e mantém todos os registros bloqueados. O sucesso do relatório significa execução da revisão, não ausência de pendências de campo. A conferência isolada executou as definições reais do modelo sem importar o runtime Payload e dois cenários sintéticos de campos e mídia. Sete novos testes nativos e uma CLI foram registrados; total esperado 83 testes, 12 suítes e dez CLIs. Prettier, execução local e contagens do contrato completo permanecem pendentes. Não houve alteração de main, migrations, CI, dependências, banco ou autorização de importação.
 
-
 ## Lote transacional sintético ampliado
 
 O mantenedor confirmou 83 testes, 12 suítes, dez CLIs, Prettier integral e push do commit 39ce9d9. O contrato candidato de 368 registros contém 158 relações simbólicas, 320 blocos candidatos (inclui a projeção dos quatro serviços), zero problemas de campo e 368 registros pendentes e bloqueados. Isso não autoriza gravação institucional.
