@@ -19,7 +19,8 @@ const hashes = {
   [incremental + '.json']: '0fefe50cbc872a35cb58410c7173361f57efd56ca7dd9e1b4656f5f8dbb614f9',
   [incremental + '.ts']: 'afa746bf4050c87c4c00ceaf72db527b98b86c48388fbfecdbe2f350e3a02590',
   'index.ts': '8ebd36493a62b10163e460fc3316f3f50f6ba87edd8d05e4631d1e41f9b3600e',
-  'provenance-reversibility-proof.sql': '5a7ffd0ea1373118b52b44d980173e2e8b8a5ae25a9d8d0e9c11f3b29e99e2ed',
+  'provenance-reversibility-proof.sql':
+    '5a7ffd0ea1373118b52b44d980173e2e8b8a5ae25a9d8d0e9c11f3b29e99e2ed',
 };
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 function git(args) {
@@ -87,7 +88,10 @@ const sqlBlocks = (value) => Array.from(value.matchAll(/\bsql`([\s\S]*?)`/g), (m
 const blocks = sqlBlocks(originals.get(incremental + '.ts').toString('utf8'));
 assert.equal(blocks.length, 2);
 const proof = originals.get('provenance-reversibility-proof.sql').toString('utf8');
-assert.ok(blocks.every((block) => proof.includes(block)), 'SQL proof differs from migration');
+assert.ok(
+  blocks.every((block) => proof.includes(block)),
+  'SQL proof differs from migration',
+);
 const artifacts = [];
 for (const [name, original] of originals) {
   const filepath = join(target, name);
@@ -100,7 +104,10 @@ for (const [name, original] of originals) {
     );
     assert.ok(await prettier.check(formatted.toString('utf8'), { ...options, filepath }));
     if (name.endsWith('.json')) {
-      assert.deepEqual(JSON.parse(formatted.toString('utf8')), JSON.parse(original.toString('utf8')));
+      assert.deepEqual(
+        JSON.parse(formatted.toString('utf8')),
+        JSON.parse(original.toString('utf8')),
+      );
     } else if (name === 'index.ts') {
       const expected = [baseline, incremental];
       assert.deepEqual(
@@ -133,12 +140,16 @@ const manifest = {
   formatter: prettier.version,
   reviewedMigrations: [baseline, incremental],
   originalReviewZipSha256: '71aa774f1c40be2a7dae099bbddc119fc2ff00defc5c3b4349d9aa9c9d359d6b',
-  originalUncorrectedMigrationSha256: '4e8a558b1e1f35a5efba48c7144d7089feb48cc8a7ed1cd6397395d6bba0e751',
+  originalUncorrectedMigrationSha256:
+    '4e8a558b1e1f35a5efba48c7144d7089feb48cc8a7ed1cd6397395d6bba0e751',
   artifacts: artifacts.map(({ formatted, ...entry }) => entry),
 };
 const manifestPath = join(target, 'review-manifest.json');
 const options = await prettier.resolveConfig(manifestPath, { editorconfig: true });
-const manifestText = await prettier.format(JSON.stringify(manifest), { ...options, filepath: manifestPath });
+const manifestText = await prettier.format(JSON.stringify(manifest), {
+  ...options,
+  filepath: manifestPath,
+});
 
 // All checks precede creation. No database connection, overwrite, commit, or push.
 mkdirSync(target);
@@ -146,4 +157,6 @@ for (const { name, formatted } of artifacts)
   writeFileSync(join(target, name), formatted, { flag: 'wx' });
 writeFileSync(manifestPath, manifestText, { flag: 'wx' });
 console.log('Reviewed provenance migrations copied; SQL, snapshots and baseline preserved.');
-console.log('Review and commit only the seven files in experiments/cms-migration/provenance-migrations.');
+console.log(
+  'Review and commit only the seven files in experiments/cms-migration/provenance-migrations.',
+);
