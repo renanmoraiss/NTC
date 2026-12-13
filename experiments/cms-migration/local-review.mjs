@@ -10,7 +10,12 @@ const [major, minor, patch] = process.versions.node.split('.').map(Number);
 if (major !== 24 || minor < 22 || (minor === 22 && patch < 3)) {
   throw new Error('Use Node 24.22.3 ou posterior da linha 24 (CI: 24.23.0).');
 }
-if (process.argv.length !== 2 || process.env.CI || process.env.GITHUB_ACTIONS || process.env.VERCEL) {
+if (
+  process.argv.length !== 2 ||
+  process.env.CI ||
+  process.env.GITHUB_ACTIONS ||
+  process.env.VERCEL
+) {
   throw new Error('Roteiro exclusivamente local, sem argumentos.');
 }
 

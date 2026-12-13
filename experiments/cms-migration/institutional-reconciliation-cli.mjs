@@ -8,8 +8,10 @@ const history = new URL('team-history.ts', lib);
 const hooks = registerHooks({
   resolve(specifier, context, nextResolve) {
     // Apenas as duas importações locais sem extensão do módulo histórico.
-    if (context.parentURL === history.href &&
-        (specifier === './current-team' || specifier === './records')) {
+    if (
+      context.parentURL === history.href &&
+      (specifier === './current-team' || specifier === './records')
+    ) {
       return nextResolve(new URL(specifier + '.ts', history).href, context);
     }
     return nextResolve(specifier, context);

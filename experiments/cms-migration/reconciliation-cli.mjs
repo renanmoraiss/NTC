@@ -14,4 +14,10 @@ const routes = reconcileRoutes(
   read('web/tests/fixtures/route-paths.json'),
   read('web/src/data/legacy-taxonomies.json'),
 );
-console.log(JSON.stringify({ ...report, routes, reportPhotos: reconcileReportPhotos(infrastructure, manifest) }, null, 2));
+console.log(
+  JSON.stringify(
+    { ...report, routes, reportPhotos: reconcileReportPhotos(infrastructure, manifest) },
+    null,
+    2,
+  ),
+);

@@ -5,7 +5,8 @@ export function classifyLink(value) {
     value.length > 2048 ||
     /[\s\\]/u.test(value) ||
     Array.from(value).some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)
-  ) return 'incompatible';
+  )
+    return 'incompatible';
   if (value.startsWith('/')) {
     const local = /^\/(?:[a-zA-Z0-9_-]+\/)*(?:[a-zA-Z0-9_-]+\/?)?(?:#[a-zA-Z0-9_-]+)?$/.test(value);
     return local && !value.startsWith('//') ? 'compatible' : 'incompatible';
@@ -15,7 +16,8 @@ export function classifyLink(value) {
   try {
     const url = new URL(value);
     return url.protocol === 'https:' && !url.username && !url.password && !!url.hostname
-      ? 'compatible' : 'incompatible';
+      ? 'compatible'
+      : 'incompatible';
   } catch {
     return 'incompatible';
   }
@@ -30,9 +32,14 @@ export function transformEditorial(page, manifest) {
   const mapped = new Set();
   const assets = new Set(manifest.map((item) => item.filename));
   const issue = (code, source, detail = null) => issues.push({ code, source, detail });
-  const element = (node) => node?.type === 'element' && Array.isArray(node.children) &&
-    node.attrs && typeof node.attrs === 'object' && !Array.isArray(node.attrs);
-  const blank = (node) => node?.type === 'text' && typeof node.text === 'string' && !node.text.trim();
+  const element = (node) =>
+    node?.type === 'element' &&
+    Array.isArray(node.children) &&
+    node.attrs &&
+    typeof node.attrs === 'object' &&
+    !Array.isArray(node.attrs);
+  const blank = (node) =>
+    node?.type === 'text' && typeof node.text === 'string' && !node.text.trim();
   const scan = (node, source) => {
     if (node?.type === 'text' && typeof node.text === 'string') {
       leaves.push({ source, whitespace: !node.text.trim() });
@@ -50,10 +57,13 @@ export function transformEditorial(page, manifest) {
     }
     if (node.tag === 'img') {
       const src = attrs.src;
-      const inManifest = typeof src === 'string' && src.startsWith('/images/') &&
-        assets.has('web/public' + src);
-      const validAlt = typeof attrs.alt === 'string' && !!attrs.alt.trim() &&
-        attrs.alt.trim().toLowerCase() !== 'null' && attrs.alt.length <= 500;
+      const inManifest =
+        typeof src === 'string' && src.startsWith('/images/') && assets.has('web/public' + src);
+      const validAlt =
+        typeof attrs.alt === 'string' &&
+        !!attrs.alt.trim() &&
+        attrs.alt.trim().toLowerCase() !== 'null' &&
+        attrs.alt.length <= 500;
       const supportedMime = typeof src === 'string' && /\.(?:jpe?g|png|webp)$/i.test(src);
       images.push({ source, original: src ?? null, inManifest, validAlt, supportedMime });
       issue('media-resolution-required', source);
@@ -62,7 +72,8 @@ export function transformEditorial(page, manifest) {
       if (!supportedMime) issue('media-format-review', source);
     }
     for (const key of Object.keys(attrs)) {
-      const represented = (node.tag === 'a' && key === 'href') ||
+      const represented =
+        (node.tag === 'a' && key === 'href') ||
         (node.tag === 'img' && ['src', 'alt'].includes(key));
       if (!represented) issue('attribute-review', source + '/attrs/' + key, key);
     }
@@ -89,11 +100,22 @@ export function transformEditorial(page, manifest) {
       if (node?.type === 'text' && typeof node.text === 'string') {
         if (node.text.length > 16000) return false;
         if (node.text.length) {
-          const format = state.strong && state.emphasis ? 'both' :
-            state.strong ? 'strong' : state.emphasis ? 'emphasis' : 'plain';
+          const format =
+            state.strong && state.emphasis
+              ? 'both'
+              : state.strong
+                ? 'strong'
+                : state.emphasis
+                  ? 'emphasis'
+                  : 'plain';
           const last = runs.at(-1);
-          if (last && last.format === format && last.href === (state.href ?? undefined) &&
-              last.text.length + node.text.length <= 16000) last.text += node.text;
+          if (
+            last &&
+            last.format === format &&
+            last.href === (state.href ?? undefined) &&
+            last.text.length + node.text.length <= 16000
+          )
+            last.text += node.text;
           else runs.push({ text: node.text, format, ...(state.href ? { href: state.href } : {}) });
           paths.push(source);
         }
@@ -101,7 +123,10 @@ export function transformEditorial(page, manifest) {
       }
       if (!element(node) || !inlineTags.includes(node.tag)) return false;
       const next = applyFlags(node, state, source);
-      return !!next && node.children.every((child, index) => read(child, `${source}/children/${index}`, next));
+      return (
+        !!next &&
+        node.children.every((child, index) => read(child, `${source}/children/${index}`, next))
+      );
     };
     if (!nodes.every((node, index) => read(node, `${parent}/${index}`, flags))) return null;
     if (runs.length > 80 || runs.some((run) => !run.text.trim())) return null;
@@ -114,13 +139,17 @@ export function transformEditorial(page, manifest) {
   const paragraph = (node, source, flags = initial) => {
     const value = inline(node.children, source + '/children', flags);
     if (!value) issue('paragraph-review', source);
-    else if (value.runs.length) emit(source, { blockType: 'paragraph', runs: value.runs }, value.paths);
+    else if (value.runs.length)
+      emit(source, { blockType: 'paragraph', runs: value.runs }, value.paths);
     else if (node.children.some((child) => !blank(child))) issue('empty-paragraph-review', source);
   };
   const walk = (node, source) => {
     if (blank(node)) return;
     if (node?.type === 'text' && typeof node.text === 'string') {
-      if (node.text.length <= 16000) emit(source, { blockType: 'paragraph', runs: [{ text: node.text, format: 'plain' }] }, [source]);
+      if (node.text.length <= 16000)
+        emit(source, { blockType: 'paragraph', runs: [{ text: node.text, format: 'plain' }] }, [
+          source,
+        ]);
       else issue('text-limit-review', source);
       return;
     }
@@ -139,7 +168,8 @@ export function transformEditorial(page, manifest) {
       const text = value?.runs.map((run) => run.text).join('');
       if (!text || !text.trim() || text.length > 300) issue('heading-review', source);
       else {
-        if (value.runs.some((run) => run.format !== 'plain' || run.href)) issue('heading-inline-review', source);
+        if (value.runs.some((run) => run.format !== 'plain' || run.href))
+          issue('heading-inline-review', source);
         emit(source, { blockType: 'heading', level: node.tag, text }, value.paths);
       }
       return;
@@ -150,19 +180,35 @@ export function transformEditorial(page, manifest) {
       let valid = true;
       for (const [index, child] of node.children.entries()) {
         if (blank(child)) continue;
-        if (!element(child) || child.tag !== 'li') { valid = false; break; }
+        if (!element(child) || child.tag !== 'li') {
+          valid = false;
+          break;
+        }
         const value = inline(child.children, `${source}/children/${index}/children`);
-        if (!value || !value.runs.length) { valid = false; break; }
+        if (!value || !value.runs.length) {
+          valid = false;
+          break;
+        }
         items.push({ runs: value.runs });
         paths.push(...value.paths);
       }
       if (!valid || !items.length || items.length > 100) issue('list-review', source);
-      else emit(source, { blockType: 'list', style: node.tag === 'ul' ? 'unordered' : 'ordered', items }, paths);
+      else
+        emit(
+          source,
+          { blockType: 'list', style: node.tag === 'ul' ? 'unordered' : 'ordered', items },
+          paths,
+        );
       return;
     }
     if (node.tag === 'img') {
       const ref = images.find((item) => item.source === source);
-      if (ref?.inManifest && ref.supportedMime && ref.validAlt && !node.children.some((child) => !blank(child))) {
+      if (
+        ref?.inManifest &&
+        ref.supportedMime &&
+        ref.validAlt &&
+        !node.children.some((child) => !blank(child))
+      ) {
         emit(source, { blockType: 'image', alt: node.attrs.alt }, [], ref.original);
       } else issue('image-block-review', source);
       return;
@@ -180,10 +226,15 @@ export function transformEditorial(page, manifest) {
   }
   if (blocks.length > 200) issue('block-limit-review', 'nodes', blocks.length);
   if (!Array.isArray(page.forms) || page.forms.length) issue('forms-review', 'forms');
-  if (typeof page.title !== 'string' || !page.title.trim() || page.title.length > 300) issue('title-review', 'title');
+  if (typeof page.title !== 'string' || !page.title.trim() || page.title.length > 300)
+    issue('title-review', 'title');
   const coverage = leaves.map((leaf) => ({
     source: leaf.source,
-    status: mapped.has(leaf.source) ? 'mapped' : leaf.whitespace ? 'structural-whitespace' : 'deferred',
+    status: mapped.has(leaf.source)
+      ? 'mapped'
+      : leaf.whitespace
+        ? 'structural-whitespace'
+        : 'deferred',
   }));
   if (coverage.some((leaf) => leaf.status === 'deferred')) issue('deferred-text-review', 'nodes');
   return {

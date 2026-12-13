@@ -4,7 +4,14 @@ export function reconcileRoutes(catalog, infrastructure, legacyPaths, taxonomy) 
   const routes = new Map();
   const canonical = new Set();
   const historical = new Set();
-  const removed = new Set(['1267', 'em-breve', 'em-breve-2', 'em-breve-3', 'em-breve-4', 'em-breve-5']);
+  const removed = new Set([
+    '1267',
+    'em-breve',
+    'em-breve-2',
+    'em-breve-3',
+    'em-breve-4',
+    'em-breve-5',
+  ]);
   const categories = new Set(['compositos', 'eventos', 'cursos', 'ultimas-noticias']);
   const valid = (path) => typeof path === 'string' && /^\/(?:[a-z0-9_-]+\/)*$/.test(path);
   const add = (path, kind, target = path) => {
@@ -41,7 +48,12 @@ export function reconcileRoutes(catalog, infrastructure, legacyPaths, taxonomy) 
     if (path === '/' || path === '/contato/') add(path, 'application');
     else if (path === '/880-2/') add(path, 'redirect', '/');
     else if (removed.has(kind) && !slug) add(path, 'redirect', '/cursos/');
-    else if (rest.length === 0 && slug && Object.hasOwn(taxonomy, kind) && taxonomy[kind].includes(slug)) {
+    else if (
+      rest.length === 0 &&
+      slug &&
+      Object.hasOwn(taxonomy, kind) &&
+      taxonomy[kind].includes(slug)
+    ) {
       if (kind === 'dt_logos' || kind === 'dt_logos_category') add(path, 'redirect', '/parceiros/');
       else add(path, 'legacy-directory');
     } else if (kind === 'category' && categories.has(slug) && rest.length === 0) {
@@ -62,7 +74,9 @@ export function reconcileRoutes(catalog, infrastructure, legacyPaths, taxonomy) 
   }
   for (const lab of infrastructure.labs) add(`/laboratorios/${lab.slug}/`, 'physical-laboratory');
   for (const slug of ['ntc-adm', 'ntc-admin', 'ntc-engenharia']) add(`/author/${slug}/`, 'archive');
-  const news = catalog.pages.filter((page) => page.kind === 'post' && !page.categorySlugs.includes('eventos'));
+  const news = catalog.pages.filter(
+    (page) => page.kind === 'post' && !page.categorySlugs.includes('eventos'),
+  );
   const pages = Math.ceil(news.length / 10);
   for (let page = 2; page <= pages; page++) {
     if (/^[2-9][0-9]*$/.test(String(page))) add(`/ultimas-noticias/page/${page}/`, 'archive');
@@ -99,8 +113,10 @@ export function reconcileReportPhotos(infrastructure, manifest) {
     add(photo.id, `hangarPhotos/${index}`);
   }
   for (const [index, lab] of infrastructure.labs.entries()) {
-    for (const [position, photo] of lab.photos.entries()) add(photo.id, `labs/${index}/photos/${position}`);
-    for (const [position, item] of lab.equipment.entries()) add(item.photo, `labs/${index}/equipment/${position}`);
+    for (const [position, photo] of lab.photos.entries())
+      add(photo.id, `labs/${index}/photos/${position}`);
+    for (const [position, item] of lab.equipment.entries())
+      add(item.photo, `labs/${index}/equipment/${position}`);
   }
   for (const [index, item] of infrastructure.common.entries()) add(item.photo, `common/${index}`);
   const unique = new Set(references.map((item) => item.id));

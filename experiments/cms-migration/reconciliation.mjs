@@ -6,7 +6,8 @@ export function reconcile(catalog, infrastructure, manifest) {
   const categories = new Set();
   const media = new Set();
   const counts = { pages: 0, posts: 0, forms: 0, links: 0, images: 0 };
-  const issue = (code, source, original) => issues.push({ code, source, original: original ?? null });
+  const issue = (code, source, original) =>
+    issues.push({ code, source, original: original ?? null });
   const array = (value, source) => {
     if (Array.isArray(value)) return value;
     issue('invalid-array', source, value);
@@ -33,8 +34,12 @@ export function reconcile(catalog, infrastructure, manifest) {
     const source = `manifest/${index}`;
     if (!object(item, source)) continue;
     const filename = item.filename;
-    if (typeof filename !== 'string' || !filename.startsWith('web/public/images/') ||
-        filename.includes('..') || /[\\\s]/u.test(filename)) {
+    if (
+      typeof filename !== 'string' ||
+      !filename.startsWith('web/public/images/') ||
+      filename.includes('..') ||
+      /[\\\s]/u.test(filename)
+    ) {
       issue('invalid-media-path', source, filename);
       continue;
     }
@@ -59,8 +64,11 @@ export function reconcile(catalog, infrastructure, manifest) {
       // HTTPS requires the full URL parser in the later mapping step.
       if (typeof href === 'string' && href.startsWith('https://')) {
         issue('https-review', source + '/attrs/href', href);
-      } else if (typeof href !== 'string' || href.length > 2048 ||
-          !/^\/(?:[a-zA-Z0-9_-]+\/)*(?:[a-zA-Z0-9_-]+\/?)?(?:#[a-zA-Z0-9_-]+)?$/.test(href)) {
+      } else if (
+        typeof href !== 'string' ||
+        href.length > 2048 ||
+        !/^\/(?:[a-zA-Z0-9_-]+\/)*(?:[a-zA-Z0-9_-]+\/?)?(?:#[a-zA-Z0-9_-]+)?$/.test(href)
+      ) {
         issue('link-incompatible', source + '/attrs/href', href);
       }
     }
@@ -124,7 +132,10 @@ export function reconcile(catalog, infrastructure, manifest) {
     }
   }
   equipment(infrastructure?.common, 'infrastructure/common', 'common');
-  for (const [index, item] of array(infrastructure?.software, 'infrastructure/software').entries()) {
+  for (const [index, item] of array(
+    infrastructure?.software,
+    'infrastructure/software',
+  ).entries()) {
     const source = `infrastructure/software/${index}`;
     if (!object(item, source)) continue;
     if (!nonempty(item.name)) issue('invalid-software', source, item.name);

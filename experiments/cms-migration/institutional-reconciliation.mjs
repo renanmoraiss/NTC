@@ -10,11 +10,21 @@ export function reconcileInstitutional(input) {
   const media = new Set(input.manifest.map((item) => item.filename));
   const issue = (code, source) => issues.push({ code, source });
   const text = (value) => typeof value === 'string' && value.trim().length > 0;
-  const slug = (value) => text(value) && value.length <= 160 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
-  const nameKey = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();
+  const slug = (value) =>
+    text(value) && value.length <= 160 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+  const nameKey = (value) =>
+    value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('pt-BR')
+      .trim();
   const photo = (value, source) => {
-    if (typeof value !== 'string' || !value.startsWith('/images/') ||
-        !media.has('web/public' + value)) issue('media-not-in-manifest', source);
+    if (
+      typeof value !== 'string' ||
+      !value.startsWith('/images/') ||
+      !media.has('web/public' + value)
+    )
+      issue('media-not-in-manifest', source);
   };
   const currentNames = new Map();
   for (const [index, item] of input.currentTeam.entries()) {
@@ -58,7 +68,10 @@ export function reconcileInstitutional(input) {
   const formerNames = new Set();
   for (const [index, item] of input.formerTeam.entries()) {
     const source = `formerTeam/${index}`;
-    if (!text(item.name) || !['graduacao', 'mestrado', 'doutorado', 'pos-doutorado', 'outros'].includes(item.group)) {
+    if (
+      !text(item.name) ||
+      !['graduacao', 'mestrado', 'doutorado', 'pos-doutorado', 'outros'].includes(item.group)
+    ) {
       issue('invalid-former-person', source);
       continue;
     }
@@ -103,10 +116,18 @@ export function reconcileInstitutional(input) {
   const publicationNumbers = new Set();
   for (const [index, item] of input.publications.entries()) {
     const source = `publicacoes/${index}`;
-    if (!Number.isSafeInteger(item.number) || item.number < 1 || !text(item.title) ||
-        !text(item.source) || !Number.isInteger(item.year) || item.year < 1800 || item.year > 2100 ||
-        !Array.isArray(item.authors) || !item.authors.length ||
-        !item.authors.every((author) => text(author.name))) {
+    if (
+      !Number.isSafeInteger(item.number) ||
+      item.number < 1 ||
+      !text(item.title) ||
+      !text(item.source) ||
+      !Number.isInteger(item.year) ||
+      item.year < 1800 ||
+      item.year > 2100 ||
+      !Array.isArray(item.authors) ||
+      !item.authors.length ||
+      !item.authors.every((author) => text(author.name))
+    ) {
       issue('invalid-publication', source);
       continue;
     }
@@ -115,7 +136,13 @@ export function reconcileInstitutional(input) {
       continue;
     }
     publicationNumbers.add(item.number);
-    publications.push({ source, number: item.number, year: item.year, authorCount: item.authors.length, personRelations: [] });
+    publications.push({
+      source,
+      number: item.number,
+      year: item.year,
+      authorCount: item.authors.length,
+      personRelations: [],
+    });
   }
   const catalog = new Set(input.catalog.pages.map((page) => page.slug));
   const editorial = new Set(input.editorialSlugs);
@@ -131,17 +158,27 @@ export function reconcileInstitutional(input) {
     for (const key of lab.techniques) {
       const service = services.find((item) => item.key === key);
       if (!service) issue('unknown-laboratory-technique', `labs/${index}`);
-      else if (service.laboratories.includes(lab.slug)) issue('duplicate-laboratory-technique', `labs/${index}`);
+      else if (service.laboratories.includes(lab.slug))
+        issue('duplicate-laboratory-technique', `labs/${index}`);
       else service.laboratories.push(lab.slug);
     }
   }
   const projectPage = input.catalog.pages.find((page) => page.slug === 'projetos');
-  const section = projectPage?.nodes.find((node) => node.type === 'element' && node.tag === 'section');
-  const rows = section?.children.filter((node) => node.type === 'element' && node.attrs['data-layout'] === 'row') ?? [];
-  const entries = rows[0]?.children.filter((node) => node.type === 'element' && node.attrs['data-layout'] === 'column') ?? [];
+  const section = projectPage?.nodes.find(
+    (node) => node.type === 'element' && node.tag === 'section',
+  );
+  const rows =
+    section?.children.filter(
+      (node) => node.type === 'element' && node.attrs['data-layout'] === 'row',
+    ) ?? [];
+  const entries =
+    rows[0]?.children.filter(
+      (node) => node.type === 'element' && node.attrs['data-layout'] === 'column',
+    ) ?? [];
   if (entries.length !== 6) issue('project-layout-review', 'catalog/projetos');
   else {
-    for (const [index] of entries.entries()) projects.push({ source: `projetos/first-row/${index}`, identityStatus: 'review-required' });
+    for (const [index] of entries.entries())
+      projects.push({ source: `projetos/first-row/${index}`, identityStatus: 'review-required' });
   }
   return {
     readyForImport: false,

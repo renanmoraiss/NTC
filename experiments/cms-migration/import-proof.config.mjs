@@ -10,10 +10,15 @@ const env = process.env;
 if (
   env.NTC_CMS_IMPORT_POC !== '1' ||
   env.NODE_ENV !== 'development' ||
-  env.VERCEL || env.CI || env.GITHUB_ACTIONS ||
-  env.PAYLOAD_DROP_DATABASE || env.PAYLOAD_FORCE_DRIZZLE_PUSH ||
-  env.NTC_CMS_POC_DATABASE_URL || env.DATABASE_URL
-) throw new Error('Use exclusively a local disposable import proof.');
+  env.VERCEL ||
+  env.CI ||
+  env.GITHUB_ACTIONS ||
+  env.PAYLOAD_DROP_DATABASE ||
+  env.PAYLOAD_FORCE_DRIZZLE_PUSH ||
+  env.NTC_CMS_POC_DATABASE_URL ||
+  env.DATABASE_URL
+)
+  throw new Error('Use exclusively a local disposable import proof.');
 
 let url;
 try {
@@ -23,10 +28,15 @@ try {
 }
 if (
   !['postgres:', 'postgresql:'].includes(url.protocol) ||
-  url.hostname !== '127.0.0.1' || url.port !== '5432' ||
-  url.username !== database || url.pathname !== '/' + database ||
-  !url.password || url.search || url.hash
-) throw new Error('Wrong disposable database or role.');
+  url.hostname !== '127.0.0.1' ||
+  url.port !== '5432' ||
+  url.username !== database ||
+  url.pathname !== '/' + database ||
+  !url.password ||
+  url.search ||
+  url.hash
+)
+  throw new Error('Wrong disposable database or role.');
 
 const connectionString = url.href;
 const client = new pg.Client({ connectionString, connectionTimeoutMillis: 5000 });
