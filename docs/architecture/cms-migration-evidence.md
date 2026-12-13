@@ -28,3 +28,9 @@ A lista cobre as 14 páginas e 18 notícias do catálogo; não representa ainda 
 ## Estado de homologação
 
 EA.7 continua vigente; CI pós-merge da fase 04 bloqueado por faturamento. Esta evidência é complementar e não altera critérios de merge, proteção, workflows ou deploy. Não integrar. Sem custo adicional contratado.
+
+## Projeção das notícias efetivas
+
+A revisão experimental effective-posts.mjs importa diretamente extractPostArticle e postExcerpt do site, sem duplicar o extrator. Capa e corpo são projetados separadamente. Cada sourceRoots[N] aponta para o nó original correspondente a nodes/N no relatório semântico; o sufixo restante do caminho é preservado. Folhas fora da seleção são registradas como excluídas pela apresentação atual, sem remoção do snapshot. Estrutura desconhecida permanece não resolvida, sem fallback. Datas originais, taxonomia, nota de arquivo, resumo e alt de apresentação são mantidos como evidência, não aprovação de mídia ou normalização de datas. Formulários históricos ficam separados. A revisão não escreve no Payload.
+
+Conferência no ambiente JavaScript isolado sobre o catálogo do commit 7680021: 18 notícias reconhecidas, 18 capas, 1 registro exclusivamente fotográfico, 21 blocos candidatos de corpo, 90 folhas de texto no corpo, 0 folhas fora da seleção, 0 imagens no corpo e 0 links no corpo. Determinismo, fontes intactas e referência dos nós de abertura/corpo conferidos. Para essa conferência, foram removidas somente as anotações TypeScript e a sintaxe de módulos do extrator, sem runtime Node; URL indisponível nesse ambiente, portanto links HTTPS não validados aqui. Os cinco testes Node adicionados e o Prettier fixado ainda exigem execução local. O roteiro complementar inclui a nova suíte e CLI, mantendo as seis suítes e quatro CLIs anteriores. Nenhuma autorização de importação ou alteração do CI.
