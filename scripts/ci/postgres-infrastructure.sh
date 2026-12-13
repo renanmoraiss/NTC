@@ -3,15 +3,39 @@ set +x
 set -euo pipefail
 umask 077
 
-# Exclusivo do job hospedado. Não conecta a Docker remoto ou banco do mantenedor.
-if [[ "${CI:-}" != true || "${GITHUB_ACTIONS:-}" != true ||
-      "${RUNNER_ENVIRONMENT:-}" != github-hosted || "${RUNNER_OS:-}" != Linux ||
-      "${NTC_POSTGRES_CI:-}" != 1 || "$#" != 0 ]]; then
-  echo 'Ambiente PostgreSQL CI não autorizado.' >&2
+# CI hospedado ou modo local explicitamente autorizado; nunca Docker remoto.
+local_mode=0
+if [[ "$#" == 1 && "$1" == --local-docker-poc &&
+      "${NTC_POSTGRES_LOCAL:-}" == 1 && -z "${CI:-}" &&
+      -z "${GITHUB_ACTIONS:-}" && -z "${RUNNER_ENVIRONMENT:-}" &&
+      -z "${RUNNER_OS:-}" && -z "${NTC_POSTGRES_CI:-}" && -z "${VERCEL:-}" &&
+      "$(uname -s)" == Linux && "$EUID" != 0 ]]; then
+  local_mode=1
+elif [[ "${CI:-}" != true || "${GITHUB_ACTIONS:-}" != true ||
+        "${RUNNER_ENVIRONMENT:-}" != github-hosted || "${RUNNER_OS:-}" != Linux ||
+        "${NTC_POSTGRES_CI:-}" != 1 || "$#" != 0 || -n "${NTC_POSTGRES_LOCAL:-}" ]]; then
+  echo 'Ambiente PostgreSQL não autorizado.' >&2
   exit 64
 fi
 
-journal="${RUNNER_TEMP:?}/ntc-postgres-journal.txt"
+if [[ "$local_mode" == 1 ]]; then
+  [[ -S /var/run/docker.sock && -w /var/run/docker.sock ]] || {
+    echo 'Socket Docker local indisponível.' >&2; exit 64;
+  }
+  root="$(cd -- "$(dirname -- "$0")/../.." && pwd -P)"
+  [[ "$root" != /mnt/* && "$(pwd -P)" == "$root" ]]
+  [[ -z "$(git status --porcelain)" ]] || { echo 'Árvore de trabalho não limpa.' >&2; exit 64; }
+  sha="$(git rev-parse HEAD)"
+  [[ "$sha" =~ ^[a-f0-9]{40}$ ]]
+  evidence_base="$HOME/ntc-quality-evidence/$sha"
+  mkdir -p -- "$evidence_base"
+  evidence="$(mktemp -d "$evidence_base/postgres-local.XXXXXXXX")"
+  printf 'mode=local-docker\nsha=%s\n' "$sha" > "$evidence/environment.txt"
+  journal="$evidence/ntc-postgres-journal.txt"
+  printf 'Evidências locais (não CI): %s\n' "$evidence"
+else
+  journal="${RUNNER_TEMP:?}/ntc-postgres-journal.txt"
+fi
 : > "$journal"
 mark() {
   printf '%s\n' "$1" >> "$journal"
@@ -25,8 +49,8 @@ admin_password="$(openssl rand -hex 32)"
 owner_password="$(openssl rand -hex 32)"
 [[ "$admin_password" =~ ^[a-f0-9]{64}$ && "$owner_password" =~ ^[a-f0-9]{64}$ ]]
 [[ "$admin_password" != "$owner_password" ]]
-echo "::add-mask::$admin_password"
-echo "::add-mask::$owner_password"
+if [[ "$local_mode" == 0 ]]; then echo "::add-mask::$admin_password"; fi
+if [[ "$local_mode" == 0 ]]; then echo "::add-mask::$owner_password"; fi
 
 docker_cmd() {
   docker --host unix:///var/run/docker.sock "$@"
@@ -357,7 +381,15 @@ mark migration-010
 
 # EA.4: processos Node no runner; cada sessão psql no mesmo contêiner isolado.
 runner="$(cd -- "$sql_dir/.." && pwd -P)/concurrency.mjs"
-if output="$(PGPASSWORD="$owner_password" node "$runner" --ci-poc "$container")"; then
+run_node_poc() {
+  local entry="$1"
+  if [[ "$local_mode" == 1 ]]; then
+    node "$entry" --local-docker-poc "$container"
+  else
+    node "$entry" --ci-poc "$container"
+  fi
+}
+if output="$(PGPASSWORD="$owner_password" run_node_poc "$runner")"; then
   printf '%s\n' "$output"
 else
   printf '%s\n' "$output"
@@ -398,7 +430,7 @@ authority_database='ntc_cms_authority_poc'
 authority_password="$(openssl rand -hex 32)"
 [[ "$authority_password" =~ ^[a-f0-9]{64}$ ]]
 [[ "$authority_password" != "$admin_password" && "$authority_password" != "$owner_password" ]]
-echo "::add-mask::$authority_password"
+if [[ "$local_mode" == 0 ]]; then echo "::add-mask::$authority_password"; fi
 if ! {
   printf "CREATE ROLE ntc_cms_authority_poc LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '%s';\n" "$authority_password"
   printf '%s\n' 'CREATE DATABASE ntc_cms_authority_poc OWNER ntc_cms_authority_poc;'
@@ -510,7 +542,7 @@ recovery_password="$(openssl rand -hex 32)"
 usage_password="$(openssl rand -hex 32)"
 for password in "$fence_password" "$recovery_password" "$usage_password"; do
   [[ "$password" =~ ^[a-f0-9]{64}$ ]]
-  echo "::add-mask::$password"
+  if [[ "$local_mode" == 0 ]]; then echo "::add-mask::$password"; fi
 done
 unset password
 [[ "$(printf '%s\n' "$admin_password" "$owner_password" "$authority_password" "$fence_password" "$recovery_password" "$usage_password" | sort -u | wc -l)" == 6 ]]
@@ -563,7 +595,7 @@ echo 'OK autoridade: três logins autenticados e 19 rejeições reais de privil�
 mark authority-login-denials
 
 authority_runner="$(cd -- "$authority_dir/.." && pwd -P)/authority-integration.mjs"
-if authority_output="$(PGPASSWORD="$owner_password" NTC_AUTHORITY_POC_PASSWORD="$authority_password" NTC_AUTHORITY_FENCE_PASSWORD="$fence_password" NTC_AUTHORITY_RECOVERY_PASSWORD="$recovery_password" NTC_AUTHORITY_USAGE_PASSWORD="$usage_password" node "$authority_runner" --ci-poc "$container")"; then
+if authority_output="$(PGPASSWORD="$owner_password" NTC_AUTHORITY_POC_PASSWORD="$authority_password" NTC_AUTHORITY_FENCE_PASSWORD="$fence_password" NTC_AUTHORITY_RECOVERY_PASSWORD="$recovery_password" NTC_AUTHORITY_USAGE_PASSWORD="$usage_password" run_node_poc "$authority_runner")"; then
   printf '%s\n' "$authority_output"
 else
   printf '%s\n' "$authority_output"
