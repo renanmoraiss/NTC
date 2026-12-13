@@ -75,6 +75,7 @@ function sameBody(body) {
     Array.isArray(body) &&
     body.length === 1 &&
     body[0].blockType === 'paragraph' &&
+    absent(body[0].blockName) &&
     Array.isArray(body[0].runs) &&
     body[0].runs.length === 1 &&
     body[0].runs[0].text === 'Synthetic body' &&
@@ -155,6 +156,7 @@ export async function runSyntheticBatch(payload, owner, { failAfter = null } = {
   if (tx == null) throw new Error('Transactions required');
   const req = { transactionID: tx };
   const ids = new Map();
+  const collectionIds = new Map();
   let created = 0;
   let unchanged = 0;
   try {
@@ -193,6 +195,10 @@ export async function runSyntheticBatch(payload, owner, { failAfter = null } = {
       }
       // Payload numeric IDs are collection-local. Do not compare them across collections.
       if (ids.has(record.key)) throw new Error('Duplicate synthetic fixture key');
+      const used = collectionIds.get(record.collection) ?? new Set();
+      if (used.has(doc.id)) throw new Error('Duplicate persisted identity within collection');
+      used.add(doc.id);
+      collectionIds.set(record.collection, used);
       ids.set(record.key, doc.id);
       if (index + 1 === failAfter) throw new Error('Injected synthetic batch failure');
     }
