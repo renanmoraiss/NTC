@@ -43,3 +43,5 @@ Os experimentos de identidade paralela e autoridade criptográfica até PR #97 s
 A primeira subdivisão 03C.1 está descrita na [avaliação MFA e vínculo à sessão nativa](cms-native-mfa-evaluation.md). A prova de compatibilidade não substitui a implementação de TOTP, recovery, desafios e autorização, nem autoriza acesso administrativo.
 
 A entrega agrupada 03D e os bloqueios operacionais antes da abertura do painel estão registrados em [cms-native-operations.md](cms-native-operations.md). A homologação experimental permite iniciar a modelagem de conteúdo, não publicar ou expor o CMS.
+
+A fase 04 está especificada em [modelo de conteúdo institucional](cms-content-model.md). A prova de schema candidato é descartável; a fase 05 deve reconciliar fontes, URLs, relações e mídias antes de qualquer integração pública.
