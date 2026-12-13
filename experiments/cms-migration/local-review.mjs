@@ -48,6 +48,7 @@ const tests = [
   'media-storage-proof.test.mjs',
   'institutional-import.test.mjs',
   'provenance-proof.test.mjs',
+  'persisted-projection.test.mjs',
 ];
 const reports = [
   'reconciliation-cli.mjs',
