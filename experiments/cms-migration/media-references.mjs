@@ -37,7 +37,9 @@ export function collectMediaReferences(input, posts, pages, specialized) {
   for (const person of about.directory.current) {
     add('portrait', person.source, person.portrait.src, person.portrait.alt);
   }
-  const coordinator = about.directory.current.find((person) => person.key === about.coordination.key);
+  const coordinator = about.directory.current.find(
+    (person) => person.key === about.coordination.key,
+  );
   const original = input.currentTeam.find((person) => person.slug === coordinator.key);
   add(
     'portrait',
