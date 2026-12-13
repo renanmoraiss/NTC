@@ -46,6 +46,7 @@ const tests = [
   'source-resolution.test.mjs',
   'persistent-identities.test.mjs',
   'media-storage-proof.test.mjs',
+  'institutional-import.test.mjs',
 ];
 const reports = [
   'reconciliation-cli.mjs',
@@ -143,6 +144,20 @@ function run(label, args, report = false) {
           throw new Error('Persistent identity review mismatch');
         }
         step.persistentIdentitySummary = identities.summary;
+        const batch = data.institutionalBatch;
+        if (
+          batch?.readyForImport !== false ||
+          batch.summary.authorized !== 0 ||
+          batch.summary.records !== data.summary.records ||
+          batch.summary.blocked !== data.summary.records ||
+          batch.summary.topLevelRelations !== data.summary.symbolicRelations ||
+          batch.contractFingerprint !== data.contractFingerprint ||
+          batch.proposalFingerprint !== identities.proposalFingerprint ||
+          batch.schemaFingerprint !== data.schemaFingerprint
+        ) {
+          throw new Error('Institutional import batch mismatch');
+        }
+        step.institutionalBatchSummary = batch.summary;
       }
     } catch {
       step.passed = false;
