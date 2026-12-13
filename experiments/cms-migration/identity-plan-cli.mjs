@@ -29,4 +29,5 @@ const report = buildIdentityPlan({
 });
 console.log(JSON.stringify(report, null, 2));
 console.error('Identidades: ' + JSON.stringify(report.summary));
-if (report.summary.errors || report.summary.blocked !== report.summary.records) process.exitCode = 1;
+if (report.summary.errors || report.summary.blocked !== report.summary.records)
+  process.exitCode = 1;

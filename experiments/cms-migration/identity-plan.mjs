@@ -205,7 +205,12 @@ export function buildIdentityPlan(input) {
   for (const [index, lab] of infrastructure.labs.entries()) {
     const record = find('laboratories', lab.slug);
     lab.photos.forEach((item, position) =>
-      photo(record, 'photos', input.reportPhotoPath(item.id), 'labs/' + index + '/photos/' + position),
+      photo(
+        record,
+        'photos',
+        input.reportPhotoPath(item.id),
+        'labs/' + index + '/photos/' + position,
+      ),
     );
     for (const [position, item] of lab.equipment.entries()) {
       photo(
@@ -335,6 +340,10 @@ export function buildIdentityPlan(input) {
     deferred,
     graph,
     issues: baseline.issues,
-    globalBlockers: ['editorial-owner-not-resolved', 'mandatory-ci-pending', 'not-a-payload-contract'],
+    globalBlockers: [
+      'editorial-owner-not-resolved',
+      'mandatory-ci-pending',
+      'not-a-payload-contract',
+    ],
   };
 }

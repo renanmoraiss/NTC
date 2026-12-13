@@ -5,7 +5,13 @@ import { reviewEffectivePosts } from './effective-posts.mjs';
 import { reviewSpecializedPages } from './specialized-pages.mjs';
 import { loadSpecializedPageSources } from './specialized-pages-sources.mjs';
 
-const record = (collection, key, relations = [], blockers = [], identityStatus = 'stable-source') => ({
+const record = (
+  collection,
+  key,
+  relations = [],
+  blockers = [],
+  identityStatus = 'stable-source',
+) => ({
   collection,
   key,
   relations,
@@ -58,9 +64,7 @@ test('coleção alvo incorreta, cardinalidade e campo inexistente são recusados
 });
 
 test('chave provisória permanece bloqueada mesmo sem outros impedimentos', () => {
-  const graph = reviewIdentityGraph([
-    record('projects', 'nodes/0', [], [], 'review-required'),
-  ]);
+  const graph = reviewIdentityGraph([record('projects', 'nodes/0', [], [], 'review-required')]);
   assert.deepEqual(graph.issues, []);
   assert.deepEqual(graph.blocked, ['projects:nodes/0']);
 });
@@ -111,7 +115,13 @@ test('catálogo real cobre dez coleções sem atribuir IDs, contatos ou direitos
   assert.equal(report.summary.errors, 0);
   assert.equal(report.summary.stableSourceKeys, 140);
   assert.equal(report.summary.reviewRequired, 228);
-  assert.equal(report.records.filter((item) => item.collection === 'entries' && item.relations.some((ref) => ref.field === 'cover')).length, 18);
+  assert.equal(
+    report.records.filter(
+      (item) =>
+        item.collection === 'entries' && item.relations.some((ref) => ref.field === 'cover'),
+    ).length,
+    18,
+  );
   assert.equal(
     report.records.filter(
       (item) => item.collection === 'people' && item.identityStatus === 'review-required',
