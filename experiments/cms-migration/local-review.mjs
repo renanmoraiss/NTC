@@ -40,6 +40,7 @@ const tests = [
   'effective-pages.test.mjs',
   'specialized-pages.test.mjs',
   'media-integrity.test.mjs',
+  'identity-plan.test.mjs',
 ];
 const reports = [
   'reconciliation-cli.mjs',
@@ -50,6 +51,7 @@ const reports = [
   'effective-pages-cli.mjs',
   'specialized-pages-cli.mjs',
   'media-integrity-cli.mjs',
+  'identity-plan-cli.mjs',
 ];
 const evidence = {
   schemaVersion: 1,
@@ -88,6 +90,12 @@ function run(label, args, report = false) {
       if (label === 'media-integrity-cli.mjs') {
         if (data.integrityPassed !== true) throw new Error('Media integrity failed');
         step.mediaSummary = data.summary;
+      }
+      if (label === 'identity-plan-cli.mjs') {
+        if (data.summary.errors || data.summary.blocked !== data.summary.records) {
+          throw new Error('Identity review failed');
+        }
+        step.identitySummary = data.summary;
       }
     } catch {
       step.passed = false;
