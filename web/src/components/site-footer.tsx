@@ -39,12 +39,24 @@ export default function SiteFooter() {
         </div>
         <nav aria-label="Navegação do rodapé">
           <h2>Explore o NTC</h2>
-          <Link href="/quem-somos/">Quem Somos</Link>
-          <Link href="/equipamentos/">Equipamentos</Link>
-          <Link href="/publicacoes/">Publicações</Link>
-          <Link href="/parceiros/">Parceiros</Link>
-          <Link href="/gestao-da-qualidade/">Gestão da Qualidade</Link>
-          <Link href="/como-solicitar-servicos/">Solicitar Serviços</Link>
+          <Link prefetch={false} href="/quem-somos/">
+            Quem Somos
+          </Link>
+          <Link prefetch={false} href="/equipamentos/">
+            Equipamentos
+          </Link>
+          <Link prefetch={false} href="/publicacoes/">
+            Publicações
+          </Link>
+          <Link prefetch={false} href="/parceiros/">
+            Parceiros
+          </Link>
+          <Link prefetch={false} href="/gestao-da-qualidade/">
+            Gestão da Qualidade
+          </Link>
+          <Link prefetch={false} href="/como-solicitar-servicos/">
+            Solicitar Serviços
+          </Link>
         </nav>
       </div>
       <div className={`container ${styles.bottom}`}>
