@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createProvenanceCollection, provenanceCollection, runProvenanceProof } from './provenance-proof.mjs';
+import {
+  createProvenanceCollection,
+  provenanceCollection,
+  runProvenanceProof,
+} from './provenance-proof.mjs';
 
 function fake({ commitMode = 'normal' } = {}) {
   let rows = [];
@@ -24,7 +28,9 @@ function fake({ commitMode = 'normal' } = {}) {
         transactions.set(tx, { rows: clone(rows), epoch, dirty: false });
         return tx;
       },
-      async rollbackTransaction(tx) { transactions.delete(tx); },
+      async rollbackTransaction(tx) {
+        transactions.delete(tx);
+      },
       async commitTransaction(tx) {
         const pending = transactions.get(tx);
         assert.ok(pending);
@@ -40,18 +46,31 @@ function fake({ commitMode = 'normal' } = {}) {
     },
     async findByID(opts) {
       state(opts);
-      return { id: 1, email: 'import-provenance-proof@example.invalid', role: 'author', status: 'active' };
+      return {
+        id: 1,
+        email: 'import-provenance-proof@example.invalid',
+        role: 'author',
+        status: 'active',
+      };
     },
     async find(opts) {
       const [field] = Object.keys(opts.where);
-      const docs = state(opts).rows.filter((row) => row.collection === opts.collection && row[field] === opts.where[field].equals);
+      const docs = state(opts).rows.filter(
+        (row) => row.collection === opts.collection && row[field] === opts.where[field].equals,
+      );
       return { docs: clone(docs), totalDocs: docs.length };
     },
     async create(opts) {
       assert.ok(opts.req);
       const pending = state(opts);
-      const keys = opts.collection === provenanceCollection ? ['logicalKey', 'physicalKey'] : ['slug'];
-      if (pending.rows.some((row) => row.collection === opts.collection && keys.some((key) => row[key] === opts.data[key])))
+      const keys =
+        opts.collection === provenanceCollection ? ['logicalKey', 'physicalKey'] : ['slug'];
+      if (
+        pending.rows.some(
+          (row) =>
+            row.collection === opts.collection && keys.some((key) => row[key] === opts.data[key]),
+        )
+      )
         throw new Error('Unique conflict');
       const row = { ...clone(opts.data), id: ++seq, collection: opts.collection };
       pending.rows.push(row);
@@ -65,8 +84,14 @@ test('coleção experimental possui chaves únicas e acesso fechado', () => {
   const collection = createProvenanceCollection();
   assert.equal(collection.endpoints, false);
   assert.ok(Object.values(collection.access).every((check) => check() === false));
-  assert.deepEqual(collection.fields.filter((field) => field.unique).map((field) => field.name), ['logicalKey', 'physicalKey']);
-  assert.notEqual(collection.fields.find((field) => field.name === 'documentId').validate(1.5), true);
+  assert.deepEqual(
+    collection.fields.filter((field) => field.unique).map((field) => field.name),
+    ['logicalKey', 'physicalKey'],
+  );
+  assert.notEqual(
+    collection.fields.find((field) => field.name === 'documentId').validate(1.5),
+    true,
+  );
 });
 
 test('documentos e proveniência são criados juntos e replay preserva IDs', async () => {
@@ -82,7 +107,10 @@ test('documentos e proveniência são criados juntos e replay preserva IDs', asy
 test('rollback em três pontos não conserva documento ou proveniência parcial', async () => {
   for (const failAfter of ['document', 'provenance', 'batch']) {
     const payload = fake();
-    await assert.rejects(runProvenanceProof(payload, 1, { failAfter }), /Injected provenance proof failure/);
+    await assert.rejects(
+      runProvenanceProof(payload, 1, { failAfter }),
+      /Injected provenance proof failure/,
+    );
     assert.deepEqual(payload.rows(), []);
   }
 });
@@ -92,8 +120,13 @@ test('registro sem proveniência, identidade reversa divergente e edição não 
     const payload = fake();
     await runProvenanceProof(payload, 1);
     const rows = payload.rows();
-    if (change === 'unmanaged') rows.splice(rows.findIndex((row) => row.collection === provenanceCollection), 1);
-    if (change === 'reverse') rows.find((row) => row.collection === provenanceCollection).physicalKey = 'categories:999';
+    if (change === 'unmanaged')
+      rows.splice(
+        rows.findIndex((row) => row.collection === provenanceCollection),
+        1,
+      );
+    if (change === 'reverse')
+      rows.find((row) => row.collection === provenanceCollection).physicalKey = 'categories:999';
     if (change === 'editorial') rows.find((row) => row.collection === 'entries').summary = 'Edited';
     const before = structuredClone(rows);
     await assert.rejects(runProvenanceProof(payload, 1), /provenance.*conflict/);
@@ -104,16 +137,28 @@ test('registro sem proveniência, identidade reversa divergente e edição não 
 test('commit incerto ou silenciosamente revertido não retorna sucesso', async () => {
   for (const mode of ['throw-before', 'throw-after', 'silent-rollback']) {
     const payload = fake({ commitMode: mode });
-    await assert.rejects(runProvenanceProof(payload, 1), /commit.*(unknown|not independently confirmed)/);
+    await assert.rejects(
+      runProvenanceProof(payload, 1),
+      /commit.*(unknown|not independently confirmed)/,
+    );
     assert.equal(payload.rows().length, mode === 'throw-after' ? 4 : 0);
   }
 });
 
 test('32 chamadas concorrentes simuladas preservam apenas um lote', async () => {
   const payload = fake();
-  const attempts = await Promise.allSettled(Array.from({ length: 32 }, () => runProvenanceProof(payload, 1)));
+  const attempts = await Promise.allSettled(
+    Array.from({ length: 32 }, () => runProvenanceProof(payload, 1)),
+  );
   const completed = attempts.filter((item) => item.status === 'fulfilled');
-  assert.equal(completed.reduce((sum, item) => sum + item.value.created, 0), 2);
+  assert.equal(
+    completed.reduce((sum, item) => sum + item.value.created, 0),
+    2,
+  );
   assert.equal(payload.rows().length, 4);
-  assert.ok(attempts.filter((item) => item.status === 'rejected').every((item) => /commit unknown/.test(item.reason.message)));
+  assert.ok(
+    attempts
+      .filter((item) => item.status === 'rejected')
+      .every((item) => /commit unknown/.test(item.reason.message)),
+  );
 });
