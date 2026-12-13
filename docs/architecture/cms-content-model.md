@@ -10,18 +10,16 @@ web/src/data/report-infrastructure.json registra seis laboratórios físicos, 67
 
 ## Coleções nativas candidatas
 
-| Coleção | Conteúdo e relações |
-| --- | --- |
-| entries | Páginas e notícias, kind page/post, slug único no mesmo namespace, título, resumo, datas, categorias, imagem de capa e blocos semânticos. |
-| categories | Taxonomia editorial de notícias, slug e título. |
-| laboratories | Sigla, área registrada, descrição, instalações, cadastro institucional, referências, serviços e fotografias. |
-| equipment | Equipamento, recurso comum ou software; laboratório opcional, fabricante, modelo, ano, descrição, fonte e foto. |
-| people | Pessoas da equipe atual/histórica, função e vínculo registrado, formação, biografia, perfis, contato autorizado e retrato. Não é coleção autenticável. |
-| publications | Referência bibliográfica, ano, DOI, destino e relacionamento com pessoas do NTC; não inferir coautoria. |
-| partners | Instituições parceiras, descrição, site e logo. |
-| projects | Descrição, pessoas, parceiros, laboratórios e fonte documental. |
-| services | Serviços/técnicas, descrição, vínculo a página editorial e blocos semânticos. |
-| media | Upload nativo candidato, metadados de acessibilidade, crédito, referência de origem, caminho/digest original e situação de direitos. |
+- **entries:** Páginas e notícias, kind page/post, slug único no mesmo namespace, título, resumo, datas, categorias, imagem de capa e blocos semânticos.
+- **categories:** Taxonomia editorial de notícias, slug e título.
+- **laboratories:** Sigla, área registrada, descrição, instalações, cadastro institucional, referências, serviços e fotografias.
+- **equipment:** Equipamento, recurso comum ou software; laboratório opcional, fabricante, modelo, ano, descrição, fonte e foto.
+- **people:** Pessoas da equipe atual/histórica, função e vínculo registrado, formação, biografia, perfis, contato autorizado e retrato. Não é coleção autenticável.
+- **publications:** Referência bibliográfica, ano, DOI, destino e relacionamento com pessoas do NTC; não inferir coautoria.
+- **partners:** Instituições parceiras, descrição, site e logo.
+- **projects:** Descrição, pessoas, parceiros, laboratórios e fonte documental.
+- **services:** Serviços/técnicas, descrição, vínculo a página editorial e blocos semânticos.
+- **media:** Upload nativo candidato, metadados de acessibilidade, crédito, referência de origem, caminho/digest original e situação de direitos.
 
 Uma coleção entries evita duplicidade de slug entre páginas e notícias; a rota proposta deriva do slug, não de campo livre do editor. Os slugs de busca, contato, API, painel, equipe, laboratórios, arquivos e seis publicações descontinuadas são reservados. Esta regra não substitui a reconciliação de todas as rotas existentes, nem define rotas públicas para os demais registros. Os identificadores das demais coleções têm unicidade dentro de sua coleção. A propriedade owner referencia exclusivamente users nativo e é protegida contra escrita por cliente; as operações autenticadas futuras precisam atribuir autoria no servidor. A configuração usa rascunhos e versões nativas em todas as dez coleções, limite inicial candidato de dez versões por documento; revisão de retenção e política de publicação ainda são necessárias. Não confundir unicidade de documentos publicados com reserva de slugs em todos os rascunhos.
 
