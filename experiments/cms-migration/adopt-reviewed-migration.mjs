@@ -23,7 +23,11 @@ const git = (args) => {
 
 assert.equal(process.argv.length, 2, 'No arguments accepted');
 assert.equal(prettier.version, '3.10.1', 'Pinned Prettier required');
-assert.equal(git(['status', '--porcelain=v1', '--untracked-files=all']), '', 'Clean checkout required');
+assert.equal(
+  git(['status', '--porcelain=v1', '--untracked-files=all']),
+  '',
+  'Clean checkout required',
+);
 git([
   'diff',
   '--exit-code',
@@ -34,8 +38,7 @@ git([
   'experiments/cms-foundation/package-lock.json',
   'experiments/cms-foundation/package.template.json',
 ]);
-const sqlBlocks = (value) =>
-  Array.from(value.matchAll(/\bsql`([\s\S]*?)`/g), (match) => match[1]);
+const sqlBlocks = (value) => Array.from(value.matchAll(/\bsql`([\s\S]*?)`/g), (match) => match[1]);
 const artifacts = [];
 for (const [name, digest] of Object.entries(hashes)) {
   const original = readFileSync(join(source, name));
