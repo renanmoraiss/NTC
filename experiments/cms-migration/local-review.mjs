@@ -44,6 +44,7 @@ const tests = [
   'payload-contract.test.mjs',
   'synthetic-batch.test.mjs',
   'source-resolution.test.mjs',
+  'persistent-identities.test.mjs',
 ];
 const reports = [
   'reconciliation-cli.mjs',
@@ -115,6 +116,19 @@ function run(label, args, report = false) {
           throw new Error('Source resolution mismatch');
         }
         step.sourceResolutionSummary = data.sourceResolution.summary;
+        const identities = data.persistentIdentities;
+        if (
+          identities?.readyForImport !== false ||
+          identities.summary.authorized !== 0 ||
+          identities.summary.records !== data.summary.records ||
+          identities.identityFingerprint !== data.identityFingerprint ||
+          identities.contractFingerprint !== data.contractFingerprint ||
+          identities.summary.newSlugProposals !== data.sourceResolution.summary.slugDecisions ||
+          identities.summary.mediaIdentities !== data.sourceResolution.summary.mediaIdentityDecisions
+        ) {
+          throw new Error('Persistent identity review mismatch');
+        }
+        step.persistentIdentitySummary = identities.summary;
       }
     } catch {
       step.passed = false;
