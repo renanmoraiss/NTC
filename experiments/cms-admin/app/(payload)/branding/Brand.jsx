@@ -15,8 +15,8 @@ export function Logo() {
 
 export function Icon() {
   return (
-    <span className="ntc-admin-brand__icon" aria-label="NTC" data-ntc-brand="navigation">
-      NTC
+    <span className="ntc-admin-brand__icon" role="img" aria-label="NTC" data-ntc-brand="navigation">
+      N
     </span>
   );
 }
@@ -24,9 +24,17 @@ export function Icon() {
 export function DashboardIntro() {
   return (
     <section className="ntc-admin-intro" aria-labelledby="ntc-admin-intro-heading">
-      <p className="ntc-admin-intro__eyebrow">NTC / UNIFEI</p>
-      <h2 id="ntc-admin-intro-heading">Gestão de conteúdo institucional</h2>
-      <p>Ambiente experimental local. Publicação e conteúdo institucional ainda não integrados.</p>
+      <div className="ntc-admin-intro__heading">
+        <p className="ntc-admin-intro__eyebrow">NTC / UNIFEI</p>
+        <h2 id="ntc-admin-intro-heading">Gestão de conteúdo</h2>
+        <p className="ntc-admin-intro__description">
+          Área administrativa do Núcleo Tecnológico de Compósitos.
+        </p>
+      </div>
+      <div className="ntc-admin-intro__status">
+        <span className="ntc-admin-intro__status-label">Ambiente experimental</span>
+        <p>Conteúdo institucional e publicação ainda não integrados.</p>
+      </div>
     </section>
   );
 }
