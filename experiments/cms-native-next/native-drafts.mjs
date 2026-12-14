@@ -94,8 +94,7 @@ function reviewInfo(row, actor) {
   return {
     reviewState: row.review_state ?? 'editing',
     reviewRound: row.review_round ?? 0,
-    reviewAllowed:
-      row.review_state === 'submitted' && permitsNativeAction(actor, 'review.decide'),
+    reviewAllowed: row.review_state === 'submitted' && permitsNativeAction(actor, 'review.decide'),
   };
 }
 
@@ -287,7 +286,12 @@ export async function runDraftCommand(client, actor, data) {
     await auditSecurity(client, event, 'accepted', actor.id, row.id);
     return {
       status: 200,
-      body: { id: row.id, revision: row.revision, reviewState: state, reviewRound: row.review_round },
+      body: {
+        id: row.id,
+        revision: row.revision,
+        reviewState: state,
+        reviewRound: row.review_round,
+      },
     };
   }
   const current = await currentDraftStructure(client, row.id, row.revision);
@@ -297,7 +301,9 @@ export async function runDraftCommand(client, actor, data) {
   if (data.command === 'get') {
     return { status: 200, body: project(row, current, row.revision, actor) };
   }
-  if (data.command === 'history') return { status: 200, body: await readHistory(client, row, actor) };
+  if (data.command === 'history') {
+    return { status: 200, body: await readHistory(client, row, actor) };
+  }
   if (data.command === 'compare') return readComparison(client, row, current, data.target, actor);
   if (row.review_revision !== null) return failure(409, 'conflict');
   if (data.command === 'submit') {
