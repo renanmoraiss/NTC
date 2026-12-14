@@ -265,7 +265,12 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     const blockedUpdate = { ...update, revision: current.revision };
     assert.equal((await post(sessions.editor, blockedUpdate)).status, 409);
     const lastTarget = finalHistory.json.versions[1].revision;
-    const blockedRestore = { command: 'restore', id, revision: current.revision, target: lastTarget };
+    const blockedRestore = {
+      command: 'restore',
+      id,
+      revision: current.revision,
+      target: lastTarget,
+    };
     assert.equal((await post(sessions.administrator, blockedRestore)).status, 409);
     const readAfterSubmit = await post(sessions.author, {
       command: 'history',
@@ -310,6 +315,14 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     assert.equal(repeated.json.reviewRound, 2);
     assert.equal((await post(sessions.editor, approve)).status, 409);
     const newApproval = { ...approve, round: 2 };
+    await assert.rejects(
+      service.authorize(editorToken, 'admin.access', undefined, async (client, actor) => {
+        await client.query("SET LOCAL ntc.audit_probe_failure = 'on'");
+        return runDraftCommand(client, actor, newApproval);
+      }),
+      { code: 'P0001' },
+    );
+    assert.deepEqual((await post(sessions.author, get)).json, repeated.json);
     const decisions = await Promise.all([
       post(sessions.editor, newApproval),
       post(sessions.administrator, newApproval),
