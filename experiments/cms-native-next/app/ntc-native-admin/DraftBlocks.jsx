@@ -1,5 +1,7 @@
 'use client';
 
+import { useLayoutEffect, useRef } from 'react';
+
 const formats = [
   ['plain', 'Normal'],
   ['strong', 'Negrito'],
@@ -95,20 +97,42 @@ function RunFields({ runs, onChange, prefix }) {
 }
 
 export function DraftBlocks({ body, onChange }) {
-  function move(index, offset) {
-    const next = [...body];
-    [next[index], next[index + offset]] = [next[index + offset], next[index]];
+  const root = useRef(null);
+  const focusIndex = useRef(null);
+
+  useLayoutEffect(() => {
+    const index = focusIndex.current;
+    if (index === null) return;
+    focusIndex.current = null;
+    const target = root.current?.querySelector('[data-ntc-draft-block="' + index + '"]');
+    const fallback = root.current?.querySelector('[data-ntc-draft-add] button:not([disabled])');
+    (target ?? fallback)?.focus();
+  }, [body]);
+
+  function changeOrder(next, index) {
+    focusIndex.current = index;
     onChange(next);
   }
 
+  function move(index, offset) {
+    const next = [...body];
+    [next[index], next[index + offset]] = [next[index + offset], next[index]];
+    changeOrder(next, index + offset);
+  }
+
   return (
-    <div className="ntc-draft-runs">
+    <div ref={root} className="ntc-draft-runs">
       <h3>Conteúdo estruturado</h3>
       <p>Adicione até 12 blocos. Imagens devem existir no catálogo autorizado do responsável.</p>
       {body.map((block, index) => {
         const change = (fields) => onChange(replaceAt(body, index, { ...block, ...fields }));
         return (
-          <fieldset key={index} className="ntc-draft-fields">
+          <fieldset
+            key={index}
+            className="ntc-draft-fields"
+            data-ntc-draft-block={index}
+            tabIndex={-1}
+          >
             <legend>
               Bloco {index + 1} — {labels[block.blockType]}
             </legend>
@@ -235,7 +259,12 @@ export function DraftBlocks({ body, onChange }) {
               </button>
               <button
                 type="button"
-                onClick={() => onChange(body.filter((_, position) => position !== index))}
+                onClick={() =>
+                  changeOrder(
+                    body.filter((_, position) => position !== index),
+                    Math.min(index, body.length - 2),
+                  )
+                }
               >
                 Remover bloco
               </button>
@@ -243,13 +272,13 @@ export function DraftBlocks({ body, onChange }) {
           </fieldset>
         );
       })}
-      <div className="ntc-records-controls">
+      <div className="ntc-records-controls" data-ntc-draft-add>
         {Object.entries(labels).map(([type, label]) => (
           <button
             key={type}
             type="button"
             disabled={body.length >= 12}
-            onClick={() => onChange([...body, newBlock(type)])}
+            onClick={() => changeOrder([...body, newBlock(type)], body.length)}
           >
             Adicionar {label.toLowerCase()}
           </button>
