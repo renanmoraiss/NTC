@@ -42,28 +42,18 @@
 }
 
 .ntc-admin-brand__icon {
-  box-sizing: border-box;
-  display: inline-grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border-radius: 5px;
-  background: #12354a;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-  vertical-align: middle;
+  display: block;
+  width: 24px;
+  height: 24px;
+  max-width: 100%;
+  max-height: 100%;
+  flex-shrink: 0;
+  font-family: inherit;
 }
 
 .ntc-admin-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 240px);
-  align-items: center;
-  gap: 20px 32px;
-  margin-block: 0 28px;
-  padding: 24px 0;
+  margin-block: 0 24px;
+  padding: 16px 0 20px;
   border-bottom: 1px solid var(--theme-elevation-150, currentColor);
   color: var(--theme-text, inherit);
   overflow-wrap: anywhere;
@@ -95,33 +85,13 @@ html[data-theme='dark'] .ntc-admin-intro .ntc-admin-intro__eyebrow {
   color: #77dce3;
 }
 
-.ntc-admin-intro__description,
-.ntc-admin-intro__status p {
+.ntc-admin-intro__description {
   font-size: 0.875rem;
-}
-
-.ntc-admin-intro__status {
-  padding: 14px 16px;
-  border: 1px solid var(--theme-elevation-150, currentColor);
-  border-radius: 8px;
-  background: var(--theme-elevation-50, transparent);
-}
-
-.ntc-admin-intro__status-label {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 0.75rem;
-  font-weight: 650;
 }
 
 @media (max-width: 700px) {
   .ntc-admin-intro {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    padding-block: 16px 20px;
-  }
-
-  .ntc-admin-intro__status {
-    max-width: 100%;
+    margin-bottom: 16px;
+    padding-block: 12px 16px;
   }
 }
