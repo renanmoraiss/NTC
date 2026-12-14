@@ -1,0 +1,83 @@
+.ntc-admin-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin-inline: auto;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font-family: inherit;
+}
+
+.ntc-admin-brand__plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.ntc-admin-brand__plate img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.ntc-admin-brand__name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.ntc-admin-brand__subtitle {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.ntc-admin-brand__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: #12354a;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.ntc-admin-intro {
+  margin-block: 0 24px;
+  padding: clamp(16px, 3vw, 28px);
+  border-radius: 8px;
+  border-inline-start: 4px solid #17b8c4;
+  background: #12354a;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.ntc-admin-intro h2 {
+  margin: 0 0 8px;
+  color: inherit;
+  font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+  line-height: 1.35;
+}
+
+.ntc-admin-intro p {
+  margin: 0;
+  color: inherit;
+  line-height: 1.5;
+}
+
+.ntc-admin-intro .ntc-admin-intro__eyebrow {
+  margin-bottom: 8px;
+  color: #bcecf0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
