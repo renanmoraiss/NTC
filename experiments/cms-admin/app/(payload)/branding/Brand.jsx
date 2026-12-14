@@ -15,26 +15,42 @@ export function Logo() {
 
 export function Icon() {
   return (
-    <span className="ntc-admin-brand__icon" role="img" aria-label="NTC" data-ntc-brand="navigation">
-      N
-    </span>
+    <svg
+      className="ntc-admin-brand__icon"
+      data-ntc-brand="navigation"
+      role="img"
+      aria-label="NTC"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      focusable="false"
+    >
+      <rect width="24" height="24" rx="5" fill="#12354a" />
+      <text
+        x="12"
+        y="12"
+        dominantBaseline="central"
+        textAnchor="middle"
+        textLength="20"
+        lengthAdjust="spacingAndGlyphs"
+        fontSize="9"
+        fontWeight="700"
+        fill="#fff"
+      >
+        NTC
+      </text>
+    </svg>
   );
 }
 
 export function DashboardIntro() {
   return (
     <section className="ntc-admin-intro" aria-labelledby="ntc-admin-intro-heading">
-      <div className="ntc-admin-intro__heading">
-        <p className="ntc-admin-intro__eyebrow">NTC / UNIFEI</p>
-        <h2 id="ntc-admin-intro-heading">Gestão de conteúdo</h2>
-        <p className="ntc-admin-intro__description">
-          Área administrativa do Núcleo de Tecnologia em Compósitos.
-        </p>
-      </div>
-      <div className="ntc-admin-intro__status">
-        <span className="ntc-admin-intro__status-label">Ambiente experimental</span>
-        <p>Conteúdo institucional e publicação ainda não integrados.</p>
-      </div>
+      <p className="ntc-admin-intro__eyebrow">NTC / UNIFEI</p>
+      <h2 id="ntc-admin-intro-heading">Gestão de conteúdo</h2>
+      <p className="ntc-admin-intro__description">
+        Painel administrativo do Núcleo de Tecnologia em Compósitos.
+      </p>
     </section>
   );
 }
