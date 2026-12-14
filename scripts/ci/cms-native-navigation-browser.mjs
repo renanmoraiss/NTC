@@ -298,9 +298,8 @@ export async function verifyNativeNavigationBrowser({
     await page.getByRole('button', { name: 'Consultar histórico', exact: true }).click();
     await historyTable.waitFor({ state: 'visible' });
     assert.equal(await historyTable.locator('tbody tr').count(), 3);
-    await historyTable
-      .getByRole('button', { name: 'Comparar revisão ' + savedVersions.current.revision, exact: true })
-      .click();
+    const previousButton = 'Comparar revisão ' + savedVersions.current.revision;
+    await historyTable.getByRole('button', { name: previousButton, exact: true }).click();
     await comparisonTable.waitFor({ state: 'visible' });
     console.log('OK: restauração confirmada no Chromium com nova revisão.');
 
