@@ -74,6 +74,7 @@ export async function proveStructuredDrafts({
     }
     // A referência existe, mas não pertence ao responsável de outro rascunho.
     assert.equal((await post(sessions.editor, input)).status, 400);
+    assert.equal((await post(sessions.editor, { ...input, categories: [] })).status, 400);
     await pool.query("UPDATE public.media SET rights = 'restricted' WHERE id = $1", [media]);
     assert.equal((await post(sessions.author, input)).status, 400);
     await pool.query("UPDATE public.media SET rights = 'authorized' WHERE id = $1", [media]);
