@@ -52,7 +52,7 @@ export function validDraftCommand(data) {
   if (data.command === 'history') {
     return fields(data, 'command,id,revision') && validId(data.id) && validId(data.revision);
   }
-  if (data.command === 'submit' || data.command === 'decide') {
+  if (['preview', 'submit', 'decide'].includes(data.command)) {
     const deciding = data.command === 'decide';
     const keys = deciding ? 'command,decision,id,revision,round' : 'command,id,revision,round';
     return (
@@ -299,7 +299,10 @@ export async function runDraftCommand(client, actor, data) {
   if (!(await referencesAllowed(client, row.owner_id, current))) {
     return failure(404, 'not_found');
   }
-  if (data.command === 'get') {
+  if (data.command === 'get' || data.command === 'preview') {
+    if (data.command === 'preview' && data.round !== row.review_round) {
+      return failure(409, 'conflict');
+    }
     return { status: 200, body: project(row, current, row.revision, actor) };
   }
   if (data.command === 'history') {
