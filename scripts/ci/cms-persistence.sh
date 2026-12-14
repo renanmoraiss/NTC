@@ -3,6 +3,12 @@ set +x
 set -euo pipefail
 umask 077
 
+# O marcador de integração é emitido exclusivamente por este script.
+[[ -z "${NTC_CMS_INTEGRATED_FIXTURE:-}" ]] || {
+  echo 'Marcador de fixture integrada não pode ser herdado.' >&2
+  exit 64
+}
+
 local_mode=0
 if [[ "$#" == 1 && "$1" == --local-docker-poc ]]; then
   if [[ "${NTC_CMS_PERSISTENCE_LOCAL:-}" != 1 || -n "${CI:-}${GITHUB_ACTIONS:-}${RUNNER_ENVIRONMENT:-}${RUNNER_OS:-}${GITHUB_SHA:-}${GITHUB_RUN_ID:-}${GITHUB_RUN_ATTEMPT:-}${RUNNER_TEMP:-}${NTC_CMS_PERSISTENCE_CI:-}${NTC_CMS_NATIVE_NEXT_CI:-}${NTC_CMS_NATIVE_NEXT_LOCAL:-}${NTC_CMS_MODEL_CI:-}${NTC_CMS_MODEL_LOCAL:-}${VERCEL:-}" ||
