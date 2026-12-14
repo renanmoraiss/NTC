@@ -48,7 +48,13 @@ export async function proveNativeContent({ request, sessions }) {
     const { owners } = sessions;
     const own = await seed('entries', owners.author, 'native-own', 'Página do autor');
     const foreign = await seed('entries', owners.editor, 'native-foreign', 'Página de outro autor');
-    const draft = await seed('entries', owners.author, 'native-draft', 'Rascunho do autor', 'draft');
+    const draft = await seed(
+      'entries',
+      owners.author,
+      'native-draft',
+      'Rascunho do autor',
+      'draft',
+    );
     const categories = [];
     for (let i = 0; i < 21; i += 1) {
       categories.push(
@@ -67,7 +73,11 @@ export async function proveNativeContent({ request, sessions }) {
     for (const cookie of [sessions.administrator, sessions.editor]) {
       const result = await post(cookie, 'entries');
       assert.equal(result.status, 200);
-      assert.deepEqual(result.json, { collection: 'entries', docs: [own, foreign, draft], next: null });
+      assert.deepEqual(result.json, {
+        collection: 'entries',
+        docs: [own, foreign, draft],
+        next: null,
+      });
     }
     const first = await post(sessions.author, 'categories');
     assert.equal(first.status, 200);
