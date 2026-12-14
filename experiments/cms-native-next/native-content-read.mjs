@@ -33,7 +33,7 @@ export async function readNativeContent(client, actor, data) {
   const reviewer = actor.role === 'administrator' || actor.role === 'editor';
   const table = tables.get(data.collection);
   const query = `SELECT id, owner_id, title, _status FROM ${table}
-    WHERE ($1::boolean OR owner_id = $2) AND id > $3
+    WHERE owner_id IS NOT NULL AND ($1::boolean OR owner_id = $2) AND id > $3
     ORDER BY id LIMIT $4 FOR SHARE`;
   const { rows } = await client.query(query, [reviewer, actor.id, data.after, pageSize + 1]);
   const docs = rows.slice(0, pageSize).map((row) => {
