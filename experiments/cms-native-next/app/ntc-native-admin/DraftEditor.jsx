@@ -701,7 +701,11 @@ export function DraftEditor() {
         </div>
       )}
       {mediaPage && !inReview && (
-        <section className="ntc-records-scroll" data-ntc-media-page aria-label="Imagens autorizadas">
+        <section
+          className="ntc-records-scroll"
+          data-ntc-media-page
+          aria-label="Imagens autorizadas"
+        >
           <p>Imagens do responsável pelo rascunho. Nenhum arquivo é carregado nesta consulta.</p>
           <table>
             <caption>Biblioteca de imagens disponíveis para referência</caption>
