@@ -244,6 +244,8 @@ test('painel HTTP usa job hospedado, instalação estrita e evidência obrigató
   );
   assert.match(job, /runs-on: ubuntu-latest/);
   assert.match(job, /node scripts\/prepare-cms-admin.mjs/);
+  assert.match(job, /- run: npm ci\n/);
+  assert.match(job, /- run: npx playwright install --with-deps chromium/);
   assert.match(job, /--strict-allow-scripts --workspaces=false/);
   assert.match(job, /npm audit --audit-level=info/);
   assert.match(job, /NTC_CMS_ADMIN_HTTP_CI=0 bash scripts\/ci\/cms-admin-http.sh/);
