@@ -14,7 +14,12 @@ readAdminEnvironment();
 function request(path, { method = 'GET', cookie, data } = {}) {
   return new Promise((resolve, reject) => {
     const body = data === undefined ? undefined : JSON.stringify(data);
-    const headers = { Host: '127.0.0.1:3200', Origin: origin };
+    const headers = {
+      Host: '127.0.0.1:3200',
+      Origin: origin,
+      Accept: path.startsWith('/admin') ? 'text/html' : '*/*',
+      'User-Agent': 'NTC-CMS-HTTP-Smoke',
+    };
     if (cookie) headers.Cookie = cookie;
     if (body !== undefined) {
       headers['Content-Type'] = 'application/json';
@@ -61,7 +66,14 @@ assert.ok(
   /<title>[^<]*NTC \/ UNIFEI[^<]*<\/title>/i.test(loginPage.body),
   'Identidade institucional ausente no título.',
 );
-assert.ok(loginPage.body.includes('data-ntc-brand="login"'), 'Marca ausente na tela de login.');
+assert.ok(
+  /<div\b[^>]*data-ntc-brand="login"/.test(loginPage.body),
+  'Introdução institucional ausente no HTML do login.',
+);
+assert.ok(
+  /<img\b[^>]*src="\/ntc-brand\/ntc-logo\.png"/.test(loginPage.body),
+  'Logotipo institucional ausente no HTML do login.',
+);
 const logo = await request('/ntc-brand/ntc-logo.png');
 assert.equal(logo.status, 200);
 assert.match(logo.headers['content-type'] ?? '', /^image\/png\b/i);
@@ -97,10 +109,7 @@ assert.ok(
   'Identificação institucional ausente no painel autenticado.',
 );
 
-assert.ok(
-  dashboard.body.includes('data-ntc-brand="navigation"'),
-  'Marca de navegação ausente.',
-);
+assert.ok(dashboard.body.includes('data-ntc-brand="navigation"'), 'Marca de navegação ausente.');
 assert.ok(
   /<svg\b[^>]*data-ntc-brand="navigation"[^>]*>[\s\S]*?<text\b[^>]*>\s*NTC\s*<\/text>/.test(
     dashboard.body,
