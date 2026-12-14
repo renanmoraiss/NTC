@@ -112,6 +112,8 @@ for (const name of [
   'native-content-read.mjs',
   'native-content-read-ci.mjs',
   'native-drafts.mjs',
+  'native-draft-structure.mjs',
+  'native-draft-structure-contract.mjs',
   'native-drafts-ci.sql',
   'native-drafts-ci.mjs',
   'native-next-ci.mjs',
