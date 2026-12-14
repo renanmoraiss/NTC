@@ -352,6 +352,7 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix, verif
         administrator: adminCurrent,
         editor: restored,
         author: authorMfa.elevated,
+        owners: { administrator: admin.id, editor: editor.id, author: author.id },
       });
       assert.equal((await post(logoutPath, passwordOnly)).status, 200);
     }
