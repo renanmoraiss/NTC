@@ -315,7 +315,10 @@ test('prova Next de navegação usa Chromium fixado sem alterar o gate', () => {
     new URL('../../experiments/cms-native-next/native-next-ci.mjs', import.meta.url),
     'utf8',
   );
-  assert.match(proof, /verifyNavigation: verifyNativeNavigationBrowser/);
+  assert.match(
+    proof,
+    /verifyNavigation: \(sessions\) => proveNativeContent\(\{ request, sessions \}\)/,
+  );
 });
 
 test('avaliação interativa está restrita ao Docker local', () => {
@@ -331,4 +334,29 @@ test('avaliação interativa está restrita ao Docker local', () => {
   assert.match(browser, /!isLocalPersistenceAllowed\(\)/);
   assert.match(browser, /headless: !review/);
   assert.match(browser, /AbortSignal\.timeout\(300000\)/);
+});
+
+test('fixture integrada protege a migration histórica e restringe a consulta', () => {
+  const script = readFileSync(new URL('../ci/cms-persistence.sh', import.meta.url), 'utf8');
+  const history = script.indexOf('ALTER DATABASE ntc_cms_poc RENAME TO ntc_cms_history_poc');
+  const schema = script.indexOf('node native-next/native-content-setup-ci.mjs schema');
+  const bootstrap = script.indexOf('node native-next/native-content-setup-ci.mjs bootstrap');
+  assert.ok(history >= 0 && schema > history && bootstrap > schema);
+  assert.match(
+    script,
+    /history_sql -c "SELECT count\(\*\) = 1 AND bool_and\(name = '20261203_215050_foundation'/,
+  );
+  const reader = readFileSync(
+    new URL('../../experiments/cms-native-next/native-content-read.mjs', import.meta.url),
+    'utf8',
+  );
+  assert.match(reader, /tables\.has\(data\.collection\)/);
+  assert.match(reader, /owner_id = \$2/);
+  assert.match(reader, /LIMIT \$4 FOR SHARE/);
+  const boundary = readFileSync(
+    new URL('../../experiments/cms-identity/native-http-boundary.mjs', import.meta.url),
+    'utf8',
+  );
+  assert.match(boundary, /content && !contentReader/);
+  assert.match(boundary, /mfa\.authorize\(token, 'admin\.access', undefined, \(client, actor\)/);
 });

@@ -1,13 +1,18 @@
 import { postgresAdapter } from '@payloadcms/db-postgres';
-import { pt } from '@payloadcms/translations/languages/pt';
 import { buildConfig } from 'payload';
-import { createNativeMfaBoundary } from './native-mfa-boundary.mjs';
+import { createAdminContentBoundary } from './admin-content-boundary.mjs';
 import { cookiePrefix } from './native-session-cookie.mjs';
 import { readNativeNextEnvironment } from './native-next-environment.mjs';
 import { resolveNativeAdminUser } from './native-admin-session.mjs';
 
 const { connectionString, origin, secret } = readNativeNextEnvironment();
-const boundary = createNativeMfaBoundary();
+if (process.env.NTC_CMS_INTEGRATED_FIXTURE !== '1') {
+  throw new Error('Apresentação de conteúdo exclusiva da fixture integrada.');
+}
+const boundary = createAdminContentBoundary();
+for (const collection of boundary.collections) {
+  collection.admin = { ...collection.admin, hidden: true };
+}
 const users = boundary.collections[0];
 users.auth = {
   ...users.auth,
@@ -42,7 +47,6 @@ const config = buildConfig({
   telemetry: false,
   logger: { options: { level: 'silent' } },
   typescript: { autoGenerate: false },
-  i18n: { fallbackLanguage: 'pt', supportedLanguages: { pt } },
   routes: { admin: '/ntc-native-admin' },
   admin: {
     ...boundary.admin,

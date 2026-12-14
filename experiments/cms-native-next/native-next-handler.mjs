@@ -5,7 +5,13 @@ import {
 } from './native-http-boundary.mjs';
 import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-next-environment.mjs';
 
+import { readNativeContent, validContentRead } from './native-content-read.mjs';
+
 const { origin, secret } = readNativeNextEnvironment();
+const contentReader =
+  process.env.NTC_CMS_INTEGRATED_FIXTURE === '1'
+    ? { validate: validContentRead, read: readNativeContent }
+    : undefined;
 const host = new URL(origin).host;
 const mfaContext = readNativeNextMfaContext();
 let config;
@@ -91,7 +97,7 @@ export async function nativeNextHandler(request) {
         headers,
         body: Buffer.concat(chunks),
       }),
-      { origin, config, cacheKey: 'ntc-native-next', mfaContext },
+      { origin, config, cacheKey: 'ntc-native-next', mfaContext, contentReader },
     );
   } catch {
     return reject(500, 'internal_error');

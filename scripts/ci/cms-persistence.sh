@@ -3,6 +3,12 @@ set +x
 set -euo pipefail
 umask 077
 
+# O marcador de integração é emitido exclusivamente por este script.
+[[ -z "${NTC_CMS_INTEGRATED_FIXTURE:-}" ]] || {
+  echo 'Marcador de fixture integrada não pode ser herdado.' >&2
+  exit 64
+}
+
 local_mode=0
 if [[ "$#" == 1 && "$1" == --local-docker-poc ]]; then
   if [[ "${NTC_CMS_PERSISTENCE_LOCAL:-}" != 1 || -n "${CI:-}${GITHUB_ACTIONS:-}${RUNNER_ENVIRONMENT:-}${RUNNER_OS:-}${GITHUB_SHA:-}${GITHUB_RUN_ID:-}${GITHUB_RUN_ATTEMPT:-}${RUNNER_TEMP:-}${NTC_CMS_PERSISTENCE_CI:-}${NTC_CMS_NATIVE_NEXT_CI:-}${NTC_CMS_NATIVE_NEXT_LOCAL:-}${NTC_CMS_MODEL_CI:-}${NTC_CMS_MODEL_LOCAL:-}${VERCEL:-}" ||
@@ -106,7 +112,7 @@ cleanup() {
       status=1
     fi
   fi
-  unset NTC_CMS_NATIVE_NEXT_CI NTC_CMS_NATIVE_NEXT_LOCAL NTC_CMS_NATIVE_NEXT_SECRET NTC_CMS_NATIVE_MFA_KEY NTC_CMS_NATIVE_MFA_SCOPE NTC_CMS_NATIVE_ADMISSION_KEY
+  unset NTC_CMS_INTEGRATED_FIXTURE NTC_CMS_NATIVE_NEXT_CI NTC_CMS_NATIVE_NEXT_LOCAL NTC_CMS_NATIVE_NEXT_SECRET NTC_CMS_NATIVE_MFA_KEY NTC_CMS_NATIVE_MFA_SCOPE NTC_CMS_NATIVE_ADMISSION_KEY
   unset NTC_CMS_POC_DATABASE_URL NTC_CMS_PERSISTENCE_LABEL NTC_CMS_POC PGPASSWORD admin_password owner_password
   if [[ -n "$container" ]]; then
     if docker_cmd rm -fv "$container" >/dev/null; then
@@ -402,7 +408,29 @@ PGPASSWORD="$admin_password" psql_run postgres postgres \
 [[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
 mark 'OK: fase 04, modelagem nativa em banco separado; sem alterar migration histórica.'
 
-# 03B.2C.2 / 03C: servidor Next separado, sem abrir painel ou alterar o fluxo 02B.
+# 06: o banco histórico permanece intacto após as provas anteriores.
+# Criar outro banco vazio com o nome fixo exigido pela autoridade de identidade.
+[[ -z "${NTC_CMS_INTEGRATED_FIXTURE:-}" ]]
+PGPASSWORD="$admin_password" psql_run postgres postgres \
+  -c 'ALTER DATABASE ntc_cms_poc RENAME TO ntc_cms_history_poc' >/dev/null
+PGPASSWORD="$admin_password" psql_run postgres postgres \
+  -c 'CREATE DATABASE ntc_cms_poc OWNER ntc_cms_poc' >/dev/null
+PGPASSWORD="$admin_password" psql_run postgres postgres \
+  -c 'REVOKE ALL ON DATABASE ntc_cms_poc FROM PUBLIC' >/dev/null
+history_sql() {
+  PGPASSWORD="$owner_password" psql_run ntc_cms_poc ntc_cms_history_poc "$@"
+}
+export NTC_CMS_INTEGRATED_FIXTURE=1
+NODE_ENV=development timeout 90s node native-next/native-content-setup-ci.mjs schema
+[[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = 'dev' AND batch = -1) FROM payload_migrations")" == t ]]
+owner_sql < native-bootstrap-ci.sql >/dev/null
+NODE_ENV=development timeout 90s node native-next/native-content-setup-ci.mjs bootstrap
+integrated_tables="$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")"
+[[ "$integrated_tables" =~ ^[0-9]+$ && "$integrated_tables" -gt 10 ]]
+[[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(consumed) FROM ntc_identity_bootstrap")" == t ]]
+mark 'OK: banco integrado descartável criado; banco histórico preservado separadamente.'
+
+# 03B.2C.2 / 03C: mesmas provas Next no banco integrado, sem alterar o histórico.
 owner_sql < native-totp-ci.sql >/dev/null
 owner_sql < native-mfa-ci.sql >/dev/null
 admin_sql < native-security-ci.sql >/dev/null
@@ -450,12 +478,17 @@ admin_sql -c 'DROP SCHEMA ntc_security CASCADE' >/dev/null 2>&1
 mark 'OK: auditoria transacional, privilégios restritos, inatividade e admissão persistida.'
 [[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM ntc_native_recovery) = 0 AND (SELECT count(*) FROM ntc_native_totp) = 0')" == t ]]
 owner_sql -c 'DROP TABLE public.ntc_native_recovery; DROP TABLE public.ntc_native_totp; ALTER TABLE public.users_sessions DROP COLUMN mfa_factor, DROP COLUMN mfa_seen' >/dev/null
-[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
+[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == "$integrated_tables" ]]
 [[ "$(owner_sql -c "SELECT count(*) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users_sessions' AND column_name IN ('mfa_factor','mfa_seen')")" == 0 ]]
 [[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0 AND (SELECT count(*) FROM foundation_probes) = 0')" == t ]]
 [[ "$(owner_sql -c 'SELECT count(*) = 1 AND bool_and(consumed AND administrator_id IS NOT NULL) FROM ntc_identity_bootstrap')" == t ]]
-[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
-[[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
+[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == "$integrated_tables" ]]
+[[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = 'dev' AND batch = -1) FROM payload_migrations")" == t ]]
+[[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM entries) = 0 AND (SELECT count(*) FROM categories) = 0 AND (SELECT count(*) FROM media) = 0')" == t ]]
+[[ "$(history_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
+[[ "$(history_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
+[[ "$(history_sql -c 'SELECT (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0 AND (SELECT count(*) FROM foundation_probes) = 0')" == t ]]
+mark 'OK: banco histórico preservou migration, schema e ausência de registros.'
 mark 'OK: 03B.2C.2, autenticação nativa via Next e superfície administrativa fechada.'
 mark 'OK: 03C, MFA e recovery em HTTP e Next, SID rotacionado, RBAC e fixtures descartadas.'
 mark 'OK: 03D, controles operacionais e restauração sintética; nenhuma liberação de produção.'
