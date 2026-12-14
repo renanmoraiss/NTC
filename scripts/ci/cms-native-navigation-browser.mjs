@@ -128,6 +128,19 @@ export async function verifyNativeNavigationBrowser({ password, administrator, e
       assert.equal(await items.count(), count);
       assert.equal(await page.locator('[data-collection="users"]').count(), count === 11 ? 1 : 0);
     }
+    stage = 'rotas operacionais do painel continuam fechadas';
+    for (const path of [
+      '/ntc-native-admin/collections/users',
+      '/ntc-native-admin/account',
+      '/api/users/me',
+      '/api/users',
+      '/api/graphql',
+    ]) {
+      const denied = await context.request.get(origin + path, {
+        headers: { Origin: origin },
+      });
+      assert.equal(denied.status(), 404);
+    }
     stage = 'painel nativo após remover sessão';
     await useCookie(null);
     await page.goto(nativeAdmin);
