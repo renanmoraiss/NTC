@@ -39,7 +39,7 @@ function validNavigation(data) {
 }
 
 // Somente metadados autorizados. O componente não recebe ou armazena credenciais.
-export function AdminNavigation() {
+export function AdminNavigation({ readEnabled = false }) {
   const [items, setItems] = useState([]);
   const [status, setStatus] = useState('initializing');
   const pending = useRef(null);
@@ -115,7 +115,10 @@ export function AdminNavigation() {
         {status === 'idle' && 'Atualize para consultar sua autorização.'}
         {status === 'loading' && 'Consultando autorização…'}
         {status === 'denied' && 'Acesso indisponível. Confirme sua sessão com MFA.'}
-        {status === 'ready' && 'Coleções disponíveis. Operações ainda não habilitadas.'}
+        {status === 'ready' &&
+          (readEnabled
+            ? 'Coleções disponíveis. Consulte os registros abaixo.'
+            : 'Coleções disponíveis. Operações ainda não habilitadas.')}
       </p>
       {groups.map((group) => (
         <section key={group} className="ntc-navigation-group" aria-label={group}>
