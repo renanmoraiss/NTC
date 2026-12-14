@@ -143,6 +143,7 @@ export function ContentRecords() {
             <caption>{labels[collection]}</caption>
             <thead>
               <tr>
+                <th scope="col">ID</th>
                 <th scope="col">Título</th>
                 <th scope="col">Situação</th>
               </tr>
@@ -150,6 +151,7 @@ export function ContentRecords() {
             <tbody>
               {docs.map((doc) => (
                 <tr key={doc.id} data-ntc-record={doc.id}>
+                  <td>{doc.id}</td>
                   <td>{doc.title || 'Sem título'}</td>
                   <td>{states[doc.status] ?? 'Não definida'}</td>
                 </tr>

@@ -1,8 +1,17 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { validDraftStructure } from '../../native-draft-structure-contract.mjs';
+import { DraftBlocks } from './DraftBlocks.jsx';
 
-const empty = { slug: '', kind: 'page', title: '', summary: '' };
+const empty = { slug: '', kind: 'page', title: '', summary: '', body: [], categoryText: '' };
+
+function parseCategories(text) {
+  const value = text.trim();
+  if (!value) return [];
+  if (!/^\d+(?:\s*,\s*\d+)*$/.test(value)) return null;
+  return value.split(',').map(Number);
+}
 
 function validDraft(data) {
   return (
@@ -17,7 +26,8 @@ function validDraft(data) {
     typeof data.title === 'string' &&
     data.title.length <= 300 &&
     typeof data.summary === 'string' &&
-    data.summary.length <= 600
+    data.summary.length <= 600 &&
+    validDraftStructure({ body: data.body, categories: data.categories })
   );
 }
 
@@ -51,16 +61,24 @@ export function DraftEditor() {
 
   async function submit(command) {
     if (pending.current) return;
-    const controller = new AbortController();
-    pending.current = controller;
-    setStatus('loading');
-    const { slug, kind, title, summary } = fields;
+    const { slug, kind, title, summary, body, categoryText } = fields;
+    const structure = { body, categories: parseCategories(categoryText) };
     const data =
       command === 'get'
         ? { command, slug }
         : command === 'create'
-          ? { command, slug, kind, title, summary }
-          : { command, id: loaded.id, revision: loaded.revision, title, summary };
+          ? { command, slug, kind, title, summary, ...structure }
+          : { command, id: loaded.id, revision: loaded.revision, title, summary, ...structure };
+    if (
+      (command !== 'get' && !validDraftStructure(structure)) ||
+      new TextEncoder().encode(JSON.stringify(data)).length > 4096
+    ) {
+      setStatus('invalid');
+      return;
+    }
+    const controller = new AbortController();
+    pending.current = controller;
+    setStatus('loading');
     try {
       const response = await fetch('/api/ntc/admin/drafts', {
         method: 'POST',
@@ -78,6 +96,10 @@ export function DraftEditor() {
         setStatus('conflict');
         return;
       }
+      if (response.status === 400 || response.status === 413) {
+        setStatus('invalid');
+        return;
+      }
       if (!response.ok) throw new Error('draft_denied');
       const draft = await response.json();
       if (pending.current !== controller) return;
@@ -88,6 +110,8 @@ export function DraftEditor() {
         kind: draft.kind,
         title: draft.title,
         summary: draft.summary,
+        body: draft.body,
+        categoryText: draft.categories.join(', '),
       });
       setStatus(command === 'get' ? 'loaded' : 'saved');
     } catch {
@@ -109,7 +133,7 @@ export function DraftEditor() {
   return (
     <section className="ntc-records" aria-labelledby="ntc-draft-heading">
       <h2 id="ntc-draft-heading">Rascunhos de páginas e notícias</h2>
-      <p>Crie e revise rascunhos simples. Não é possível publicar nesta interface.</p>
+      <p>Crie e revise conteúdo estruturado. Não é possível publicar nesta interface.</p>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -154,6 +178,19 @@ export function DraftEditor() {
             maxLength={600}
             rows={3}
           />
+          <label htmlFor="ntc-draft-categories">IDs das categorias publicadas</label>
+          <input
+            id="ntc-draft-categories"
+            value={fields.categoryText}
+            onChange={change('categoryText')}
+            maxLength={160}
+            placeholder="Ex.: 12, 34"
+          />
+          <p>Consulte os identificadores nas coleções Categorias e Mídias acima.</p>
+          <DraftBlocks
+            body={fields.body}
+            onChange={(body) => setFields((previous) => ({ ...previous, body }))}
+          />
           <div className="ntc-records-controls">
             <button type="submit">{loaded ? 'Salvar revisão' : 'Criar rascunho'}</button>
             {!loaded && (
@@ -175,6 +212,8 @@ export function DraftEditor() {
         {status === 'saved' && 'Rascunho salvo.'}
         {status === 'conflict' &&
           'Conflito de identificador ou revisão. Abra novamente antes de editar.'}
+        {status === 'invalid' &&
+          'Confira campos, referências autorizadas e o limite de 4096 bytes por solicitação.'}
         {status === 'denied' &&
           'Operação não confirmada. Confira a sessão e consulte o rascunho antes de repetir.'}
       </p>

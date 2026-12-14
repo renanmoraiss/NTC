@@ -1,0 +1,176 @@
+import assert from 'node:assert/strict';
+import { createNativeMfaService } from './native-mfa-service.mjs';
+import { readNativeNextMfaContext } from './native-next-environment.mjs';
+import { runDraftCommand } from './native-drafts.mjs';
+import { validDraftStructure } from './native-draft-structure-contract.mjs';
+
+const path = '/api/ntc/admin/drafts';
+
+function withoutNativeIds(value) {
+  if (Array.isArray(value)) return value.map(withoutNativeIds);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([key]) => !['id', 'blockName'].includes(key))
+      .map(([key, item]) => [key, withoutNativeIds(item)]),
+  );
+}
+
+function structureOf(document) {
+  return {
+    body: withoutNativeIds(document.body ?? []),
+    categories: document.categories ?? [],
+  };
+}
+
+export async function proveStructuredDrafts({
+  payload,
+  authority,
+  request,
+  sessions,
+  category,
+  foreignCategory,
+}) {
+  const post = (cookie, data) => request(path, { headers: { Cookie: cookie }, data });
+  const pool = payload.db.pool;
+  let id;
+  let media;
+  let stage = 'preparação de referências sintéticas';
+  const run = { text: 'Texto sintético', format: 'strong', href: '/sobre/' };
+  try {
+    // Referência sintética de catálogo; nenhum upload ou arquivo real.
+    const result = await pool.query(
+      `INSERT INTO public.media
+        (owner_id, title, alt, rights, _status, filename, mime_type, filesize, width, height)
+      VALUES ($1, 'Mídia sintética', 'Alternativa', 'authorized', 'published',
+        'structured-ci.png', 'image/png', 128, 1, 1) RETURNING id`,
+      [sessions.owners.author],
+    );
+    media = result.rows[0].id;
+    const structure = {
+      body: [
+        { blockType: 'heading', text: 'Seção', level: 'h2' },
+        { blockType: 'paragraph', runs: [run] },
+        { blockType: 'list', style: 'ordered', items: [{ runs: [run] }] },
+        { blockType: 'image', media, alt: 'Alternativa', caption: 'Legenda' },
+      ],
+      categories: [category],
+    };
+    assert.equal(validDraftStructure(structure), true);
+    const input = {
+      command: 'create',
+      slug: 'managed-structured-ci',
+      kind: 'page',
+      title: 'Rascunho estruturado',
+      summary: 'Prova sintética',
+      ...structure,
+    };
+    stage = 'recusa de tipos, links e referências inválidos';
+    for (const invalid of [
+      { ...input, categories: [foreignCategory] },
+      { ...input, categories: [category, category] },
+      { ...input, body: [{ blockType: 'html', text: 'não permitido' }] },
+      { ...input, body: [{ blockType: 'paragraph', runs: [{ ...run, href: 'javascript:x' }] }] },
+    ]) {
+      assert.equal((await post(sessions.author, invalid)).status, 400);
+    }
+    // A referência existe, mas não pertence ao responsável de outro rascunho.
+    assert.equal((await post(sessions.editor, input)).status, 400);
+    assert.equal((await post(sessions.editor, { ...input, categories: [] })).status, 400);
+    await pool.query("UPDATE public.media SET rights = 'restricted' WHERE id = $1", [media]);
+    assert.equal((await post(sessions.author, input)).status, 400);
+    await pool.query("UPDATE public.media SET rights = 'authorized' WHERE id = $1", [media]);
+    stage = 'criação e releitura HTTP';
+    const created = await post(sessions.author, input);
+    assert.equal(created.status, 201);
+    const original = created.json;
+    id = original.id;
+    assert.deepEqual(structureOf(original), structure);
+    const get = { command: 'get', slug: input.slug };
+    assert.deepEqual((await post(sessions.author, get)).json, original);
+    stage = 'caminhos físicos dos blocos e relações';
+    const paths = await pool.query(
+      `SELECT
+        (SELECT _path FROM public.entries_blocks_heading WHERE _parent_id = $1) AS base_block,
+        (SELECT _path FROM public._entries_v_blocks_heading WHERE _parent_id = $2) AS version_block,
+        (SELECT path FROM public.entries_rels WHERE parent_id = $1) AS base_relation,
+        (SELECT path FROM public._entries_v_rels WHERE parent_id = $2) AS version_relation`,
+      [id, original.revision],
+    );
+    assert.deepEqual(paths.rows[0], {
+      base_block: 'body',
+      version_block: 'version.body',
+      base_relation: 'categories',
+      version_relation: 'version.categories',
+    });
+    stage = 'releitura nativa do rascunho pelo Payload';
+    const persisted = await payload.findByID({
+      collection: 'entries',
+      id,
+      draft: true,
+      overrideAccess: true,
+      depth: 0,
+    });
+    assert.deepEqual(structureOf(persisted), structure);
+
+    const update = {
+      command: 'update',
+      id,
+      revision: original.revision,
+      title: original.title,
+      summary: original.summary,
+      body: [structure.body[1], structure.body[0]],
+      categories: [],
+    };
+    stage = 'rollback da alteração estruturada';
+    const service = createNativeMfaService(authority, readNativeNextMfaContext());
+    const token = sessions.author.slice(sessions.author.indexOf('=') + 1);
+    await assert.rejects(
+      service.authorize(token, 'admin.access', undefined, async (client, actor) => {
+        await client.query("SET LOCAL ntc.audit_probe_failure = 'on'");
+        return runDraftCommand(client, actor, update);
+      }),
+      { code: 'P0001' },
+    );
+    assert.deepEqual((await post(sessions.author, get)).json, original);
+    stage = 'revisão concorrente e atualização escalar';
+    const concurrent = await Promise.all([
+      post(sessions.author, update),
+      post(sessions.editor, update),
+    ]);
+    assert.deepEqual(concurrent.map(({ status }) => status).sort(), [200, 409]);
+    const revised = concurrent.find(({ status }) => status === 200).json;
+    assert.deepEqual(structureOf(revised), structureOf(update));
+    const legacy = {
+      command: 'update',
+      id,
+      revision: revised.revision,
+      title: revised.title,
+      summary: revised.summary,
+    };
+    const preserved = await post(sessions.author, legacy);
+    assert.equal(preserved.status, 200);
+    assert.deepEqual(structureOf(preserved.json), structureOf(update));
+    stage = 'releitura nativa das versões preservadas';
+    const versions = await payload.findVersions({
+      collection: 'entries',
+      where: { parent: { equals: id } },
+      overrideAccess: true,
+      depth: 0,
+    });
+    assert.equal(versions.totalDocs, 3);
+    const firstVersion = versions.docs.find((doc) => doc.id === original.revision);
+    const lastVersion = versions.docs.find((doc) => doc.id === revised.revision);
+    assert.ok(firstVersion && lastVersion);
+    assert.deepEqual(structureOf(firstVersion.version), structure);
+    assert.deepEqual(structureOf(lastVersion.version), structureOf(update));
+    console.log('OK: blocos e relações nativos, versões, revisão concorrente e rollback.');
+  } catch (error) {
+    // Apenas rótulo fixo de etapa; não divulgar dados, IDs ou credenciais.
+    console.error('Falha na prova estruturada: ' + stage);
+    throw error;
+  } finally {
+    if (id) await payload.delete({ collection: 'entries', id, overrideAccess: true });
+    if (media) await pool.query('DELETE FROM public.media WHERE id = $1', [media]);
+  }
+}

@@ -6,6 +6,7 @@ import { createContentCollections } from './content-model.mjs';
 import { readNativeNextEnvironment } from './native-next-environment.mjs';
 import { verifyNativeNavigationBrowser } from './cms-native-navigation-browser.mjs';
 import { proveNativeDrafts } from './native-drafts-ci.mjs';
+import { proveStructuredDrafts } from './native-draft-structure-ci.mjs';
 
 const path = '/api/ntc/admin/content';
 
@@ -63,7 +64,12 @@ export async function proveNativeContent({ request, sessions, authority }) {
         await seed('categories', owners.author, 'native-category-' + i, 'Categoria ' + i),
       );
     }
-    await seed('categories', owners.editor, 'native-other-category', 'Categoria de outro autor');
+    const foreignCategory = await seed(
+      'categories',
+      owners.editor,
+      'native-other-category',
+      'Categoria de outro autor',
+    );
 
     assert.equal((await post(null, 'entries')).status, 401);
     assert.equal((await post(sessions.password, 'entries')).status, 403);
@@ -142,6 +148,14 @@ export async function proveNativeContent({ request, sessions, authority }) {
       assert.ok(!Object.hasOwn(rejected.json ?? {}, 'docs'));
     }
     await proveNativeDrafts({ payload, authority, request, sessions });
+    await proveStructuredDrafts({
+      payload,
+      authority,
+      request,
+      sessions,
+      category: categories[0].id,
+      foreignCategory: foreignCategory.id,
+    });
     await verifyNativeNavigationBrowser({ ...sessions, content: { own, foreign, draft } });
     console.log('OK: consulta real por propriedade, paginação e projeção mínima das dez coleções.');
   } finally {

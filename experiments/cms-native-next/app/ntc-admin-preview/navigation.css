@@ -148,3 +148,19 @@
 .ntc-draft-fields textarea {
   resize: vertical;
 }
+
+.ntc-draft-runs {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+}
+
+.ntc-draft-runs label {
+  display: grid;
+  min-width: 0;
+  gap: 0.4rem;
+}
+
+.ntc-draft-runs fieldset {
+  margin-inline: 0;
+}
