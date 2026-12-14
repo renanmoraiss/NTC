@@ -225,6 +225,20 @@ export async function proveStructuredDrafts({
     await pool.query("UPDATE public.media SET rights = 'authorized' WHERE id = $1", [media]);
     const rejected = { ...restored, reviewState: 'rejected', reviewRound: 1 };
     assert.deepEqual((await post(sessions.author, get)).json, rejected);
+    const edited = await post(sessions.author, {
+      command: 'update',
+      id,
+      revision: restored.revision,
+      title: restored.title,
+      summary: restored.summary,
+    });
+    assert.equal(edited.status, 200);
+    assert.ok(edited.json.revision > restored.revision);
+    assert.deepEqual(edited.json, {
+      ...restored,
+      revision: edited.json.revision,
+      reviewRound: 1,
+    });
     console.log('OK: direitos revogados impedem aprovação, mas não rejeição.');
     console.log('OK: restauração em nova revisão, concorrência, direitos e rollback.');
     console.log('OK: blocos e relações nativos, versões, revisão concorrente e rollback.');
