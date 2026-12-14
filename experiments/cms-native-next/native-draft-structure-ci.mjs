@@ -164,6 +164,9 @@ export async function proveStructuredDrafts({
     await pool.query("UPDATE public.media SET rights = 'restricted' WHERE id = $1", [media]);
     assert.equal((await post(sessions.author, compare)).status, 404);
     assert.equal((await post(sessions.editor, compare)).status, 404);
+    const restore = { ...compare, command: 'restore' };
+    assert.equal((await post(sessions.author, restore)).status, 404);
+    assert.equal((await post(sessions.editor, restore)).status, 404);
     await pool.query("UPDATE public.media SET rights = 'authorized' WHERE id = $1", [media]);
     assert.deepEqual((await post(sessions.author, get)).json, preserved.json);
     stage = 'releitura nativa das versões preservadas';
@@ -179,6 +182,36 @@ export async function proveStructuredDrafts({
     assert.ok(firstVersion && lastVersion);
     assert.deepEqual(structureOf(firstVersion.version), structure);
     assert.deepEqual(structureOf(lastVersion.version), structureOf(update));
+    stage = 'restauração transacional de versão histórica';
+    await assert.rejects(
+      service.authorize(token, 'admin.access', undefined, async (client, actor) => {
+        await client.query("SET LOCAL ntc.audit_probe_failure = 'on'");
+        return runDraftCommand(client, actor, restore);
+      }),
+      { code: 'P0001' },
+    );
+    assert.deepEqual((await post(sessions.author, get)).json, preserved.json);
+    const attempts = await Promise.all([
+      post(sessions.author, restore),
+      post(sessions.editor, restore),
+    ]);
+    assert.deepEqual(attempts.map(({ status }) => status).sort(), [200, 409]);
+    const restored = attempts.find(({ status }) => status === 200).json;
+    assert.ok(restored.revision > preserved.json.revision);
+    assert.deepEqual(restored, { ...original, revision: restored.revision });
+    assert.deepEqual((await post(sessions.author, get)).json, restored);
+    const retained = await payload.findVersions({
+      collection: 'entries',
+      where: { parent: { equals: id } },
+      overrideAccess: true,
+      depth: 0,
+    });
+    assert.equal(retained.totalDocs, 4);
+    assert.ok(retained.docs.every((item) => item.version._status === 'draft'));
+    const oldCurrent = retained.docs.find((item) => item.id === preserved.json.revision);
+    assert.ok(oldCurrent);
+    assert.deepEqual(structureOf(oldCurrent.version), structureOf(update));
+    console.log('OK: restauração em nova revisão, concorrência, direitos e rollback.');
     console.log('OK: blocos e relações nativos, versões, revisão concorrente e rollback.');
   } catch (error) {
     // Apenas rótulo fixo de etapa; não divulgar dados, IDs ou credenciais.
