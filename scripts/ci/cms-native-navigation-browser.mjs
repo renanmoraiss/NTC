@@ -338,6 +338,10 @@ export async function verifyNativeNavigationBrowser({
     const pendingReview = { ...restored, reviewState: 'submitted', reviewRound: 1 };
     assert.deepEqual(await submission.json(), pendingReview);
     await page.getByText('Aguardando revisão editorial.', { exact: true }).waitFor();
+    const approveButton = page.getByRole('button', { name: 'Aprovar revisão', exact: true });
+    const rejectButton = page.getByRole('button', { name: 'Rejeitar revisão', exact: true });
+    assert.equal(await approveButton.count(), 0);
+    assert.equal(await rejectButton.count(), 0);
     assert.equal(await titleField.isDisabled(), true);
     assert.equal(await page.getByRole('button', { name: 'Salvar revisão' }).isDisabled(), true);
     await page.getByRole('button', { name: 'Consultar histórico', exact: true }).click();
@@ -351,12 +355,11 @@ export async function verifyNativeNavigationBrowser({
     console.log('OK: submissão real no Chromium e bloqueio de edição e restauração.');
 
     stage = 'decisão editorial por revisor no navegador';
-    assert.equal(await page.getByRole('button', { name: 'Aprovar revisão', exact: true }).count(), 0);
     await useCookie(editor);
     await page.getByLabel('Identificador estável').fill('managed-ui-ci');
     await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
-    const approveButton = page.getByRole('button', { name: 'Aprovar revisão', exact: true });
     assert.equal(await approveButton.isDisabled(), true);
+    assert.equal(await rejectButton.isDisabled(), true);
     const confirmDecision = page.getByRole('checkbox', {
       name: 'Confirmo a decisão sobre a revisão submetida.',
     });
