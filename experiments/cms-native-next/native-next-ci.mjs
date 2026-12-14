@@ -7,7 +7,7 @@ import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-ne
 import { describeNativeFailure } from './native-auth-diagnostics.mjs';
 import { proveHttpSessions } from './native-http-session-ci.mjs';
 import { proveHttpMfa } from './native-http-mfa-ci.mjs';
-import { verifyNativeNavigationBrowser } from '../../../scripts/ci/cms-native-navigation-browser.mjs';
+import { verifyNativeNavigationBrowser } from './cms-native-navigation-browser.mjs';
 
 const { origin, secret } = readNativeNextEnvironment();
 const email = 'next-ci@example.invalid';
