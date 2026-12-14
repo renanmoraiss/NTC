@@ -48,6 +48,17 @@ export async function proveNativeContent({ request, sessions, authority }) {
       data: { collection, after },
     });
   try {
+    // A prova editorial possui orçamento próprio na fixture descartável.
+    // A suíte de admissão posterior conserva suas provas independentes de saturação.
+    const admission = await authority.db.pool.query(
+      `UPDATE ntc_security.admission SET hits = 1,
+        window_id = floor(extract(epoch FROM clock_timestamp()) / 300)::bigint
+      WHERE scope = 'loopback'
+        AND current_database() = 'ntc_cms_poc' AND current_user = 'ntc_cms_poc'
+      RETURNING hits`,
+    );
+    assert.equal(admission.rowCount, 1);
+    assert.equal(admission.rows[0].hits, 1);
     const { owners } = sessions;
     const own = await seed('entries', owners.author, 'native-own', 'Página do autor');
     const foreign = await seed('entries', owners.editor, 'native-foreign', 'Página de outro autor');

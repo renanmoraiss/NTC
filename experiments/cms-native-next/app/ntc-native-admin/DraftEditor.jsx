@@ -198,6 +198,75 @@ function DraftComparison({ comparison }) {
   );
 }
 
+function PreviewRuns({ runs }) {
+  return runs.map((run, index) => {
+    let content = run.text;
+    if (run.format === 'strong' || run.format === 'both') content = <strong>{content}</strong>;
+    if (run.format === 'emphasis' || run.format === 'both') content = <em>{content}</em>;
+    return (
+      <span key={index}>
+        {content}
+        {run.href && <small>{` (Link desativado: ${run.href})`}</small>}
+      </span>
+    );
+  });
+}
+
+function PreviewBlock({ block }) {
+  if (block.blockType === 'heading') {
+    const Heading = { h2: 'h4', h3: 'h5', h4: 'h6' }[block.level];
+    return <Heading>{block.text}</Heading>;
+  }
+  if (block.blockType === 'paragraph') {
+    return (
+      <p>
+        <PreviewRuns runs={block.runs} />
+      </p>
+    );
+  }
+  if (block.blockType === 'list') {
+    const List = block.style === 'ordered' ? 'ol' : 'ul';
+    return (
+      <List>
+        {block.items.map((item, index) => (
+          <li key={index}>
+            <PreviewRuns runs={item.runs} />
+          </li>
+        ))}
+      </List>
+    );
+  }
+  if (block.blockType === 'image') {
+    return (
+      <figure>
+        <p>{`Mídia ${block.media} — arquivo não carregado`}</p>
+        <p>{`Texto alternativo: ${block.alt}`}</p>
+        {block.caption && <figcaption>{block.caption}</figcaption>}
+      </figure>
+    );
+  }
+  return null;
+}
+
+function DraftPreview({ draft }) {
+  return (
+    <article
+      className="ntc-draft-preview"
+      data-ntc-draft-preview
+      aria-labelledby="ntc-draft-preview-title"
+    >
+      <p>Prévia privada da revisão salva — não publicada</p>
+      <p>{`Revisão ${draft.revision} · ciclo ${draft.reviewRound}`}</p>
+      <h3 id="ntc-draft-preview-title">{draft.title}</h3>
+      {draft.summary && <p>{draft.summary}</p>}
+      {draft.body.map((block, index) => (
+        <PreviewBlock key={index} block={block} />
+      ))}
+      <p>{`Categorias (IDs): ${draft.categories.join(', ') || '—'}`}</p>
+    </article>
+  );
+}
+
 function sameContent(left, right) {
   return (
     left.slug === right.slug &&
@@ -215,6 +284,7 @@ export function DraftEditor() {
   const [status, setStatus] = useState('initializing');
   const [history, setHistory] = useState([]);
   const [comparison, setComparison] = useState(null);
+  const [preview, setPreview] = useState(null);
   const [confirmed, setConfirmed] = useState(false);
   const [submitConfirmed, setSubmitConfirmed] = useState(false);
   const [decisionConfirmed, setDecisionConfirmed] = useState(false);
@@ -226,6 +296,7 @@ export function DraftEditor() {
     setLoaded(null);
     setHistory([]);
     setComparison(null);
+    setPreview(null);
     setConfirmed(false);
     setSubmitConfirmed(false);
     setDecisionConfirmed(false);
@@ -249,7 +320,8 @@ export function DraftEditor() {
 
   async function submit(command, target) {
     if (pending.current) return;
-    if (['history', 'compare', 'restore', 'submit', 'decide'].includes(command) && !loaded) {
+    const requiresDraft = ['history', 'compare', 'restore', 'submit', 'decide', 'preview'];
+    if (requiresDraft.includes(command) && !loaded) {
       return;
     }
     if (command === 'decide' && (!canDecide || !['approve', 'reject'].includes(target))) return;
@@ -261,7 +333,7 @@ export function DraftEditor() {
     let data = write;
     if (command === 'get') data = { command, slug };
     if (command === 'history') data = { command, id: loaded.id, revision: loaded.revision };
-    if (command === 'submit' || command === 'decide') {
+    if (['preview', 'submit', 'decide'].includes(command)) {
       data = { command, id: loaded.id, revision: loaded.revision, round: loaded.reviewRound };
       if (command === 'decide') data.decision = target;
     }
@@ -271,6 +343,7 @@ export function DraftEditor() {
     const writing = command === 'create' || command === 'update';
     setHistory([]);
     setComparison(null);
+    setPreview(null);
     setConfirmed(false);
     setSubmitConfirmed(false);
     setDecisionConfirmed(false);
@@ -336,6 +409,20 @@ export function DraftEditor() {
         return;
       }
       if (!validDraft(draft)) throw new Error('draft_invalid');
+      if (command === 'preview') {
+        if (
+          draft.id !== loaded.id ||
+          draft.revision !== loaded.revision ||
+          draft.reviewRound !== loaded.reviewRound ||
+          !sameContent(draft, loaded)
+        ) {
+          throw new Error('preview_invalid');
+        }
+        setLoaded(draft);
+        setPreview(draft);
+        setStatus('preview');
+        return;
+      }
       if (
         command === 'restore' &&
         (draft.id !== loaded.id ||
@@ -491,6 +578,11 @@ export function DraftEditor() {
       {loaded && (
         <div>
           <p data-ntc-review-state>{reviewLabels[loaded.reviewState]}</p>
+          <div className="ntc-records-controls">
+            <button type="button" disabled={busy} onClick={() => submit('preview')}>
+              Visualizar revisão salva
+            </button>
+          </div>
           {loaded.reviewAllowed && (
             <fieldset disabled={busy}>
               <legend>Decisão editorial</legend>
@@ -552,6 +644,7 @@ export function DraftEditor() {
           )}
         </div>
       )}
+      {preview && <DraftPreview draft={preview} />}
       {history.length > 0 && (
         <div className="ntc-records-scroll">
           <table data-ntc-draft-history>
@@ -624,6 +717,7 @@ export function DraftEditor() {
         {status === 'submitted' && 'Rascunho enviado para revisão editorial.'}
         {status === 'approved' && 'Revisão aprovada. Abra novamente para consultar.'}
         {status === 'rejected' && 'Revisão rejeitada. Abra novamente para editar.'}
+        {status === 'preview' && 'Prévia privada disponível. Nenhuma revisão foi alterada.'}
         {status === 'history' && 'Histórico disponível. Nenhuma revisão foi alterada.'}
         {status === 'comparison' && 'Comparação disponível. Nenhuma revisão foi alterada.'}
         {status === 'conflict' &&
