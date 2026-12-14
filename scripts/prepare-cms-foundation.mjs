@@ -106,6 +106,8 @@ for (const name of [
   'native-next-environment.mjs',
   'native-next-environment.test.mjs',
   'native-next-handler.mjs',
+  'native-admin-session.mjs',
+  'native-admin-config.mjs',
   'native-next-ci.mjs',
 ]) {
   copyFileSync(join(nativeNext, name), join(nativeNextTarget, name));
@@ -138,6 +140,11 @@ copyFileSync(
   join(nativeNextTarget, 'cms-native-navigation-browser.mjs'),
 );
 cpSync(join(nativeNext, 'app'), join(nativeNextTarget, 'app'), { recursive: true });
+cpSync(
+  join(admin, 'app', '(payload)', 'branding'),
+  join(nativeNextTarget, 'app', 'ntc-native-admin', 'branding'),
+  { recursive: true },
+);
 copyFileSync(join(source, 'package.template.json'), join(target, 'package.json'));
 copyFileSync(join(source, 'package-lock.json'), join(target, 'package-lock.json'));
 cpSync(join(source, 'migrations'), join(target, 'migrations'), { recursive: true });
