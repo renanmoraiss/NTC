@@ -53,6 +53,11 @@ const loginPage = await request('/admin/login');
 assert.equal(loginPage.status, 200);
 assert.ok(loginPage.headers['content-type']?.includes('text/html'));
 assert.ok(/noindex/i.test(loginPage.headers['x-robots-tag'] ?? ''));
+assert.ok(/<html\b[^>]*\blang=["']pt(?:-BR)?["']/i.test(loginPage.body), 'Idioma do painel inesperado.');
+assert.ok(
+  /<title>[^<]*NTC \/ UNIFEI[^<]*<\/title>/i.test(loginPage.body),
+  'Identidade institucional ausente no título.',
+);
 console.log('OK: rota de login do painel renderizada via HTTP.');
 
 const incorrect = await request('/api/users/login', {
