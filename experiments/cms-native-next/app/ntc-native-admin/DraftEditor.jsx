@@ -92,7 +92,7 @@ function RevisionRuns({ runs }) {
     <ul>
       {runs.map((run, index) => (
         <li key={index}>
-          {run.text} ({formatLabels[run.format]})
+          {`${run.text} (${formatLabels[run.format]})`}
           {run.href && <p>Link: {run.href}</p>}
         </li>
       ))}
