@@ -26,3 +26,11 @@ export function withAdminCollectionPresentation(collection) {
     },
   };
 }
+
+// Projeção de metadados, nunca um grant de acesso ou uma URL de operação.
+// O chamador deve decidir a visibilidade após autorização transacional.
+export function listAdminCollectionPresentation(includeUsers = false) {
+  return Object.entries(groups)
+    .filter(([slug]) => slug !== 'users' || includeUsers === true)
+    .map(([slug, [group, columns]]) => ({ slug, group, columns: [...columns] }));
+}
