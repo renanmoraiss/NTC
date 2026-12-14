@@ -17,6 +17,7 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
   const get = { command: 'get', slug: input.slug };
   let id;
   let otherId;
+  let stage = 'criação, histórico, comparação e submissão';
   try {
     assert.equal((await post(null, input)).status, 401);
     assert.equal((await post(sessions.password, input)).status, 403);
@@ -285,6 +286,7 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     assert.deepEqual((await post(sessions.author, get)).json, submitted);
     console.log('OK: submissão editorial única, revisão congelada e rollback.');
 
+    stage = 'autorização e validação da decisão';
     const reject = { ...submit, command: 'decide', decision: 'reject', round: 1 };
     const approve = { ...reject, decision: 'approve' };
     assert.equal((await post(null, reject)).status, 401);
@@ -292,6 +294,7 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     assert.equal((await post(sessions.author, reject)).status, 404);
     assert.equal((await post(sessions.editor, { ...reject, decision: 'publish' })).status, 400);
     assert.equal((await post(sessions.editor, { ...reject, round: 2 })).status, 409);
+    stage = 'rollback da rejeição';
     const editorToken = sessions.editor.slice(sessions.editor.indexOf('=') + 1);
     await assert.rejects(
       service.authorize(editorToken, 'admin.access', undefined, async (client, actor) => {
@@ -301,6 +304,7 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       { code: 'P0001' },
     );
     assert.deepEqual((await post(sessions.editor, get)).json, reviewer);
+    stage = 'rejeição concorrente e releitura';
     const rejections = await Promise.all([
       post(sessions.editor, reject),
       post(sessions.administrator, reject),
@@ -309,11 +313,13 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     const rejected = { ...current, reviewState: 'rejected', reviewRound: 1 };
     assert.deepEqual((await post(sessions.author, get)).json, rejected);
     assert.equal((await post(sessions.author, submit)).status, 409);
+    stage = 'ressubmissão e recusa do ciclo anterior';
     const resubmit = { ...submit, round: 1 };
     const repeated = await post(sessions.author, resubmit);
     assert.equal(repeated.status, 200);
     assert.equal(repeated.json.reviewRound, 2);
     assert.equal((await post(sessions.editor, approve)).status, 409);
+    stage = 'rollback da aprovação';
     const newApproval = { ...approve, round: 2 };
     await assert.rejects(
       service.authorize(editorToken, 'admin.access', undefined, async (client, actor) => {
@@ -323,6 +329,7 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       { code: 'P0001' },
     );
     assert.deepEqual((await post(sessions.author, get)).json, repeated.json);
+    stage = 'aprovação concorrente e preservação das versões';
     const decisions = await Promise.all([
       post(sessions.editor, newApproval),
       post(sessions.administrator, newApproval),
@@ -348,6 +355,7 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     );
     console.log('OK: decisão editorial, rollback, concorrência e ciclo anterior recusado.');
 
+    stage = 'recusa da escrita genérica';
     // A coleção nativa nunca ganha acesso de escrita genérico.
     assert.equal(
       (
@@ -360,6 +368,9 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       404,
     );
     console.log('OK: rascunho nativo, revisão concorrente única e rollback de auditoria.');
+  } catch (error) {
+    console.error('Falha na prova editorial: ' + stage);
+    throw error;
   } finally {
     if (id) await payload.delete({ collection: 'entries', id, overrideAccess: true });
     if (otherId) await payload.delete({ collection: 'entries', id: otherId, overrideAccess: true });
