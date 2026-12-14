@@ -84,6 +84,15 @@ const load = `SELECT e.id, e.owner_id, e.slug, e.title, e.kind, e.summary, h.rev
         other.version__status IS DISTINCT FROM 'draft'
         OR (other.latest IS TRUE AND other.id <> h.revision)
         OR other.id > h.revision
+        OR other.version_cover_id IS NOT NULL
+        OR other.version_publication_date IS NOT NULL
+        OR other.version_source_date IS NOT NULL
+        OR other.version_source_modified IS NOT NULL
+        OR EXISTS (SELECT 1 FROM public._entries_v_rels WHERE parent_id = other.id)
+        OR EXISTS (SELECT 1 FROM public._entries_v_blocks_paragraph WHERE _parent_id = other.id)
+        OR EXISTS (SELECT 1 FROM public._entries_v_blocks_heading WHERE _parent_id = other.id)
+        OR EXISTS (SELECT 1 FROM public._entries_v_blocks_list WHERE _parent_id = other.id)
+        OR EXISTS (SELECT 1 FROM public._entries_v_blocks_image WHERE _parent_id = other.id)
       )
     )`;
 
