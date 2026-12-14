@@ -35,6 +35,7 @@ export async function proveStructuredDrafts({
   const pool = payload.db.pool;
   let id;
   let media;
+  let stage = 'preparação de referências sintéticas';
   const run = { text: 'Texto sintético', format: 'strong', href: '/sobre/' };
   try {
     // Referência sintética de catálogo; nenhum upload ou arquivo real.
@@ -64,6 +65,7 @@ export async function proveStructuredDrafts({
       summary: 'Prova sintética',
       ...structure,
     };
+    stage = 'recusa de tipos, links e referências inválidos';
     for (const invalid of [
       { ...input, categories: [foreignCategory] },
       { ...input, categories: [category, category] },
@@ -78,6 +80,7 @@ export async function proveStructuredDrafts({
     await pool.query("UPDATE public.media SET rights = 'restricted' WHERE id = $1", [media]);
     assert.equal((await post(sessions.author, input)).status, 400);
     await pool.query("UPDATE public.media SET rights = 'authorized' WHERE id = $1", [media]);
+    stage = 'criação e releitura HTTP';
     const created = await post(sessions.author, input);
     assert.equal(created.status, 201);
     const original = created.json;
@@ -85,6 +88,22 @@ export async function proveStructuredDrafts({
     assert.deepEqual(structureOf(original), structure);
     const get = { command: 'get', slug: input.slug };
     assert.deepEqual((await post(sessions.author, get)).json, original);
+    stage = 'caminhos físicos dos blocos e relações';
+    const paths = await pool.query(
+      `SELECT
+        (SELECT _path FROM public.entries_blocks_heading WHERE _parent_id = $1) AS base_block,
+        (SELECT _path FROM public._entries_v_blocks_heading WHERE _parent_id = $2) AS version_block,
+        (SELECT path FROM public.entries_rels WHERE parent_id = $1) AS base_relation,
+        (SELECT path FROM public._entries_v_rels WHERE parent_id = $2) AS version_relation`,
+      [id, original.revision],
+    );
+    assert.deepEqual(paths.rows[0], {
+      base_block: 'body',
+      version_block: 'version.body',
+      base_relation: 'categories',
+      version_relation: 'version.categories',
+    });
+    stage = 'releitura nativa do rascunho pelo Payload';
     const persisted = await payload.findByID({
       collection: 'entries',
       id,
@@ -103,6 +122,7 @@ export async function proveStructuredDrafts({
       body: [structure.body[1], structure.body[0]],
       categories: [],
     };
+    stage = 'rollback da alteração estruturada';
     const service = createNativeMfaService(authority, readNativeNextMfaContext());
     const token = sessions.author.slice(sessions.author.indexOf('=') + 1);
     await assert.rejects(
@@ -113,6 +133,7 @@ export async function proveStructuredDrafts({
       { code: 'P0001' },
     );
     assert.deepEqual((await post(sessions.author, get)).json, original);
+    stage = 'revisão concorrente e atualização escalar';
     const concurrent = await Promise.all([
       post(sessions.author, update),
       post(sessions.editor, update),
@@ -130,6 +151,7 @@ export async function proveStructuredDrafts({
     const preserved = await post(sessions.author, legacy);
     assert.equal(preserved.status, 200);
     assert.deepEqual(structureOf(preserved.json), structureOf(update));
+    stage = 'releitura nativa das versões preservadas';
     const versions = await payload.findVersions({
       collection: 'entries',
       where: { parent: { equals: id } },
@@ -143,6 +165,10 @@ export async function proveStructuredDrafts({
     assert.deepEqual(structureOf(firstVersion.version), structure);
     assert.deepEqual(structureOf(lastVersion.version), structureOf(update));
     console.log('OK: blocos e relações nativos, versões, revisão concorrente e rollback.');
+  } catch (error) {
+    // Apenas rótulo fixo de etapa; não divulgar dados, IDs ou credenciais.
+    console.error('Falha na prova estruturada: ' + stage);
+    throw error;
   } finally {
     if (id) await payload.delete({ collection: 'entries', id, overrideAccess: true });
     if (media) await pool.query('DELETE FROM public.media WHERE id = $1', [media]);
