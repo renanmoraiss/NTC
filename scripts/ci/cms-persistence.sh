@@ -20,6 +20,14 @@ else
   fi
 fi
 
+# A avaliação interativa não pode ser ativada no CI hospedado.
+if [[ -n "${NTC_CMS_NAVIGATION_REVIEW:-}" ]]; then
+  [[ "$local_mode" == 1 && "$NTC_CMS_NAVIGATION_REVIEW" == 1 && -t 0 && -n "${DISPLAY:-}" ]] || {
+    echo 'Avaliação visual disponível somente no Docker local com terminal e display.' >&2
+    exit 64
+  }
+fi
+
 unset DOCKER_HOST DOCKER_CONTEXT
 # Nunca herdar parâmetros libpq de uma instalação do mantenedor.
 for name in $(compgen -e); do
@@ -428,7 +436,11 @@ for _ in $(seq 1 60); do
 done
 [[ "$ready" == 1 ]]
 mark 'OK: Next nativo vinculado somente a 127.0.0.1:3201.'
-timeout 300s node native-next/native-next-ci.mjs
+if [[ "${NTC_CMS_NAVIGATION_REVIEW:-}" == 1 ]]; then
+  timeout 900s node native-next/native-next-ci.mjs
+else
+  timeout 300s node native-next/native-next-ci.mjs
+fi
 # Conferir trilha por conexão administrativa; nunca publicar registros ou IDs.
 [[ "$(admin_sql -c "SELECT count(DISTINCT action) FROM ntc_security.events WHERE outcome = 'accepted' AND action IN ('login','logout','enroll','activate','verify','recover','regenerate','authorize','revoke-others','account.role','account.status','limit.origin','limit.account')")" == 13 ]]
 [[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action = 'recover' AND outcome = 'accepted'")" == 2 ]]
