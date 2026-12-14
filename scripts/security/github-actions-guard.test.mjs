@@ -378,6 +378,7 @@ test('escrita editorial exige fixture integrada, versão e auditoria transaciona
   assert.match(writer, /row\.revision !== data\.revision/);
   assert.match(writer, /FOR UPDATE OF e, h, v/);
   assert.match(writer, /await auditSecurity\(client, 'draft\.update'/);
+  assert.match(writer, /await auditSecurity\(client, 'draft\.restore'/);
   assert.match(boundary, /draft && !draftWriter/);
   assert.match(boundary, /mfa\.authorize\(token, action, undefined, \(client, actor\)/);
 });
@@ -398,6 +399,7 @@ test('auditoria editorial é conferida uma única vez no banco integrado, antes 
   for (const check of [
     "action = 'draft.create' AND outcome = 'accepted'",
     "action = 'draft.update' AND outcome = 'accepted'",
+    "action = 'draft.restore' AND outcome = 'accepted'",
     'SELECT count(*) FROM ntc_security.draft_heads',
     "'ntc_security.draft_heads','DELETE,TRUNCATE'",
   ]) {
