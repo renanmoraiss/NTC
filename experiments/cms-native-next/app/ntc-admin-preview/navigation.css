@@ -1,9 +1,9 @@
-html {
+.ntc-navigation-preview {
   color-scheme: light dark;
   font-family: system-ui, sans-serif;
 }
 
-body {
+.ntc-navigation-preview body {
   margin: 0;
   background: Canvas;
   color: CanvasText;

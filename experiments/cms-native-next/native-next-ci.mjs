@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import http from 'node:http';
-import { getPayload } from 'payload';
+import { executeAuthStrategies, getPayload } from 'payload';
+import nativeAdminConfig from './native-admin-config.mjs';
 import { buildNativeHttpConfig } from './native-http-boundary.mjs';
 import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-next-environment.mjs';
 import { describeNativeFailure } from './native-auth-diagnostics.mjs';
@@ -187,6 +188,37 @@ try {
   const proof = { payload, request, actorId: created.id, prefix: 'next-session' };
   await proveHttpSessions(proof);
   assert.equal(await sessionCount(), 0);
+  stage = 'contrato da apresentação nativa';
+  const presentation = await getPayload({
+    config: nativeAdminConfig,
+    key: 'ntc-native-admin-probe',
+  });
+  try {
+    assert.deepEqual(
+      presentation.authStrategies.map(({ name }) => name),
+      ['ntc-native-mfa'],
+    );
+    assert.equal(presentation.config.admin.user, 'users');
+    assert.equal(presentation.config.graphQL.disable, true);
+    assert.equal(presentation.collections.users.config.endpoints, false);
+    assert.deepEqual(presentation.config.endpoints, []);
+    const mode = await presentation.db.pool.query('SHOW transaction_read_only');
+    assert.equal(mode.rows[0]?.transaction_read_only, 'on');
+    const access = presentation.collections.users.config.access;
+    const forged = { user: { id: created.id, collection: 'users', role: 'administrator' } };
+    for (const check of Object.values(access)) {
+      assert.equal(await check({ req: forged }), false);
+    }
+    const denied = await executeAuthStrategies({
+      payload: presentation,
+      headers: new Headers({ Host: new URL(origin).host, Authorization: 'Bearer invalid' }),
+      canSetHeaders: false,
+    });
+    assert.equal(denied.user, null);
+    console.log('OK: apresentação Payload sem fallback JWT, escrita ou acesso por ator forjado.');
+  } finally {
+    await presentation.destroy();
+  }
   stage = 'MFA e recuperação via Next';
   const mfaContext = readNativeNextMfaContext();
   await proveHttpMfa({

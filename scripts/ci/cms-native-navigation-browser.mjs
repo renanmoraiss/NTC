@@ -5,6 +5,7 @@ import { isLocalPersistenceAllowed } from './environment.mjs';
 
 const origin = 'http://127.0.0.1:3201';
 const preview = origin + '/ntc-admin-preview';
+const nativeAdmin = origin + '/ntc-native-admin';
 const allowed = /^http:\/\/127\.0\.0\.1:3201(?:\/|$)/;
 
 export async function verifyNativeNavigationBrowser({ password, administrator, editor, author }) {
@@ -100,11 +101,59 @@ export async function verifyNativeNavigationBrowser({ password, administrator, e
     assert.equal(await items.count(), 0);
     console.log('OK: navegação administrativa real no Chromium, três papéis e recusas.');
 
+    stage = 'painel nativo sem sessão';
+    await page.goto(nativeAdmin);
+    await page.waitForURL(preview);
+    assert.equal(await page.locator('[data-ntc-native-dashboard]').count(), 0);
+    stage = 'painel nativo com senha isolada';
+    await useCookie(password);
+    await page.goto(nativeAdmin);
+    await page.waitForURL(preview);
+    assert.equal(await page.locator('[data-ntc-native-dashboard]').count(), 0);
+
+    stage = 'painel nativo autenticado';
+    for (const [cookie, count] of [
+      [administrator, 11],
+      [editor, 10],
+      [author, 10],
+    ]) {
+      await useCookie(cookie);
+      const response = await page.goto(nativeAdmin);
+      assert.equal(response?.status(), 200);
+      await page.waitForURL(nativeAdmin);
+      await page.locator('[data-ntc-native-dashboard]').waitFor({ state: 'visible' });
+      assert.ok((await page.title()).includes('NTC / UNIFEI'));
+      assert.equal(await page.locator('html').getAttribute('lang'), 'pt');
+      await refresh(200);
+      assert.equal(await items.count(), count);
+      assert.equal(await page.locator('[data-collection="users"]').count(), count === 11 ? 1 : 0);
+    }
+    stage = 'rotas operacionais do painel continuam fechadas';
+    for (const path of [
+      '/ntc-native-admin/collections/users',
+      '/ntc-native-admin/account',
+      '/api/users/me',
+      '/api/users',
+      '/api/graphql',
+    ]) {
+      const denied = await context.request.get(origin + path, {
+        headers: { Origin: origin },
+      });
+      assert.equal(denied.status(), 404);
+    }
+    stage = 'painel nativo após remover sessão';
+    await useCookie(null);
+    await page.goto(nativeAdmin);
+    await page.waitForURL(preview);
+    assert.equal(await page.locator('[data-ntc-native-dashboard]').count(), 0);
+    console.log('OK: dashboard nativo Payload autorizado por MFA, três papéis e recusas.');
+
     if (review) {
       stage = 'avaliação visual local';
       await page.setViewportSize({ width: 1280, height: 900 });
       await useCookie(administrator);
-      await page.reload();
+      await page.goto(nativeAdmin);
+      await page.locator('[data-ntc-native-dashboard]').waitFor({ state: 'visible' });
       await refresh(200);
       assert.equal(await items.count(), 11);
       const terminal = createInterface({ input: process.stdin, output: process.stdout });
