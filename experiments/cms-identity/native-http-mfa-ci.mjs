@@ -185,7 +185,7 @@ async function recoveryRace(payload, request, service, first, second, code) {
 }
 
 // Prova comum a Node HTTP e Next, usando pool separado do transporte.
-export async function proveHttpMfa({ payload, request, mfaContext, prefix }) {
+export async function proveHttpMfa({ payload, request, mfaContext, prefix, verifyNavigation }) {
   const service = createNativeMfaService(payload, mfaContext);
   const editor = await fixture(payload, prefix + '-editor', 'editor');
   const admin = await fixture(payload, prefix + '-admin', 'administrator');
@@ -344,6 +344,17 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix }) {
       editorNavigation,
     );
     refused(await post(auditPath, authorMfa.elevated), 403);
+    if (verifyNavigation) {
+      // Sessão de senha recém-emitida, sem elevar ou modificar o fator.
+      const passwordOnly = await login(author);
+      await verifyNavigation({
+        password: passwordOnly,
+        administrator: adminCurrent,
+        editor: restored,
+        author: authorMfa.elevated,
+      });
+      assert.equal((await post(logoutPath, passwordOnly)).status, 200);
+    }
     const authorToken = token(authorMfa.elevated);
     const owned = { ownerId: author.id };
     let effects = 0;
