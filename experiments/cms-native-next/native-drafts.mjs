@@ -1,6 +1,12 @@
 import { editorialPath } from './content-model.mjs';
 import { permitsNativeAction } from './native-identity-boundary.mjs';
 import { auditSecurity } from './native-security-events.mjs';
+import { validDraftStructure } from './native-draft-structure-contract.mjs';
+import {
+  currentDraftStructure,
+  referencesAllowed,
+  writeDraftStructure,
+} from './native-draft-structure.mjs';
 
 const validId = (id) => Number.isSafeInteger(id) && id > 0 && id <= 2147483647;
 const fields = (value, keys) => Object.keys(value).sort().join(',') === keys;
@@ -13,6 +19,20 @@ const text = (value, max, required = false) =>
     const code = character.charCodeAt(0);
     return code < 32 || code === 127;
   });
+
+const emptyStructure = () => ({ body: [], categories: [] });
+
+function commandStructure(data) {
+  if (!Object.hasOwn(data, 'body') && !Object.hasOwn(data, 'categories')) return null;
+  return { body: data.body, categories: data.categories };
+}
+
+function fieldsWithStructure(data, keys) {
+  const structure = commandStructure(data);
+  return structure
+    ? fields(data, 'body,categories,' + keys) && validDraftStructure(structure)
+    : fields(data, keys);
+}
 
 function validSlug(slug) {
   try {
@@ -31,14 +51,14 @@ export function validDraftCommand(data) {
   if (!text(data.title, 300, true) || !text(data.summary, 600)) return false;
   if (data.command === 'create') {
     return (
-      fields(data, 'command,kind,slug,summary,title') &&
+      fieldsWithStructure(data, 'command,kind,slug,summary,title') &&
       validSlug(data.slug) &&
       ['page', 'post'].includes(data.kind)
     );
   }
   return (
     data.command === 'update' &&
-    fields(data, 'command,id,revision,summary,title') &&
+    fieldsWithStructure(data, 'command,id,revision,summary,title') &&
     validId(data.id) &&
     validId(data.revision)
   );
@@ -46,7 +66,7 @@ export function validDraftCommand(data) {
 
 const failure = (status, error) => ({ status, body: { error } });
 
-function project(row, revision = row.revision) {
+function project(row, structure, revision = row.revision) {
   if (!validId(row.id) || !validId(revision)) throw new Error('Revisão editorial incompatível.');
   return {
     id: row.id,
@@ -56,11 +76,12 @@ function project(row, revision = row.revision) {
     summary: row.summary ?? '',
     kind: row.kind,
     status: 'draft',
+    ...structure,
   };
 }
 
-// A API nativa de versões usa as tabelas deste modelo fixado. Escopo deliberado:
-// somente rascunhos escalares criados por este serviço, sem relações ou blocos.
+// A API nativa de versões usa as tabelas deste modelo fixado. Somente rascunhos
+// gerenciados; o corpo e as relações permitidas são conferidos separadamente.
 const load = `SELECT e.id, e.owner_id, e.slug, e.title, e.kind, e.summary, h.revision
   FROM public.entries e JOIN ntc_security.draft_heads h ON h.entry_id = e.id
   JOIN public._entries_v v ON v.id = h.revision AND v.parent_id = e.id
@@ -73,11 +94,6 @@ const load = `SELECT e.id, e.owner_id, e.slug, e.title, e.kind, e.summary, h.rev
     AND e.source_date IS NULL AND e.source_modified IS NULL
     AND v.version_cover_id IS NULL AND v.version_publication_date IS NULL
     AND v.version_source_date IS NULL AND v.version_source_modified IS NULL
-    AND NOT EXISTS (SELECT 1 FROM public.entries_rels WHERE parent_id = e.id)
-    AND NOT EXISTS (SELECT 1 FROM public.entries_blocks_paragraph WHERE _parent_id = e.id)
-    AND NOT EXISTS (SELECT 1 FROM public.entries_blocks_heading WHERE _parent_id = e.id)
-    AND NOT EXISTS (SELECT 1 FROM public.entries_blocks_list WHERE _parent_id = e.id)
-    AND NOT EXISTS (SELECT 1 FROM public.entries_blocks_image WHERE _parent_id = e.id)
     AND NOT EXISTS (
       SELECT 1 FROM public._entries_v other
       WHERE other.parent_id = e.id AND (
@@ -88,11 +104,6 @@ const load = `SELECT e.id, e.owner_id, e.slug, e.title, e.kind, e.summary, h.rev
         OR other.version_publication_date IS NOT NULL
         OR other.version_source_date IS NOT NULL
         OR other.version_source_modified IS NOT NULL
-        OR EXISTS (SELECT 1 FROM public._entries_v_rels WHERE parent_id = other.id)
-        OR EXISTS (SELECT 1 FROM public._entries_v_blocks_paragraph WHERE _parent_id = other.id)
-        OR EXISTS (SELECT 1 FROM public._entries_v_blocks_heading WHERE _parent_id = other.id)
-        OR EXISTS (SELECT 1 FROM public._entries_v_blocks_list WHERE _parent_id = other.id)
-        OR EXISTS (SELECT 1 FROM public._entries_v_blocks_image WHERE _parent_id = other.id)
       )
     )`;
 
@@ -117,6 +128,10 @@ export async function runDraftCommand(client, actor, data) {
   if (!validDraftCommand(data) || !permitsNativeAction(actor, 'admin.access')) return false;
   if (data.command === 'create') {
     if (!permitsNativeAction(actor, 'draft.create')) return false;
+    const structure = commandStructure(data) ?? emptyStructure();
+    if (!(await referencesAllowed(client, actor.id, structure))) {
+      return failure(400, 'invalid_reference');
+    }
     const result = await client.query(
       `INSERT INTO public.entries (owner_id, slug, title, kind, summary, _status)
       VALUES ($1, $2, $3, $4, $5, 'draft') ON CONFLICT (slug) DO NOTHING
@@ -126,13 +141,14 @@ export async function runDraftCommand(client, actor, data) {
     if (result.rowCount === 0) return failure(409, 'conflict');
     const row = result.rows[0];
     const revision = await snapshot(client, row.id);
+    await writeDraftStructure(client, row.id, revision, structure);
     const marked = await client.query(
       'INSERT INTO ntc_security.draft_heads (entry_id, revision) VALUES ($1, $2)',
       [row.id, revision],
     );
     if (marked.rowCount !== 1) throw new Error('Rascunho não confirmado.');
     await auditSecurity(client, 'draft.create', 'accepted', actor.id, row.id);
-    return { status: 201, body: project(row, revision) };
+    return { status: 201, body: project(row, structure, revision) };
   }
 
   const lookup = data.command === 'get' ? 'e.slug = $1' : 'e.id = $1';
@@ -143,8 +159,18 @@ export async function runDraftCommand(client, actor, data) {
   if (!row || !permitsNativeAction(actor, action, { ownerId: row.owner_id })) {
     return failure(404, 'not_found');
   }
-  if (data.command === 'get') return { status: 200, body: project(row) };
-  if (row.revision !== data.revision) return failure(409, 'conflict');
+  if (data.command === 'update' && row.revision !== data.revision) {
+    return failure(409, 'conflict');
+  }
+  const current = await currentDraftStructure(client, row.id, row.revision);
+  if (!(await referencesAllowed(client, row.owner_id, current))) {
+    return failure(404, 'not_found');
+  }
+  if (data.command === 'get') return { status: 200, body: project(row, current) };
+  const structure = commandStructure(data) ?? current;
+  if (!(await referencesAllowed(client, row.owner_id, structure))) {
+    return failure(400, 'invalid_reference');
+  }
 
   const changed = await client.query(
     `UPDATE public.entries SET title = $2, summary = $3, updated_at = clock_timestamp()
@@ -159,6 +185,7 @@ export async function runDraftCommand(client, actor, data) {
     throw new Error('Alteração editorial não confirmada.');
   }
   const revision = await snapshot(client, row.id);
+  await writeDraftStructure(client, row.id, revision, structure);
   const marked = await client.query(
     'UPDATE ntc_security.draft_heads SET revision = $2 WHERE entry_id = $1 AND revision = $3',
     [row.id, revision, row.revision],
@@ -171,5 +198,5 @@ export async function runDraftCommand(client, actor, data) {
     [row.id],
   );
   await auditSecurity(client, 'draft.update', 'accepted', actor.id, row.id);
-  return { status: 200, body: project(changed.rows[0], revision) };
+  return { status: 200, body: project(changed.rows[0], structure, revision) };
 }
