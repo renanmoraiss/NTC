@@ -137,8 +137,10 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     assert.equal((await post(null, compare)).status, 401);
     assert.equal((await post(sessions.password, compare)).status, 403);
     assert.equal((await post(sessions.author, { ...compare, id: otherId })).status, 404);
-    assert.equal((await post(sessions.author, { ...compare, target: other.json.revision })).status, 404);
-    assert.equal((await post(sessions.author, { ...compare, target: winner.revision })).status, 400);
+    const foreignTarget = { ...compare, target: other.json.revision };
+    const currentTarget = { ...compare, target: winner.revision };
+    assert.equal((await post(sessions.author, foreignTarget)).status, 404);
+    assert.equal((await post(sessions.author, currentTarget)).status, 400);
     assert.equal((await post(sessions.author, { ...compare, target: 0 })).status, 400);
     assert.equal((await post(sessions.author, { ...compare, owner: 1 })).status, 400);
     for (const cookie of [sessions.author, sessions.editor, sessions.administrator]) {
@@ -213,7 +215,7 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       (await post(sessions.author, { ...compare, revision: current.revision })).status,
       404,
     );
-    console.log('OK: comparação editorial autorizada, revisão obsoleta e versão expirada recusadas.');
+    console.log('OK: comparação autorizada, revisão obsoleta e versão expirada recusadas.');
     assert.deepEqual((await post(sessions.author, get)).json, current);
     console.log('OK: histórico editorial autorizado, retenção e revisão obsoleta recusada.');
 
