@@ -133,6 +133,27 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     );
     assert.deepEqual((await post(sessions.author, get)).json, winner);
 
+    // Mesmo limite de retenção configurado em entries. Nunca promover uma versão.
+    let current = winner;
+    for (let index = 0; index < 10; index += 1) {
+      const next = await post(sessions.author, {
+        ...update,
+        revision: current.revision,
+        title: 'Revisão de retenção ' + index,
+      });
+      assert.equal(next.status, 200);
+      current = next.json;
+    }
+    const retained = await payload.findVersions({
+      collection: 'entries',
+      where: { parent: { equals: id } },
+      overrideAccess: true,
+      depth: 0,
+    });
+    assert.equal(retained.totalDocs, 10);
+    assert.ok(retained.docs.every((item) => item.version._status === 'draft'));
+    assert.deepEqual((await post(sessions.author, get)).json, current);
+
     // A coleção nativa nunca ganha acesso de escrita genérico.
     assert.equal(
       (
