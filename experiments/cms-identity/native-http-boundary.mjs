@@ -29,6 +29,7 @@ const paths = new Set([
   '/api/ntc/mfa/regenerate',
   '/api/ntc/access',
   '/api/ntc/admin/navigation',
+  '/api/ntc/admin/content',
   '/api/ntc/audit-access',
   '/api/ntc/sessions/revoke-others',
 ]);
@@ -116,7 +117,10 @@ function response(status, data) {
 }
 
 // Fronteira de teste: negar antes de chamar Payload, inclusive overrides e query strings.
-export async function dispatchNativeHttp(request, { origin, config, cacheKey, mfaContext }) {
+export async function dispatchNativeHttp(
+  request,
+  { origin, config, cacheKey, mfaContext, contentReader },
+) {
   const url = new URL(request.url);
   if (
     url.origin !== origin ||
@@ -153,6 +157,8 @@ export async function dispatchNativeHttp(request, { origin, config, cacheKey, mf
   }
   const path = url.pathname;
   const login = path === '/api/users/login';
+  const content = path === '/api/ntc/admin/content';
+  if (content && !contentReader) return response(404, { error: 'not_found' });
   const code = codePaths.has(path);
   if (
     (login &&
@@ -165,7 +171,8 @@ export async function dispatchNativeHttp(request, { origin, config, cacheKey, mf
       (Object.keys(data).join(',') !== 'code' ||
         typeof data.code !== 'string' ||
         data.code.length > 32)) ||
-    (!login && !code && Object.keys(data).length !== 0)
+    (content && !contentReader.validate(data)) ||
+    (!login && !code && !content && Object.keys(data).length !== 0)
   ) {
     return response(400, { error: 'invalid_request' });
   }
@@ -189,7 +196,18 @@ export async function dispatchNativeHttp(request, { origin, config, cacheKey, mf
       if (!token) throw new SessionDenied();
       if (path !== '/api/users/logout') {
         const mfa = createNativeMfaService(payload, mfaContext);
-        const result = await dispatchMfa(path, data, token, mfa, cookieOptions);
+        const result = content
+          ? await mfa.authorize(token, 'admin.access', undefined, (client, actor) =>
+              contentReader.read(client, actor, data),
+            )
+          : await dispatchMfa(path, data, token, mfa, cookieOptions);
+        if (content) {
+          if (!result) {
+            await auditSecurity(payload.db.pool, 'http.denial', 'denied');
+            return response(403, { error: 'forbidden' });
+          }
+          return response(200, result);
+        }
         if (result.status === 403) await auditSecurity(payload.db.pool, 'http.denial', 'denied');
         return result;
       }
