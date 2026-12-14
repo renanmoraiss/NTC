@@ -263,7 +263,9 @@ export async function verifyNativeNavigationBrowser({
       (result) => result.url() === origin + '/api/ntc/admin/drafts',
     );
     await historyTable.getByRole('button', { name: /Comparar revisão/ }).click();
-    assert.equal((await comparisonResponse).status(), 200);
+    const compared = await comparisonResponse;
+    assert.equal(compared.status(), 200);
+    const savedVersions = await compared.json();
     const comparisonTable = page.locator('[data-ntc-draft-comparison]');
     await comparisonTable.waitFor({ state: 'visible' });
     assert.match(await comparisonTable.innerText(), /Revisão no navegador/);
@@ -271,6 +273,36 @@ export async function verifyNativeNavigationBrowser({
     assert.match(await comparisonTable.innerText(), /Parágrafo visual/);
     assert.match(await comparisonTable.innerText(), /Alterado/);
     assert.equal(await titleField.inputValue(), 'Edição ainda não gravada');
+
+    stage = 'restauração confirmada no navegador';
+    const restoreButton = page.getByRole('button', { name: 'Restaurar como nova revisão' });
+    const confirmRestore = page.getByRole('checkbox', {
+      name: 'Confirmo a restauração como nova revisão.',
+    });
+    assert.equal(await restoreButton.isDisabled(), true);
+    assert.equal(await confirmRestore.isDisabled(), true);
+    await titleField.fill('Revisão no navegador');
+    assert.equal(await restoreButton.isDisabled(), true);
+    await confirmRestore.check();
+    const restoreResponse = page.waitForResponse(
+      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    );
+    await restoreButton.click();
+    const restoredResponse = await restoreResponse;
+    assert.equal(restoredResponse.status(), 200);
+    const restored = await restoredResponse.json();
+    assert.ok(restored.revision > savedVersions.current.revision);
+    assert.deepEqual(restored, { ...savedVersions.previous, revision: restored.revision });
+    await page.getByText('Versão restaurada como nova revisão de rascunho.').waitFor();
+    assert.equal(await titleField.inputValue(), 'Rascunho no navegador');
+    await page.getByRole('button', { name: 'Consultar histórico', exact: true }).click();
+    await historyTable.waitFor({ state: 'visible' });
+    assert.equal(await historyTable.locator('tbody tr').count(), 3);
+    await historyTable
+      .getByRole('button', { name: 'Comparar revisão ' + savedVersions.current.revision, exact: true })
+      .click();
+    await comparisonTable.waitFor({ state: 'visible' });
+    console.log('OK: restauração confirmada no Chromium com nova revisão.');
 
     stage = 'recusa de escrita sem sessão';
     await useCookie(null);
