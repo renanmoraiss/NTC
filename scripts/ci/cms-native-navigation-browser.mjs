@@ -171,7 +171,8 @@ export async function verifyNativeNavigationBrowser({
     }
     await page.getByLabel('Identificador estável').fill('managed-ui-ci');
     await page.getByLabel('Título do rascunho').fill('Rascunho no navegador');
-    await page.getByLabel('Resumo do rascunho').fill('Prova visual sintética');
+    const literalMarkup = 'Prova visual sintética <img src=x onerror=alert(1)>';
+    await page.getByLabel('Resumo do rascunho').fill(literalMarkup);
     stage = 'foco e tamanho do editor estruturado';
     const addHeading = page.getByRole('button', { name: 'Adicionar título de seção', exact: true });
     const block = (index) => page.locator('[data-ntc-draft-block="' + index + '"]');
@@ -244,6 +245,28 @@ export async function verifyNativeNavigationBrowser({
     await page.setViewportSize({ width: 390, height: 844 });
     console.log('OK: editor responsivo, foco visível e teclado em preferências clara e escura.');
 
+    stage = 'prévia privada da revisão salva no navegador';
+    await titleField.fill('Título ainda não gravado');
+    const previewButton = page.getByRole('button', { name: 'Visualizar revisão salva' });
+    const previewResponse = page.waitForResponse(
+      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    );
+    await previewButton.click();
+    const previewResult = await previewResponse;
+    assert.equal(previewResult.status(), 200);
+    assert.match(previewResult.headers()['cache-control'], /private, no-store/i);
+    const preview = page.locator('[data-ntc-draft-preview]');
+    await preview.waitFor({ state: 'visible' });
+    assert.equal(await preview.locator('h3').innerText(), 'Revisão no navegador');
+    assert.equal(await preview.locator('h4').innerText(), 'Seção visual');
+    assert.match(await preview.innerText(), /Parágrafo visual/);
+    assert.ok((await preview.innerText()).includes(literalMarkup));
+    assert.equal(await preview.locator('img, script, iframe, a').count(), 0);
+    assert.equal(await titleField.inputValue(), 'Título ainda não gravado');
+    assert.ok(await preview.evaluate((element) => element.scrollWidth <= element.clientWidth + 1));
+    await titleField.fill('Revisão no navegador');
+    console.log('OK: prévia privada do snapshot salvo, HTML literal e edição preservada.');
+
     stage = 'histórico editorial no navegador';
     const historyResponse = page.waitForResponse(
       (result) => result.url() === origin + '/api/ntc/admin/drafts',
@@ -252,6 +275,7 @@ export async function verifyNativeNavigationBrowser({
     assert.equal((await historyResponse).status(), 200);
     const historyTable = page.locator('[data-ntc-draft-history]');
     await historyTable.waitFor({ state: 'visible' });
+    assert.equal(await preview.count(), 0);
     assert.equal(await historyTable.locator('tbody tr').count(), 2);
     assert.match(await historyTable.innerText(), /Revisão no navegador/);
     assert.match(await historyTable.innerText(), /Rascunho no navegador/);
@@ -382,6 +406,22 @@ export async function verifyNativeNavigationBrowser({
     assert.equal(await titleField.isDisabled(), true);
     assert.equal(await approveButton.count(), 0);
     assert.equal(await page.getByRole('button', { name: 'Enviar para revisão' }).count(), 0);
+    const approvedPreviewResponse = page.waitForResponse(
+      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    );
+    await previewButton.click();
+    assert.equal((await approvedPreviewResponse).status(), 200);
+    await preview.waitFor({ state: 'visible' });
+    await useCookie(null);
+    const deniedPreviewResponse = page.waitForResponse(
+      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    );
+    await previewButton.click();
+    assert.equal((await deniedPreviewResponse).status(), 401);
+    await page.getByText('Operação não confirmada.', { exact: false }).waitFor();
+    assert.equal(await preview.count(), 0);
+    assert.equal(await titleField.inputValue(), '');
+    await useCookie(editor);
     await page.getByRole('button', { name: 'Limpar formulário', exact: true }).click();
     console.log('OK: decisão real no Chromium, autorização e revisão aprovada congelada.');
 
