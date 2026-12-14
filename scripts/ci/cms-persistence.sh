@@ -479,10 +479,12 @@ fi
 [[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action = 'draft.create' AND outcome = 'accepted'")" -ge 1 ]]
 [[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action = 'draft.update' AND outcome = 'accepted'")" -ge 1 ]]
 [[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action = 'draft.restore' AND outcome = 'accepted'")" == 2 ]]
-[[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action = 'draft.submit' AND outcome = 'accepted'")" == 2 ]]
+[[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action = 'draft.submit' AND outcome = 'accepted'")" == 4 ]]
+[[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action = 'review.approve' AND outcome = 'accepted'")" == 2 ]]
+[[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action = 'review.reject' AND outcome = 'accepted'")" == 2 ]]
 [[ "$(admin_sql -c 'SELECT count(*) FROM ntc_security.draft_heads')" == 0 ]]
 [[ "$(admin_sql -c "SELECT NOT has_table_privilege('ntc_cms_poc','ntc_security.draft_heads','DELETE,TRUNCATE')")" == t ]]
-[[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action IN ('draft.create','draft.update','draft.restore','draft.submit') AND outcome = 'accepted' AND (actor_id IS NULL OR target_id IS NULL)")" == 0 ]]
+[[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action IN ('draft.create','draft.update','draft.restore','draft.submit','review.approve','review.reject') AND outcome = 'accepted' AND (actor_id IS NULL OR target_id IS NULL)")" == 0 ]]
 mark 'OK: auditoria editorial persistida e marcadores de rascunho descartados.'
 admin_sql -c 'DROP SCHEMA ntc_security CASCADE' >/dev/null 2>&1
 mark 'OK: auditoria transacional, privilégios restritos, inatividade e admissão persistida.'
