@@ -1,12 +1,18 @@
-import Image from 'next/image';
 import './brand.css';
 
 export function Logo() {
   return (
-    <div className="ntc-admin-brand" data-ntc-brand="login">
+    <div className="ntc-admin-brand" data-ntc-brand="logo">
       <span className="ntc-admin-brand__plate">
-        <Image src="/ntc-brand/ntc-logo.png" alt="NTC" width={126} height={60} unoptimized />
+        <img src="/ntc-brand/ntc-logo.png" alt="NTC" width={126} height={60} />
       </span>
+    </div>
+  );
+}
+
+export function LoginIntro() {
+  return (
+    <div className="ntc-admin-brand" data-ntc-brand="login">
       <span className="ntc-admin-brand__name">NTC / UNIFEI</span>
       <span className="ntc-admin-brand__subtitle">Gestão de conteúdo institucional</span>
     </div>
