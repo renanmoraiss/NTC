@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import { copyFile, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { pathToFileURL } from 'node:url';
+import { withAdminCollectionPresentation } from './collection-presentation.mjs';
+
+const sources = [
+  ['../cms-content/content-model.mjs', 'content-model.mjs'],
+  ['../cms-identity/native-mfa-boundary.mjs', 'native-mfa-boundary.mjs'],
+  ['../cms-identity/native-identity-boundary.mjs', 'native-identity-boundary.mjs'],
+];
+
+test('organiza o modelo real sem modificar sua fronteira de segurança', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'ntc-admin-presentation-'));
+  try {
+    for (const [source, destination] of sources) {
+      await copyFile(new URL(source, import.meta.url), join(directory, destination));
+    }
+    const { createContentBoundary } = await import(
+      pathToFileURL(join(directory, 'content-model.mjs')).href
+    );
+    const boundary = createContentBoundary();
+    const result = boundary.collections.map(withAdminCollectionPresentation);
+    assert.equal(result.length, 11);
+    assert.deepEqual(
+      result.map(({ admin }) => admin.group),
+      [
+        'Administração',
+        'Conteúdo editorial',
+        'Conteúdo editorial',
+        'Pesquisa e infraestrutura',
+        'Pesquisa e infraestrutura',
+        'Institucional',
+        'Pesquisa e infraestrutura',
+        'Institucional',
+        'Pesquisa e infraestrutura',
+        'Pesquisa e infraestrutura',
+        'Conteúdo editorial',
+      ],
+    );
+    assert.equal(boundary.admin.disable, true);
+    assert.equal(boundary.graphQL.disable, true);
+    for (const [index, original] of boundary.collections.entries()) {
+      const presented = result[index];
+      const { admin, ...rest } = presented;
+      const { admin: originalAdmin, ...originalRest } = original;
+      assert.deepEqual(rest, originalRest);
+      assert.equal(admin.useAsTitle, originalAdmin.useAsTitle);
+      assert.equal(Object.hasOwn(originalAdmin, 'group'), false);
+      assert.equal(Object.hasOwn(originalAdmin, 'defaultColumns'), false);
+      const fields = new Set(original.fields.map(({ name }) => name));
+      // Campos nativos do Payload em todas as coleções; email é nativo de users.
+      fields.add('updatedAt');
+      if (original.slug === 'users') fields.add('email');
+      assert.ok(admin.defaultColumns.every((column) => fields.has(column)));
+      for (const access of Object.values(presented.access)) {
+        assert.equal(await access({ req: { user: { role: 'administrator' } } }), false);
+      }
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('não modifica coleções desconhecidas nem metadados de entrada', () => {
+  const unknown = { slug: 'foundation-probes', admin: { hidden: true } };
+  assert.equal(withAdminCollectionPresentation(unknown), unknown);
+  const known = Object.freeze({
+    slug: 'entries',
+    admin: Object.freeze({ hidden: true, useAsTitle: 'title' }),
+  });
+  const first = withAdminCollectionPresentation(known);
+  assert.equal(first.admin.hidden, true);
+  first.admin.defaultColumns.pop();
+  assert.deepEqual(withAdminCollectionPresentation(known).admin.defaultColumns, [
+    'title',
+    'kind',
+    'updatedAt',
+  ]);
+});
