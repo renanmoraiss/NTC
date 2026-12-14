@@ -17,6 +17,7 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
   };
   const get = { command: 'get', slug: input.slug };
   let id;
+  let otherId;
   try {
     assert.equal((await post(null, input)).status, 401);
     assert.equal((await post(sessions.password, input)).status, 403);
@@ -65,6 +66,25 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       404,
     );
 
+    const other = await post(sessions.editor, { ...input, slug: 'managed-other-ci' });
+    assert.equal(other.status, 201);
+    otherId = other.json.id;
+    assert.equal(
+      (await post(sessions.author, { command: 'get', slug: 'managed-other-ci' })).status,
+      404,
+    );
+    assert.equal(
+      (
+        await post(sessions.author, {
+          command: 'update',
+          id: otherId,
+          revision: other.json.revision,
+          title: 'Alteração não autorizada',
+          summary: '',
+        })
+      ).status,
+      404,
+    );
     const update = {
       command: 'update',
       id,
@@ -100,6 +120,19 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     assert.ok(versions.docs.some((item) => item.version.title === original.title));
     assert.ok(versions.docs.some((item) => item.version.title === winner.title));
 
+    await assert.rejects(
+      service.authorize(token, 'admin.access', undefined, async (client, actor) => {
+        await client.query("SET LOCAL ntc.audit_probe_failure = 'on'");
+        return runDraftCommand(client, actor, {
+          ...update,
+          revision: winner.revision,
+          title: 'Revisão que deve ser desfeita',
+        });
+      }),
+      { code: 'P0001' },
+    );
+    assert.deepEqual((await post(sessions.author, get)).json, winner);
+
     // A coleção nativa nunca ganha acesso de escrita genérico.
     assert.equal(
       (
@@ -114,7 +147,10 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     console.log('OK: rascunho nativo, revisão concorrente única e rollback de auditoria.');
   } finally {
     if (id) await payload.delete({ collection: 'entries', id, overrideAccess: true });
-    const remaining = await payload.db.pool.query('SELECT count(*)::int AS n FROM ntc_security.draft_heads');
+    if (otherId) await payload.delete({ collection: 'entries', id: otherId, overrideAccess: true });
+    const remaining = await payload.db.pool.query(
+      'SELECT count(*)::int AS n FROM ntc_security.draft_heads',
+    );
     assert.equal(remaining.rows[0].n, 0);
   }
 }
