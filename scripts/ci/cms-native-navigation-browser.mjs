@@ -177,7 +177,10 @@ export async function verifyNativeNavigationBrowser({
     await page.getByLabel('Identificador estável').fill('managed-ui-ci');
     await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
     assert.equal(await page.getByLabel('Título do rascunho').inputValue(), 'Revisão no navegador');
-    assert.equal(await page.getByLabel('Texto do bloco 1 — trecho 1').inputValue(), 'Parágrafo visual');
+    assert.equal(
+      await page.getByLabel('Texto do bloco 1 — trecho 1').inputValue(),
+      'Parágrafo visual',
+    );
     assert.equal(await page.getByLabel('Título do bloco 2').inputValue(), 'Seção visual');
     await useCookie(null);
     await draftAction('Salvar revisão', 401, 'Operação não confirmada.');
