@@ -135,13 +135,28 @@ export async function proveStructuredDrafts({
       assert.equal(last.status, 200);
       assert.deepEqual(last.json, { ...first.json, docs: expected.slice(20), next: null });
     }
-    await pool.query("UPDATE public.media SET rights = 'restricted' WHERE id = $1", [
-      catalogIds[0],
-    ]);
+    const revoked = catalogIds[0];
+    await pool.query("UPDATE public.media SET rights = 'restricted' WHERE id = $1", [revoked]);
     const refreshed = await post(sessions.author, library);
     assert.equal(refreshed.status, 200);
     assert.deepEqual(refreshed.json.docs, expected.filter((item) => item.id !== catalogIds[0]));
     assert.equal(refreshed.json.next, null);
+    for (const rejectedMedia of [catalogIds[0], ...excluded.rows.map((item) => item.id)]) {
+      const attempted = await post(sessions.editor, {
+        command: 'update',
+        id,
+        revision: original.revision,
+        title: original.title,
+        summary: original.summary,
+        categories: original.categories,
+        body: [
+          ...original.body,
+          { blockType: 'image', media: rejectedMedia, alt: 'Alternativa', caption: '' },
+        ],
+      });
+      assert.equal(attempted.status, 400);
+      assert.deepEqual(attempted.json, { error: 'invalid_reference' });
+    }
     assert.deepEqual((await post(sessions.author, get)).json, original);
     console.log('OK: biblioteca paginada por proprietário, direitos e estado editorial.');
 
