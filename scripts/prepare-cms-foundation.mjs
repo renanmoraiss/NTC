@@ -88,6 +88,15 @@ const content = join(root, 'experiments', 'cms-content');
 for (const name of ['content-model.mjs', 'content-model.test.mjs', 'content-model-ci.mjs']) {
   copyFileSync(join(content, name), join(target, name));
 }
+// Composição administrativa fechada, sem modificar o modelo histórico.
+const admin = join(root, 'experiments', 'cms-admin');
+for (const name of [
+  'collection-presentation.mjs',
+  'admin-content-boundary.mjs',
+  'admin-content-ci.mjs',
+]) {
+  copyFileSync(join(admin, name), join(target, name));
+}
 // Raiz JavaScript própria: o tsconfig das migrations permanece na foundation.
 const nativeNext = join(root, 'experiments', 'cms-native-next');
 const nativeNextTarget = join(target, 'native-next');
