@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { before, test } from 'node:test';
 import { postgresAdapter } from '@payloadcms/db-postgres';
@@ -208,4 +209,76 @@ for (const [name, operation] of [
 test('adaptador permanece desconectado ao final dos testes', () => {
   assert.equal(payload.db.pool, undefined);
   assert.equal(payload.db.drizzle, undefined);
+});
+
+// Exercise the real entry points in fresh processes, without a database.
+// An authorized environment must reach the input guard, never a SQL operation.
+test('primitivas internas compartilham autorização local e CI sem abrir banco', () => {
+  const local = {
+    NTC_CMS_POC: '1',
+    NTC_CMS_PERSISTENCE_LOCAL: '1',
+    NTC_CMS_PERSISTENCE_LABEL: 'local-' + 'a'.repeat(32),
+    NTC_CMS_POC_DATABASE_URL:
+      'postgresql://ntc_cms_poc:' + 'b'.repeat(64) + '@127.0.0.1:15433/ntc_cms_poc',
+  };
+  const hosted = {
+    NTC_CMS_POC: '1',
+    CI: 'true',
+    GITHUB_ACTIONS: 'true',
+    RUNNER_ENVIRONMENT: 'github-hosted',
+    RUNNER_OS: 'Linux',
+    NTC_CMS_PERSISTENCE_CI: '1',
+    NTC_CMS_PERSISTENCE_LABEL: 'ci-' + 'a'.repeat(32),
+    NTC_CMS_POC_DATABASE_URL: local.NTC_CMS_POC_DATABASE_URL.replace('15433', '5432'),
+  };
+  const program = `
+    import assert from 'node:assert/strict';
+    import { bootstrapNativeAdministrator } from './native-bootstrap.mjs';
+    import { changeNativeAccount, AccountChangeDenied } from './native-account-transactions.mjs';
+    import { inspectNativeSession } from './native-session-transactions.mjs';
+    const noDatabase = () => { throw new Error('DB_ACCESS_FORBIDDEN'); };
+    const payload = {
+      db: {
+        poolOptions: { connectionString: process.env.NTC_CMS_POC_DATABASE_URL, max: 4 },
+        pool: { connect: noDatabase, query: noDatabase },
+        beginTransaction: noDatabase,
+      },
+      collections: { users: { config: { endpoints: false, auth: { verify: true, useSessions: true } } } },
+      config: { admin: { disable: true }, graphQL: { disable: true } },
+    };
+    if (process.argv[1] === 'allow') {
+      await assert.rejects(bootstrapNativeAdministrator(payload, null), { message: 'Credencial sintética inválida.' });
+      await assert.rejects(changeNativeAccount(payload, null), AccountChangeDenied);
+      assert.equal(await inspectNativeSession(payload, 'invalid'), null);
+    } else {
+      const denied = (error) => /não autorizad[ao]/.test(error.message);
+      await assert.rejects(bootstrapNativeAdministrator(payload, null), denied);
+      await assert.rejects(changeNativeAccount(payload, null), denied);
+      await assert.rejects(inspectNativeSession(payload, 'invalid'), denied);
+    }
+  `;
+  for (const [label, mode, environment] of [
+    ['local', 'allow', local],
+    ['hospedado', 'allow', hosted],
+    ['local com CI', 'deny', { ...local, CI: 'true' }],
+    ['local com Vercel', 'deny', { ...local, VERCEL: '1' }],
+    ['self-hosted', 'deny', { ...hosted, RUNNER_ENVIRONMENT: 'self-hosted' }],
+    ['hospedado com flag local', 'deny', { ...hosted, NTC_CMS_PERSISTENCE_LOCAL: '1' }],
+    [
+      'PoC manual sem autorização de fixture',
+      'deny',
+      {
+        NTC_CMS_POC: '1',
+        NTC_CMS_POC_DATABASE_URL: hosted.NTC_CMS_POC_DATABASE_URL,
+      },
+    ],
+  ]) {
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', program, mode], {
+      cwd: import.meta.dirname,
+      env: { PATH: process.env.PATH, HOME: process.env.HOME, ...environment },
+      encoding: 'utf8',
+      timeout: 30000,
+    });
+    assert.equal(result.status, 0, 'Falha na fronteira interna: ' + label);
+  }
 });

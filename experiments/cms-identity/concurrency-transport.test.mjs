@@ -87,3 +87,34 @@ test('rejeita destino, credencial, argumentos e ambientes inesperados', () => {
   );
   assert.throws(() => concurrencyTransport(['--ci-poc', id], { ...ci, VERCEL: '1' }, 'linux'));
 });
+
+test('Docker local exige autorização própria e mantém transporte isolado', () => {
+  const local = { NTC_POSTGRES_LOCAL: '1', PGPASSWORD: password };
+  const args = ['--local-docker-poc', id];
+  assert.deepEqual(
+    concurrencyTransport(
+      args,
+      { ...local, DOCKER_HOST: 'tcp://example.invalid', PGHOST: 'remote' },
+      'linux',
+    ),
+    concurrencyTransport(['--ci-poc', id], ci, 'linux'),
+  );
+  for (const key of [
+    'CI',
+    'GITHUB_ACTIONS',
+    'RUNNER_ENVIRONMENT',
+    'RUNNER_OS',
+    'NTC_POSTGRES_CI',
+    'VERCEL',
+  ]) {
+    assert.throws(() => concurrencyTransport(args, { ...local, [key]: '1' }, 'linux'));
+  }
+  assert.throws(() => concurrencyTransport(args, { PGPASSWORD: password }, 'linux'));
+  assert.throws(() => concurrencyTransport(args, { ...local, PGPASSWORD: 'short' }, 'linux'));
+  assert.throws(() => concurrencyTransport(args, local, 'win32'));
+  assert.throws(() => concurrencyTransport(['--local-docker-poc', 'postgres'], local, 'linux'));
+  assert.throws(() => concurrencyTransport(['--ci-poc', id], local, 'linux'));
+  assert.throws(() =>
+    concurrencyTransport(['--ci-poc', id], { ...ci, NTC_POSTGRES_LOCAL: '1' }, 'linux'),
+  );
+});

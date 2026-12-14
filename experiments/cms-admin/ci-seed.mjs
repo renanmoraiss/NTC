@@ -1,15 +1,8 @@
 import { getPayload } from 'payload';
-import { readAdminEnvironment } from './environment.mjs';
+import { isAdminFixtureEnvironmentAllowed, readAdminEnvironment } from './environment.mjs';
 
 const password = process.env.NTC_CMS_ADMIN_TEST_PASSWORD;
-if (
-  process.env.NTC_CMS_ADMIN_HTTP_CI !== '1' ||
-  process.env.CI !== 'true' ||
-  process.env.GITHUB_ACTIONS !== 'true' ||
-  process.env.RUNNER_ENVIRONMENT !== 'github-hosted' ||
-  process.env.RUNNER_OS !== 'Linux' ||
-  !/^[a-f0-9]{64}$/.test(password ?? '')
-) {
+if (!isAdminFixtureEnvironmentAllowed() || !/^[a-f0-9]{64}$/.test(password ?? '')) {
   throw new Error('Fixture de autenticação exclusiva do CI hospedado.');
 }
 readAdminEnvironment();

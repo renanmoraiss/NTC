@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "scope": "synthetic-provenance-only",
+  "testedCommit": "bec78b84d0b9ff76f7351bcef23b87f040a98281",
+  "formatter": "3.10.1",
+  "reviewedMigrations": ["20261213_021805_content_import", "20261213_063506_import_provenance"],
+  "originalReviewZipSha256": "71aa774f1c40be2a7dae099bbddc119fc2ff00defc5c3b4349d9aa9c9d359d6b",
+  "originalUncorrectedMigrationSha256": "4e8a558b1e1f35a5efba48c7144d7089feb48cc8a7ed1cd6397395d6bba0e751",
+  "artifacts": [
+    {
+      "name": "20261213_021805_content_import.json",
+      "originalSha256": "ed1018c45d0377538539284dee9528958b39bdc5bd501bdc7e220b6d592a7975",
+      "formattedSha256": "ed1018c45d0377538539284dee9528958b39bdc5bd501bdc7e220b6d592a7975"
+    },
+    {
+      "name": "20261213_021805_content_import.ts",
+      "originalSha256": "2cb950cc23a3724a797e8dd35976fff8eff1388507ff2a452d573b33bd066aa9",
+      "formattedSha256": "2cb950cc23a3724a797e8dd35976fff8eff1388507ff2a452d573b33bd066aa9"
+    },
+    {
+      "name": "20261213_063506_import_provenance.json",
+      "originalSha256": "0fefe50cbc872a35cb58410c7173361f57efd56ca7dd9e1b4656f5f8dbb614f9",
+      "formattedSha256": "7e56f9f9a36de1a99f933f3c4c9e406681a5837973e6c86b52f37515fde601cf"
+    },
+    {
+      "name": "20261213_063506_import_provenance.ts",
+      "originalSha256": "afa746bf4050c87c4c00ceaf72db527b98b86c48388fbfecdbe2f350e3a02590",
+      "formattedSha256": "64b122d9a0f898718884a8de4954ab65c7e6cce16a3f0029d1b34846cb956d66"
+    },
+    {
+      "name": "index.ts",
+      "originalSha256": "8ebd36493a62b10163e460fc3316f3f50f6ba87edd8d05e4631d1e41f9b3600e",
+      "formattedSha256": "84a59485dd25d0d20f203088828ac5153e4a92ab11c00be49e73ecc7db5a3bab"
+    },
+    {
+      "name": "provenance-reversibility-proof.sql",
+      "originalSha256": "5a7ffd0ea1373118b52b44d980173e2e8b8a5ae25a9d8d0e9c11f3b29e99e2ed",
+      "formattedSha256": "5a7ffd0ea1373118b52b44d980173e2e8b8a5ae25a9d8d0e9c11f3b29e99e2ed"
+    }
+  ]
+}

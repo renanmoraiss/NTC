@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig, getPayload } from 'payload';
-import { readProbeEnvironment } from './environment.mjs';
+import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
 import { createNativeMfaProbeBoundary } from './native-mfa-binding-boundary.mjs';
 import { changeNativeAccount } from './native-account-transactions.mjs';
 import {
@@ -12,16 +12,7 @@ import {
 } from './native-session-transactions.mjs';
 import { describeNativeFailure } from './native-auth-diagnostics.mjs';
 
-if (
-  process.argv.length !== 2 ||
-  process.env.CI !== 'true' ||
-  process.env.GITHUB_ACTIONS !== 'true' ||
-  process.env.RUNNER_ENVIRONMENT !== 'github-hosted' ||
-  process.env.RUNNER_OS !== 'Linux' ||
-  process.env.NTC_CMS_PERSISTENCE_CI !== '1' ||
-  process.env.VERCEL ||
-  !/^ci-[a-f0-9]{32}$/.test(process.env.NTC_CMS_PERSISTENCE_LABEL ?? '')
-) {
+if (process.argv.length !== 2 || !isPersistenceFixtureAllowed()) {
   throw new Error('Prova de vínculo MFA exclusiva do CI hospedado.');
 }
 

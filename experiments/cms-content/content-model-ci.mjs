@@ -4,24 +4,24 @@ import { postgresAdapter } from '@payloadcms/db-postgres';
 import pg from 'pg';
 import { buildConfig, getPayload } from 'payload';
 import { createContentBoundary, editorialPath } from './content-model.mjs';
-import { readProbeEnvironment } from './environment.mjs';
+import {
+  isLocalPersistenceAllowed,
+  isPersistenceFixtureAllowed,
+  readProbeEnvironment,
+} from './environment.mjs';
 import { describeNativeFailure } from './native-auth-diagnostics.mjs';
 
 const database = 'ntc_cms_model_poc';
 if (
   process.argv.length !== 2 ||
-  process.env.CI !== 'true' ||
-  process.env.GITHUB_ACTIONS !== 'true' ||
-  process.env.RUNNER_ENVIRONMENT !== 'github-hosted' ||
-  process.env.RUNNER_OS !== 'Linux' ||
-  process.env.NTC_CMS_PERSISTENCE_CI !== '1' ||
-  process.env.NTC_CMS_MODEL_CI !== '1' ||
+  !isPersistenceFixtureAllowed() ||
+  (isLocalPersistenceAllowed()
+    ? process.env.NTC_CMS_MODEL_LOCAL !== '1'
+    : process.env.NTC_CMS_MODEL_CI !== '1') ||
   process.env.NODE_ENV !== 'development' ||
-  process.env.VERCEL ||
   process.env.PAYLOAD_DROP_DATABASE ||
   process.env.PAYLOAD_FORCE_DRIZZLE_PUSH ||
-  process.env.PAYLOAD_MIGRATING ||
-  !/^ci-[a-f0-9]{32}$/.test(process.env.NTC_CMS_PERSISTENCE_LABEL ?? '')
+  process.env.PAYLOAD_MIGRATING
 ) {
   throw new Error('Modelagem exclusiva do CI em banco descartável.');
 }

@@ -1,19 +1,13 @@
 import assert from 'node:assert/strict';
 import { getPayload } from 'payload';
-import { readProbeEnvironment } from './environment.mjs';
+import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
 
 const [stage] = process.argv.slice(2);
 const label = process.env.NTC_CMS_PERSISTENCE_LABEL;
 if (
   process.argv.length !== 3 ||
   !['create', 'update', 'delete'].includes(stage) ||
-  process.env.CI !== 'true' ||
-  process.env.GITHUB_ACTIONS !== 'true' ||
-  process.env.RUNNER_ENVIRONMENT !== 'github-hosted' ||
-  process.env.RUNNER_OS !== 'Linux' ||
-  process.env.NTC_CMS_PERSISTENCE_CI !== '1' ||
-  process.env.VERCEL ||
-  !/^ci-[a-f0-9]{32}$/.test(label ?? '')
+  !isPersistenceFixtureAllowed()
 ) {
   throw new Error('Teste de persistência exclusivo do CI hospedado.');
 }

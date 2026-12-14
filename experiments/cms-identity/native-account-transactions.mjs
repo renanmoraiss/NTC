@@ -1,4 +1,4 @@
-import { readProbeEnvironment } from './environment.mjs';
+import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
 import { auditSecurity } from './native-security-events.mjs';
 
 const roles = new Set(['administrator', 'editor', 'author']);
@@ -23,13 +23,7 @@ export async function changeNativeAccount(payload, input, audit = false) {
   const db = payload.db;
   const users = payload.collections.users?.config;
   if (
-    process.env.CI !== 'true' ||
-    process.env.GITHUB_ACTIONS !== 'true' ||
-    process.env.RUNNER_ENVIRONMENT !== 'github-hosted' ||
-    process.env.RUNNER_OS !== 'Linux' ||
-    process.env.NTC_CMS_PERSISTENCE_CI !== '1' ||
-    process.env.VERCEL ||
-    !/^ci-[a-f0-9]{32}$/.test(process.env.NTC_CMS_PERSISTENCE_LABEL ?? '') ||
+    !isPersistenceFixtureAllowed() ||
     db.poolOptions?.connectionString !== connectionString ||
     payload.config.admin.disable !== true ||
     payload.config.graphQL.disable !== true ||

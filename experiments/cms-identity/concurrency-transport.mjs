@@ -13,14 +13,26 @@ export function concurrencyTransport(args, environment, platform) {
     };
   }
 
+  const hosted =
+    flag === '--ci-poc' &&
+    environment.CI === 'true' &&
+    environment.GITHUB_ACTIONS === 'true' &&
+    environment.RUNNER_ENVIRONMENT === 'github-hosted' &&
+    environment.RUNNER_OS === 'Linux' &&
+    environment.NTC_POSTGRES_CI === '1' &&
+    !environment.NTC_POSTGRES_LOCAL;
+  const localDocker =
+    flag === '--local-docker-poc' &&
+    environment.NTC_POSTGRES_LOCAL === '1' &&
+    !environment.CI &&
+    !environment.GITHUB_ACTIONS &&
+    !environment.RUNNER_ENVIRONMENT &&
+    !environment.RUNNER_OS &&
+    !environment.NTC_POSTGRES_CI;
+
   if (
-    flag !== '--ci-poc' ||
+    (!hosted && !localDocker) ||
     platform !== 'linux' ||
-    environment.CI !== 'true' ||
-    environment.GITHUB_ACTIONS !== 'true' ||
-    environment.RUNNER_ENVIRONMENT !== 'github-hosted' ||
-    environment.RUNNER_OS !== 'Linux' ||
-    environment.NTC_POSTGRES_CI !== '1' ||
     !/^[a-f0-9]{64}$/.test(target) ||
     !/^[a-f0-9]{64}$/.test(environment.PGPASSWORD)
   ) {

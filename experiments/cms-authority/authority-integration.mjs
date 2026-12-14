@@ -32,7 +32,7 @@ const usagePassword = process.env.NTC_AUTHORITY_USAGE_PASSWORD;
 const recoveryRole = 'ntc_authority_recovery_login_poc';
 const fenceRole = 'ntc_authority_fence_login_poc';
 const usageRole = 'ntc_authority_usage_login_poc';
-assert.equal(args[0], '--ci-poc');
+assert.ok(['--ci-poc', '--local-docker-poc'].includes(args[0]));
 const passwords = [
   identityPassword,
   authorityPassword,

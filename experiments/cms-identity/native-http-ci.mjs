@@ -2,22 +2,13 @@ import assert from 'node:assert/strict';
 import { createSecretKey, randomBytes, randomUUID } from 'node:crypto';
 import http from 'node:http';
 import { getPayload } from 'payload';
-import { readProbeEnvironment } from './environment.mjs';
+import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
 import { describeNativeFailure } from './native-auth-diagnostics.mjs';
 import { proveHttpSessions } from './native-http-session-ci.mjs';
 import { proveHttpMfa } from './native-http-mfa-ci.mjs';
 import { buildNativeHttpConfig, dispatchNativeHttp } from './native-http-boundary.mjs';
 
-if (
-  process.argv.length !== 2 ||
-  process.env.CI !== 'true' ||
-  process.env.GITHUB_ACTIONS !== 'true' ||
-  process.env.RUNNER_ENVIRONMENT !== 'github-hosted' ||
-  process.env.RUNNER_OS !== 'Linux' ||
-  process.env.NTC_CMS_PERSISTENCE_CI !== '1' ||
-  process.env.VERCEL ||
-  !/^ci-[a-f0-9]{32}$/.test(process.env.NTC_CMS_PERSISTENCE_LABEL ?? '')
-) {
+if (process.argv.length !== 2 || !isPersistenceFixtureAllowed()) {
   throw new Error('Prova HTTP nativa exclusiva do CI hospedado.');
 }
 readProbeEnvironment();

@@ -1,19 +1,12 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { readAdminEnvironment } from './environment.mjs';
+import { isAdminFixtureEnvironmentAllowed, readAdminEnvironment } from './environment.mjs';
 import { hasHttpOnlyAttribute } from './cookie-attributes.mjs';
 
 const origin = 'http://127.0.0.1:3200';
 const email = 'cms-ci@example.invalid';
 const password = process.env.NTC_CMS_ADMIN_TEST_PASSWORD;
-if (
-  process.env.NTC_CMS_ADMIN_HTTP_CI !== '1' ||
-  process.env.CI !== 'true' ||
-  process.env.GITHUB_ACTIONS !== 'true' ||
-  process.env.RUNNER_ENVIRONMENT !== 'github-hosted' ||
-  process.env.RUNNER_OS !== 'Linux' ||
-  !/^[a-f0-9]{64}$/.test(password ?? '')
-) {
+if (!isAdminFixtureEnvironmentAllowed() || !/^[a-f0-9]{64}$/.test(password ?? '')) {
   throw new Error('Teste HTTP autenticado exclusivo do CI hospedado.');
 }
 readAdminEnvironment();

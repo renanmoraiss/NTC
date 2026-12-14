@@ -1,8 +1,40 @@
 export const adminOrigin = 'http://127.0.0.1:3200';
 const databaseName = 'ntc_cms_admin_poc';
 
+export function isLocalAdminFixtureAllowed(env = process.env) {
+  return (
+    env.NTC_CMS_ADMIN_HTTP_LOCAL === '1' &&
+    env.NTC_CMS_ADMIN_POC === '1' &&
+    !env.CI &&
+    !env.GITHUB_ACTIONS &&
+    !env.RUNNER_ENVIRONMENT &&
+    !env.RUNNER_OS &&
+    !env.GITHUB_SHA &&
+    !env.GITHUB_RUN_ID &&
+    !env.GITHUB_RUN_ATTEMPT &&
+    !env.RUNNER_TEMP &&
+    !env.NTC_CMS_ADMIN_HTTP_CI &&
+    !env.VERCEL
+  );
+}
+
+export function isAdminFixtureEnvironmentAllowed(env = process.env) {
+  return (
+    isLocalAdminFixtureAllowed(env) ||
+    (env.NTC_CMS_ADMIN_POC === '1' &&
+      !env.NTC_CMS_ADMIN_HTTP_LOCAL &&
+      !env.VERCEL &&
+      env.CI === 'true' &&
+      env.GITHUB_ACTIONS === 'true' &&
+      env.RUNNER_ENVIRONMENT === 'github-hosted' &&
+      env.RUNNER_OS === 'Linux' &&
+      env.NTC_CMS_ADMIN_HTTP_CI === '1')
+  );
+}
+
 export function isAdminEnvironmentAllowed(env = process.env) {
   if (env.NTC_CMS_ADMIN_POC !== '1' || env.VERCEL) return false;
+  if (env.NTC_CMS_ADMIN_HTTP_LOCAL) return isLocalAdminFixtureAllowed(env);
   if (!env.CI && !env.GITHUB_ACTIONS && !env.NTC_CMS_ADMIN_HTTP_CI) return true;
   return (
     env.CI === 'true' &&
@@ -28,7 +60,8 @@ export function readAdminEnvironment(env = process.env) {
   if (
     !['postgres:', 'postgresql:'].includes(url.protocol) ||
     url.hostname !== '127.0.0.1' ||
-    url.port !== '5432' ||
+    url.port !== (isLocalAdminFixtureAllowed(env) ? '15432' : '5432') ||
+    (isLocalAdminFixtureAllowed(env) && !/^[a-f0-9]{64}$/.test(url.password)) ||
     url.username !== databaseName ||
     !url.password ||
     url.pathname !== '/' + databaseName ||

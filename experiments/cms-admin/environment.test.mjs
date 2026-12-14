@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hasHttpOnlyAttribute } from './cookie-attributes.mjs';
-import { adminOrigin, isLocalAdminRequest, readAdminEnvironment } from './environment.mjs';
+import {
+  adminOrigin,
+  isAdminFixtureEnvironmentAllowed,
+  isLocalAdminRequest,
+  readAdminEnvironment,
+} from './environment.mjs';
 
 const valid = {
   NTC_CMS_ADMIN_POC: '1',
@@ -163,5 +168,67 @@ test('não confunde valores, nomes ou atributos inválidos com HttpOnly', () => 
     'payload-token=fixture; HttpOnlyExtra=true',
   ]) {
     assert.equal(hasHttpOnlyAttribute(value), false);
+  }
+});
+
+const localDocker = {
+  ...valid,
+  NTC_CMS_ADMIN_HTTP_LOCAL: '1',
+  NTC_CMS_ADMIN_DATABASE_URL: `postgresql://ntc_cms_admin_poc:${'b'.repeat(64)}@127.0.0.1:15432/ntc_cms_admin_poc`,
+};
+
+test('fixture Docker local usa somente porta dedicada e credencial descartável', () => {
+  assert.equal(isAdminFixtureEnvironmentAllowed(localDocker), true);
+  assert.equal(
+    readAdminEnvironment(localDocker).connectionString,
+    localDocker.NTC_CMS_ADMIN_DATABASE_URL,
+  );
+  assert.equal(request('GET', {}, localDocker), true);
+  assert.equal(request('POST', {}, localDocker), false);
+  assert.equal(request('GET', { host: 'example.com' }, localDocker), false);
+  assert.equal(isAdminFixtureEnvironmentAllowed(valid), false);
+  assert.equal(isAdminFixtureEnvironmentAllowed(hosted), true);
+  assert.throws(() =>
+    readAdminEnvironment({
+      ...localDocker,
+      NTC_CMS_ADMIN_DATABASE_URL: valid.NTC_CMS_ADMIN_DATABASE_URL,
+    }),
+  );
+  assert.throws(() =>
+    readAdminEnvironment({
+      ...localDocker,
+      NTC_CMS_ADMIN_DATABASE_URL: localDocker.NTC_CMS_ADMIN_DATABASE_URL.replace(
+        '127.0.0.1',
+        'example.invalid',
+      ),
+    }),
+  );
+  assert.throws(() =>
+    readAdminEnvironment({
+      ...valid,
+      NTC_CMS_ADMIN_DATABASE_URL: localDocker.NTC_CMS_ADMIN_DATABASE_URL,
+    }),
+  );
+});
+
+test('fixture Docker local rejeita CI, metadados de runner e flags ambíguas', () => {
+  for (const changes of [
+    { CI: 'true' },
+    { GITHUB_ACTIONS: 'true' },
+    { RUNNER_ENVIRONMENT: 'self-hosted' },
+    { RUNNER_OS: 'Linux' },
+    { GITHUB_SHA: 'a'.repeat(40) },
+    { GITHUB_RUN_ID: '1' },
+    { GITHUB_RUN_ATTEMPT: '1' },
+    { RUNNER_TEMP: '/tmp' },
+    { NTC_CMS_ADMIN_HTTP_CI: '1' },
+    { NTC_CMS_ADMIN_HTTP_LOCAL: '0' },
+    { NTC_CMS_ADMIN_POC: '0' },
+    { VERCEL: '1' },
+  ]) {
+    const env = { ...localDocker, ...changes };
+    assert.equal(isAdminFixtureEnvironmentAllowed(env), false);
+    assert.throws(() => readAdminEnvironment(env));
+    assert.equal(request('GET', {}, env), false);
   }
 });

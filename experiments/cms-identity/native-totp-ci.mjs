@@ -4,7 +4,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { generateSync, ScureBase32Plugin } from 'otplib';
 import { buildConfig, getPayload } from 'payload';
-import { readProbeEnvironment } from './environment.mjs';
+import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
 import { createNativeIdentityBoundary } from './native-identity-boundary.mjs';
 import { changeNativeAccount } from './native-account-transactions.mjs';
 import {
@@ -16,16 +16,7 @@ import {
 import { createNativeTotpService } from './native-totp-enrollment.mjs';
 import { describeNativeFailure } from './native-auth-diagnostics.mjs';
 
-if (
-  process.argv.length !== 2 ||
-  process.env.CI !== 'true' ||
-  process.env.GITHUB_ACTIONS !== 'true' ||
-  process.env.RUNNER_ENVIRONMENT !== 'github-hosted' ||
-  process.env.RUNNER_OS !== 'Linux' ||
-  process.env.NTC_CMS_PERSISTENCE_CI !== '1' ||
-  process.env.VERCEL ||
-  !/^ci-[a-f0-9]{32}$/.test(process.env.NTC_CMS_PERSISTENCE_LABEL ?? '')
-) {
+if (process.argv.length !== 2 || !isPersistenceFixtureAllowed()) {
   throw new Error('Prova TOTP exclusiva do CI hospedado.');
 }
 
