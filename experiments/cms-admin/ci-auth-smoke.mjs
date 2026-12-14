@@ -102,8 +102,14 @@ assert.ok(
   'Marca de navegação ausente.',
 );
 assert.ok(
-  dashboard.body.includes('Ambiente experimental'),
-  'Aviso de ambiente experimental ausente.',
+  /<svg\b[^>]*data-ntc-brand="navigation"[^>]*>[\s\S]*?<text\b[^>]*>\s*NTC\s*<\/text>/.test(
+    dashboard.body,
+  ),
+  'Sigla NTC incompleta na navegação.',
+);
+assert.ok(
+  !dashboard.body.includes('Ambiente experimental'),
+  'Aviso técnico não deve aparecer no painel.',
 );
 
 const probe = await request('/api/foundation-probes', { cookie });
