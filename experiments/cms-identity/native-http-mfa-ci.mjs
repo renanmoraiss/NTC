@@ -393,6 +393,12 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix, verif
     };
     assert.equal((await changeNativeAccount(payload, suspended, true)).changed, true);
     refused(await post(navigationPath, restored), 401);
+    if (verifyNavigation) {
+      const content = { collection: 'entries', after: 0 };
+      const denied = await post('/api/ntc/admin/content', restored, content);
+      refused(denied, 401);
+      assert.ok(!Object.hasOwn(denied.json ?? {}, 'docs'));
+    }
     refused(await post(accessPath, restored), 401);
     refused(await post(accessPath, current), 401);
     await changeNativeAccount(payload, { ...suspended, value: 'active' }, true);
@@ -402,8 +408,14 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix, verif
     assert.equal((await post(logoutPath, reactivated)).status, 200);
     assert.equal((await post(logoutPath, adminCurrent)).status, 200);
     refused(await post(navigationPath, adminCurrent), 401);
+    if (verifyNavigation) {
+      const content = { collection: 'entries', after: 0 };
+      const denied = await post('/api/ntc/admin/content', adminCurrent, content);
+      refused(denied, 401);
+      assert.ok(!Object.hasOwn(denied.json ?? {}, 'docs'));
+    }
     refused(await post(accessPath, adminCurrent), 401);
-    console.log('OK: navegação por RBAC e MFA, sem liberar operações ou registros.');
+    console.log('OK: navegação por RBAC e MFA, sem liberar operações genéricas.');
     console.log('OK: RBAC, suspensão, logout e rotas não integradas permanecem protegidos.');
     const operational = {
       payload,
