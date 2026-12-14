@@ -317,3 +317,18 @@ test('prova Next de navegação usa Chromium fixado sem alterar o gate', () => {
   );
   assert.match(proof, /verifyNavigation: verifyNativeNavigationBrowser/);
 });
+
+test('avaliação interativa está restrita ao Docker local', () => {
+  const script = readFileSync(new URL('../ci/cms-persistence.sh', import.meta.url), 'utf8');
+  const browser = readFileSync(
+    new URL('../ci/cms-native-navigation-browser.mjs', import.meta.url),
+    'utf8',
+  );
+  assert.doesNotMatch(workflow, /NTC_CMS_NAVIGATION_REVIEW/);
+  assert.match(script, /"\$local_mode" == 1 && "\$NTC_CMS_NAVIGATION_REVIEW" == 1/);
+  assert.match(script, /timeout 900s node native-next\/native-next-ci\.mjs/);
+  assert.match(script, /timeout 300s node native-next\/native-next-ci\.mjs/);
+  assert.match(browser, /!isLocalPersistenceAllowed\(\)/);
+  assert.match(browser, /headless: !review/);
+  assert.match(browser, /AbortSignal\.timeout\(300000\)/);
+});
