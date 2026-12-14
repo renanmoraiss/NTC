@@ -77,7 +77,8 @@
 }
 
 .ntc-records-controls button,
-.ntc-records-controls select {
+.ntc-records-controls select,
+.ntc-draft-fields button {
   max-width: 100%;
   padding: 0.65rem 1rem;
   border: 1px solid GrayText;
@@ -88,7 +89,9 @@
 }
 
 .ntc-records-controls button:focus-visible,
-.ntc-records-controls select:focus-visible {
+.ntc-records-controls select:focus-visible,
+.ntc-draft-fields button:focus-visible,
+.ntc-draft-fields[data-ntc-draft-block]:focus-visible {
   outline: 3px solid Highlight;
   outline-offset: 3px;
 }
@@ -163,4 +166,20 @@
 
 .ntc-draft-runs fieldset {
   margin-inline: 0;
+}
+
+@media (max-width: 600px) {
+  .ntc-draft-fields {
+    padding: 0.5rem;
+  }
+
+  .ntc-draft-fields legend {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .ntc-draft-fields button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
