@@ -8,7 +8,7 @@ import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-ne
 import { describeNativeFailure } from './native-auth-diagnostics.mjs';
 import { proveHttpSessions } from './native-http-session-ci.mjs';
 import { proveHttpMfa } from './native-http-mfa-ci.mjs';
-import { verifyNativeNavigationBrowser } from './cms-native-navigation-browser.mjs';
+import { proveNativeContent } from './native-content-read-ci.mjs';
 
 const { origin, secret } = readNativeNextEnvironment();
 const email = 'next-ci@example.invalid';
@@ -201,6 +201,26 @@ try {
     assert.equal(presentation.config.admin.user, 'users');
     assert.equal(presentation.config.graphQL.disable, true);
     assert.equal(presentation.collections.users.config.endpoints, false);
+    for (const slug of [
+      'entries',
+      'categories',
+      'laboratories',
+      'equipment',
+      'publications',
+      'projects',
+      'services',
+      'people',
+      'partners',
+      'media',
+    ]) {
+      const collection = presentation.collections[slug]?.config;
+      assert.equal(collection?.endpoints, false);
+      assert.equal(collection.admin.hidden, true);
+      assert.equal(await collection.access.read({ req: {} }), false);
+      assert.equal(await collection.access.create({ req: {} }), false);
+      assert.equal(await collection.access.update({ req: {} }), false);
+      assert.equal(await collection.access.delete({ req: {} }), false);
+    }
     assert.deepEqual(presentation.config.endpoints, []);
     const mode = await presentation.db.pool.query('SHOW transaction_read_only');
     assert.equal(mode.rows[0]?.transaction_read_only, 'on');
@@ -226,7 +246,7 @@ try {
     request,
     mfaContext,
     prefix: 'next-mfa',
-    verifyNavigation: verifyNativeNavigationBrowser,
+    verifyNavigation: (sessions) => proveNativeContent({ request, sessions }),
   });
   assert.equal(await sessionCount(), 0);
   await payload.delete({ collection: 'users', id: created.id, overrideAccess: true });
