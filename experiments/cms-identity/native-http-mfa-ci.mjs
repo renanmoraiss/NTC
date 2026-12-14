@@ -13,6 +13,7 @@ const loginPath = '/api/users/login';
 const logoutPath = '/api/users/logout';
 const accessPath = '/api/ntc/access';
 const auditPath = '/api/ntc/audit-access';
+const navigationPath = '/api/ntc/admin/navigation';
 const mfaPath = '/api/ntc/mfa/';
 
 function cookie(result, assurance) {
@@ -33,6 +34,37 @@ function refused(result, status) {
   assert.equal(result.status, status);
   assert.ok(!result.headers['set-cookie']);
   assert.ok(!result.json?.token && !result.json?.recoveryCodes && !result.json?.uri);
+  assert.ok(!Object.hasOwn(result.json ?? {}, 'collections'));
+}
+
+function navigation(result, includeUsers) {
+  assert.equal(result.status, 200);
+  assert.match(result.headers['cache-control'] ?? '', /no-store/i);
+  assert.ok(!result.headers['set-cookie']);
+  assert.deepEqual(Object.keys(result.json).sort(), ['collections', 'operationsEnabled']);
+  assert.equal(result.json.operationsEnabled, false);
+  const items = result.json.collections;
+  assert.equal(items.length, includeUsers ? 11 : 10);
+  const slugs = [
+    'categories',
+    'entries',
+    'equipment',
+    'laboratories',
+    'media',
+    'partners',
+    'people',
+    'projects',
+    'publications',
+    'services',
+  ];
+  if (includeUsers) slugs.push('users');
+  assert.deepEqual(items.map(({ slug }) => slug).sort(), slugs.sort());
+  for (const item of items) {
+    assert.deepEqual(Object.keys(item).sort(), ['columns', 'group', 'slug']);
+    assert.ok(typeof item.group === 'string' && item.group.length > 0);
+    assert.ok(Array.isArray(item.columns) && item.columns.length > 0);
+  }
+  return items;
 }
 
 const token = (value) => value.slice(value.indexOf('=') + 1);
@@ -182,6 +214,10 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix }) {
 
   const primary = await login(editor);
   const other = await login(editor);
+  refused(await request(navigationPath), 401);
+  refused(await post(navigationPath, primary), 403);
+  refused(await post(navigationPath, primary, { role: 'administrator' }), 400);
+  refused(await post(navigationPath + '?role=administrator', primary), 404);
   refused(await post(accessPath, primary), 403);
   refused(await post(auditPath, primary), 403);
   refused(await post(accessPath, primary, { assurance: 'mfa' }), 400);
@@ -207,9 +243,12 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix }) {
     assert.ok(!Object.hasOwn(newClaims, 'mfa_factor'));
     assert.ok(!Object.hasOwn(newClaims, 'assurance'));
     assert.ok(!Object.hasOwn(newClaims, 'role'));
+    refused(await post(navigationPath, primary), 401);
+    refused(await post(navigationPath, other), 403);
     refused(await post(accessPath, primary), 401);
     refused(await post(accessPath, other), 403);
     assert.equal((await post(accessPath, elevated)).status, 200);
+    const editorNavigation = navigation(await post(navigationPath, elevated), false);
     refused(await post(auditPath, elevated), 403);
     const firstFactor = await factor(payload, editor.id);
     const digests = batch.map((code) => recoveryDigest(firstFactor.factor_id, code)).sort();
@@ -294,11 +333,16 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix }) {
     const adminCurrent = cookie(verified, 'mfa');
     assert.equal((await post(auditPath, adminCurrent)).status, 200);
     assert.ok(!verified.json.recoveryCodes);
+    navigation(await post(navigationPath, adminCurrent), true);
 
     const authorPassword = await login(author);
     authorSeed = await enroll(authorPassword);
     const authorMfa = await activate(authorPassword, authorSeed);
     assert.equal((await post(accessPath, authorMfa.elevated)).status, 200);
+    assert.deepEqual(
+      navigation(await post(navigationPath, authorMfa.elevated), false),
+      editorNavigation,
+    );
     refused(await post(auditPath, authorMfa.elevated), 403);
     const authorToken = token(authorMfa.elevated);
     const owned = { ownerId: author.id };
@@ -336,14 +380,18 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix }) {
       value: 'suspended',
     };
     assert.equal((await changeNativeAccount(payload, suspended, true)).changed, true);
+    refused(await post(navigationPath, restored), 401);
     refused(await post(accessPath, restored), 401);
     refused(await post(accessPath, current), 401);
     await changeNativeAccount(payload, { ...suspended, value: 'active' }, true);
     const reactivated = await login(editor);
+    refused(await post(navigationPath, reactivated), 403);
     refused(await post(accessPath, reactivated), 403);
     assert.equal((await post(logoutPath, reactivated)).status, 200);
     assert.equal((await post(logoutPath, adminCurrent)).status, 200);
+    refused(await post(navigationPath, adminCurrent), 401);
     refused(await post(accessPath, adminCurrent), 401);
+    console.log('OK: navegação por RBAC e MFA, sem liberar operações ou registros.');
     console.log('OK: RBAC, suspensão, logout e rotas não integradas permanecem protegidos.');
     const operational = {
       payload,

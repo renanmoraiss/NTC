@@ -114,6 +114,7 @@ for (const name of [
   'environment.mjs',
   'native-identity-boundary.mjs',
   'native-auth-diagnostics.mjs',
+  'collection-presentation.mjs',
   'native-http-boundary.mjs',
   'native-session-transactions.mjs',
   'native-account-transactions.mjs',
