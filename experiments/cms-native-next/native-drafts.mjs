@@ -5,6 +5,7 @@ import { validDraftStructure } from './native-draft-structure-contract.mjs';
 import {
   currentDraftStructure,
   readDraftStructure,
+  readEligibleMedia,
   referencesAllowed,
   writeDraftStructure,
 } from './native-draft-structure.mjs';
@@ -51,6 +52,15 @@ export function validDraftCommand(data) {
   }
   if (data.command === 'history') {
     return fields(data, 'command,id,revision') && validId(data.id) && validId(data.revision);
+  }
+  if (data.command === 'media') {
+    return (
+      fields(data, 'after,command,id,revision,round') &&
+      validId(data.id) &&
+      validId(data.revision) &&
+      (data.round === 0 || validId(data.round)) &&
+      (data.after === 0 || validId(data.after))
+    );
   }
   if (['preview', 'submit', 'decide'].includes(data.command)) {
     const deciding = data.command === 'decide';
@@ -253,7 +263,7 @@ export async function runDraftCommand(client, actor, data) {
   const row = result.rows[0];
   const restoring = data.command === 'restore';
   let action = 'draft.read';
-  if (data.command === 'update' || restoring) action = 'draft.update';
+  if (data.command === 'update' || data.command === 'media' || restoring) action = 'draft.update';
   if (data.command === 'submit') action = 'draft.submit';
   if (data.command === 'decide') action = 'review.decide';
   if (!row || !permitsNativeAction(actor, action, { ownerId: row.owner_id })) {
@@ -310,6 +320,21 @@ export async function runDraftCommand(client, actor, data) {
   }
   if (data.command === 'compare') return readComparison(client, row, current, data.target, actor);
   if (row.review_revision !== null) return failure(409, 'conflict');
+  if (data.command === 'media') {
+    if (row.review_round !== data.round) return failure(409, 'conflict');
+    const page = await readEligibleMedia(client, row.owner_id, data.after);
+    if (
+      page.docs.some(
+        (item) => !validId(item.id) || !text(item.title, 300, true) || !text(item.alt, 500, true),
+      )
+    ) {
+      throw new Error('Catálogo editorial incompatível.');
+    }
+    return {
+      status: 200,
+      body: { id: row.id, revision: row.revision, round: row.review_round, ...page },
+    };
+  }
   if (data.command === 'submit') {
     if (row.review_round !== data.round || !validId(row.review_round + 1)) {
       return failure(409, 'conflict');
