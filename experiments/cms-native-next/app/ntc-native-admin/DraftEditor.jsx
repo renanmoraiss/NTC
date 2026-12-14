@@ -184,12 +184,24 @@ function DraftComparison({ comparison }) {
   );
 }
 
+function sameContent(left, right) {
+  return (
+    left.slug === right.slug &&
+    left.kind === right.kind &&
+    left.title === right.title &&
+    left.summary === right.summary &&
+    JSON.stringify(left.body) === JSON.stringify(right.body) &&
+    JSON.stringify(left.categories) === JSON.stringify(right.categories)
+  );
+}
+
 export function DraftEditor() {
   const [fields, setFields] = useState(empty);
   const [loaded, setLoaded] = useState(null);
   const [status, setStatus] = useState('initializing');
   const [history, setHistory] = useState([]);
   const [comparison, setComparison] = useState(null);
+  const [confirmed, setConfirmed] = useState(false);
   const pending = useRef(null);
   const clear = useCallback(() => {
     pending.current?.abort();
@@ -198,6 +210,7 @@ export function DraftEditor() {
     setLoaded(null);
     setHistory([]);
     setComparison(null);
+    setConfirmed(false);
     setStatus('idle');
   }, []);
 
@@ -218,16 +231,20 @@ export function DraftEditor() {
 
   async function submit(command, target) {
     if (pending.current) return;
-    if ((command === 'history' || command === 'compare') && !loaded) return;
+    if (['history', 'compare', 'restore'].includes(command) && !loaded) return;
+    if (command === 'restore' && (!canRestore || target !== comparison.previous.revision)) return;
     const { slug } = fields;
     const { data: write, structure } = writeRequest(fields, loaded);
     let data = write;
     if (command === 'get') data = { command, slug };
     if (command === 'history') data = { command, id: loaded.id, revision: loaded.revision };
-    if (command === 'compare') data = { command, id: loaded.id, revision: loaded.revision, target };
+    if (command === 'compare' || command === 'restore') {
+      data = { command, id: loaded.id, revision: loaded.revision, target };
+    }
     const writing = command === 'create' || command === 'update';
     setHistory([]);
     setComparison(null);
+    setConfirmed(false);
     if ((writing && !validDraftStructure(structure)) || requestBytes(data) > 4096) {
       setStatus('invalid');
       return;
@@ -272,6 +289,14 @@ export function DraftEditor() {
         return;
       }
       if (!validDraft(draft)) throw new Error('draft_invalid');
+      if (
+        command === 'restore' &&
+        (draft.id !== loaded.id ||
+          draft.revision <= loaded.revision ||
+          !sameContent(draft, comparison.previous))
+      ) {
+        throw new Error('restore_invalid');
+      }
       setLoaded({ id: draft.id, revision: draft.revision });
       setFields({
         slug: draft.slug,
@@ -281,7 +306,7 @@ export function DraftEditor() {
         body: draft.body,
         categoryText: draft.categories.join(', '),
       });
-      setStatus(command === 'get' ? 'loaded' : 'saved');
+      setStatus(command === 'get' ? 'loaded' : command === 'restore' ? 'restored' : 'saved');
     } catch {
       if (pending.current !== controller) return;
       setLoaded(null);
@@ -294,8 +319,12 @@ export function DraftEditor() {
 
   const busy = status === 'initializing' || status === 'loading';
   const bytes = requestBytes(writeRequest(fields, loaded).data);
+  const editable = { ...fields, categories: parseCategories(fields.categoryText) };
+  const clean = comparison && sameContent(editable, comparison.current);
+  const canRestore = clean && confirmed && !busy;
   const change = (field) => (event) => {
     const value = event.target.value;
+    setConfirmed(false);
     setFields((previous) => ({ ...previous, [field]: value }));
   };
 
@@ -358,7 +387,10 @@ export function DraftEditor() {
           <p>Consulte os identificadores nas coleções Categorias e Mídias acima.</p>
           <DraftBlocks
             body={fields.body}
-            onChange={(body) => setFields((previous) => ({ ...previous, body }))}
+            onChange={(body) => {
+              setConfirmed(false);
+              setFields((previous) => ({ ...previous, body }));
+            }}
           />
           <p id="ntc-draft-budget" data-ntc-draft-budget={bytes}>
             Solicitação de gravação: {bytes} / 4096 bytes.
@@ -419,13 +451,40 @@ export function DraftEditor() {
           </table>
         </div>
       )}
-      {comparison && <DraftComparison comparison={comparison} />}
+      {comparison && (
+        <>
+          <DraftComparison comparison={comparison} />
+          <fieldset disabled={!clean || busy}>
+            <legend>Restaurar versão anterior</legend>
+            <p>Cria uma nova revisão de rascunho, respeitando o limite de dez versões.</p>
+            {!clean && <p>Salve ou descarte as alterações não gravadas antes de restaurar.</p>}
+            <label>
+              <input
+                type="checkbox"
+                checked={confirmed}
+                onChange={(event) => setConfirmed(event.target.checked)}
+              />
+              Confirmo a restauração como nova revisão.
+            </label>
+            <div className="ntc-records-controls">
+              <button
+                type="button"
+                disabled={!canRestore}
+                onClick={() => submit('restore', comparison.previous.revision)}
+              >
+                Restaurar como nova revisão
+              </button>
+            </div>
+          </fieldset>
+        </>
+      )}
       <p role="status" data-ntc-draft-status>
         {status === 'initializing' && 'Preparando editor…'}
         {status === 'idle' && 'Informe o identificador para abrir ou criar um rascunho.'}
         {status === 'loading' && 'Processando solicitação…'}
         {status === 'loaded' && 'Rascunho aberto.'}
         {status === 'saved' && 'Rascunho salvo.'}
+        {status === 'restored' && 'Versão restaurada como nova revisão de rascunho.'}
         {status === 'history' && 'Histórico disponível. Nenhuma revisão foi alterada.'}
         {status === 'comparison' && 'Comparação disponível. Nenhuma revisão foi alterada.'}
         {status === 'conflict' &&

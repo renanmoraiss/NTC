@@ -52,7 +52,7 @@ export function validDraftCommand(data) {
   if (data.command === 'history') {
     return fields(data, 'command,id,revision') && validId(data.id) && validId(data.revision);
   }
-  if (data.command === 'compare') {
+  if (data.command === 'compare' || data.command === 'restore') {
     return (
       fields(data, 'command,id,revision,target') &&
       validId(data.id) &&
@@ -225,7 +225,8 @@ export async function runDraftCommand(client, actor, data) {
   const key = data.command === 'get' ? data.slug : data.id;
   const result = await client.query(load + ' AND ' + lookup + ' FOR UPDATE OF e, h, v', [key]);
   const row = result.rows[0];
-  const action = data.command === 'update' ? 'draft.update' : 'draft.read';
+  const restoring = data.command === 'restore';
+  const action = data.command === 'update' || restoring ? 'draft.update' : 'draft.read';
   if (!row || !permitsNativeAction(actor, action, { ownerId: row.owner_id })) {
     return failure(404, 'not_found');
   }
@@ -239,7 +240,15 @@ export async function runDraftCommand(client, actor, data) {
   if (data.command === 'get') return { status: 200, body: project(row, current) };
   if (data.command === 'history') return { status: 200, body: await readHistory(client, row) };
   if (data.command === 'compare') return readComparison(client, row, current, data.target);
-  const structure = commandStructure(data) ?? current;
+  let structure = commandStructure(data) ?? current;
+  let { title, summary } = data;
+  if (restoring) {
+    const comparison = await readComparison(client, row, current, data.target);
+    if (comparison.status !== 200) return comparison;
+    const previous = comparison.body.previous;
+    ({ title, summary } = previous);
+    structure = { body: previous.body, categories: previous.categories };
+  }
   if (!(await referencesAllowed(client, row.owner_id, structure))) {
     return failure(400, 'invalid_reference');
   }
@@ -247,7 +256,7 @@ export async function runDraftCommand(client, actor, data) {
   const changed = await client.query(
     `UPDATE public.entries SET title = $2, summary = $3, updated_at = clock_timestamp()
     WHERE id = $1 AND _status = 'draft' RETURNING id, slug, title, kind, summary`,
-    [row.id, data.title, data.summary],
+    [row.id, title, summary],
   );
   const retired = await client.query(
     'UPDATE public._entries_v SET latest = false WHERE id = $1 AND latest IS TRUE',
@@ -269,6 +278,10 @@ export async function runDraftCommand(client, actor, data) {
     )`,
     [row.id],
   );
-  await auditSecurity(client, 'draft.update', 'accepted', actor.id, row.id);
+  if (restoring) {
+    await auditSecurity(client, 'draft.restore', 'accepted', actor.id, row.id);
+  } else {
+    await auditSecurity(client, 'draft.update', 'accepted', actor.id, row.id);
+  }
   return { status: 200, body: project(changed.rows[0], structure, revision) };
 }

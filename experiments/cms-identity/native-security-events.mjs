@@ -11,6 +11,7 @@ const actions = new Set([
   'authorize',
   'draft.create',
   'draft.update',
+  'draft.restore',
   'revoke-others',
   'account.role',
   'account.status',
