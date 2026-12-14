@@ -49,8 +49,19 @@ export function validDraftCommand(data) {
   if (data.command === 'get') {
     return fields(data, 'command,slug') && validSlug(data.slug);
   }
-  if (data.command === 'history' || data.command === 'submit') {
+  if (data.command === 'history') {
     return fields(data, 'command,id,revision') && validId(data.id) && validId(data.revision);
+  }
+  if (data.command === 'submit' || data.command === 'decide') {
+    const deciding = data.command === 'decide';
+    const keys = deciding ? 'command,decision,id,revision,round' : 'command,id,revision,round';
+    return (
+      fields(data, keys) &&
+      validId(data.id) &&
+      validId(data.revision) &&
+      (data.round === 0 || validId(data.round)) &&
+      (!deciding || (validId(data.round) && ['approve', 'reject'].includes(data.decision)))
+    );
   }
   if (data.command === 'compare' || data.command === 'restore') {
     return (
@@ -79,7 +90,16 @@ export function validDraftCommand(data) {
 
 const failure = (status, error) => ({ status, body: { error } });
 
-function project(row, structure, revision = row.revision) {
+function reviewInfo(row, actor) {
+  return {
+    reviewState: row.review_state ?? 'editing',
+    reviewRound: row.review_round ?? 0,
+    reviewAllowed:
+      row.review_state === 'submitted' && permitsNativeAction(actor, 'review.decide'),
+  };
+}
+
+function project(row, structure, revision = row.revision, actor) {
   if (!validId(row.id) || !validId(revision)) throw new Error('Revisão editorial incompatível.');
   return {
     id: row.id,
@@ -89,14 +109,15 @@ function project(row, structure, revision = row.revision) {
     summary: row.summary ?? '',
     kind: row.kind,
     status: 'draft',
-    reviewState: row.review_revision == null ? 'editing' : 'submitted',
+    ...reviewInfo(row, actor),
     ...structure,
   };
 }
 
 // A API nativa de versões usa as tabelas deste modelo fixado. Somente rascunhos
 // gerenciados; o corpo e as relações permitidas são conferidos separadamente.
-const load = `SELECT e.id, e.owner_id, e.slug, e.title, e.kind, e.summary, h.revision, h.review_revision
+const load = `SELECT e.id, e.owner_id, e.slug, e.title, e.kind, e.summary,
+  h.revision, h.review_revision, h.review_round, h.review_state
   FROM public.entries e JOIN ntc_security.draft_heads h ON h.entry_id = e.id
   JOIN public._entries_v v ON v.id = h.revision AND v.parent_id = e.id
   WHERE e._status = 'draft' AND v.version__status = 'draft' AND v.latest IS TRUE
@@ -121,7 +142,7 @@ const load = `SELECT e.id, e.owner_id, e.slug, e.title, e.kind, e.summary, h.rev
       )
     )`;
 
-async function readHistory(client, row) {
+async function readHistory(client, row, actor) {
   const result = await client.query(
     `SELECT id, version_title AS title, latest, version_owner_id AS owner_id,
       version_slug AS slug, version_kind AS kind
@@ -148,13 +169,13 @@ async function readHistory(client, row) {
   return {
     id: row.id,
     revision: row.revision,
-    reviewState: row.review_revision == null ? 'editing' : 'submitted',
+    ...reviewInfo(row, actor),
     versions: versions.map(({ id, title }) => ({ revision: id, title })),
   };
 }
 
-async function readComparison(client, row, current, target) {
-  const history = await readHistory(client, row);
+async function readComparison(client, row, current, target, actor) {
+  const history = await readHistory(client, row, actor);
   const version = history.versions.find((item) => item.revision === target);
   if (!version) return failure(404, 'not_found');
   const result = await client.query(
@@ -173,9 +194,9 @@ async function readComparison(client, row, current, target) {
   return {
     status: 200,
     body: {
-      current: project(row, current),
+      current: project(row, current, row.revision, actor),
       previous: project(
-        { ...row, title: version.title, summary, review_revision: null },
+        { ...row, title: version.title, summary, review_state: 'editing', review_round: 0 },
         previous,
         target,
       ),
@@ -235,32 +256,67 @@ export async function runDraftCommand(client, actor, data) {
   let action = 'draft.read';
   if (data.command === 'update' || restoring) action = 'draft.update';
   if (data.command === 'submit') action = 'draft.submit';
+  if (data.command === 'decide') action = 'review.decide';
   if (!row || !permitsNativeAction(actor, action, { ownerId: row.owner_id })) {
     return failure(404, 'not_found');
   }
   if (data.command !== 'get' && row.revision !== data.revision) {
     return failure(409, 'conflict');
   }
+  if (data.command === 'decide') {
+    if (row.review_state !== 'submitted' || row.review_round !== data.round) {
+      return failure(409, 'conflict');
+    }
+    const approving = data.decision === 'approve';
+    if (approving) {
+      const current = await currentDraftStructure(client, row.id, row.revision);
+      if (!(await referencesAllowed(client, row.owner_id, current))) {
+        return failure(404, 'not_found');
+      }
+    }
+    const state = approving ? 'approved' : 'rejected';
+    const decided = await client.query(
+      `UPDATE ntc_security.draft_heads SET review_state = $4,
+        review_revision = CASE WHEN $4 = 'approved' THEN revision ELSE NULL END
+      WHERE entry_id = $1 AND revision = $2 AND review_round = $3
+        AND review_state = 'submitted' AND review_revision = revision`,
+      [row.id, row.revision, row.review_round, state],
+    );
+    if (decided.rowCount !== 1) throw new Error('Decisão editorial não confirmada.');
+    const event = approving ? 'review.approve' : 'review.reject';
+    await auditSecurity(client, event, 'accepted', actor.id, row.id);
+    return {
+      status: 200,
+      body: { id: row.id, revision: row.revision, reviewState: state, reviewRound: row.review_round },
+    };
+  }
   const current = await currentDraftStructure(client, row.id, row.revision);
   if (!(await referencesAllowed(client, row.owner_id, current))) {
     return failure(404, 'not_found');
   }
-  if (data.command === 'get') return { status: 200, body: project(row, current) };
-  if (data.command === 'history') return { status: 200, body: await readHistory(client, row) };
-  if (data.command === 'compare') return readComparison(client, row, current, data.target);
+  if (data.command === 'get') {
+    return { status: 200, body: project(row, current, row.revision, actor) };
+  }
+  if (data.command === 'history') return { status: 200, body: await readHistory(client, row, actor) };
+  if (data.command === 'compare') return readComparison(client, row, current, data.target, actor);
   if (row.review_revision !== null) return failure(409, 'conflict');
   if (data.command === 'submit') {
+    if (row.review_round !== data.round || !validId(row.review_round + 1)) {
+      return failure(409, 'conflict');
+    }
     if (!text(row.title, 300, true) || !text(row.summary ?? '', 600)) {
       throw new Error('Rascunho incompatível.');
     }
     const submitted = await client.query(
-      `UPDATE ntc_security.draft_heads SET review_revision = revision
-      WHERE entry_id = $1 AND revision = $2 AND review_revision IS NULL`,
-      [row.id, row.revision],
+      `UPDATE ntc_security.draft_heads SET review_revision = revision,
+        review_state = 'submitted', review_round = review_round + 1
+      WHERE entry_id = $1 AND revision = $2 AND review_revision IS NULL AND review_round = $3`,
+      [row.id, row.revision, row.review_round],
     );
     if (submitted.rowCount !== 1) throw new Error('Submissão editorial não confirmada.');
     await auditSecurity(client, 'draft.submit', 'accepted', actor.id, row.id);
-    return { status: 200, body: project({ ...row, review_revision: row.revision }, current) };
+    const next = { ...row, review_state: 'submitted', review_round: row.review_round + 1 };
+    return { status: 200, body: project(next, current, row.revision, actor) };
   }
   let structure = commandStructure(data) ?? current;
   let { title, summary } = data;
@@ -290,7 +346,7 @@ export async function runDraftCommand(client, actor, data) {
   const revision = await snapshot(client, row.id);
   await writeDraftStructure(client, row.id, revision, structure);
   const marked = await client.query(
-    `UPDATE ntc_security.draft_heads SET revision = $2
+    `UPDATE ntc_security.draft_heads SET revision = $2, review_state = 'editing'
     WHERE entry_id = $1 AND revision = $3 AND review_revision IS NULL`,
     [row.id, revision, row.revision],
   );
@@ -306,5 +362,6 @@ export async function runDraftCommand(client, actor, data) {
   } else {
     await auditSecurity(client, 'draft.update', 'accepted', actor.id, row.id);
   }
-  return { status: 200, body: project(changed.rows[0], structure, revision) };
+  const next = { ...changed.rows[0], review_round: row.review_round };
+  return { status: 200, body: project(next, structure, revision) };
 }
