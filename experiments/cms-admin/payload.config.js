@@ -23,6 +23,7 @@ export default buildConfig({
         Logo: '/app/(payload)/branding/Brand.jsx#Logo',
         Icon: '/app/(payload)/branding/Brand.jsx#Icon',
       },
+      beforeLogin: ['/app/(payload)/branding/Brand.jsx#LoginIntro'],
       beforeDashboard: ['/app/(payload)/branding/Brand.jsx#DashboardIntro'],
     },
     importMap: { baseDir: process.cwd() },
