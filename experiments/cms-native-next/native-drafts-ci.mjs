@@ -6,8 +6,7 @@ import { runDraftCommand } from './native-drafts.mjs';
 const path = '/api/ntc/admin/drafts';
 
 export async function proveNativeDrafts({ payload, authority, request, sessions }) {
-  const post = (cookie, data) =>
-    request(path, { headers: cookie ? { Cookie: cookie } : {}, data });
+  const post = (cookie, data) => request(path, { headers: cookie ? { Cookie: cookie } : {}, data });
   const input = {
     command: 'create',
     slug: 'managed-draft-ci',
