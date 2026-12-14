@@ -1,0 +1,166 @@
+import { editorialPath } from './content-model.mjs';
+import { permitsNativeAction } from './native-identity-boundary.mjs';
+import { auditSecurity } from './native-security-events.mjs';
+
+const validId = (id) => Number.isSafeInteger(id) && id > 0 && id <= 2147483647;
+const fields = (value, keys) => Object.keys(value).sort().join(',') === keys;
+const text = (value, max, required = false) =>
+  typeof value === 'string' &&
+  value === value.trim() &&
+  value.length <= max &&
+  (!required || value.length > 0) &&
+  !Array.from(value).some((character) => {
+    const code = character.charCodeAt(0);
+    return code < 32 || code === 127;
+  });
+
+function validSlug(slug) {
+  try {
+    editorialPath(slug);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function validDraftCommand(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+  if (data.command === 'get') {
+    return fields(data, 'command,slug') && validSlug(data.slug);
+  }
+  if (!text(data.title, 300, true) || !text(data.summary, 600)) return false;
+  if (data.command === 'create') {
+    return (
+      fields(data, 'command,kind,slug,summary,title') &&
+      validSlug(data.slug) &&
+      ['page', 'post'].includes(data.kind)
+    );
+  }
+  return (
+    data.command === 'update' &&
+    fields(data, 'command,id,revision,summary,title') &&
+    validId(data.id) &&
+    validId(data.revision)
+  );
+}
+
+const failure = (status, error) => ({ status, body: { error } });
+
+function project(row, revision = row.revision) {
+  if (!validId(row.id) || !validId(revision)) throw new Error('Revisão editorial incompatível.');
+  return {
+    id: row.id,
+    revision,
+    slug: row.slug,
+    title: row.title,
+    summary: row.summary ?? '',
+    kind: row.kind,
+    status: 'draft',
+  };
+}
+
+// A API nativa de versões usa as tabelas deste modelo fixado. Escopo deliberado:
+// somente rascunhos escalares criados por este serviço, sem relações ou blocos.
+const load = `SELECT e.id, e.owner_id, e.slug, e.title, e.kind, e.summary, h.revision
+  FROM public.entries e JOIN ntc_security.draft_heads h ON h.entry_id = e.id
+  JOIN public._entries_v v ON v.id = h.revision AND v.parent_id = e.id
+  WHERE e._status = 'draft' AND v.version__status = 'draft' AND v.latest IS TRUE
+    AND e.owner_id = v.version_owner_id AND e.slug = v.version_slug
+    AND e.title = v.version_title AND e.kind::text = v.version_kind::text
+    AND e.summary IS NOT DISTINCT FROM v.version_summary
+    AND e.updated_at = v.version_updated_at AND e.created_at = v.version_created_at
+    AND e.cover_id IS NULL AND e.publication_date IS NULL
+    AND e.source_date IS NULL AND e.source_modified IS NULL
+    AND v.version_cover_id IS NULL AND v.version_publication_date IS NULL
+    AND v.version_source_date IS NULL AND v.version_source_modified IS NULL
+    AND NOT EXISTS (SELECT 1 FROM public.entries_rels WHERE parent_id = e.id)
+    AND NOT EXISTS (SELECT 1 FROM public.entries_blocks_paragraph WHERE _parent_id = e.id)
+    AND NOT EXISTS (SELECT 1 FROM public.entries_blocks_heading WHERE _parent_id = e.id)
+    AND NOT EXISTS (SELECT 1 FROM public.entries_blocks_list WHERE _parent_id = e.id)
+    AND NOT EXISTS (SELECT 1 FROM public.entries_blocks_image WHERE _parent_id = e.id)
+    AND NOT EXISTS (
+      SELECT 1 FROM public._entries_v other
+      WHERE other.parent_id = e.id AND (
+        other.version__status IS DISTINCT FROM 'draft'
+        OR (other.latest IS TRUE AND other.id <> h.revision)
+        OR other.id > h.revision
+      )
+    )`;
+
+async function snapshot(client, id) {
+  const result = await client.query(
+    `INSERT INTO public._entries_v (
+      parent_id, version_owner_id, version_slug, version_title, version_kind,
+      version_summary, version_updated_at, version_created_at, version__status, latest
+    ) SELECT id, owner_id, slug, title, kind::text::public.enum__entries_v_version_kind,
+      summary, updated_at, created_at, 'draft', true
+    FROM public.entries WHERE id = $1 AND _status = 'draft' RETURNING id`,
+    [id],
+  );
+  const revision = result.rows[0]?.id;
+  if (result.rowCount !== 1 || !validId(revision)) {
+    throw new Error('Versão editorial não confirmada.');
+  }
+  return revision;
+}
+
+export async function runDraftCommand(client, actor, data) {
+  if (!validDraftCommand(data) || !permitsNativeAction(actor, 'admin.access')) return false;
+  if (data.command === 'create') {
+    if (!permitsNativeAction(actor, 'draft.create')) return false;
+    const result = await client.query(
+      `INSERT INTO public.entries (owner_id, slug, title, kind, summary, _status)
+      VALUES ($1, $2, $3, $4, $5, 'draft') ON CONFLICT (slug) DO NOTHING
+      RETURNING id, slug, title, kind, summary`,
+      [actor.id, data.slug, data.title, data.kind, data.summary],
+    );
+    if (result.rowCount === 0) return failure(409, 'conflict');
+    const row = result.rows[0];
+    const revision = await snapshot(client, row.id);
+    const marked = await client.query(
+      'INSERT INTO ntc_security.draft_heads (entry_id, revision) VALUES ($1, $2)',
+      [row.id, revision],
+    );
+    if (marked.rowCount !== 1) throw new Error('Rascunho não confirmado.');
+    await auditSecurity(client, 'draft.create', 'accepted', actor.id, row.id);
+    return { status: 201, body: project(row, revision) };
+  }
+
+  const lookup = data.command === 'get' ? 'e.slug = $1' : 'e.id = $1';
+  const key = data.command === 'get' ? data.slug : data.id;
+  const result = await client.query(load + ' AND ' + lookup + ' FOR UPDATE OF e, h, v', [key]);
+  const row = result.rows[0];
+  const action = data.command === 'get' ? 'draft.read' : 'draft.update';
+  if (!row || !permitsNativeAction(actor, action, { ownerId: row.owner_id })) {
+    return failure(404, 'not_found');
+  }
+  if (data.command === 'get') return { status: 200, body: project(row) };
+  if (row.revision !== data.revision) return failure(409, 'conflict');
+
+  const changed = await client.query(
+    `UPDATE public.entries SET title = $2, summary = $3, updated_at = clock_timestamp()
+    WHERE id = $1 AND _status = 'draft' RETURNING id, slug, title, kind, summary`,
+    [row.id, data.title, data.summary],
+  );
+  const retired = await client.query(
+    'UPDATE public._entries_v SET latest = false WHERE id = $1 AND latest IS TRUE',
+    [row.revision],
+  );
+  if (changed.rowCount !== 1 || retired.rowCount !== 1) {
+    throw new Error('Alteração editorial não confirmada.');
+  }
+  const revision = await snapshot(client, row.id);
+  const marked = await client.query(
+    'UPDATE ntc_security.draft_heads SET revision = $2 WHERE entry_id = $1 AND revision = $3',
+    [row.id, revision, row.revision],
+  );
+  if (marked.rowCount !== 1) throw new Error('Revisão editorial não confirmada.');
+  await client.query(
+    `DELETE FROM public._entries_v WHERE id IN (
+      SELECT id FROM public._entries_v WHERE parent_id = $1 ORDER BY id DESC OFFSET 10
+    )`,
+    [row.id],
+  );
+  await auditSecurity(client, 'draft.update', 'accepted', actor.id, row.id);
+  return { status: 200, body: project(changed.rows[0], revision) };
+}
