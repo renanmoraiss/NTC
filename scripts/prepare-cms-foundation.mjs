@@ -110,6 +110,7 @@ for (const name of [
   'native-admin-config.mjs',
   'native-content-setup-ci.mjs',
   'native-content-read.mjs',
+  'native-content-read-ci.mjs',
   'native-next-ci.mjs',
 ]) {
   copyFileSync(join(nativeNext, name), join(nativeNextTarget, name));
