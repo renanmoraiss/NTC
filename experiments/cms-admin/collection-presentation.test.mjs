@@ -24,22 +24,20 @@ test('organiza o modelo real sem modificar sua fronteira de segurança', async (
     const boundary = createContentBoundary();
     const result = boundary.collections.map(withAdminCollectionPresentation);
     assert.equal(result.length, 11);
-    assert.deepEqual(
-      result.map(({ admin }) => admin.group),
-      [
-        'Administração',
-        'Conteúdo editorial',
-        'Conteúdo editorial',
-        'Pesquisa e infraestrutura',
-        'Pesquisa e infraestrutura',
-        'Institucional',
-        'Pesquisa e infraestrutura',
-        'Institucional',
-        'Pesquisa e infraestrutura',
-        'Pesquisa e infraestrutura',
-        'Conteúdo editorial',
-      ],
-    );
+    const expectedGroups = [
+      'Administração',
+      'Conteúdo editorial',
+      'Conteúdo editorial',
+      'Pesquisa e infraestrutura',
+      'Pesquisa e infraestrutura',
+      'Institucional',
+      'Pesquisa e infraestrutura',
+      'Institucional',
+      'Pesquisa e infraestrutura',
+      'Pesquisa e infraestrutura',
+      'Conteúdo editorial',
+    ];
+    assert.deepEqual(result.map(({ admin }) => admin.group), expectedGroups);
     assert.equal(boundary.admin.disable, true);
     assert.equal(boundary.graphQL.disable, true);
     for (const [index, original] of boundary.collections.entries()) {
