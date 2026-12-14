@@ -246,7 +246,7 @@ try {
     request,
     mfaContext,
     prefix: 'next-mfa',
-    verifyNavigation: (sessions) => proveNativeContent({ request, sessions }),
+    verifyNavigation: (sessions) => proveNativeContent({ request, sessions, authority: payload }),
   });
   assert.equal(await sessionCount(), 0);
   await payload.delete({ collection: 'users', id: created.id, overrideAccess: true });

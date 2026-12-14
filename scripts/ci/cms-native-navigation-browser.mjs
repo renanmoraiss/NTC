@@ -152,6 +152,31 @@ export async function verifyNativeNavigationBrowser({
       const other = page.locator('[data-ntc-record="' + content.foreign.id + '"]');
       assert.equal(await other.count(), cookie === author ? 0 : 1);
     }
+    stage = 'editorial real pelo navegador';
+    const draftStatus = page.locator('[data-ntc-draft-status]');
+    async function draftAction(button, expected, message) {
+      const response = page.waitForResponse(
+        (result) => result.url() === origin + '/api/ntc/admin/drafts',
+      );
+      await page.getByRole('button', { name: button, exact: true }).click();
+      assert.equal((await response).status(), expected);
+      await draftStatus.filter({ hasText: message }).waitFor({ state: 'visible' });
+    }
+    await page.getByLabel('Identificador estável').fill('managed-ui-ci');
+    await page.getByLabel('Título do rascunho').fill('Rascunho no navegador');
+    await page.getByLabel('Resumo do rascunho').fill('Prova visual sintética');
+    await draftAction('Criar rascunho', 201, 'Rascunho salvo.');
+    await page.getByLabel('Título do rascunho').fill('Revisão no navegador');
+    await draftAction('Salvar revisão', 200, 'Rascunho salvo.');
+    await page.getByRole('button', { name: 'Limpar formulário' }).click();
+    await page.getByLabel('Identificador estável').fill('managed-ui-ci');
+    await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
+    assert.equal(await page.getByLabel('Título do rascunho').inputValue(), 'Revisão no navegador');
+    await useCookie(null);
+    await draftAction('Salvar revisão', 401, 'Operação não confirmada.');
+    assert.equal(await page.getByLabel('Título do rascunho').inputValue(), '');
+    console.log('OK: criação e revisão de rascunho pelo Chromium; sessão ausente recusada.');
+
     stage = 'revogação limpa registros renderizados';
     await useCookie(null);
     await readRecords(401);
@@ -188,7 +213,9 @@ export async function verifyNativeNavigationBrowser({
       await refresh(200);
       assert.equal(await items.count(), 11);
       await readRecords(200);
-      assert.equal(await page.locator('[data-ntc-record]').count(), 3);
+      assert.equal(await page.locator('[data-ntc-record]').count(), 4);
+      await page.getByLabel('Identificador estável').fill('managed-ui-ci');
+      await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
       const terminal = createInterface({ input: process.stdin, output: process.stdout });
       try {
         console.log('Interface real aberta no Chromium local com MFA da fixture.');

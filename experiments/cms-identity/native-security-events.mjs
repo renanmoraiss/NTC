@@ -9,6 +9,8 @@ const actions = new Set([
   'recover',
   'regenerate',
   'authorize',
+  'draft.create',
+  'draft.update',
   'revoke-others',
   'account.role',
   'account.status',

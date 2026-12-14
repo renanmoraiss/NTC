@@ -434,6 +434,7 @@ mark 'OK: banco integrado descartável criado; banco histórico preservado separ
 owner_sql < native-totp-ci.sql >/dev/null
 owner_sql < native-mfa-ci.sql >/dev/null
 admin_sql < native-security-ci.sql >/dev/null
+admin_sql < native-next/native-drafts-ci.sql >/dev/null
 [[ -z "$(ss -H -ltn 'sport = :3201')" ]] || { echo 'Porta Next nativa ocupada.' >&2; exit 1; }
 if [[ "$local_mode" == 1 ]]; then
   export NTC_CMS_NATIVE_NEXT_LOCAL=1
@@ -474,6 +475,13 @@ fi
 [[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action = 'recover' AND outcome = 'accepted'")" == 2 ]]
 [[ "$(admin_sql -c "SELECT EXISTS (SELECT 1 FROM ntc_security.events WHERE action = 'http.error' AND outcome = 'error') AND EXISTS (SELECT 1 FROM ntc_security.events WHERE outcome = 'denied')")" == t ]]
 [[ "$(admin_sql -c "SELECT NOT has_table_privilege('ntc_cms_poc','ntc_security.events','SELECT,UPDATE,DELETE,TRUNCATE') AND has_column_privilege('ntc_cms_poc','ntc_security.events','action','INSERT')")" == t ]]
+# Conferir escrita editorial apenas após as provas do banco integrado.
+[[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action = 'draft.create' AND outcome = 'accepted'")" -ge 1 ]]
+[[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action = 'draft.update' AND outcome = 'accepted'")" -ge 1 ]]
+[[ "$(admin_sql -c 'SELECT count(*) FROM ntc_security.draft_heads')" == 0 ]]
+[[ "$(admin_sql -c "SELECT NOT has_table_privilege('ntc_cms_poc','ntc_security.draft_heads','DELETE,TRUNCATE')")" == t ]]
+[[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action IN ('draft.create','draft.update') AND outcome = 'accepted' AND (actor_id IS NULL OR target_id IS NULL)")" == 0 ]]
+mark 'OK: auditoria editorial persistida e marcadores de rascunho descartados.'
 admin_sql -c 'DROP SCHEMA ntc_security CASCADE' >/dev/null 2>&1
 mark 'OK: auditoria transacional, privilégios restritos, inatividade e admissão persistida.'
 [[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM ntc_native_recovery) = 0 AND (SELECT count(*) FROM ntc_native_totp) = 0')" == t ]]

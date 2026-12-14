@@ -398,6 +398,11 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix, verif
       const denied = await post('/api/ntc/admin/content', restored, content);
       refused(denied, 401);
       assert.ok(!Object.hasOwn(denied.json ?? {}, 'docs'));
+      const draft = await post('/api/ntc/admin/drafts', restored, {
+        command: 'get',
+        slug: 'managed-ui-ci',
+      });
+      refused(draft, 401);
     }
     refused(await post(accessPath, restored), 401);
     refused(await post(accessPath, current), 401);
@@ -413,6 +418,11 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix, verif
       const denied = await post('/api/ntc/admin/content', adminCurrent, content);
       refused(denied, 401);
       assert.ok(!Object.hasOwn(denied.json ?? {}, 'docs'));
+      const draft = await post('/api/ntc/admin/drafts', adminCurrent, {
+        command: 'get',
+        slug: 'managed-ui-ci',
+      });
+      refused(draft, 401);
     }
     refused(await post(accessPath, adminCurrent), 401);
     console.log('OK: navegação por RBAC e MFA, sem liberar operações genéricas.');

@@ -5,10 +5,11 @@ import { createAdminContentBoundary } from './admin-content-boundary.mjs';
 import { createContentCollections } from './content-model.mjs';
 import { readNativeNextEnvironment } from './native-next-environment.mjs';
 import { verifyNativeNavigationBrowser } from './cms-native-navigation-browser.mjs';
+import { proveNativeDrafts } from './native-drafts-ci.mjs';
 
 const path = '/api/ntc/admin/content';
 
-export async function proveNativeContent({ request, sessions }) {
+export async function proveNativeContent({ request, sessions, authority }) {
   const { connectionString, secret } = readNativeNextEnvironment();
   if (process.env.NTC_CMS_INTEGRATED_FIXTURE !== '1') {
     throw new Error('Conteúdo de prova fora da fixture integrada.');
@@ -140,10 +141,16 @@ export async function proveNativeContent({ request, sessions }) {
       assert.equal(rejected.status, 400);
       assert.ok(!Object.hasOwn(rejected.json ?? {}, 'docs'));
     }
+    await proveNativeDrafts({ payload, authority, request, sessions });
     await verifyNativeNavigationBrowser({ ...sessions, content: { own, foreign, draft } });
     console.log('OK: consulta real por propriedade, paginação e projeção mínima das dez coleções.');
   } finally {
     try {
+      // Somente registros gerados pelo editor no banco integrado descartável.
+      const managed = await payload.db.pool.query('SELECT entry_id FROM ntc_security.draft_heads');
+      for (const row of managed.rows) {
+        await payload.delete({ collection: 'entries', id: row.entry_id, overrideAccess: true });
+      }
       for (const item of created.reverse()) {
         await payload.delete({ ...item, overrideAccess: true });
       }

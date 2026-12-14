@@ -6,11 +6,16 @@ import {
 import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-next-environment.mjs';
 
 import { readNativeContent, validContentRead } from './native-content-read.mjs';
+import { runDraftCommand, validDraftCommand } from './native-drafts.mjs';
 
 const { origin, secret } = readNativeNextEnvironment();
 const contentReader =
   process.env.NTC_CMS_INTEGRATED_FIXTURE === '1'
     ? { validate: validContentRead, read: readNativeContent }
+    : undefined;
+const draftWriter =
+  process.env.NTC_CMS_INTEGRATED_FIXTURE === '1'
+    ? { validate: validDraftCommand, run: runDraftCommand }
     : undefined;
 const host = new URL(origin).host;
 const mfaContext = readNativeNextMfaContext();
@@ -97,7 +102,7 @@ export async function nativeNextHandler(request) {
         headers,
         body: Buffer.concat(chunks),
       }),
-      { origin, config, cacheKey: 'ntc-native-next', mfaContext, contentReader },
+      { origin, config, cacheKey: 'ntc-native-next', mfaContext, contentReader, draftWriter },
     );
   } catch {
     return reject(500, 'internal_error');
