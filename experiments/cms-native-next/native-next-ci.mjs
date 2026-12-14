@@ -194,7 +194,10 @@ try {
     key: 'ntc-native-admin-probe',
   });
   try {
-    assert.deepEqual(presentation.authStrategies.map(({ name }) => name), ['ntc-native-mfa']);
+    assert.deepEqual(
+      presentation.authStrategies.map(({ name }) => name),
+      ['ntc-native-mfa'],
+    );
     assert.equal(presentation.config.admin.user, 'users');
     assert.equal(presentation.config.graphQL.disable, true);
     assert.equal(presentation.collections.users.config.endpoints, false);
