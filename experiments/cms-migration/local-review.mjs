@@ -51,6 +51,7 @@ const tests = [
   'persisted-projection.test.mjs',
   'relation-resolution.test.mjs',
   'import-authorization.test.mjs',
+  'import-preflight.test.mjs',
 ];
 const reports = [
   'reconciliation-cli.mjs',
@@ -162,6 +163,29 @@ function run(label, args, report = false) {
           throw new Error('Institutional import batch mismatch');
         }
         step.institutionalBatchSummary = batch.summary;
+        const preflight = data.importPreflight;
+        if (
+          preflight?.readyForImport !== false ||
+          preflight.summary.authorized !== 0 ||
+          preflight.summary.records !== batch.summary.records ||
+          preflight.summary.blocked !== batch.summary.blocked ||
+          preflight.records.length !== batch.operations.length ||
+          preflight.batchFingerprint !== batch.batchFingerprint ||
+          preflight.proposalFingerprint !== identities.proposalFingerprint ||
+          preflight.summary.incompatibleMedia !== identities.summary.incompatibleMedia ||
+          preflight.summary.recordsWithPendingFields !== data.summary.recordsWithPendingFields ||
+          preflight.summary.unresolved !== batch.unresolved.length ||
+          preflight.summary.deferred !== batch.deferred.length ||
+          preflight.records.some(
+            (row, index) =>
+              row.id !== batch.operations[index].id ||
+              row.state !== 'blocked' ||
+              row.candidateFingerprint !== batch.operations[index].candidateFingerprint,
+          )
+        ) {
+          throw new Error('Import preflight mismatch');
+        }
+        step.importPreflightSummary = preflight.summary;
       }
     } catch {
       step.passed = false;

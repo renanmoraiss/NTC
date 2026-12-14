@@ -5,6 +5,7 @@ import { buildPayloadContract } from './payload-contract.mjs';
 import { resolveSourceFields } from './source-resolution.mjs';
 import { proposePersistentIdentities } from './persistent-identities.mjs';
 import { compileInstitutionalBatch } from './institutional-import.mjs';
+import { buildImportPreflight } from './import-preflight.mjs';
 import { loadContentCollections } from './payload-contract-schema.mjs';
 import { auditMedia, readAsset } from './media-integrity.mjs';
 import { reviewEffectivePosts } from './effective-posts.mjs';
@@ -48,6 +49,7 @@ const report = buildPayloadContract(
 );
 const identities = proposePersistentIdentities(resolution.plan, report, collections, mediaAudit);
 const batch = compileInstitutionalBatch(report, identities, collections);
+const preflight = buildImportPreflight(batch, identities);
 console.log(
   JSON.stringify(
     {
@@ -55,16 +57,24 @@ console.log(
       sourceResolution: resolution.review,
       persistentIdentities: identities,
       institutionalBatch: batch,
+      importPreflight: preflight,
     },
     null,
     2,
   ),
 );
+console.error('Pre-importacao: ' + JSON.stringify(preflight.summary));
 console.error('Lote institucional: ' + JSON.stringify(batch.summary));
 console.error('Identidades persistentes: ' + JSON.stringify(identities.summary));
 console.error('Resolução: ' + JSON.stringify(resolution.review.summary));
 console.error('Contrato: ' + JSON.stringify(report.summary));
 if (
+  preflight.readyForImport !== false ||
+  preflight.summary.authorized !== 0 ||
+  preflight.summary.records !== batch.summary.records ||
+  preflight.summary.blocked !== batch.summary.blocked ||
+  preflight.summary.incompatibleMedia !== identities.summary.incompatibleMedia ||
+  preflight.summary.recordsWithPendingFields !== report.summary.recordsWithPendingFields ||
   report.summary.records !== plan.records.length ||
   report.summary.blocked !== report.summary.records ||
   report.summary.recordsWithPendingFields !== report.summary.records ||
