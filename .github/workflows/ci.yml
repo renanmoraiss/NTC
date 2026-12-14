@@ -124,6 +124,8 @@ jobs:
           node-version: 24.23.0
       - run: node --version
       - run: npm --version
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
       - run: node scripts/prepare-cms-foundation.mjs
       - run: npm ci --engine-strict --strict-peer-deps --strict-allow-scripts --workspaces=false
         working-directory: .local/cms-foundation
