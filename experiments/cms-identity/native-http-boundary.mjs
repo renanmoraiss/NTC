@@ -8,6 +8,8 @@ import {
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
 import { createNativeMfaBoundary } from './native-mfa-boundary.mjs';
 import { createNativeMfaService } from './native-mfa-service.mjs';
+import { permitsNativeAction } from './native-identity-boundary.mjs';
+import { listAdminCollectionPresentation } from './collection-presentation.mjs';
 import {
   loginNativeSession,
   logoutNativeSession,
@@ -26,6 +28,7 @@ const paths = new Set([
   '/api/ntc/mfa/recover',
   '/api/ntc/mfa/regenerate',
   '/api/ntc/access',
+  '/api/ntc/admin/navigation',
   '/api/ntc/audit-access',
   '/api/ntc/sessions/revoke-others',
 ]);
@@ -214,6 +217,14 @@ async function dispatchMfa(path, data, token, mfa, cookieOptions) {
   if (path === '/api/ntc/sessions/revoke-others') {
     const result = await mfa.revokeOthers(token);
     return result ? response(200, result) : response(403, { error: 'forbidden' });
+  }
+  if (path === '/api/ntc/admin/navigation') {
+    // O ator provém da sessão persistida, sob o mesmo lock da autorização.
+    const navigation = await mfa.authorize(token, 'admin.access', undefined, (_client, actor) => ({
+      collections: listAdminCollectionPresentation(permitsNativeAction(actor, 'account.invite')),
+      operationsEnabled: false,
+    }));
+    return navigation ? response(200, navigation) : response(403, { error: 'forbidden' });
   }
   if (path === '/api/ntc/access' || path === '/api/ntc/audit-access') {
     const action = path === '/api/ntc/access' ? 'admin.access' : 'audit.read';
