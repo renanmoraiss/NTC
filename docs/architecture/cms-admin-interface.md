@@ -11,3 +11,11 @@ O painel experimental existente usa as traduções nativas do Payload em portugu
 Esta entrega não integra o modelo de conteúdo institucional ao painel, não habilita acesso com MFA real e não autoriza acesso público. O painel de prova da fase 02B continua isolado e usa fixtures descartáveis. O design institucional completo, a integração com os controles nativos de identidade e MFA, os testes de acessibilidade e a revisão visual em navegador continuam no escopo da fase 06, sem ampliar o roadmap. A adoção de marcas e imagens deve respeitar os ativos autorizados do projeto.
 
 A execução de Prettier, instalação estrita, testes HTTP reais e os seis jobs/sete artefatos pré e pós-merge ainda precisa ser confirmada para esta entrega. Manter PR em draft enquanto não houver validação. Não realizar deploy nem alterar proteções.
+
+## Personalização visual isolada
+
+O mantenedor confirmou visualmente o login nativo, a recuperação de senha, o título e a tradução no painel experimental da revisão 84796f9, com Node 24.23.0, npm 11.21.3, instalação estrita aprovada e 32 testes locais aprovados. Essa evidência não se transfere automaticamente à revisão seguinte. O CI #931 terminou com seis falhas, sem artefatos e sem logs disponíveis; a causa não foi confirmada.
+
+Os componentes nativos graphics.Logo, graphics.Icon e beforeDashboard recebem a marca do NTC, identificação de navegação e apresentação institucional. O preparador copia exclusivamente o PNG local já usado no site público; não busca arquivos externos. O CSS é limitado aos componentes novos e aproveita a paleta existente, preservando os temas, fontes e controles de formulário nativos. O painel explicita seu caráter experimental. Os testes HTTP verificam a marca na tela de login, a resposta PNG e a presença da introdução após autenticação, sem substituir os testes de segurança.
+
+Ainda é necessária a execução real do CI, a revisão visual em ambos os temas e em largura móvel, a navegação por teclado e a integração segura do modelo e MFA. Nenhuma autorização de publicação, alteração de schema, importação institucional, dependência nova ou mudança de workflow nesta personalização.
