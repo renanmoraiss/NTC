@@ -160,7 +160,9 @@ export async function verifyNativeNavigationBrowser({
     stage = 'rotas operacionais do painel continuam fechadas';
     for (const path of [
       '/ntc-native-admin/collections/users',
+      '/ntc-native-admin/collections/entries',
       '/ntc-native-admin/account',
+      '/api/entries',
       '/api/users/me',
       '/api/users',
       '/api/graphql',
