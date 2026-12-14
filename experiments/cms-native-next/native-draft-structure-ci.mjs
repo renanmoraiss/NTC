@@ -151,6 +151,21 @@ export async function proveStructuredDrafts({
     const preserved = await post(sessions.author, legacy);
     assert.equal(preserved.status, 200);
     assert.deepEqual(structureOf(preserved.json), structureOf(update));
+    stage = 'comparação de versões estruturadas e direitos atuais';
+    const compare = {
+      command: 'compare',
+      id,
+      revision: preserved.json.revision,
+      target: original.revision,
+    };
+    const comparison = await post(sessions.author, compare);
+    assert.equal(comparison.status, 200);
+    assert.deepEqual(comparison.json, { current: preserved.json, previous: original });
+    await pool.query("UPDATE public.media SET rights = 'restricted' WHERE id = $1", [media]);
+    assert.equal((await post(sessions.author, compare)).status, 404);
+    assert.equal((await post(sessions.editor, compare)).status, 404);
+    await pool.query("UPDATE public.media SET rights = 'authorized' WHERE id = $1", [media]);
+    assert.deepEqual((await post(sessions.author, get)).json, preserved.json);
     stage = 'releitura nativa das versões preservadas';
     const versions = await payload.findVersions({
       collection: 'entries',
