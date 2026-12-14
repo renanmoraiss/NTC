@@ -211,6 +211,11 @@ export async function proveStructuredDrafts({
     const oldCurrent = retained.docs.find((item) => item.id === preserved.json.revision);
     assert.ok(oldCurrent);
     assert.deepEqual(structureOf(oldCurrent.version), structureOf(update));
+    const submit = { command: 'submit', id, revision: restored.revision };
+    await pool.query("UPDATE public.media SET rights = 'restricted' WHERE id = $1", [media]);
+    assert.equal((await post(sessions.author, submit)).status, 404);
+    await pool.query("UPDATE public.media SET rights = 'authorized' WHERE id = $1", [media]);
+    assert.deepEqual((await post(sessions.author, get)).json, restored);
     console.log('OK: restauração em nova revisão, concorrência, direitos e rollback.');
     console.log('OK: blocos e relações nativos, versões, revisão concorrente e rollback.');
   } catch (error) {
