@@ -21,6 +21,24 @@ async function stableWindow(payload) {
   if (left < 10) await delay((left + 1) * 1000);
 }
 
+// Somente na fixture descartável, entre provas sem requisições pendentes.
+// Não alterar limites nem relógio do runtime; controlar o estado inicial de cada prova.
+async function primeOriginProbe(payload, hits) {
+  assert.ok(Number.isInteger(hits) && hits > 0 && hits < originLimit);
+  await stableWindow(payload);
+  const result = await payload.db.pool.query(
+    `UPDATE ntc_security.admission SET hits = $1,
+      window_id = floor(extract(epoch FROM clock_timestamp()) / 300)::bigint
+    WHERE scope = 'loopback'
+      AND current_database() = 'ntc_cms_poc' AND current_user = 'ntc_cms_poc'
+    RETURNING window_id, hits`,
+    [hits],
+  );
+  assert.equal(result.rowCount, 1);
+  assert.equal(result.rows[0].hits, hits);
+  return result.rows[0].window_id;
+}
+
 export async function proveOperationalHttp({
   payload,
   request,
@@ -78,9 +96,15 @@ export async function proveOperationalHttp({
   assert.equal((await post(access, cookie)).status, 401);
   console.log('OK: revogação das demais sessões e inatividade sem estender validade absoluta.');
 
-  // Requisições reais: conta inexistente não pode contornar limite por caixa ou espaços.
-  await stableWindow(payload);
+  // Reservar 21 chamadas e uma vaga de controle na origem, independentemente
+  // da quantidade de provas anteriores. O limite individual deve agir primeiro.
+  const accountStart = originLimit - accountLimit - 2;
+  const accountWindow = await primeOriginProbe(payload, accountStart);
   const email = 'rate-probe@example.invalid';
+  const scope = accountScope(mfaContext.admissionKey, email);
+  const query = 'SELECT window_id, hits FROM ntc_security.admission WHERE scope = $1';
+  const initial = await pool.query(query, [scope]);
+  assert.ok(initial.rowCount === 0 || BigInt(initial.rows[0].window_id) < BigInt(accountWindow));
   const credentials = { email, password: 'synthetic-invalid' };
   const calls = Array.from({ length: accountLimit + 1 }, (_, i) => {
     const data = { ...credentials, email: i % 2 ? email.toUpperCase() : ' ' + email + ' ' };
@@ -90,25 +114,28 @@ export async function proveOperationalHttp({
   assert.equal(results.filter((result) => result.status === 401).length, accountLimit);
   assert.equal(results.filter((result) => result.status === 429).length, 1);
   assert.ok(results.every((result) => !result.headers['set-cookie']));
-  const scope = accountScope(mfaContext.admissionKey, email);
-  const query = 'SELECT hits FROM ntc_security.admission WHERE scope = $1';
   const account = await pool.query(query, [scope]);
+  assert.equal(account.rowCount, 1);
+  assert.equal(account.rows[0].window_id, accountWindow);
   assert.equal(account.rows[0].hits, accountLimit);
+  const afterAccount = await pool.query(query, ['loopback']);
+  assert.equal(afterAccount.rowCount, 1);
+  assert.equal(afterAccount.rows[0].window_id, accountWindow);
+  assert.equal(afterAccount.rows[0].hits, accountStart + accountLimit + 1);
+  assert.equal(afterAccount.rows[0].hits, originLimit - 1);
+  console.log('OK: limite individual atingido sem esgotar o limite global.');
 
-  // Preparar o penúltimo contador na fixture, sem enviar centenas de requisições.
-  await stableWindow(payload);
-  const prime = `UPDATE ntc_security.admission SET hits = $1,
-    window_id = floor(extract(epoch FROM clock_timestamp()) / 300)::bigint
-    WHERE scope = 'loopback'`;
-  assert.equal((await pool.query(prime, [originLimit - 1])).rowCount, 1);
+  // Prova independente da origem: preparar o penúltimo contador na fixture.
+  const originWindow = await primeOriginProbe(payload, originLimit - 1);
   const origin = await Promise.all([
     post(access, cookie),
     request(access, { headers: { Cookie: cookie, 'X-Forwarded-For': '192.0.2.1' } }),
   ]);
   assert.deepEqual(origin.map((result) => result.status).sort(), [401, 429]);
   assert.ok(origin.every((result) => !result.headers['set-cookie']));
-  const originQuery = "SELECT hits FROM ntc_security.admission WHERE scope = 'loopback'";
-  const bucket = await pool.query(originQuery);
+  const bucket = await pool.query(query, ['loopback']);
+  assert.equal(bucket.rowCount, 1);
+  assert.equal(bucket.rows[0].window_id, originWindow);
   assert.equal(bucket.rows[0].hits, originLimit);
   console.log('OK: admissão por conta e origem persistida, 429 sem emissão de sessão.');
 }

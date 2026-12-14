@@ -17,6 +17,7 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
   const get = { command: 'get', slug: input.slug };
   let id;
   let otherId;
+  let stage = 'criação, histórico, comparação e submissão';
   try {
     assert.equal((await post(null, input)).status, 401);
     assert.equal((await post(sessions.password, input)).status, 403);
@@ -94,6 +95,8 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       id,
       revision: original.revision,
       reviewState: 'editing',
+      reviewRound: 0,
+      reviewAllowed: false,
       versions: [{ revision: original.revision, title: original.title }],
     };
     assert.deepEqual((await post(sessions.author, history)).json, initialHistory);
@@ -125,6 +128,8 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       id,
       revision: winner.revision,
       reviewState: 'editing',
+      reviewRound: 0,
+      reviewAllowed: false,
       versions: [
         { revision: winner.revision, title: winner.title },
         { revision: original.revision, title: original.title },
@@ -232,7 +237,7 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     console.log('OK: histórico editorial autorizado, retenção e revisão obsoleta recusada.');
 
     // A submissão congela a revisão atual, sem alterar o documento nem o histórico.
-    const submit = { command: 'submit', id, revision: current.revision };
+    const submit = { command: 'submit', id, revision: current.revision, round: 0 };
     assert.equal((await post(null, submit)).status, 401);
     assert.equal((await post(sessions.password, submit)).status, 403);
     assert.equal((await post(sessions.author, { ...submit, id: otherId })).status, 404);
@@ -252,20 +257,105 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       post(sessions.editor, submit),
     ]);
     assert.deepEqual(submissions.map(({ status }) => status).sort(), [200, 409]);
-    const submitted = { ...current, reviewState: 'submitted' };
-    assert.deepEqual(submissions.find(({ status }) => status === 200).json, submitted);
-    assert.deepEqual((await post(sessions.editor, get)).json, submitted);
+    const submitted = { ...current, reviewState: 'submitted', reviewRound: 1 };
+    const winnerIndex = submissions.findIndex(({ status }) => status === 200);
+    const reviewer = { ...submitted, reviewAllowed: true };
+    assert.deepEqual(submissions[winnerIndex].json, winnerIndex === 0 ? submitted : reviewer);
+    assert.deepEqual((await post(sessions.editor, get)).json, reviewer);
     assert.equal((await post(sessions.author, submit)).status, 409);
     const blockedUpdate = { ...update, revision: current.revision };
     assert.equal((await post(sessions.editor, blockedUpdate)).status, 409);
     const lastTarget = finalHistory.json.versions[1].revision;
-    const blockedRestore = { ...submit, command: 'restore', target: lastTarget };
+    const blockedRestore = {
+      command: 'restore',
+      id,
+      revision: current.revision,
+      target: lastTarget,
+    };
     assert.equal((await post(sessions.administrator, blockedRestore)).status, 409);
-    const readAfterSubmit = await post(sessions.author, { ...submit, command: 'history' });
-    assert.deepEqual(readAfterSubmit.json, { ...finalHistory.json, reviewState: 'submitted' });
+    const readAfterSubmit = await post(sessions.author, {
+      command: 'history',
+      id,
+      revision: current.revision,
+    });
+    assert.deepEqual(readAfterSubmit.json, {
+      ...finalHistory.json,
+      reviewState: 'submitted',
+      reviewRound: 1,
+    });
     assert.deepEqual((await post(sessions.author, get)).json, submitted);
     console.log('OK: submissão editorial única, revisão congelada e rollback.');
 
+    stage = 'autorização e validação da decisão';
+    const reject = { ...submit, command: 'decide', decision: 'reject', round: 1 };
+    const approve = { ...reject, decision: 'approve' };
+    assert.equal((await post(null, reject)).status, 401);
+    assert.equal((await post(sessions.password, reject)).status, 403);
+    assert.equal((await post(sessions.author, reject)).status, 404);
+    assert.equal((await post(sessions.editor, { ...reject, decision: 'publish' })).status, 400);
+    assert.equal((await post(sessions.editor, { ...reject, round: 2 })).status, 409);
+    stage = 'rollback da rejeição';
+    const editorToken = sessions.editor.slice(sessions.editor.indexOf('=') + 1);
+    await assert.rejects(
+      service.authorize(editorToken, 'admin.access', undefined, async (client, actor) => {
+        await client.query("SET LOCAL ntc.audit_probe_failure = 'on'");
+        return runDraftCommand(client, actor, reject);
+      }),
+      { code: 'P0001' },
+    );
+    assert.deepEqual((await post(sessions.editor, get)).json, reviewer);
+    stage = 'rejeição concorrente e releitura';
+    const rejections = await Promise.all([
+      post(sessions.editor, reject),
+      post(sessions.administrator, reject),
+    ]);
+    assert.deepEqual(rejections.map(({ status }) => status).sort(), [200, 409]);
+    const rejected = { ...current, reviewState: 'rejected', reviewRound: 1 };
+    assert.deepEqual((await post(sessions.author, get)).json, rejected);
+    assert.equal((await post(sessions.author, submit)).status, 409);
+    stage = 'ressubmissão e recusa do ciclo anterior';
+    const resubmit = { ...submit, round: 1 };
+    const repeated = await post(sessions.author, resubmit);
+    assert.equal(repeated.status, 200);
+    assert.equal(repeated.json.reviewRound, 2);
+    assert.equal((await post(sessions.editor, approve)).status, 409);
+    stage = 'rollback da aprovação';
+    const newApproval = { ...approve, round: 2 };
+    await assert.rejects(
+      service.authorize(editorToken, 'admin.access', undefined, async (client, actor) => {
+        await client.query("SET LOCAL ntc.audit_probe_failure = 'on'");
+        return runDraftCommand(client, actor, newApproval);
+      }),
+      { code: 'P0001' },
+    );
+    assert.deepEqual((await post(sessions.author, get)).json, repeated.json);
+    stage = 'aprovação concorrente e preservação das versões';
+    const decisions = await Promise.all([
+      post(sessions.editor, newApproval),
+      post(sessions.administrator, newApproval),
+    ]);
+    assert.deepEqual(decisions.map(({ status }) => status).sort(), [200, 409]);
+    const approved = { ...current, reviewState: 'approved', reviewRound: 2 };
+    assert.deepEqual((await post(sessions.author, get)).json, approved);
+    assert.equal((await post(sessions.editor, blockedUpdate)).status, 409);
+    assert.equal((await post(sessions.administrator, blockedRestore)).status, 409);
+    assert.equal((await post(sessions.editor, { ...reject, round: 2 })).status, 409);
+    assert.equal((await post(sessions.author, { ...submit, round: 2 })).status, 409);
+    const afterDecision = await payload.findVersions({
+      collection: 'entries',
+      where: { parent: { equals: id } },
+      overrideAccess: true,
+      depth: 0,
+    });
+    assert.equal(afterDecision.totalDocs, 10);
+    assert.ok(afterDecision.docs.every((item) => item.version._status === 'draft'));
+    assert.deepEqual(
+      afterDecision.docs.map((item) => item.id).sort((a, b) => a - b),
+      retained.docs.map((item) => item.id).sort((a, b) => a - b),
+    );
+    console.log('OK: decisão editorial, rollback, concorrência e ciclo anterior recusado.');
+
+    stage = 'recusa da escrita genérica';
     // A coleção nativa nunca ganha acesso de escrita genérico.
     assert.equal(
       (
@@ -278,6 +368,9 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       404,
     );
     console.log('OK: rascunho nativo, revisão concorrente única e rollback de auditoria.');
+  } catch (error) {
+    console.error('Falha na prova editorial: ' + stage);
+    throw error;
   } finally {
     if (id) await payload.delete({ collection: 'entries', id, overrideAccess: true });
     if (otherId) await payload.delete({ collection: 'entries', id: otherId, overrideAccess: true });

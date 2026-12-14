@@ -19,9 +19,17 @@ $ntc_drafts_fixture$;
 CREATE TABLE ntc_security.draft_heads (
   entry_id integer PRIMARY KEY REFERENCES public.entries(id) ON DELETE CASCADE,
   revision integer NOT NULL CHECK (revision > 0),
-  review_revision integer CHECK (review_revision IS NULL OR review_revision = revision)
+  review_revision integer CHECK (review_revision IS NULL OR review_revision = revision),
+  review_round integer NOT NULL DEFAULT 0 CHECK (review_round >= 0),
+  review_state varchar(12) NOT NULL DEFAULT 'editing'
+    CHECK (review_state IN ('editing', 'submitted', 'approved', 'rejected')),
+  CHECK (
+    (review_state IN ('editing', 'rejected') AND review_revision IS NULL)
+    OR (review_state IN ('submitted', 'approved') AND review_revision IS NOT NULL)
+  ),
+  CHECK (review_state = 'editing' OR review_round > 0)
 );
 REVOKE ALL ON ntc_security.draft_heads FROM PUBLIC;
-GRANT SELECT, INSERT, UPDATE (revision, review_revision) ON ntc_security.draft_heads TO ntc_cms_poc;
+GRANT SELECT, INSERT, UPDATE (revision, review_revision, review_round, review_state) ON ntc_security.draft_heads TO ntc_cms_poc;
 
 COMMIT;

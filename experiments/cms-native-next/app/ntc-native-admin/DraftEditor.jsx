@@ -26,6 +26,18 @@ function requestBytes(data) {
   return new TextEncoder().encode(JSON.stringify(data)).length;
 }
 
+function validReview(data) {
+  return (
+    ['editing', 'submitted', 'approved', 'rejected'].includes(data.reviewState) &&
+    Number.isSafeInteger(data.reviewRound) &&
+    data.reviewRound >= 0 &&
+    data.reviewRound <= 2147483647 &&
+    (data.reviewState === 'editing' || data.reviewRound > 0) &&
+    typeof data.reviewAllowed === 'boolean' &&
+    (!data.reviewAllowed || data.reviewState === 'submitted')
+  );
+}
+
 function validDraft(data) {
   return (
     Number.isSafeInteger(data?.id) &&
@@ -33,7 +45,7 @@ function validDraft(data) {
     Number.isSafeInteger(data.revision) &&
     data.revision > 0 &&
     data.status === 'draft' &&
-    ['editing', 'submitted'].includes(data.reviewState) &&
+    validReview(data) &&
     ['page', 'post'].includes(data.kind) &&
     typeof data.slug === 'string' &&
     data.slug.length <= 160 &&
@@ -50,7 +62,7 @@ function validHistory(data, loaded) {
     loaded &&
     data?.id === loaded.id &&
     data.revision === loaded.revision &&
-    ['editing', 'submitted'].includes(data.reviewState) &&
+    validReview(data) &&
     Array.isArray(data.versions) &&
     data.versions.length > 0 &&
     data.versions.length <= 10 &&
@@ -205,6 +217,7 @@ export function DraftEditor() {
   const [comparison, setComparison] = useState(null);
   const [confirmed, setConfirmed] = useState(false);
   const [submitConfirmed, setSubmitConfirmed] = useState(false);
+  const [decisionConfirmed, setDecisionConfirmed] = useState(false);
   const pending = useRef(null);
   const clear = useCallback(() => {
     pending.current?.abort();
@@ -215,6 +228,7 @@ export function DraftEditor() {
     setComparison(null);
     setConfirmed(false);
     setSubmitConfirmed(false);
+    setDecisionConfirmed(false);
     setStatus('idle');
   }, []);
 
@@ -235,7 +249,10 @@ export function DraftEditor() {
 
   async function submit(command, target) {
     if (pending.current) return;
-    if (['history', 'compare', 'restore', 'submit'].includes(command) && !loaded) return;
+    if (['history', 'compare', 'restore', 'submit', 'decide'].includes(command) && !loaded) {
+      return;
+    }
+    if (command === 'decide' && (!canDecide || !['approve', 'reject'].includes(target))) return;
     if (command === 'update' && inReview) return;
     if (command === 'submit' && !canSubmit) return;
     if (command === 'restore' && (!canRestore || target !== comparison.previous.revision)) return;
@@ -243,8 +260,10 @@ export function DraftEditor() {
     const { data: write, structure } = writeRequest(fields, loaded);
     let data = write;
     if (command === 'get') data = { command, slug };
-    if (command === 'history' || command === 'submit') {
-      data = { command, id: loaded.id, revision: loaded.revision };
+    if (command === 'history') data = { command, id: loaded.id, revision: loaded.revision };
+    if (command === 'submit' || command === 'decide') {
+      data = { command, id: loaded.id, revision: loaded.revision, round: loaded.reviewRound };
+      if (command === 'decide') data.decision = target;
     }
     if (command === 'compare' || command === 'restore') {
       data = { command, id: loaded.id, revision: loaded.revision, target };
@@ -254,6 +273,7 @@ export function DraftEditor() {
     setComparison(null);
     setConfirmed(false);
     setSubmitConfirmed(false);
+    setDecisionConfirmed(false);
     if ((writing && !validDraftStructure(structure)) || requestBytes(data) > 4096) {
       setStatus('invalid');
       return;
@@ -288,7 +308,8 @@ export function DraftEditor() {
       if (command === 'history') {
         if (!validHistory(draft, loaded)) throw new Error('history_invalid');
         setHistory(draft.versions);
-        setLoaded({ ...loaded, reviewState: draft.reviewState });
+        const { reviewState, reviewRound, reviewAllowed } = draft;
+        setLoaded({ ...loaded, reviewState, reviewRound, reviewAllowed });
         setStatus('history');
         return;
       }
@@ -297,6 +318,21 @@ export function DraftEditor() {
         setComparison(draft);
         setLoaded(draft.current);
         setStatus('comparison');
+        return;
+      }
+      if (command === 'decide') {
+        const expected = target === 'approve' ? 'approved' : 'rejected';
+        if (
+          draft?.id !== loaded.id ||
+          draft.revision !== loaded.revision ||
+          draft.reviewRound !== loaded.reviewRound ||
+          draft.reviewState !== expected
+        ) {
+          throw new Error('decision_invalid');
+        }
+        setLoaded(null);
+        setFields({ ...empty, slug });
+        setStatus(expected);
         return;
       }
       if (!validDraft(draft)) throw new Error('draft_invalid');
@@ -313,6 +349,7 @@ export function DraftEditor() {
         (draft.id !== loaded.id ||
           draft.revision !== loaded.revision ||
           draft.reviewState !== 'submitted' ||
+          draft.reviewRound !== loaded.reviewRound + 1 ||
           !sameContent(draft, loaded))
       ) {
         throw new Error('submit_invalid');
@@ -342,7 +379,14 @@ export function DraftEditor() {
   const bytes = requestBytes(writeRequest(fields, loaded).data);
   const editable = { ...fields, categories: parseCategories(fields.categoryText) };
   const clean = comparison && sameContent(editable, comparison.current);
-  const inReview = loaded?.reviewState === 'submitted';
+  const inReview = ['submitted', 'approved'].includes(loaded?.reviewState);
+  const canDecide = loaded?.reviewAllowed && decisionConfirmed && !busy;
+  const reviewLabels = {
+    editing: 'Rascunho em edição.',
+    submitted: 'Aguardando revisão editorial.',
+    approved: 'Revisão aprovada. Publicação indisponível.',
+    rejected: 'Revisão rejeitada. Rascunho liberado para edição.',
+  };
   const canRestore = clean && confirmed && !busy && !inReview;
   const saved = loaded && sameContent(editable, loaded);
   const canSubmit = saved && submitConfirmed && !busy && !inReview;
@@ -446,9 +490,37 @@ export function DraftEditor() {
       </form>
       {loaded && (
         <div>
-          <p data-ntc-review-state>
-            {inReview ? 'Aguardando revisão editorial.' : 'Rascunho em edição.'}
-          </p>
+          <p data-ntc-review-state>{reviewLabels[loaded.reviewState]}</p>
+          {loaded.reviewAllowed && (
+            <fieldset disabled={busy}>
+              <legend>Decisão editorial</legend>
+              <p>Decida sobre a revisão e o ciclo atuais. Aprovar não publica o conteúdo.</p>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={decisionConfirmed}
+                  onChange={(event) => setDecisionConfirmed(event.target.checked)}
+                />
+                Confirmo a decisão sobre a revisão submetida.
+              </label>
+              <div className="ntc-records-controls">
+                <button
+                  type="button"
+                  disabled={!canDecide}
+                  onClick={() => submit('decide', 'approve')}
+                >
+                  Aprovar revisão
+                </button>
+                <button
+                  type="button"
+                  disabled={!canDecide}
+                  onClick={() => submit('decide', 'reject')}
+                >
+                  Rejeitar revisão
+                </button>
+              </div>
+            </fieldset>
+          )}
           {inReview ? (
             <div className="ntc-records-controls">
               <button type="button" disabled={busy} onClick={() => submit('history')}>
@@ -550,6 +622,8 @@ export function DraftEditor() {
         {status === 'saved' && 'Rascunho salvo.'}
         {status === 'restored' && 'Versão restaurada como nova revisão de rascunho.'}
         {status === 'submitted' && 'Rascunho enviado para revisão editorial.'}
+        {status === 'approved' && 'Revisão aprovada. Abra novamente para consultar.'}
+        {status === 'rejected' && 'Revisão rejeitada. Abra novamente para editar.'}
         {status === 'history' && 'Histórico disponível. Nenhuma revisão foi alterada.'}
         {status === 'comparison' && 'Comparação disponível. Nenhuma revisão foi alterada.'}
         {status === 'conflict' &&

@@ -335,8 +335,13 @@ export async function verifyNativeNavigationBrowser({
     await submitButton.click();
     const submission = await submittedResponse;
     assert.equal(submission.status(), 200);
-    assert.deepEqual(await submission.json(), { ...restored, reviewState: 'submitted' });
+    const pendingReview = { ...restored, reviewState: 'submitted', reviewRound: 1 };
+    assert.deepEqual(await submission.json(), pendingReview);
     await page.getByText('Aguardando revisão editorial.', { exact: true }).waitFor();
+    const approveButton = page.getByRole('button', { name: 'Aprovar revisão', exact: true });
+    const rejectButton = page.getByRole('button', { name: 'Rejeitar revisão', exact: true });
+    assert.equal(await approveButton.count(), 0);
+    assert.equal(await rejectButton.count(), 0);
     assert.equal(await titleField.isDisabled(), true);
     assert.equal(await page.getByRole('button', { name: 'Salvar revisão' }).isDisabled(), true);
     await page.getByRole('button', { name: 'Consultar histórico', exact: true }).click();
@@ -348,6 +353,37 @@ export async function verifyNativeNavigationBrowser({
     await page.getByRole('button', { name: 'Limpar formulário', exact: true }).click();
     assert.equal(await comparisonTable.count(), 0);
     console.log('OK: submissão real no Chromium e bloqueio de edição e restauração.');
+
+    stage = 'decisão editorial por revisor no navegador';
+    await useCookie(editor);
+    await page.getByLabel('Identificador estável').fill('managed-ui-ci');
+    await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
+    assert.equal(await approveButton.isDisabled(), true);
+    assert.equal(await rejectButton.isDisabled(), true);
+    const confirmDecision = page.getByRole('checkbox', {
+      name: 'Confirmo a decisão sobre a revisão submetida.',
+    });
+    await confirmDecision.check();
+    const decisionResponse = page.waitForResponse(
+      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    );
+    await approveButton.click();
+    const decision = await decisionResponse;
+    assert.equal(decision.status(), 200);
+    assert.deepEqual(await decision.json(), {
+      id: restored.id,
+      revision: restored.revision,
+      reviewState: 'approved',
+      reviewRound: 1,
+    });
+    await page.getByText('Revisão aprovada. Abra novamente para consultar.').waitFor();
+    await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
+    await page.getByText('Revisão aprovada. Publicação indisponível.').waitFor();
+    assert.equal(await titleField.isDisabled(), true);
+    assert.equal(await approveButton.count(), 0);
+    assert.equal(await page.getByRole('button', { name: 'Enviar para revisão' }).count(), 0);
+    await page.getByRole('button', { name: 'Limpar formulário', exact: true }).click();
+    console.log('OK: decisão real no Chromium, autorização e revisão aprovada congelada.');
 
     stage = 'revogação limpa registros renderizados';
     await useCookie(null);
