@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 const labels = {
   entries: 'Páginas e notícias',
@@ -28,8 +28,7 @@ function validResult(data, collection, after) {
         (doc.title === null || (typeof doc.title === 'string' && doc.title.length <= 300)) &&
         [null, 'draft', 'published'].includes(doc.status),
     ) &&
-    (data.next === null ||
-      (data.docs.length === 20 && data.next === data.docs.at(-1).id))
+    (data.next === null || (data.docs.length === 20 && data.next === data.docs.at(-1).id))
   );
 }
 
@@ -38,19 +37,20 @@ export function ContentRecords() {
   const [docs, setDocs] = useState([]);
   const [next, setNext] = useState(null);
   const [after, setAfter] = useState(0);
-  const [status, setStatus] = useState('idle');
+  const [status, setStatus] = useState('initializing');
   const pending = useRef(null);
 
-  function clear() {
+  const clear = useCallback(() => {
     pending.current?.abort();
     pending.current = null;
     setDocs([]);
     setNext(null);
     setAfter(0);
     setStatus('idle');
-  }
+  }, []);
 
   useEffect(() => {
+    setStatus('idle');
     const hide = () => {
       if (document.visibilityState === 'hidden') clear();
     };
@@ -62,7 +62,7 @@ export function ContentRecords() {
       pending.current?.abort();
       pending.current = null;
     };
-  }, []);
+  }, [clear]);
 
   async function load(cursor = 0) {
     if (pending.current) return;
@@ -109,6 +109,7 @@ export function ContentRecords() {
         <select
           id="ntc-records-collection"
           value={collection}
+          disabled={status === 'initializing'}
           onChange={(event) => {
             clear();
             setCollection(event.target.value);
@@ -120,15 +121,21 @@ export function ContentRecords() {
             </option>
           ))}
         </select>
-        <button type="button" onClick={() => load()} disabled={status === 'loading'}>
+        <button
+          type="button"
+          onClick={() => load()}
+          disabled={status === 'initializing' || status === 'loading'}
+        >
           Consultar
         </button>
       </div>
       <p role="status" data-ntc-content-status>
+        {status === 'initializing' && 'Preparando consulta…'}
         {status === 'idle' && 'Selecione uma coleção para consultar.'}
         {status === 'loading' && 'Consultando registros autorizados…'}
         {status === 'denied' && 'Consulta indisponível. Confirme sua sessão com MFA.'}
-        {status === 'ready' && (docs.length ? 'Registros disponíveis.' : 'Nenhum registro disponível.')}
+        {status === 'ready' &&
+          (docs.length ? 'Registros disponíveis.' : 'Nenhum registro disponível.')}
       </p>
       {docs.length > 0 && (
         <div className="ntc-records-scroll">
