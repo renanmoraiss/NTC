@@ -355,6 +355,33 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     );
     console.log('OK: decisão editorial, rollback, concorrência e ciclo anterior recusado.');
 
+    stage = 'prévia autenticada da revisão aprovada';
+    const preview = { command: 'preview', id, revision: current.revision, round: 2 };
+    assert.equal((await post(null, preview)).status, 401);
+    assert.equal((await post(sessions.password, preview)).status, 403);
+    assert.equal((await post(sessions.author, { ...preview, id: otherId })).status, 404);
+    assert.equal((await post(sessions.author, { ...preview, round: 1 })).status, 409);
+    const stalePreview = { ...preview, revision: winner.revision };
+    assert.equal((await post(sessions.editor, stalePreview)).status, 409);
+    assert.equal((await post(sessions.author, { ...preview, title: 'Injeção' })).status, 400);
+    for (const cookie of [sessions.author, sessions.editor, sessions.administrator]) {
+      const result = await post(cookie, preview);
+      assert.equal(result.status, 200);
+      assert.deepEqual(result.json, approved);
+      assert.match(result.headers['cache-control'] ?? '', /private, no-store/i);
+      assert.match(result.headers['x-robots-tag'] ?? '', /noindex/i);
+      assert.ok(!result.headers['set-cookie']);
+    }
+    assert.deepEqual((await post(sessions.author, get)).json, approved);
+    const versionsAfterPreview = await payload.findVersions({
+      collection: 'entries',
+      where: { parent: { equals: id } },
+      overrideAccess: true,
+      depth: 0,
+    });
+    assert.deepEqual(versionsAfterPreview.docs, afterDecision.docs);
+    console.log('OK: prévia autenticada sem alteração de conteúdo ou versões.');
+
     stage = 'recusa da escrita genérica';
     // A coleção nativa nunca ganha acesso de escrita genérico.
     assert.equal(
