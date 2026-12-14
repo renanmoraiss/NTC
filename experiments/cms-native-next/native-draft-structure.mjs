@@ -4,6 +4,7 @@ import { validDraftStructure } from './native-draft-structure-contract.mjs';
 
 const types = ['paragraph', 'heading', 'list', 'image'];
 const prefix = (version) => (version ? '_entries_v' : 'entries');
+const fieldPath = (version, field) => (version ? 'version.' + field : field);
 const incompatible = () => new Error('Estrutura editorial incompatível.');
 
 // Apenas sufixos constantes internos; nunca receber nomes SQL do transporte.
@@ -37,7 +38,9 @@ export async function readDraftStructure(client, parent, version = false) {
   for (const type of types) {
     const result = await rows(client, version, 'blocks_' + type, parent);
     for (const row of result) {
-      if (row._path !== 'body' || row.block_name !== null) throw incompatible();
+      if (row._path !== fieldPath(version, 'body') || row.block_name !== null) {
+        throw incompatible();
+      }
       let block;
       switch (type) {
         case 'paragraph':
@@ -78,7 +81,9 @@ export async function readDraftStructure(client, parent, version = false) {
     WHERE parent_id = $1 ORDER BY "order" LIMIT 13`,
     [parent],
   );
-  if (relations.rows.some((row) => row.path !== 'categories')) throw incompatible();
+  if (relations.rows.some((row) => row.path !== fieldPath(version, 'categories'))) {
+    throw incompatible();
+  }
   const structure = {
     body: ordered(blocks, 12).map(({ block }) => block),
     categories: ordered(relations.rows, 12).map(({ categories_id }) => categories_id),
@@ -128,6 +133,9 @@ async function insert(client, table, fields) {
 async function pair(client, suffix, parents, order, fields) {
   const uuid = randomBytes(12).toString('hex');
   const common = { _order: order, ...fields };
+  const versionFields = Object.hasOwn(fields, '_path')
+    ? { ...common, _path: fieldPath(true, fields._path) }
+    : common;
   return [
     await insert(client, 'entries_' + suffix, {
       ...common,
@@ -135,7 +143,7 @@ async function pair(client, suffix, parents, order, fields) {
       _parent_id: parents[0],
     }),
     await insert(client, '_entries_v_' + suffix, {
-      ...common,
+      ...versionFields,
       _uuid: uuid,
       _parent_id: parents[1],
     }),
@@ -182,14 +190,14 @@ export async function writeDraftStructure(client, id, revision, structure) {
     }
   }
   for (const [index, category] of structure.categories.entries()) {
-    for (const [table, parent_id] of [
-      ['entries_rels', id],
-      ['_entries_v_rels', revision],
+    for (const [table, parent_id, version] of [
+      ['entries_rels', id, false],
+      ['_entries_v_rels', revision, true],
     ]) {
       await insert(client, table, {
         order: index + 1,
         parent_id,
-        path: 'categories',
+        path: fieldPath(version, 'categories'),
         categories_id: category,
       });
     }
