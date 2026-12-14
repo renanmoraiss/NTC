@@ -85,6 +85,10 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       ).status,
       404,
     );
+    const library = { command: 'media', id, revision: original.revision, round: 0, after: 0 };
+    assert.equal((await post(null, library)).status, 401);
+    const foreignLibrary = { ...library, id: otherId, revision: other.json.revision };
+    assert.equal((await post(sessions.author, foreignLibrary)).status, 404);
     const history = { command: 'history', id, revision: original.revision };
     assert.equal((await post(null, history)).status, 401);
     assert.equal((await post(sessions.password, history)).status, 403);
