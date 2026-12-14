@@ -211,11 +211,21 @@ export async function proveStructuredDrafts({
     const oldCurrent = retained.docs.find((item) => item.id === preserved.json.revision);
     assert.ok(oldCurrent);
     assert.deepEqual(structureOf(oldCurrent.version), structureOf(update));
-    const submit = { command: 'submit', id, revision: restored.revision };
+    const submit = { command: 'submit', id, revision: restored.revision, round: 0 };
     await pool.query("UPDATE public.media SET rights = 'restricted' WHERE id = $1", [media]);
     assert.equal((await post(sessions.author, submit)).status, 404);
     await pool.query("UPDATE public.media SET rights = 'authorized' WHERE id = $1", [media]);
     assert.deepEqual((await post(sessions.author, get)).json, restored);
+    assert.equal((await post(sessions.author, submit)).status, 200);
+    const approve = { ...submit, command: 'decide', decision: 'approve', round: 1 };
+    await pool.query("UPDATE public.media SET rights = 'restricted' WHERE id = $1", [media]);
+    assert.equal((await post(sessions.editor, approve)).status, 404);
+    const reject = { ...approve, decision: 'reject' };
+    assert.equal((await post(sessions.editor, reject)).status, 200);
+    await pool.query("UPDATE public.media SET rights = 'authorized' WHERE id = $1", [media]);
+    const rejected = { ...restored, reviewState: 'rejected', reviewRound: 1 };
+    assert.deepEqual((await post(sessions.author, get)).json, rejected);
+    console.log('OK: direitos revogados impedem aprovação, mas não rejeição.');
     console.log('OK: restauração em nova revisão, concorrência, direitos e rollback.');
     console.log('OK: blocos e relações nativos, versões, revisão concorrente e rollback.');
   } catch (error) {
