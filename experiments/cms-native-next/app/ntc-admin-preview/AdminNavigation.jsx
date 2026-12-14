@@ -41,10 +41,11 @@ function validNavigation(data) {
 // Somente metadados autorizados. O componente não recebe ou armazena credenciais.
 export function AdminNavigation() {
   const [items, setItems] = useState([]);
-  const [status, setStatus] = useState('idle');
+  const [status, setStatus] = useState('initializing');
   const pending = useRef(null);
 
   useEffect(() => {
+    setStatus('idle');
     const clear = () => {
       pending.current?.abort();
       pending.current = null;
@@ -101,11 +102,12 @@ export function AdminNavigation() {
     <section aria-labelledby="ntc-navigation-heading">
       <div className="ntc-navigation-toolbar">
         <h2 id="ntc-navigation-heading">Coleções</h2>
-        <button type="button" onClick={refresh} disabled={status === 'loading'}>
+        <button type="button" onClick={refresh} disabled={status === 'initializing' || status === 'loading'}>
           Atualizar coleções
         </button>
       </div>
       <p role="status">
+        {status === 'initializing' && 'Preparando interface…'}
         {status === 'idle' && 'Atualize para consultar sua autorização.'}
         {status === 'loading' && 'Consultando autorização…'}
         {status === 'denied' && 'Acesso indisponível. Confirme sua sessão com MFA.'}
