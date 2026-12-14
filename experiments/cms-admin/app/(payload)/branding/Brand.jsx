@@ -28,7 +28,7 @@ export function DashboardIntro() {
         <p className="ntc-admin-intro__eyebrow">NTC / UNIFEI</p>
         <h2 id="ntc-admin-intro-heading">Gestão de conteúdo</h2>
         <p className="ntc-admin-intro__description">
-          Área administrativa do Núcleo Tecnológico de Compósitos.
+          Área administrativa do Núcleo de Tecnologia em Compósitos.
         </p>
       </div>
       <div className="ntc-admin-intro__status">
