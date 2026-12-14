@@ -255,15 +255,15 @@ export async function verifyNativeNavigationBrowser({
     const previewResult = await previewResponse;
     assert.equal(previewResult.status(), 200);
     assert.match(previewResult.headers()['cache-control'], /private, no-store/i);
-    const preview = page.locator('[data-ntc-draft-preview]');
-    await preview.waitFor({ state: 'visible' });
-    assert.equal(await preview.locator('h3').innerText(), 'Revisão no navegador');
-    assert.equal(await preview.locator('h4').innerText(), 'Seção visual');
-    assert.match(await preview.innerText(), /Parágrafo visual/);
-    assert.ok((await preview.innerText()).includes(literalMarkup));
-    assert.equal(await preview.locator('img, script, iframe, a').count(), 0);
+    const draftPreview = page.locator('[data-ntc-draft-preview]');
+    await draftPreview.waitFor({ state: 'visible' });
+    assert.equal(await draftPreview.locator('h3').innerText(), 'Revisão no navegador');
+    assert.equal(await draftPreview.locator('h4').innerText(), 'Seção visual');
+    assert.match(await draftPreview.innerText(), /Parágrafo visual/);
+    assert.ok((await draftPreview.innerText()).includes(literalMarkup));
+    assert.equal(await draftPreview.locator('img, script, iframe, a').count(), 0);
     assert.equal(await titleField.inputValue(), 'Título ainda não gravado');
-    assert.ok(await preview.evaluate((element) => element.scrollWidth <= element.clientWidth + 1));
+    assert.ok(await draftPreview.evaluate((element) => element.scrollWidth <= element.clientWidth + 1));
     await titleField.fill('Revisão no navegador');
     console.log('OK: prévia privada do snapshot salvo, HTML literal e edição preservada.');
 
@@ -275,7 +275,7 @@ export async function verifyNativeNavigationBrowser({
     assert.equal((await historyResponse).status(), 200);
     const historyTable = page.locator('[data-ntc-draft-history]');
     await historyTable.waitFor({ state: 'visible' });
-    assert.equal(await preview.count(), 0);
+    assert.equal(await draftPreview.count(), 0);
     assert.equal(await historyTable.locator('tbody tr').count(), 2);
     assert.match(await historyTable.innerText(), /Revisão no navegador/);
     assert.match(await historyTable.innerText(), /Rascunho no navegador/);
@@ -411,7 +411,7 @@ export async function verifyNativeNavigationBrowser({
     );
     await previewButton.click();
     assert.equal((await approvedPreviewResponse).status(), 200);
-    await preview.waitFor({ state: 'visible' });
+    await draftPreview.waitFor({ state: 'visible' });
     await useCookie(null);
     const deniedPreviewResponse = page.waitForResponse(
       (result) => result.url() === origin + '/api/ntc/admin/drafts',
@@ -419,7 +419,7 @@ export async function verifyNativeNavigationBrowser({
     await previewButton.click();
     assert.equal((await deniedPreviewResponse).status(), 401);
     await page.getByText('Operação não confirmada.', { exact: false }).waitFor();
-    assert.equal(await preview.count(), 0);
+    assert.equal(await draftPreview.count(), 0);
     assert.equal(await titleField.inputValue(), '');
     await useCookie(editor);
     await page.getByRole('button', { name: 'Limpar formulário', exact: true }).click();
@@ -478,6 +478,7 @@ export async function verifyNativeNavigationBrowser({
     }
   } catch {
     // Não imprimir detalhes do browser, corpo, cookies, traces ou credenciais.
+    console.error('Falha na navegação administrativa no Chromium: ' + stage);
     throw new Error('Falha na navegação administrativa no Chromium: ' + stage);
   } finally {
     await browser.close();
