@@ -6,8 +6,7 @@ const exact = (value, keys) =>
 const text = (value, max, required = true) =>
   typeof value === 'string' &&
   value.length <= max &&
-  value === value.trim() &&
-  (!required || value.length > 0) &&
+  (!required || value.trim().length > 0) &&
   !/[\u0000-\u001f\u007f]/u.test(value);
 
 function runs(value) {
