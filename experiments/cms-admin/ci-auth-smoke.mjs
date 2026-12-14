@@ -97,6 +97,15 @@ assert.ok(
   'Identificação institucional ausente no painel autenticado.',
 );
 
+assert.ok(
+  dashboard.body.includes('data-ntc-brand="navigation"'),
+  'Marca de navegação ausente.',
+);
+assert.ok(
+  dashboard.body.includes('Ambiente experimental'),
+  'Aviso de ambiente experimental ausente.',
+);
+
 const probe = await request('/api/foundation-probes', { cookie });
 assert.ok([401, 403].includes(probe.status), 'Coleção fechada acessível.');
 console.log('OK: coleção sintética permanece fechada mesmo com sessão.');
