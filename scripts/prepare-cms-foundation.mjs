@@ -108,6 +108,8 @@ for (const name of [
   'native-next-handler.mjs',
   'native-admin-session.mjs',
   'native-admin-config.mjs',
+  'native-content-setup-ci.mjs',
+  'native-content-read.mjs',
   'native-next-ci.mjs',
 ]) {
   copyFileSync(join(nativeNext, name), join(nativeNextTarget, name));
@@ -117,6 +119,9 @@ for (const name of [
   'native-identity-boundary.mjs',
   'native-auth-diagnostics.mjs',
   'collection-presentation.mjs',
+  'admin-content-boundary.mjs',
+  'content-model.mjs',
+  'native-bootstrap.mjs',
   'native-http-boundary.mjs',
   'native-session-transactions.mjs',
   'native-account-transactions.mjs',
