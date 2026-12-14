@@ -220,11 +220,17 @@ export async function proveStructuredDrafts({
     const approve = { ...submit, command: 'decide', decision: 'approve', round: 1 };
     await pool.query("UPDATE public.media SET rights = 'restricted' WHERE id = $1", [media]);
     assert.equal((await post(sessions.editor, approve)).status, 404);
+    const preview = { command: 'preview', id, revision: restored.revision, round: 1 };
+    assert.equal((await post(sessions.author, preview)).status, 404);
+    assert.equal((await post(sessions.editor, preview)).status, 404);
     const reject = { ...approve, decision: 'reject' };
     assert.equal((await post(sessions.editor, reject)).status, 200);
     await pool.query("UPDATE public.media SET rights = 'authorized' WHERE id = $1", [media]);
     const rejected = { ...restored, reviewState: 'rejected', reviewRound: 1 };
     assert.deepEqual((await post(sessions.author, get)).json, rejected);
+    const visible = await post(sessions.author, preview);
+    assert.equal(visible.status, 200);
+    assert.deepEqual(visible.json, rejected);
     const edited = await post(sessions.author, {
       command: 'update',
       id,
