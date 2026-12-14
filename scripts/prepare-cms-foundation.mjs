@@ -114,6 +114,7 @@ for (const name of [
   'native-drafts.mjs',
   'native-draft-structure.mjs',
   'native-draft-structure-contract.mjs',
+  'native-draft-structure-ci.mjs',
   'native-drafts-ci.sql',
   'native-drafts-ci.mjs',
   'native-next-ci.mjs',
