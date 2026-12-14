@@ -155,21 +155,46 @@ export async function verifyNativeNavigationBrowser({
     stage = 'editorial real pelo navegador';
     const draftStatus = page.locator('[data-ntc-draft-status]');
     async function draftAction(button, expected, message) {
+      const budget = await page
+        .locator('[data-ntc-draft-budget]')
+        .getAttribute('data-ntc-draft-budget');
       const response = page.waitForResponse(
         (result) => result.url() === origin + '/api/ntc/admin/drafts',
       );
       await page.getByRole('button', { name: button, exact: true }).click();
-      assert.equal((await response).status(), expected);
+      const result = await response;
+      assert.equal(result.status(), expected);
+      if (button !== 'Abrir rascunho') {
+        assert.equal(Number(budget), Buffer.byteLength(result.request().postData(), 'utf8'));
+      }
       await draftStatus.filter({ hasText: message }).waitFor({ state: 'visible' });
     }
     await page.getByLabel('Identificador estável').fill('managed-ui-ci');
     await page.getByLabel('Título do rascunho').fill('Rascunho no navegador');
     await page.getByLabel('Resumo do rascunho').fill('Prova visual sintética');
-    await page.getByRole('button', { name: 'Adicionar título de seção', exact: true }).click();
+    stage = 'foco e tamanho do editor estruturado';
+    const addHeading = page.getByRole('button', { name: 'Adicionar título de seção', exact: true });
+    const block = (index) => page.locator('[data-ntc-draft-block="' + index + '"]');
+    const focused = (locator) => locator.evaluate((element) => element === document.activeElement);
+    await addHeading.press('Enter');
+    assert.ok(await focused(block(0)));
+    await page.getByRole('button', { name: 'Remover bloco', exact: true }).press('Enter');
+    assert.ok(
+      await focused(page.getByRole('button', { name: 'Adicionar parágrafo', exact: true })),
+    );
+    await addHeading.press('Enter');
+    assert.ok(await focused(block(0)));
     await page.getByLabel('Título do bloco 1').fill('Seção visual');
-    await page.getByRole('button', { name: 'Adicionar parágrafo', exact: true }).click();
+    await page.getByRole('button', { name: 'Adicionar parágrafo', exact: true }).press('Enter');
+    assert.ok(await focused(block(1)));
     await page.getByLabel('Texto do bloco 2 — trecho 1').fill('Parágrafo visual');
-    await page.getByRole('button', { name: 'Subir bloco', exact: true }).nth(1).click();
+    await page.getByRole('button', { name: 'Subir bloco', exact: true }).nth(1).press('Enter');
+    assert.ok(await focused(block(0)));
+    assert.equal(
+      await page.getByLabel('Texto do bloco 1 — trecho 1').inputValue(),
+      'Parágrafo visual',
+    );
+    stage = 'gravação e releitura do editor estruturado';
     await draftAction('Criar rascunho', 201, 'Rascunho salvo.');
     await page.getByLabel('Título do rascunho').fill('Revisão no navegador');
     await draftAction('Salvar revisão', 200, 'Rascunho salvo.');
@@ -187,6 +212,7 @@ export async function verifyNativeNavigationBrowser({
     assert.equal(await page.getByLabel('Título do rascunho').inputValue(), '');
     console.log('OK: criação e revisão de rascunho pelo Chromium; sessão ausente recusada.');
     console.log('OK: editor estruturado, reordenação e releitura reais no Chromium.');
+    console.log('OK: foco por teclado e orçamento UTF-8 da solicitação de gravação.');
 
     stage = 'revogação limpa registros renderizados';
     await useCookie(null);

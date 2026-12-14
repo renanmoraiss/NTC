@@ -13,6 +13,19 @@ function parseCategories(text) {
   return value.split(',').map(Number);
 }
 
+function writeRequest(fields, loaded) {
+  const { slug, kind, title, summary, body, categoryText } = fields;
+  const structure = { body, categories: parseCategories(categoryText) };
+  const data = loaded
+    ? { command: 'update', id: loaded.id, revision: loaded.revision, title, summary, ...structure }
+    : { command: 'create', slug, kind, title, summary, ...structure };
+  return { data, structure };
+}
+
+function requestBytes(data) {
+  return new TextEncoder().encode(JSON.stringify(data)).length;
+}
+
 function validDraft(data) {
   return (
     Number.isSafeInteger(data?.id) &&
@@ -61,18 +74,10 @@ export function DraftEditor() {
 
   async function submit(command) {
     if (pending.current) return;
-    const { slug, kind, title, summary, body, categoryText } = fields;
-    const structure = { body, categories: parseCategories(categoryText) };
-    const data =
-      command === 'get'
-        ? { command, slug }
-        : command === 'create'
-          ? { command, slug, kind, title, summary, ...structure }
-          : { command, id: loaded.id, revision: loaded.revision, title, summary, ...structure };
-    if (
-      (command !== 'get' && !validDraftStructure(structure)) ||
-      new TextEncoder().encode(JSON.stringify(data)).length > 4096
-    ) {
+    const { slug } = fields;
+    const { data: write, structure } = writeRequest(fields, loaded);
+    const data = command === 'get' ? { command, slug } : write;
+    if ((command !== 'get' && !validDraftStructure(structure)) || requestBytes(data) > 4096) {
       setStatus('invalid');
       return;
     }
@@ -125,6 +130,7 @@ export function DraftEditor() {
   }
 
   const busy = status === 'initializing' || status === 'loading';
+  const bytes = requestBytes(writeRequest(fields, loaded).data);
   const change = (field) => (event) => {
     const value = event.target.value;
     setFields((previous) => ({ ...previous, [field]: value }));
@@ -191,8 +197,14 @@ export function DraftEditor() {
             body={fields.body}
             onChange={(body) => setFields((previous) => ({ ...previous, body }))}
           />
+          <p id="ntc-draft-budget" data-ntc-draft-budget={bytes}>
+            Solicitação de gravação: {bytes} / 4096 bytes.
+            {bytes > 4096 && ' Reduza o conteúdo antes de salvar.'}
+          </p>
           <div className="ntc-records-controls">
-            <button type="submit">{loaded ? 'Salvar revisão' : 'Criar rascunho'}</button>
+            <button type="submit" aria-describedby="ntc-draft-budget">
+              {loaded ? 'Salvar revisão' : 'Criar rascunho'}
+            </button>
             {!loaded && (
               <button type="button" onClick={() => submit('get')} disabled={!fields.slug}>
                 Abrir rascunho
