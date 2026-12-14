@@ -167,7 +167,13 @@ export async function writeDraftStructure(client, id, revision, structure) {
     } else if (block.blockType === 'image') {
       Object.assign(fields, { media_id: block.media, alt: block.alt, caption: block.caption });
     }
-    const parents = await pair(client, 'blocks_' + block.blockType, [id, revision], index + 1, fields);
+    const parents = await pair(
+      client,
+      'blocks_' + block.blockType,
+      [id, revision],
+      index + 1,
+      fields,
+    );
     if (block.blockType === 'paragraph') {
       await writeRuns(client, 'blocks_paragraph_runs', parents, block.runs);
     } else if (block.blockType === 'list') {
