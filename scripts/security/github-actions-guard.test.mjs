@@ -385,7 +385,10 @@ test('escrita editorial exige fixture integrada, versão e auditoria transaciona
 test('auditoria editorial é conferida uma única vez no banco integrado, antes do descarte', () => {
   const script = readFileSync(new URL('../ci/cms-persistence.sh', import.meta.url), 'utf8');
   const historical = script.indexOf('timeout 90s node native-http-ci.mjs');
-  const historicalEnd = script.indexOf("admin_sql -c 'DROP SCHEMA ntc_security CASCADE'", historical);
+  const historicalEnd = script.indexOf(
+    "admin_sql -c 'DROP SCHEMA ntc_security CASCADE'",
+    historical,
+  );
   const integrated = script.indexOf('export NTC_CMS_INTEGRATED_FIXTURE=1');
   const setup = script.indexOf('admin_sql < native-next/native-drafts-ci.sql');
   const next = script.indexOf('timeout 300s node native-next/native-next-ci.mjs');
