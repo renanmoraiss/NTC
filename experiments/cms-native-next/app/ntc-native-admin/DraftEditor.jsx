@@ -33,6 +33,7 @@ function validDraft(data) {
     Number.isSafeInteger(data.revision) &&
     data.revision > 0 &&
     data.status === 'draft' &&
+    ['editing', 'submitted'].includes(data.reviewState) &&
     ['page', 'post'].includes(data.kind) &&
     typeof data.slug === 'string' &&
     data.slug.length <= 160 &&
@@ -49,6 +50,7 @@ function validHistory(data, loaded) {
     loaded &&
     data?.id === loaded.id &&
     data.revision === loaded.revision &&
+    ['editing', 'submitted'].includes(data.reviewState) &&
     Array.isArray(data.versions) &&
     data.versions.length > 0 &&
     data.versions.length <= 10 &&
@@ -202,6 +204,7 @@ export function DraftEditor() {
   const [history, setHistory] = useState([]);
   const [comparison, setComparison] = useState(null);
   const [confirmed, setConfirmed] = useState(false);
+  const [submitConfirmed, setSubmitConfirmed] = useState(false);
   const pending = useRef(null);
   const clear = useCallback(() => {
     pending.current?.abort();
@@ -211,6 +214,7 @@ export function DraftEditor() {
     setHistory([]);
     setComparison(null);
     setConfirmed(false);
+    setSubmitConfirmed(false);
     setStatus('idle');
   }, []);
 
@@ -231,13 +235,17 @@ export function DraftEditor() {
 
   async function submit(command, target) {
     if (pending.current) return;
-    if (['history', 'compare', 'restore'].includes(command) && !loaded) return;
+    if (['history', 'compare', 'restore', 'submit'].includes(command) && !loaded) return;
+    if (command === 'update' && inReview) return;
+    if (command === 'submit' && !canSubmit) return;
     if (command === 'restore' && (!canRestore || target !== comparison.previous.revision)) return;
     const { slug } = fields;
     const { data: write, structure } = writeRequest(fields, loaded);
     let data = write;
     if (command === 'get') data = { command, slug };
-    if (command === 'history') data = { command, id: loaded.id, revision: loaded.revision };
+    if (command === 'history' || command === 'submit') {
+      data = { command, id: loaded.id, revision: loaded.revision };
+    }
     if (command === 'compare' || command === 'restore') {
       data = { command, id: loaded.id, revision: loaded.revision, target };
     }
@@ -245,6 +253,7 @@ export function DraftEditor() {
     setHistory([]);
     setComparison(null);
     setConfirmed(false);
+    setSubmitConfirmed(false);
     if ((writing && !validDraftStructure(structure)) || requestBytes(data) > 4096) {
       setStatus('invalid');
       return;
@@ -279,12 +288,14 @@ export function DraftEditor() {
       if (command === 'history') {
         if (!validHistory(draft, loaded)) throw new Error('history_invalid');
         setHistory(draft.versions);
+        setLoaded({ ...loaded, reviewState: draft.reviewState });
         setStatus('history');
         return;
       }
       if (command === 'compare') {
         if (!validComparison(draft, loaded, target)) throw new Error('comparison_invalid');
         setComparison(draft);
+        setLoaded(draft.current);
         setStatus('comparison');
         return;
       }
@@ -297,7 +308,16 @@ export function DraftEditor() {
       ) {
         throw new Error('restore_invalid');
       }
-      setLoaded({ id: draft.id, revision: draft.revision });
+      if (
+        command === 'submit' &&
+        (draft.id !== loaded.id ||
+          draft.revision !== loaded.revision ||
+          draft.reviewState !== 'submitted' ||
+          !sameContent(draft, loaded))
+      ) {
+        throw new Error('submit_invalid');
+      }
+      setLoaded(draft);
       setFields({
         slug: draft.slug,
         kind: draft.kind,
@@ -306,7 +326,8 @@ export function DraftEditor() {
         body: draft.body,
         categoryText: draft.categories.join(', '),
       });
-      setStatus(command === 'get' ? 'loaded' : command === 'restore' ? 'restored' : 'saved');
+      const resultStatus = { get: 'loaded', restore: 'restored', submit: 'submitted' };
+      setStatus(resultStatus[command] ?? 'saved');
     } catch {
       if (pending.current !== controller) return;
       setLoaded(null);
@@ -321,10 +342,14 @@ export function DraftEditor() {
   const bytes = requestBytes(writeRequest(fields, loaded).data);
   const editable = { ...fields, categories: parseCategories(fields.categoryText) };
   const clean = comparison && sameContent(editable, comparison.current);
-  const canRestore = clean && confirmed && !busy;
+  const inReview = loaded?.reviewState === 'submitted';
+  const canRestore = clean && confirmed && !busy && !inReview;
+  const saved = loaded && sameContent(editable, loaded);
+  const canSubmit = saved && submitConfirmed && !busy && !inReview;
   const change = (field) => (event) => {
     const value = event.target.value;
     setConfirmed(false);
+    setSubmitConfirmed(false);
     setFields((previous) => ({ ...previous, [field]: value }));
   };
 
@@ -338,7 +363,7 @@ export function DraftEditor() {
           void submit(loaded ? 'update' : 'create');
         }}
       >
-        <fieldset disabled={busy} className="ntc-draft-fields">
+        <fieldset disabled={busy || inReview} className="ntc-draft-fields">
           <legend>Dados do rascunho</legend>
           <label htmlFor="ntc-draft-slug">Identificador estável</label>
           <input
@@ -389,6 +414,7 @@ export function DraftEditor() {
             body={fields.body}
             onChange={(body) => {
               setConfirmed(false);
+              setSubmitConfirmed(false);
               setFields((previous) => ({ ...previous, body }));
             }}
           />
@@ -405,17 +431,55 @@ export function DraftEditor() {
                 Abrir rascunho
               </button>
             )}
-            {loaded && (
+            {loaded && !inReview && (
               <button type="button" onClick={() => submit('history')}>
                 Consultar histórico
               </button>
             )}
-            <button type="button" onClick={clear}>
-              Limpar formulário
-            </button>
+            {!inReview && (
+              <button type="button" onClick={clear}>
+                Limpar formulário
+              </button>
+            )}
           </div>
         </fieldset>
       </form>
+      {loaded && (
+        <div>
+          <p data-ntc-review-state>
+            {inReview ? 'Aguardando revisão editorial.' : 'Rascunho em edição.'}
+          </p>
+          {inReview ? (
+            <div className="ntc-records-controls">
+              <button type="button" disabled={busy} onClick={() => submit('history')}>
+                Consultar histórico
+              </button>
+              <button type="button" disabled={busy} onClick={clear}>
+                Limpar formulário
+              </button>
+            </div>
+          ) : (
+            <fieldset disabled={!saved || busy}>
+              <legend>Submeter para revisão editorial</legend>
+              <p>A revisão salva ficará bloqueada para edição e restauração.</p>
+              {!saved && <p>Salve as alterações antes de submeter.</p>}
+              <label>
+                <input
+                  type="checkbox"
+                  checked={submitConfirmed}
+                  onChange={(event) => setSubmitConfirmed(event.target.checked)}
+                />
+                Confirmo a submissão da revisão salva.
+              </label>
+              <div className="ntc-records-controls">
+                <button type="button" disabled={!canSubmit} onClick={() => submit('submit')}>
+                  Enviar para revisão
+                </button>
+              </div>
+            </fieldset>
+          )}
+        </div>
+      )}
       {history.length > 0 && (
         <div className="ntc-records-scroll">
           <table data-ntc-draft-history>
@@ -454,7 +518,7 @@ export function DraftEditor() {
       {comparison && (
         <>
           <DraftComparison comparison={comparison} />
-          <fieldset disabled={!clean || busy}>
+          <fieldset disabled={!clean || busy || inReview}>
             <legend>Restaurar versão anterior</legend>
             <p>Cria uma nova revisão de rascunho, respeitando o limite de dez versões.</p>
             {!clean && <p>Salve ou descarte as alterações não gravadas antes de restaurar.</p>}
@@ -485,6 +549,7 @@ export function DraftEditor() {
         {status === 'loaded' && 'Rascunho aberto.'}
         {status === 'saved' && 'Rascunho salvo.'}
         {status === 'restored' && 'Versão restaurada como nova revisão de rascunho.'}
+        {status === 'submitted' && 'Rascunho enviado para revisão editorial.'}
         {status === 'history' && 'Histórico disponível. Nenhuma revisão foi alterada.'}
         {status === 'comparison' && 'Comparação disponível. Nenhuma revisão foi alterada.'}
         {status === 'conflict' &&
