@@ -92,6 +92,20 @@ export async function readDraftStructure(client, parent, version = false) {
   return structure;
 }
 
+const eligibleImage = `owner_id = $2 AND _status = 'published' AND rights = 'authorized'
+  AND mime_type IN ('image/jpeg', 'image/png', 'image/webp')
+  AND filename IS NOT NULL AND filesize > 0`;
+
+export async function readEligibleMedia(client, owner, after) {
+  const result = await client.query(
+    `SELECT id, title, alt FROM public.media WHERE id > $1 AND ${eligibleImage}
+    ORDER BY id LIMIT 21 FOR SHARE`,
+    [after, owner],
+  );
+  const docs = result.rows.slice(0, 20);
+  return { docs, next: result.rows.length > 20 ? docs[19].id : null };
+}
+
 export async function referencesAllowed(client, owner, structure) {
   // Mesmo responsável editorial para autor e revisor: nenhum ID alheio é adotado.
   const categories = structure.categories;
@@ -108,10 +122,7 @@ export async function referencesAllowed(client, owner, structure) {
   if (media.length) {
     const result = await client.query(
       `SELECT id FROM public.media WHERE id = ANY($1::integer[])
-      AND owner_id = $2 AND _status = 'published' AND rights = 'authorized'
-      AND mime_type IN ('image/jpeg', 'image/png', 'image/webp')
-      AND filename IS NOT NULL AND filesize > 0
-      ORDER BY id FOR SHARE`,
+      AND ${eligibleImage} ORDER BY id FOR SHARE`,
       [media, owner],
     );
     if (result.rowCount !== media.length) return false;
