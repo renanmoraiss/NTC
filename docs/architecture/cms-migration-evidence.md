@@ -240,3 +240,27 @@ Prevalecem ADR 001 e roadmap ativo: users é a única identidade e existe um ún
 O módulo native-import implementa a escrita local de dados explicitamente revisados, em ordem de dependência, com proprietário existente e ativo em users. Não recebe o lote bloqueado diretamente, não cria contas nem autoriza importação. Usa a projeção semântica das dez coleções e proveniência única por identidade lógica/física para comparar os dados completos; não adota registros sem proveniência, atualiza documentos ou publica conteúdo. A transação contém os rascunhos e a proveniência; após commit, releitura independente confirma as identidades, sem retry cego em caso de commit incerto. A mídia exige bytes, MIME, SHA-256, metadados revisados e direitos autorizados; usa o armazenamento local imutável já validado. Como os arquivos não participam da transação SQL, uma falha pode deixar órfãos recuperáveis, nunca removidos automaticamente. O armazenamento ainda é privado e não integra a entrega de mídia pública. O módulo é interno, não API e não autenticador: o chamador operacional precisa validar autorização, destino, manutenção sem escritores concorrentes, conta nativa e dados finais revisados. Fingerprints não são assinatura nem autorização. Nenhum bloqueio institucional, direito de uso ou dado ausente é resolvido automaticamente.
 
 A verificação do próprio escritor reutiliza migrations revisadas, dependências e configuração isolada, com usuário e onze registros sintéticos nas dez coleções, rollback, replay, conflitos e reconciliação de mídia. Não escreve conteúdo institucional, não abre painel e não altera workflows. A execução integral ainda precisa ser confirmada no ambiente local. O relatório privado de revisão contém os 368 registros e suas pendências; não é arquivo de autorização. Não confundir esta implementação do escritor com a conclusão da migração ou do CI hospedado.
+
+## Fase 05 — resultado da migração local institucional
+
+Em 14/12/2026, o mantenedor autorizou a importação em rascunhos privados e a reutilização das imagens do catálogo. Sobre o commit `e13a987c7478e45f7fd6d97c2e661d8086df0322`, o importador nativo executou dois lotes: 56 registros iniciais e 311 adicionais, com restauração do primeiro snapshot em banco novo. Foram reconciliados 367 documentos e 367 proveniências, com um administrador nativo ativo, sem nova criação ou versão na reexecução. O snapshot PostgreSQL em formato custom, as 138 mídias compatíveis e os arquivos de revisão permanecem privados e com manifesto SHA-256; não versionar o dump, credenciais ou dados de autenticação. A infraestrutura descartável foi removida. Este registro documenta a execução local, não a homologação de produção.
+
+| Coleção          | Rascunhos |
+| ---------------- | --------: |
+| Categorias       |         3 |
+| Equipamentos     |        80 |
+| Publicações      |        44 |
+| Páginas/notícias |        32 |
+| Serviços         |         4 |
+| Laboratórios     |         6 |
+| Pessoas          |        37 |
+| Parceiros        |        17 |
+| Projetos         |         6 |
+| Mídias           |       138 |
+| Total            |       367 |
+
+A conferência final dos arquivos preservados compara os 367 candidatos com o lote original, seus fingerprints, campos, dependências, 158 relações e 320 blocos, os 56 registros iniciais e os 32 caminhos editoriais. O inventário histórico versionado contém 82 caminhos únicos, todos reconciliados, não 83 como indicado em referências documentais anteriores. O blob original do inventário permanece intacto; esta conferência não substitui testes HTTP nem comprova equivalência de renderização do futuro adaptador público.
+
+Um GIF incompatível permanece preservado no original. As 77 referências de mídia ausentes do manifesto e as 138 descrições visuais pendentes de revisão, além das demais lacunas editoriais registradas no relatório privado, não foram resolvidas por presunção. Datas de origem, fontes e ausência de associações confirmadas devem permanecer explícitas. A autorização de reutilização e importação local não autoriza publicação. A integração do painel e MFA, o fluxo editorial, a equivalência pública e a recuperação definitiva de banco/mídia seguem exclusivamente as fases previstas no roadmap ativo. Nenhum novo sistema de identidade, endpoint, migration, dependência, alteração de workflow ou deploy faz parte desta consolidação.
+
+A evidência privada da execução completa está identificada por `institutional-import-complete.IH4xAIg2` na pasta de evidências do commit citado. A aprovação do CI hospedado permanece pendente: a execução [49197747985](https://github.com/renanmoraiss/NTC-Website/actions/runs/49197747985) retornou seis jobs com falha, etapas indisponíveis e zero artefatos; o log consultado retornou BlobNotFound. A causa não foi confirmada. Não autorizar merge até a política de homologação ser integralmente atendida para o novo head e a base vigente, e não iniciar a Fase 06 antes da validação pós-merge.
