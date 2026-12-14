@@ -61,7 +61,11 @@ assert.ok(
   /<title>[^<]*NTC \/ UNIFEI[^<]*<\/title>/i.test(loginPage.body),
   'Identidade institucional ausente no título.',
 );
-console.log('OK: rota de login do painel renderizada via HTTP.');
+assert.ok(loginPage.body.includes('data-ntc-brand="login"'), 'Marca ausente na tela de login.');
+const logo = await request('/ntc-brand/ntc-logo.png');
+assert.equal(logo.status, 200);
+assert.match(logo.headers['content-type'] ?? '', /^image\/png\b/i);
+console.log('OK: rota de login e marca local do painel renderizadas via HTTP.');
 
 const incorrect = await request('/api/users/login', {
   method: 'POST',
@@ -85,6 +89,13 @@ const me = await request('/api/users/me', { cookie });
 assert.equal(me.status, 200);
 assert.ok(json(me).user?.email === email, 'Sessão não reconhecida.');
 console.log('OK: login HTTP e sessão por cookie HttpOnly confirmados.');
+
+const dashboard = await request('/admin', { cookie });
+assert.equal(dashboard.status, 200);
+assert.ok(
+  dashboard.body.includes('id="ntc-admin-intro-heading"'),
+  'Identificação institucional ausente no painel autenticado.',
+);
 
 const probe = await request('/api/foundation-probes', { cookie });
 assert.ok([401, 403].includes(probe.status), 'Coleção fechada acessível.');
