@@ -82,9 +82,20 @@ try {
   payload = await getPayload({ config, key: 'native-integrated-setup' });
   if (mode === 'schema') {
     for (const collection of createContentCollections()) {
-      assert.equal((await payload.find({ collection: collection.slug })).totalDocs, 0);
+      const empty = await payload.find({
+        collection: collection.slug,
+        overrideAccess: true,
+        limit: 1,
+      });
+      assert.equal(empty.totalDocs, 0);
+      const columns = await payload.db.pool.query(
+        "SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $1",
+        [collection.slug],
+      );
+      const names = new Set(columns.rows.map(({ column_name }) => column_name));
+      assert.ok(['id', 'owner_id', 'title', '_status'].every((name) => names.has(name)));
     }
-    assert.equal((await payload.find({ collection: 'users' })).totalDocs, 0);
+    assert.equal((await payload.find({ collection: 'users', overrideAccess: true })).totalDocs, 0);
     console.log('OK: modelo integrado vazio, identidade única e coleções reais.');
   } else {
     const result = await bootstrapNativeAdministrator(payload, {
