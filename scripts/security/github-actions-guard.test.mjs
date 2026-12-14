@@ -285,3 +285,21 @@ test('política consolidada registra todos os jobs e artefatos atuais', () => {
     assert.ok(policy.includes('- ' + artifact.trim().slice(6) + ':'));
   }
 });
+
+test('composição administrativa sucede a prova de conteúdo e precede o descarte', () => {
+  const script = readFileSync(new URL('../ci/cms-persistence.sh', import.meta.url), 'utf8');
+  const model = script.lastIndexOf('timeout 90s node content-model-ci.mjs');
+  const presentation = script.indexOf('timeout 90s node admin-content-ci.mjs');
+  const discard = script.indexOf('DROP DATABASE ntc_cms_model_poc');
+  assert.ok(model >= 0 && presentation > model && discard > presentation);
+  assert.equal(script.match(/timeout 90s node admin-content-ci\.mjs/g)?.length, 2);
+  const proof = readFileSync(
+    new URL('../../experiments/cms-admin/admin-content-ci.mjs', import.meta.url),
+    'utf8',
+  );
+  assert.match(proof, /url\.pathname = '\/ntc_cms_model_poc'/);
+  assert.match(proof, /default_transaction_read_only=on/);
+  assert.match(proof, /push: false/);
+  assert.match(proof, /config\.admin\.disable, true/);
+  assert.match(proof, /config\.graphQL\.disable, true/);
+});
