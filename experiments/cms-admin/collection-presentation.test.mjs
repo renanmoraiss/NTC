@@ -4,7 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { withAdminCollectionPresentation } from './collection-presentation.mjs';
+import {
+  listAdminCollectionPresentation,
+  withAdminCollectionPresentation,
+} from './collection-presentation.mjs';
 
 const sources = [
   ['../cms-content/content-model.mjs', 'content-model.mjs'],
@@ -24,6 +27,19 @@ test('organiza o modelo real sem modificar sua fronteira de segurança', async (
     const boundary = createContentBoundary();
     const result = boundary.collections.map(withAdminCollectionPresentation);
     assert.equal(result.length, 11);
+    const navigation = listAdminCollectionPresentation(true);
+    assert.deepEqual(
+      navigation.map(({ slug }) => slug).sort(),
+      result.map(({ slug }) => slug).sort(),
+    );
+    for (const item of navigation) {
+      const collection = result.find(({ slug }) => slug === item.slug);
+      assert.deepEqual(item, {
+        slug: collection.slug,
+        group: collection.admin.group,
+        columns: collection.admin.defaultColumns,
+      });
+    }
     const expectedGroups = [
       'Administração',
       'Conteúdo editorial',
@@ -80,4 +96,17 @@ test('não modifica coleções desconhecidas nem metadados de entrada', () => {
     'kind',
     'updatedAt',
   ]);
+});
+
+test('projeção de navegação exclui usuários por padrão e não compartilha arrays', () => {
+  const restricted = listAdminCollectionPresentation();
+  assert.equal(restricted.length, 10);
+  assert.ok(!restricted.some(({ slug }) => slug === 'users'));
+  assert.deepEqual(listAdminCollectionPresentation('true'), restricted);
+  const full = listAdminCollectionPresentation(true);
+  assert.equal(full.length, 11);
+  assert.equal(full.filter(({ slug }) => slug === 'users').length, 1);
+  full[0].columns.pop();
+  assert.deepEqual(listAdminCollectionPresentation(), restricted);
+  assert.ok(restricted.every((item) => Object.keys(item).sort().join(',') === 'columns,group,slug'));
 });
