@@ -108,5 +108,7 @@ test('projeção de navegação exclui usuários por padrão e não compartilha 
   assert.equal(full.filter(({ slug }) => slug === 'users').length, 1);
   full[0].columns.pop();
   assert.deepEqual(listAdminCollectionPresentation(), restricted);
-  assert.ok(restricted.every((item) => Object.keys(item).sort().join(',') === 'columns,group,slug'));
+  for (const item of restricted) {
+    assert.deepEqual(Object.keys(item).sort(), ['columns', 'group', 'slug']);
+  }
 });
