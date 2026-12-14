@@ -18,6 +18,13 @@ export default buildConfig({
   },
   admin: {
     meta: { titleSuffix: ' | NTC / UNIFEI' },
+    components: {
+      graphics: {
+        Logo: '/app/(payload)/branding/Brand.jsx#Logo',
+        Icon: '/app/(payload)/branding/Brand.jsx#Icon',
+      },
+      beforeDashboard: ['/app/(payload)/branding/Brand.jsx#DashboardIntro'],
+    },
     importMap: { baseDir: process.cwd() },
   },
   graphQL: { disable: true },
