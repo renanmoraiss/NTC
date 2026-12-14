@@ -358,8 +358,5 @@ test('fixture integrada protege a migration histórica e restringe a consulta', 
     'utf8',
   );
   assert.match(boundary, /content && !contentReader/);
-  assert.match(
-    boundary,
-    /mfa\.authorize\(token, 'admin\.access', undefined, \(client, actor\)/,
-  );
+  assert.match(boundary, /mfa\.authorize\(token, 'admin\.access', undefined, \(client, actor\)/);
 });
