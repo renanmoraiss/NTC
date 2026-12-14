@@ -8,7 +8,13 @@ const preview = origin + '/ntc-admin-preview';
 const nativeAdmin = origin + '/ntc-native-admin';
 const allowed = /^http:\/\/127\.0\.0\.1:3201(?:\/|$)/;
 
-export async function verifyNativeNavigationBrowser({ password, administrator, editor, author }) {
+export async function verifyNativeNavigationBrowser({
+  password,
+  administrator,
+  editor,
+  author,
+  content,
+}) {
   const review = process.env.NTC_CMS_NAVIGATION_REVIEW === '1';
   if (
     review &&
@@ -62,6 +68,17 @@ export async function verifyNativeNavigationBrowser({ password, administrator, e
       assert.equal((await response).status(), expected);
       const status = page.getByRole('status');
       const message = expected === 200 ? 'Coleções disponíveis' : 'Acesso indisponível';
+      await status.filter({ hasText: message }).waitFor({ state: 'visible' });
+    }
+
+    async function readRecords(expected) {
+      const response = page.waitForResponse(
+        (result) => result.url() === origin + '/api/ntc/admin/content',
+      );
+      await page.getByRole('button', { name: 'Consultar', exact: true }).click();
+      assert.equal((await response).status(), expected);
+      const status = page.locator('[data-ntc-content-status]');
+      const message = expected === 200 ? 'Registros disponíveis' : 'Consulta indisponível';
       await status.filter({ hasText: message }).waitFor({ state: 'visible' });
     }
 
@@ -127,7 +144,19 @@ export async function verifyNativeNavigationBrowser({ password, administrator, e
       await refresh(200);
       assert.equal(await items.count(), count);
       assert.equal(await page.locator('[data-collection="users"]').count(), count === 11 ? 1 : 0);
+      await readRecords(200);
+      const records = page.locator('[data-ntc-record]');
+      assert.equal(await records.count(), cookie === author ? 2 : 3);
+      assert.equal(await page.locator('[data-ntc-record="' + content.own.id + '"]').count(), 1);
+      assert.equal(await page.locator('[data-ntc-record="' + content.draft.id + '"]').count(), 1);
+      const other = page.locator('[data-ntc-record="' + content.foreign.id + '"]');
+      assert.equal(await other.count(), cookie === author ? 0 : 1);
     }
+    stage = 'revogação limpa registros renderizados';
+    await useCookie(null);
+    await readRecords(401);
+    assert.equal(await page.locator('[data-ntc-record]').count(), 0);
+    await useCookie(author);
     stage = 'rotas operacionais do painel continuam fechadas';
     for (const path of [
       '/ntc-native-admin/collections/users',
@@ -156,6 +185,8 @@ export async function verifyNativeNavigationBrowser({ password, administrator, e
       await page.locator('[data-ntc-native-dashboard]').waitFor({ state: 'visible' });
       await refresh(200);
       assert.equal(await items.count(), 11);
+      await readRecords(200);
+      assert.equal(await page.locator('[data-ntc-record]').count(), 3);
       const terminal = createInterface({ input: process.stdin, output: process.stdout });
       try {
         console.log('Interface real aberta no Chromium local com MFA da fixture.');
