@@ -133,6 +133,10 @@ for (const name of [
 ]) {
   copyFileSync(join(target, name), join(nativeNextTarget, name));
 }
+copyFileSync(
+  join(root, 'scripts', 'ci', 'cms-native-navigation-browser.mjs'),
+  join(nativeNextTarget, 'cms-native-navigation-browser.mjs'),
+);
 cpSync(join(nativeNext, 'app'), join(nativeNextTarget, 'app'), { recursive: true });
 copyFileSync(join(source, 'package.template.json'), join(target, 'package.json'));
 copyFileSync(join(source, 'package-lock.json'), join(target, 'package-lock.json'));
