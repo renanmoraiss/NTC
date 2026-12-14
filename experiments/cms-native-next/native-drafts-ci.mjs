@@ -84,6 +84,21 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       ).status,
       404,
     );
+    const history = { command: 'history', id, revision: original.revision };
+    assert.equal((await post(null, history)).status, 401);
+    assert.equal((await post(sessions.password, history)).status, 403);
+    assert.equal((await post(sessions.author, { ...history, id: otherId })).status, 404);
+    assert.equal((await post(sessions.author, { ...history, owner: 1 })).status, 400);
+    assert.equal((await post(sessions.author, { ...history, revision: 0 })).status, 400);
+    const initialHistory = {
+      id,
+      revision: original.revision,
+      versions: [{ revision: original.revision, title: original.title }],
+    };
+    assert.deepEqual((await post(sessions.author, history)).json, initialHistory);
+    assert.deepEqual((await post(sessions.editor, history)).json, initialHistory);
+    assert.deepEqual((await post(sessions.administrator, history)).json, initialHistory);
+
     const update = {
       command: 'update',
       id,
@@ -99,6 +114,20 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     const winner = updates.find(({ status }) => status === 200).json;
     assert.ok(winner.revision > original.revision);
     assert.equal((await post(sessions.author, update)).status, 409);
+    assert.equal((await post(sessions.author, history)).status, 409);
+    const revisedHistory = await post(sessions.author, {
+      ...history,
+      revision: winner.revision,
+    });
+    assert.equal(revisedHistory.status, 200);
+    assert.deepEqual(revisedHistory.json, {
+      id,
+      revision: winner.revision,
+      versions: [
+        { revision: winner.revision, title: winner.title },
+        { revision: original.revision, title: original.title },
+      ],
+    });
     const persisted = await payload.findByID({
       collection: 'entries',
       id,
@@ -152,6 +181,17 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     assert.equal(retained.totalDocs, 10);
     assert.ok(retained.docs.every((item) => item.version._status === 'draft'));
     assert.deepEqual((await post(sessions.author, get)).json, current);
+    const finalHistory = await post(sessions.author, { ...history, revision: current.revision });
+    assert.equal(finalHistory.status, 200);
+    assert.deepEqual(
+      finalHistory.json.versions,
+      retained.docs
+        .map((item) => ({ revision: item.id, title: item.version.title }))
+        .sort((a, b) => b.revision - a.revision),
+    );
+    assert.equal(finalHistory.json.versions.length, 10);
+    assert.deepEqual((await post(sessions.author, get)).json, current);
+    console.log('OK: histórico editorial autorizado, retenção e revisão obsoleta recusada.');
 
     // A coleção nativa nunca ganha acesso de escrita genérico.
     assert.equal(

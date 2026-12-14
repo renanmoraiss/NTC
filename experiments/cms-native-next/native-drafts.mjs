@@ -48,6 +48,9 @@ export function validDraftCommand(data) {
   if (data.command === 'get') {
     return fields(data, 'command,slug') && validSlug(data.slug);
   }
+  if (data.command === 'history') {
+    return fields(data, 'command,id,revision') && validId(data.id) && validId(data.revision);
+  }
   if (!text(data.title, 300, true) || !text(data.summary, 600)) return false;
   if (data.command === 'create') {
     return (
@@ -107,6 +110,37 @@ const load = `SELECT e.id, e.owner_id, e.slug, e.title, e.kind, e.summary, h.rev
       )
     )`;
 
+async function readHistory(client, row) {
+  const result = await client.query(
+    `SELECT id, version_title AS title, latest, version_owner_id AS owner_id,
+      version_slug AS slug, version_kind AS kind
+    FROM public._entries_v WHERE parent_id = $1 ORDER BY id DESC LIMIT 11 FOR SHARE`,
+    [row.id],
+  );
+  const versions = result.rows;
+  if (
+    versions.length === 0 ||
+    versions.length > 10 ||
+    versions[0].id !== row.revision ||
+    versions.some(
+      (version, index) =>
+        !validId(version.id) ||
+        version.owner_id !== row.owner_id ||
+        version.slug !== row.slug ||
+        version.kind !== row.kind ||
+        !text(version.title, 300, true) ||
+        (index === 0 ? version.latest !== true : version.latest === true),
+    )
+  ) {
+    throw new Error('Histórico editorial incompatível.');
+  }
+  return {
+    id: row.id,
+    revision: row.revision,
+    versions: versions.map(({ id, title }) => ({ revision: id, title })),
+  };
+}
+
 async function snapshot(client, id) {
   const result = await client.query(
     `INSERT INTO public._entries_v (
@@ -155,11 +189,11 @@ export async function runDraftCommand(client, actor, data) {
   const key = data.command === 'get' ? data.slug : data.id;
   const result = await client.query(load + ' AND ' + lookup + ' FOR UPDATE OF e, h, v', [key]);
   const row = result.rows[0];
-  const action = data.command === 'get' ? 'draft.read' : 'draft.update';
+  const action = data.command === 'update' ? 'draft.update' : 'draft.read';
   if (!row || !permitsNativeAction(actor, action, { ownerId: row.owner_id })) {
     return failure(404, 'not_found');
   }
-  if (data.command === 'update' && row.revision !== data.revision) {
+  if (data.command !== 'get' && row.revision !== data.revision) {
     return failure(409, 'conflict');
   }
   const current = await currentDraftStructure(client, row.id, row.revision);
@@ -167,6 +201,7 @@ export async function runDraftCommand(client, actor, data) {
     return failure(404, 'not_found');
   }
   if (data.command === 'get') return { status: 200, body: project(row, current) };
+  if (data.command === 'history') return { status: 200, body: await readHistory(client, row) };
   const structure = commandStructure(data) ?? current;
   if (!(await referencesAllowed(client, row.owner_id, structure))) {
     return failure(400, 'invalid_reference');

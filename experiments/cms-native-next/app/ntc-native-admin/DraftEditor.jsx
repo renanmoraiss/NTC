@@ -44,16 +44,40 @@ function validDraft(data) {
   );
 }
 
+function validHistory(data, loaded) {
+  return (
+    loaded &&
+    data?.id === loaded.id &&
+    data.revision === loaded.revision &&
+    Array.isArray(data.versions) &&
+    data.versions.length > 0 &&
+    data.versions.length <= 10 &&
+    data.versions.every(
+      (item, index) =>
+        Number.isSafeInteger(item?.revision) &&
+        item.revision > 0 &&
+        (index === 0
+          ? item.revision === loaded.revision
+          : item.revision < data.versions[index - 1].revision) &&
+        typeof item.title === 'string' &&
+        item.title.length > 0 &&
+        item.title.length <= 300,
+    )
+  );
+}
+
 export function DraftEditor() {
   const [fields, setFields] = useState(empty);
   const [loaded, setLoaded] = useState(null);
   const [status, setStatus] = useState('initializing');
+  const [history, setHistory] = useState([]);
   const pending = useRef(null);
   const clear = useCallback(() => {
     pending.current?.abort();
     pending.current = null;
     setFields(empty);
     setLoaded(null);
+    setHistory([]);
     setStatus('idle');
   }, []);
 
@@ -76,8 +100,12 @@ export function DraftEditor() {
     if (pending.current) return;
     const { slug } = fields;
     const { data: write, structure } = writeRequest(fields, loaded);
-    const data = command === 'get' ? { command, slug } : write;
-    if ((command !== 'get' && !validDraftStructure(structure)) || requestBytes(data) > 4096) {
+    let data = write;
+    if (command === 'get') data = { command, slug };
+    if (command === 'history') data = { command, id: loaded.id, revision: loaded.revision };
+    const writing = command === 'create' || command === 'update';
+    setHistory([]);
+    if ((writing && !validDraftStructure(structure)) || requestBytes(data) > 4096) {
       setStatus('invalid');
       return;
     }
@@ -108,6 +136,12 @@ export function DraftEditor() {
       if (!response.ok) throw new Error('draft_denied');
       const draft = await response.json();
       if (pending.current !== controller) return;
+      if (command === 'history') {
+        if (!validHistory(draft, loaded)) throw new Error('history_invalid');
+        setHistory(draft.versions);
+        setStatus('history');
+        return;
+      }
       if (!validDraft(draft)) throw new Error('draft_invalid');
       setLoaded({ id: draft.id, revision: draft.revision });
       setFields({
@@ -210,18 +244,47 @@ export function DraftEditor() {
                 Abrir rascunho
               </button>
             )}
+            {loaded && (
+              <button type="button" onClick={() => submit('history')}>
+                Consultar histórico
+              </button>
+            )}
             <button type="button" onClick={clear}>
               Limpar formulário
             </button>
           </div>
         </fieldset>
       </form>
+      {history.length > 0 && (
+        <div className="ntc-records-scroll">
+          <table data-ntc-draft-history>
+            <caption>Histórico de revisões — somente leitura</caption>
+            <thead>
+              <tr>
+                <th scope="col">Revisão</th>
+                <th scope="col">Título salvo</th>
+                <th scope="col">Situação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {history.map((item) => (
+                <tr key={item.revision}>
+                  <td>{item.revision}</td>
+                  <td>{item.title}</td>
+                  <td>{item.revision === loaded.revision ? 'Atual' : 'Anterior'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       <p role="status" data-ntc-draft-status>
         {status === 'initializing' && 'Preparando editor…'}
         {status === 'idle' && 'Informe o identificador para abrir ou criar um rascunho.'}
         {status === 'loading' && 'Processando solicitação…'}
         {status === 'loaded' && 'Rascunho aberto.'}
         {status === 'saved' && 'Rascunho salvo.'}
+        {status === 'history' && 'Histórico disponível. Nenhuma revisão foi alterada.'}
         {status === 'conflict' &&
           'Conflito de identificador ou revisão. Abra novamente antes de editar.'}
         {status === 'invalid' &&

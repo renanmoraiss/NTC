@@ -244,10 +244,25 @@ export async function verifyNativeNavigationBrowser({
     await page.setViewportSize({ width: 390, height: 844 });
     console.log('OK: editor responsivo, foco visível e teclado em preferências clara e escura.');
 
+    stage = 'histórico editorial no navegador';
+    const historyResponse = page.waitForResponse(
+      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    );
+    await page.getByRole('button', { name: 'Consultar histórico', exact: true }).click();
+    assert.equal((await historyResponse).status(), 200);
+    const historyTable = page.locator('[data-ntc-draft-history]');
+    await historyTable.waitFor({ state: 'visible' });
+    assert.equal(await historyTable.locator('tbody tr').count(), 2);
+    assert.match(await historyTable.innerText(), /Revisão no navegador/);
+    assert.match(await historyTable.innerText(), /Rascunho no navegador/);
+    assert.equal(await titleField.inputValue(), 'Revisão no navegador');
+
     stage = 'recusa de escrita sem sessão';
     await useCookie(null);
     await draftAction('Salvar revisão', 401, 'Operação não confirmada.');
     assert.equal(await page.getByLabel('Título do rascunho').inputValue(), '');
+    assert.equal(await historyTable.count(), 0);
+    console.log('OK: histórico editorial real no Chromium e limpeza após recusa.');
     console.log('OK: criação e revisão de rascunho pelo Chromium; sessão ausente recusada.');
     console.log('OK: editor estruturado, reordenação e releitura reais no Chromium.');
     console.log('OK: foco por teclado e orçamento UTF-8 da solicitação de gravação.');
