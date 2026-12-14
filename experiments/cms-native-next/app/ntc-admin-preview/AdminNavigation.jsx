@@ -102,7 +102,11 @@ export function AdminNavigation() {
     <section aria-labelledby="ntc-navigation-heading">
       <div className="ntc-navigation-toolbar">
         <h2 id="ntc-navigation-heading">Coleções</h2>
-        <button type="button" onClick={refresh} disabled={status === 'initializing' || status === 'loading'}>
+        <button
+          type="button"
+          onClick={refresh}
+          disabled={status === 'initializing' || status === 'loading'}
+        >
           Atualizar coleções
         </button>
       </div>
