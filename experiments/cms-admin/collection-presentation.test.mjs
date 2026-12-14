@@ -37,7 +37,10 @@ test('organiza o modelo real sem modificar sua fronteira de segurança', async (
       'Pesquisa e infraestrutura',
       'Conteúdo editorial',
     ];
-    assert.deepEqual(result.map(({ admin }) => admin.group), expectedGroups);
+    assert.deepEqual(
+      result.map(({ admin }) => admin.group),
+      expectedGroups,
+    );
     assert.equal(boundary.admin.disable, true);
     assert.equal(boundary.graphQL.disable, true);
     for (const [index, original] of boundary.collections.entries()) {
