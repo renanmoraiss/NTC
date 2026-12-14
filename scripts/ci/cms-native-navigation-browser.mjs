@@ -122,7 +122,7 @@ export async function verifyNativeNavigationBrowser({ password, administrator, e
       assert.equal(response?.status(), 200);
       await page.waitForURL(nativeAdmin);
       await page.locator('[data-ntc-native-dashboard]').waitFor({ state: 'visible' });
-      assert.match(await page.title(), /NTC \\/ UNIFEI/);
+      assert.ok((await page.title()).includes('NTC / UNIFEI'));
       assert.equal(await page.locator('html').getAttribute('lang'), 'pt');
       await refresh(200);
       assert.equal(await items.count(), count);
