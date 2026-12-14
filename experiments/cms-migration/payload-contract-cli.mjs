@@ -6,6 +6,7 @@ import { resolveSourceFields } from './source-resolution.mjs';
 import { proposePersistentIdentities } from './persistent-identities.mjs';
 import { compileInstitutionalBatch } from './institutional-import.mjs';
 import { buildImportPreflight } from './import-preflight.mjs';
+import { buildOwnerAssignmentTemplate } from './owner-assignment-review.mjs';
 import { loadContentCollections } from './payload-contract-schema.mjs';
 import { auditMedia, readAsset } from './media-integrity.mjs';
 import { reviewEffectivePosts } from './effective-posts.mjs';
@@ -50,6 +51,7 @@ const report = buildPayloadContract(
 const identities = proposePersistentIdentities(resolution.plan, report, collections, mediaAudit);
 const batch = compileInstitutionalBatch(report, identities, collections);
 const preflight = buildImportPreflight(batch, identities);
+const ownerAssignmentTemplate = buildOwnerAssignmentTemplate(batch, identities);
 console.log(
   JSON.stringify(
     {
@@ -58,6 +60,7 @@ console.log(
       persistentIdentities: identities,
       institutionalBatch: batch,
       importPreflight: preflight,
+      ownerAssignmentTemplate,
     },
     null,
     2,
@@ -69,6 +72,12 @@ console.error('Identidades persistentes: ' + JSON.stringify(identities.summary))
 console.error('Resolução: ' + JSON.stringify(resolution.review.summary));
 console.error('Contrato: ' + JSON.stringify(report.summary));
 if (
+  ownerAssignmentTemplate.readyForImport !== false ||
+  ownerAssignmentTemplate.authorized !== 0 ||
+  ownerAssignmentTemplate.targetFingerprint !== null ||
+  ownerAssignmentTemplate.assignments.length !==
+    preflight.records.filter((row) => row.directReasons.includes('pending:owner')).length ||
+  ownerAssignmentTemplate.assignments.some((row) => row.ownerAccountId !== null) ||
   preflight.readyForImport !== false ||
   preflight.summary.authorized !== 0 ||
   preflight.summary.records !== batch.summary.records ||
