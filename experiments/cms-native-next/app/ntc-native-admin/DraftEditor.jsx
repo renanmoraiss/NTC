@@ -77,10 +77,7 @@ export function DraftEditor() {
     const { slug } = fields;
     const { data: write, structure } = writeRequest(fields, loaded);
     const data = command === 'get' ? { command, slug } : write;
-    if (
-      (command !== 'get' && !validDraftStructure(structure)) ||
-      requestBytes(data) > 4096
-    ) {
+    if ((command !== 'get' && !validDraftStructure(structure)) || requestBytes(data) > 4096) {
       setStatus('invalid');
       return;
     }
