@@ -381,3 +381,25 @@ test('escrita editorial exige fixture integrada, versão e auditoria transaciona
   assert.match(boundary, /draft && !draftWriter/);
   assert.match(boundary, /mfa\.authorize\(token, action, undefined, \(client, actor\)/);
 });
+
+test('auditoria editorial é conferida uma única vez no banco integrado, antes do descarte', () => {
+  const script = readFileSync(new URL('../ci/cms-persistence.sh', import.meta.url), 'utf8');
+  const historical = script.indexOf('timeout 90s node native-http-ci.mjs');
+  const historicalEnd = script.indexOf("admin_sql -c 'DROP SCHEMA ntc_security CASCADE'", historical);
+  const integrated = script.indexOf('export NTC_CMS_INTEGRATED_FIXTURE=1');
+  const setup = script.indexOf('admin_sql < native-next/native-drafts-ci.sql');
+  const next = script.indexOf('timeout 300s node native-next/native-next-ci.mjs');
+  const cleanup = script.indexOf("admin_sql -c 'DROP SCHEMA ntc_security CASCADE'", setup);
+  assert.ok(historical >= 0 && historicalEnd > historical && integrated > historicalEnd);
+  assert.ok(setup > integrated && next > setup && cleanup > next);
+  for (const check of [
+    "action = 'draft.create' AND outcome = 'accepted'",
+    "action = 'draft.update' AND outcome = 'accepted'",
+    'SELECT count(*) FROM ntc_security.draft_heads',
+    "'ntc_security.draft_heads','DELETE,TRUNCATE'",
+  ]) {
+    const index = script.indexOf(check);
+    assert.ok(index > next && index < cleanup, check);
+    assert.equal(script.lastIndexOf(check), index, check);
+  }
+});
