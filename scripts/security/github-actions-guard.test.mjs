@@ -315,7 +315,10 @@ test('prova Next de navegação usa Chromium fixado sem alterar o gate', () => {
     new URL('../../experiments/cms-native-next/native-next-ci.mjs', import.meta.url),
     'utf8',
   );
-  assert.match(proof, /verifyNavigation: \(sessions\) => proveNativeContent\(\{ request, sessions \}\)/);
+  assert.match(
+    proof,
+    /verifyNavigation: \(sessions\) => proveNativeContent\(\{ request, sessions \}\)/,
+  );
 });
 
 test('avaliação interativa está restrita ao Docker local', () => {
@@ -339,7 +342,10 @@ test('fixture integrada protege a migration histórica e restringe a consulta', 
   const schema = script.indexOf('node native-next/native-content-setup-ci.mjs schema');
   const bootstrap = script.indexOf('node native-next/native-content-setup-ci.mjs bootstrap');
   assert.ok(history >= 0 && schema > history && bootstrap > schema);
-  assert.match(script, /history_sql -c "SELECT count\(\*\) = 1 AND bool_and\(name = '20261203_215050_foundation'/);
+  assert.match(
+    script,
+    /history_sql -c "SELECT count\(\*\) = 1 AND bool_and\(name = '20261203_215050_foundation'/,
+  );
   const reader = readFileSync(
     new URL('../../experiments/cms-native-next/native-content-read.mjs', import.meta.url),
     'utf8',
@@ -352,5 +358,8 @@ test('fixture integrada protege a migration histórica e restringe a consulta', 
     'utf8',
   );
   assert.match(boundary, /content && !contentReader/);
-  assert.match(boundary, /mfa\.authorize\(token, 'admin\.access', undefined, \(client, actor\)/);
+  assert.match(
+    boundary,
+    /mfa\.authorize\(token, 'admin\.access', undefined, \(client, actor\)/,
+  );
 });
