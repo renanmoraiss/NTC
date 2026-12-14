@@ -263,7 +263,9 @@ export async function verifyNativeNavigationBrowser({
     assert.ok((await draftPreview.innerText()).includes(literalMarkup));
     assert.equal(await draftPreview.locator('img, script, iframe, a').count(), 0);
     assert.equal(await titleField.inputValue(), 'Título ainda não gravado');
-    assert.ok(await draftPreview.evaluate((element) => element.scrollWidth <= element.clientWidth + 1));
+    assert.ok(
+      await draftPreview.evaluate((element) => element.scrollWidth <= element.clientWidth + 1),
+    );
     await titleField.fill('Revisão no navegador');
     console.log('OK: prévia privada do snapshot salvo, HTML literal e edição preservada.');
 
