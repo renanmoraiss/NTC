@@ -7,6 +7,7 @@ import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-ne
 import { describeNativeFailure } from './native-auth-diagnostics.mjs';
 import { proveHttpSessions } from './native-http-session-ci.mjs';
 import { proveHttpMfa } from './native-http-mfa-ci.mjs';
+import { verifyNativeNavigationBrowser } from '../../../scripts/ci/cms-native-navigation-browser.mjs';
 
 const { origin, secret } = readNativeNextEnvironment();
 const email = 'next-ci@example.invalid';
@@ -188,7 +189,13 @@ try {
   assert.equal(await sessionCount(), 0);
   stage = 'MFA e recuperação via Next';
   const mfaContext = readNativeNextMfaContext();
-  await proveHttpMfa({ payload, request, mfaContext, prefix: 'next-mfa' });
+  await proveHttpMfa({
+    payload,
+    request,
+    mfaContext,
+    prefix: 'next-mfa',
+    verifyNavigation: verifyNativeNavigationBrowser,
+  });
   assert.equal(await sessionCount(), 0);
   await payload.delete({ collection: 'users', id: created.id, overrideAccess: true });
   assert.equal((await payload.find({ collection: 'users', limit: 1 })).totalDocs, 0);
