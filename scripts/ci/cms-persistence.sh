@@ -379,6 +379,15 @@ fi
 [[ "$(model_sql -c "SELECT (SELECT count(*) FROM entries) = 2 AND (SELECT count(*) FROM laboratories) = 1 AND (SELECT count(*) FROM equipment) = 1 AND (SELECT count(*) FROM users) = 1 AND (SELECT count(*) FROM media) = 0")" == t ]]
 [[ "$(model_sql -c "SELECT count(*) = 1 AND bool_and(name = 'dev' AND batch = -1) FROM payload_migrations")" == t ]]
 [[ "$(model_sql -c "SELECT title FROM entries WHERE slug = 'fixture-page'")" == 'Página sintética' ]]
+# 06: reabrir o modelo já persistido somente para leitura, sem habilitar o painel.
+if [[ "$local_mode" == 1 ]]; then
+  NTC_CMS_MODEL_LOCAL=1 NODE_ENV=development timeout 90s node admin-content-ci.mjs
+else
+  NTC_CMS_MODEL_CI=1 NODE_ENV=development timeout 90s node admin-content-ci.mjs
+fi
+[[ "$(model_sql -c "SELECT (SELECT count(*) FROM entries) = 2 AND (SELECT count(*) FROM users) = 1 AND (SELECT count(*) FROM payload_migrations) = 1")" == t ]]
+[[ "$(model_sql -c "SELECT title FROM entries WHERE slug = 'fixture-page'")" == 'Página sintética' ]]
+mark 'OK: fase 06, composição administrativa fechada e releitura sintética sem escrita.'
 PGPASSWORD="$admin_password" psql_run postgres postgres \
   -c 'DROP DATABASE ntc_cms_model_poc' >/dev/null
 [[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
