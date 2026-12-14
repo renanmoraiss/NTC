@@ -72,6 +72,11 @@ export async function proveStructuredDrafts({
     ]) {
       assert.equal((await post(sessions.author, invalid)).status, 400);
     }
+    // A referência existe, mas não pertence ao responsável de outro rascunho.
+    assert.equal((await post(sessions.editor, input)).status, 400);
+    await pool.query("UPDATE public.media SET rights = 'restricted' WHERE id = $1", [media]);
+    assert.equal((await post(sessions.author, input)).status, 400);
+    await pool.query("UPDATE public.media SET rights = 'authorized' WHERE id = $1", [media]);
     const created = await post(sessions.author, input);
     assert.equal(created.status, 201);
     const original = created.json;
@@ -114,15 +119,28 @@ export async function proveStructuredDrafts({
     assert.deepEqual(concurrent.map(({ status }) => status).sort(), [200, 409]);
     const revised = concurrent.find(({ status }) => status === 200).json;
     assert.deepEqual(structureOf(revised), structureOf(update));
+    const legacy = {
+      command: 'update',
+      id,
+      revision: revised.revision,
+      title: revised.title,
+      summary: revised.summary,
+    };
+    const preserved = await post(sessions.author, legacy);
+    assert.equal(preserved.status, 200);
+    assert.deepEqual(structureOf(preserved.json), structureOf(update));
     const versions = await payload.findVersions({
       collection: 'entries',
       where: { parent: { equals: id } },
       overrideAccess: true,
       depth: 0,
     });
-    assert.equal(versions.totalDocs, 2);
-    assert.deepEqual(structureOf(versions.docs.find((doc) => doc.id === original.revision).version), structure);
-    assert.deepEqual(structureOf(versions.docs.find((doc) => doc.id === revised.revision).version), structureOf(update));
+    assert.equal(versions.totalDocs, 3);
+    const firstVersion = versions.docs.find((doc) => doc.id === original.revision);
+    const lastVersion = versions.docs.find((doc) => doc.id === revised.revision);
+    assert.ok(firstVersion && lastVersion);
+    assert.deepEqual(structureOf(firstVersion.version), structure);
+    assert.deepEqual(structureOf(lastVersion.version), structureOf(update));
     console.log('OK: blocos e relações nativos, versões, revisão concorrente e rollback.');
   } finally {
     if (id) await payload.delete({ collection: 'entries', id, overrideAccess: true });
