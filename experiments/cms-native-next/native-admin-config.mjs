@@ -48,6 +48,8 @@ const config = buildConfig({
     ...boundary.admin,
     disable: false,
     autoLogin: false,
+    autoRefresh: false,
+    avatar: 'default',
     meta: { titleSuffix: ' | NTC / UNIFEI' },
     importMap: { autoGenerate: false },
     components: {
