@@ -319,9 +319,8 @@ export function DraftEditor() {
 
   const busy = status === 'initializing' || status === 'loading';
   const bytes = requestBytes(writeRequest(fields, loaded).data);
-  const clean =
-    comparison &&
-    sameContent({ ...fields, categories: parseCategories(fields.categoryText) }, comparison.current);
+  const editable = { ...fields, categories: parseCategories(fields.categoryText) };
+  const clean = comparison && sameContent(editable, comparison.current);
   const canRestore = clean && confirmed && !busy;
   const change = (field) => (event) => {
     const value = event.target.value;
