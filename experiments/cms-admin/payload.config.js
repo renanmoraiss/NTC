@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { postgresAdapter } from '@payloadcms/db-postgres';
+import { pt } from '@payloadcms/translations/languages/pt';
 import { buildConfig } from 'payload';
 import { adminOrigin, readAdminEnvironment } from './environment.mjs';
 
@@ -11,7 +12,12 @@ export default buildConfig({
   serverURL: adminOrigin,
   cors: [adminOrigin],
   csrf: [adminOrigin],
+  i18n: {
+    fallbackLanguage: 'pt',
+    supportedLanguages: { pt },
+  },
   admin: {
+    meta: { titleSuffix: ' | NTC / UNIFEI' },
     importMap: { baseDir: process.cwd() },
   },
   graphQL: { disable: true },
