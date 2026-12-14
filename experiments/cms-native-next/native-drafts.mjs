@@ -274,12 +274,13 @@ export async function runDraftCommand(client, actor, data) {
       }
     }
     const state = approving ? 'approved' : 'rejected';
+    const reviewRevision = approving ? row.revision : null;
     const decided = await client.query(
-      `UPDATE ntc_security.draft_heads SET review_state = $4,
-        review_revision = CASE WHEN $4 = 'approved' THEN revision ELSE NULL END
+      `UPDATE ntc_security.draft_heads SET review_state = $4::varchar(12),
+        review_revision = $5::integer
       WHERE entry_id = $1 AND revision = $2 AND review_round = $3
         AND review_state = 'submitted' AND review_revision = revision`,
-      [row.id, row.revision, row.review_round, state],
+      [row.id, row.revision, row.review_round, state, reviewRevision],
     );
     if (decided.rowCount !== 1) throw new Error('Decisão editorial não confirmada.');
     const event = approving ? 'review.approve' : 'review.reject';
