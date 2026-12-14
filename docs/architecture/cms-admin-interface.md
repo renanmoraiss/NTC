@@ -69,3 +69,21 @@ PR #118 consolidado em 3093d585c64ceb8ec4c05415e958bff7641c2328. [CI #951 pré-m
 A rota de prova /ntc-admin-preview no Next descartável fornece somente uma interface neutra, sem dados no HTML inicial. O componente React AdminNavigation consulta o endpoint já homologado por POST de JSON vazio e cookie HttpOnly de mesma origem; não recebe token, papel ou credenciais como propriedades, não persiste dados no navegador e não cria links para operações. A resposta deve declarar operationsEnabled=false e conter somente uma projeção válida de coleções. O componente limpa a lista antes de cada atualização, em recusa, ao ocultar ou abandonar a página; aborta requisições pendentes e descarta respostas obsoletas. O controle fica desabilitado até a hidratação e durante a consulta. Nenhuma autorização depende da interface; o endpoint continua responsável pela validação transacional da sessão. Trata-se de prova reutilizável de integração da apresentação, não um segundo painel definitivo: /admin e as coleções reais continuam fechados. A futura conexão ao painel nativo do Payload ainda exige autorização de acesso administrativo e operações por registro.
 
 A prova Chromium é chamada apenas pelo teste Next, reaproveitando as sessões reais das fixtures de MFA existentes. Exige shell sem metadados, recusa anônima e com senha isolada, onze coleções para administrador, dez para editor e autor, ausência de links operacionais, ausência de overflow horizontal em 390 px e limpeza após recusa. Não registra cookies, HTML, traces ou capturas de sessões. A instalação do Chromium já fixado em Playwright 1.65.1 é acrescentada ao job foundation mediante npm ci na raiz, sem dependência nova ou mudança de gate, timeout ou permissões. Para a reprodução Docker local autorizada, preparar também npm ci na raiz e npx playwright install --with-deps chromium antes da rotina de persistência. Nenhum banco institucional, migration, site público ou DNS foi alterado. A prova ainda não foi executada: Node 22.16.0/npm 10.9.2 no terminal divergem do lockfile e git ls-remote falhou por DNS; exigir Prettier, testes integrados e homologação completa no CI antes de consolidar. A validação de acessibilidade completa, temas e fluxo real de login/MFA no navegador permanecem pendentes.
+
+## Avaliação visual do código real pelo terminal
+
+A pedido do mantenedor, não utilizar cópias HTML, mockups ou renderizações simuladas para aprovar a interface. O modo opcional NTC_CMS_NAVIGATION_REVIEW=1 executa a própria rota Next do PR no Chromium visível, com sessão MFA válida de uma conta sintética de administrador. Somente após as verificações automáticas, a página é reaberta em 1280 × 900 e a avaliação fica disponível até Enter no terminal ou cinco minutos. As provas restantes e o descarte continuam após a avaliação. A flag exige WSL/Docker local autorizado, terminal interativo e display gráfico, e é recusada no CI hospedado. O timeout Next permanece 300 s no CI; apenas a avaliação local recebe 900 s. Não há bypass de MFA, alteração de domínio, cópia HTML, persistência de credenciais ou uso do banco institucional.
+
+Reprodução em checkout limpo dentro do HOME do WSL (NAT, Docker local sem contêineres existentes, WSLg, Node 24.23.0 e npm 11):
+
+```bash
+git clone --branch feat/cms-admin-navigation-view --single-branch https://github.com/renanmoraiss/NTC.git ~/ntc-review-pr119
+cd ~/ntc-review-pr119
+npm ci
+npx playwright install --with-deps chromium
+node scripts/prepare-cms-foundation.mjs
+(cd .local/cms-foundation && npm ci --engine-strict --strict-peer-deps --strict-allow-scripts --workspaces=false)
+NTC_CMS_PERSISTENCE_LOCAL=1 NTC_CMS_NAVIGATION_REVIEW=1 bash scripts/ci/cms-persistence.sh --local-docker-poc
+```
+
+CI #953 reportou duas falhas de Prettier (AdminNavigation.jsx e cms-native-navigation-browser.mjs), corrigidas conforme as posições fornecidas pelos logs. A revisão atual, inclusive a opção local interativa, ainda depende de homologação; não é uma afirmação de execução local bem-sucedida.
