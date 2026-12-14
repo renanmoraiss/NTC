@@ -165,6 +165,11 @@ export async function verifyNativeNavigationBrowser({
     await page.getByLabel('Identificador estável').fill('managed-ui-ci');
     await page.getByLabel('Título do rascunho').fill('Rascunho no navegador');
     await page.getByLabel('Resumo do rascunho').fill('Prova visual sintética');
+    await page.getByRole('button', { name: 'Adicionar título de seção', exact: true }).click();
+    await page.getByLabel('Título do bloco 1').fill('Seção visual');
+    await page.getByRole('button', { name: 'Adicionar parágrafo', exact: true }).click();
+    await page.getByLabel('Texto do bloco 2 — trecho 1').fill('Parágrafo visual');
+    await page.getByRole('button', { name: 'Subir bloco', exact: true }).nth(1).click();
     await draftAction('Criar rascunho', 201, 'Rascunho salvo.');
     await page.getByLabel('Título do rascunho').fill('Revisão no navegador');
     await draftAction('Salvar revisão', 200, 'Rascunho salvo.');
@@ -172,10 +177,13 @@ export async function verifyNativeNavigationBrowser({
     await page.getByLabel('Identificador estável').fill('managed-ui-ci');
     await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
     assert.equal(await page.getByLabel('Título do rascunho').inputValue(), 'Revisão no navegador');
+    assert.equal(await page.getByLabel('Texto do bloco 1 — trecho 1').inputValue(), 'Parágrafo visual');
+    assert.equal(await page.getByLabel('Título do bloco 2').inputValue(), 'Seção visual');
     await useCookie(null);
     await draftAction('Salvar revisão', 401, 'Operação não confirmada.');
     assert.equal(await page.getByLabel('Título do rascunho').inputValue(), '');
     console.log('OK: criação e revisão de rascunho pelo Chromium; sessão ausente recusada.');
+    console.log('OK: editor estruturado, reordenação e releitura reais no Chromium.');
 
     stage = 'revogação limpa registros renderizados';
     await useCookie(null);
