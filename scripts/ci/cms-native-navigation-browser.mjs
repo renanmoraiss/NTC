@@ -315,6 +315,40 @@ export async function verifyNativeNavigationBrowser({
     console.log('OK: editor estruturado, reordenação e releitura reais no Chromium.');
     console.log('OK: foco por teclado e orçamento UTF-8 da solicitação de gravação.');
 
+    stage = 'submissão editorial confirmada no navegador';
+    await useCookie(author);
+    await page.getByLabel('Identificador estável').fill('managed-ui-ci');
+    await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
+    const submitButton = page.getByRole('button', { name: 'Enviar para revisão' });
+    const confirmSubmit = page.getByRole('checkbox', {
+      name: 'Confirmo a submissão da revisão salva.',
+    });
+    await titleField.fill('Edição não gravada');
+    assert.equal(await submitButton.isDisabled(), true);
+    assert.equal(await confirmSubmit.isDisabled(), true);
+    await titleField.fill('Rascunho no navegador');
+    assert.equal(await submitButton.isDisabled(), true);
+    await confirmSubmit.check();
+    const submittedResponse = page.waitForResponse(
+      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    );
+    await submitButton.click();
+    const submission = await submittedResponse;
+    assert.equal(submission.status(), 200);
+    assert.deepEqual(await submission.json(), { ...restored, reviewState: 'submitted' });
+    await page.getByText('Aguardando revisão editorial.', { exact: true }).waitFor();
+    assert.equal(await titleField.isDisabled(), true);
+    assert.equal(await page.getByRole('button', { name: 'Salvar revisão' }).isDisabled(), true);
+    await page.getByRole('button', { name: 'Consultar histórico', exact: true }).click();
+    await historyTable.waitFor({ state: 'visible' });
+    assert.equal(await historyTable.locator('tbody tr').count(), 3);
+    await historyTable.getByRole('button', { name: previousButton, exact: true }).click();
+    await comparisonTable.waitFor({ state: 'visible' });
+    assert.equal(await restoreButton.isDisabled(), true);
+    await page.getByRole('button', { name: 'Limpar formulário', exact: true }).click();
+    assert.equal(await comparisonTable.count(), 0);
+    console.log('OK: submissão real no Chromium e bloqueio de edição e restauração.');
+
     stage = 'revogação limpa registros renderizados';
     await useCookie(null);
     await readRecords(401);
