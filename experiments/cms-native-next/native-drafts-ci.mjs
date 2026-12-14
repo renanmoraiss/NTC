@@ -93,6 +93,7 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     const initialHistory = {
       id,
       revision: original.revision,
+      reviewState: 'editing',
       versions: [{ revision: original.revision, title: original.title }],
     };
     assert.deepEqual((await post(sessions.author, history)).json, initialHistory);
@@ -123,6 +124,7 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     assert.deepEqual(revisedHistory.json, {
       id,
       revision: winner.revision,
+      reviewState: 'editing',
       versions: [
         { revision: winner.revision, title: winner.title },
         { revision: original.revision, title: original.title },
@@ -228,6 +230,41 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     console.log('OK: comparação autorizada, revisão obsoleta e versão expirada recusadas.');
     assert.deepEqual((await post(sessions.author, get)).json, current);
     console.log('OK: histórico editorial autorizado, retenção e revisão obsoleta recusada.');
+
+    // A submissão congela a revisão atual, sem alterar o documento nem o histórico.
+    const submit = { command: 'submit', id, revision: current.revision };
+    assert.equal((await post(null, submit)).status, 401);
+    assert.equal((await post(sessions.password, submit)).status, 403);
+    assert.equal((await post(sessions.author, { ...submit, id: otherId })).status, 404);
+    assert.equal((await post(sessions.author, { ...submit, title: 'Injeção' })).status, 400);
+    const staleSubmit = { ...submit, revision: winner.revision };
+    assert.equal((await post(sessions.author, staleSubmit)).status, 409);
+    await assert.rejects(
+      service.authorize(token, 'admin.access', undefined, async (client, actor) => {
+        await client.query("SET LOCAL ntc.audit_probe_failure = 'on'");
+        return runDraftCommand(client, actor, submit);
+      }),
+      { code: 'P0001' },
+    );
+    assert.deepEqual((await post(sessions.author, get)).json, current);
+    const submissions = await Promise.all([
+      post(sessions.author, submit),
+      post(sessions.editor, submit),
+    ]);
+    assert.deepEqual(submissions.map(({ status }) => status).sort(), [200, 409]);
+    const submitted = { ...current, reviewState: 'submitted' };
+    assert.deepEqual(submissions.find(({ status }) => status === 200).json, submitted);
+    assert.deepEqual((await post(sessions.editor, get)).json, submitted);
+    assert.equal((await post(sessions.author, submit)).status, 409);
+    const blockedUpdate = { ...update, revision: current.revision };
+    assert.equal((await post(sessions.editor, blockedUpdate)).status, 409);
+    const lastTarget = finalHistory.json.versions[1].revision;
+    const blockedRestore = { ...submit, command: 'restore', target: lastTarget };
+    assert.equal((await post(sessions.administrator, blockedRestore)).status, 409);
+    const readAfterSubmit = await post(sessions.author, { ...submit, command: 'history' });
+    assert.deepEqual(readAfterSubmit.json, { ...finalHistory.json, reviewState: 'submitted' });
+    assert.deepEqual((await post(sessions.author, get)).json, submitted);
+    console.log('OK: submissão editorial única, revisão congelada e rollback.');
 
     // A coleção nativa nunca ganha acesso de escrita genérico.
     assert.equal(
