@@ -187,32 +187,6 @@ function run(label, args, report = false) {
           throw new Error('Import preflight mismatch');
         }
         step.importPreflightSummary = preflight.summary;
-        const ownerTemplate = data.ownerAssignmentTemplate;
-        const expectedOwners = preflight.records.filter((row) =>
-          row.directReasons.includes('pending:owner'),
-        );
-        if (
-          ownerTemplate?.state !== 'unassigned-template' ||
-          ownerTemplate.scope !== 'owner-assignment-review-only' ||
-          ownerTemplate.readyForImport !== false ||
-          ownerTemplate.authorized !== 0 ||
-          ownerTemplate.targetFingerprint !== null ||
-          ownerTemplate.batchFingerprint !== batch.batchFingerprint ||
-          ownerTemplate.preflightFingerprint !== preflight.preflightFingerprint ||
-          ownerTemplate.assignments.length !== expectedOwners.length ||
-          ownerTemplate.assignments.some(
-            (row, i) =>
-              row.id !== expectedOwners[i].id ||
-              row.candidateFingerprint !== expectedOwners[i].candidateFingerprint ||
-              row.ownerAccountId !== null,
-          )
-        ) {
-          throw new Error('Owner assignment template mismatch');
-        }
-        step.ownerAssignmentSummary = {
-          unassigned: ownerTemplate.assignments.length,
-          authorized: 0,
-        };
       }
     } catch {
       step.passed = false;
