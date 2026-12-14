@@ -90,9 +90,8 @@ export async function readDraftStructure(client, parent, version = false) {
 export async function referencesAllowed(client, owner, structure) {
   // Mesmo responsável editorial para autor e revisor: nenhum ID alheio é adotado.
   const categories = structure.categories;
-  const media = [
-    ...new Set(structure.body.filter((block) => block.blockType === 'image').map((b) => b.media)),
-  ];
+  const images = structure.body.filter((block) => block.blockType === 'image');
+  const media = [...new Set(images.map((block) => block.media))];
   if (categories.length) {
     const result = await client.query(
       `SELECT id FROM public.categories WHERE id = ANY($1::integer[])
@@ -153,9 +152,8 @@ export async function writeDraftStructure(client, id, revision, structure) {
   if (!validDraftStructure(structure)) throw incompatible();
   // As FKs do modelo removem somente os filhos da linha base; versões antigas ficam intactas.
   for (const type of types) {
-    await client.query('DELETE FROM public.entries_blocks_' + type + ' WHERE _parent_id = $1', [
-      id,
-    ]);
+    const query = 'DELETE FROM public.entries_blocks_' + type + ' WHERE _parent_id = $1';
+    await client.query(query, [id]);
   }
   await client.query('DELETE FROM public.entries_rels WHERE parent_id = $1', [id]);
   for (const [index, block] of structure.body.entries()) {
