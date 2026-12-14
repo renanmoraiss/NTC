@@ -63,3 +63,54 @@
   border: 1px solid GrayText;
   border-radius: 0.4rem;
 }
+
+.ntc-records {
+  margin-block: 2rem;
+}
+
+.ntc-records-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+
+.ntc-records-controls button,
+.ntc-records-controls select {
+  max-width: 100%;
+  padding: 0.65rem 1rem;
+  border: 1px solid GrayText;
+  border-radius: 0.4rem;
+  font: inherit;
+  background: Canvas;
+  color: CanvasText;
+}
+
+.ntc-records-controls button:focus-visible,
+.ntc-records-controls select:focus-visible {
+  outline: 3px solid Highlight;
+  outline-offset: 3px;
+}
+
+.ntc-records-scroll {
+  overflow-x: auto;
+}
+
+.ntc-records table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.ntc-records caption {
+  text-align: left;
+  padding-bottom: 0.75rem;
+}
+
+.ntc-records th,
+.ntc-records td {
+  padding: 0.75rem;
+  border-bottom: 1px solid GrayText;
+  overflow-wrap: anywhere;
+}
