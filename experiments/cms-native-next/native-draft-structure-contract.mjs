@@ -1,0 +1,72 @@
+import { validContentLink } from './content-model.mjs';
+
+export const validReferenceId = (id) => Number.isSafeInteger(id) && id > 0 && id <= 2147483647;
+const exact = (value, keys) =>
+  !!value && typeof value === 'object' && Object.keys(value).sort().join(',') === keys;
+const text = (value, max, required = true) =>
+  typeof value === 'string' &&
+  value.length <= max &&
+  value === value.trim() &&
+  (!required || value.length > 0) &&
+  !/[\u0000-\u001f\u007f]/u.test(value);
+
+function runs(value) {
+  return (
+    Array.isArray(value) &&
+    value.length >= 1 &&
+    value.length <= 8 &&
+    value.every(
+      (run) =>
+        exact(run, 'format,href,text') &&
+        text(run.text, 600) &&
+        ['plain', 'strong', 'emphasis', 'both'].includes(run.format) &&
+        (run.href === '' || validContentLink(run.href)),
+    )
+  );
+}
+
+function validBlock(block) {
+  switch (block?.blockType) {
+    case 'heading':
+      return (
+        exact(block, 'blockType,level,text') &&
+        text(block.text, 300) &&
+        ['h2', 'h3', 'h4'].includes(block.level)
+      );
+    case 'paragraph':
+      return exact(block, 'blockType,runs') && runs(block.runs);
+    case 'list':
+      return (
+        exact(block, 'blockType,items,style') &&
+        ['unordered', 'ordered'].includes(block.style) &&
+        Array.isArray(block.items) &&
+        block.items.length >= 1 &&
+        block.items.length <= 8 &&
+        block.items.every((item) => exact(item, 'runs') && runs(item.runs))
+      );
+    case 'image':
+      return (
+        exact(block, 'alt,blockType,caption,media') &&
+        validReferenceId(block.media) &&
+        text(block.alt, 500) &&
+        text(block.caption, 1000, false)
+      );
+    default:
+      return false;
+  }
+}
+
+// Limites mais restritos que o modelo geral: a fronteira HTTP conserva 4096 bytes.
+export function validDraftStructure(value) {
+  return (
+    exact(value, 'body,categories') &&
+    Array.isArray(value.body) &&
+    value.body.length <= 12 &&
+    value.body.every(validBlock) &&
+    Array.isArray(value.categories) &&
+    value.categories.length <= 12 &&
+    value.categories.every(validReferenceId) &&
+    new Set(value.categories).size === value.categories.length &&
+    new TextEncoder().encode(JSON.stringify(value)).length <= 3000
+  );
+}
