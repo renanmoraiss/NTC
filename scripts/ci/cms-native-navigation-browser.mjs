@@ -1,12 +1,24 @@
 import assert from 'node:assert/strict';
+import { createInterface } from 'node:readline/promises';
 import { chromium } from '@playwright/test';
+import { isLocalPersistenceAllowed } from './environment.mjs';
 
 const origin = 'http://127.0.0.1:3201';
 const preview = origin + '/ntc-admin-preview';
 const allowed = /^http:\/\/127\.0\.0\.1:3201(?:\/|$)/;
 
 export async function verifyNativeNavigationBrowser({ password, administrator, editor, author }) {
-  const browser = await chromium.launch({ headless: true });
+  const review = process.env.NTC_CMS_NAVIGATION_REVIEW === '1';
+  if (
+    review &&
+    (!isLocalPersistenceAllowed() ||
+      process.env.NTC_CMS_NATIVE_NEXT_LOCAL !== '1' ||
+      !process.stdin.isTTY ||
+      !process.env.DISPLAY)
+  ) {
+    throw new Error('Avaliação visual permitida somente na fixture local com terminal e display.');
+  }
+  const browser = await chromium.launch({ headless: !review });
   let stage = 'contexto';
   try {
     const context = await browser.newContext({
@@ -81,14 +93,32 @@ export async function verifyNativeNavigationBrowser({ password, administrator, e
     }
 
     stage = 'layout móvel';
-    assert.ok(
-      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-    );
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     stage = 'recusa limpa metadados anteriores';
     await useCookie(null);
     await refresh(401);
     assert.equal(await items.count(), 0);
     console.log('OK: navegação administrativa real no Chromium, três papéis e recusas.');
+
+    if (review) {
+      stage = 'avaliação visual local';
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await useCookie(administrator);
+      await page.reload();
+      await refresh(200);
+      assert.equal(await items.count(), 11);
+      const terminal = createInterface({ input: process.stdin, output: process.stdout });
+      try {
+        console.log('Interface real aberta no Chromium local com MFA da fixture.');
+        await terminal.question('Pressione Enter para concluir a avaliação (limite de 5 min). ', {
+          signal: AbortSignal.timeout(300000),
+        });
+      } catch (error) {
+        if (error?.name !== 'AbortError') throw error;
+      } finally {
+        terminal.close();
+      }
+    }
   } catch {
     // Não imprimir detalhes do browser, corpo, cookies, traces ou credenciais.
     throw new Error('Falha na navegação administrativa no Chromium: ' + stage);
