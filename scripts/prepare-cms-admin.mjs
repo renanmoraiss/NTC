@@ -43,6 +43,9 @@ for (const name of [
   copyFileSync(join(source, name), join(target, name));
 }
 cpSync(join(source, 'app'), join(target, 'app'), { recursive: true });
+const branding = join(target, 'public', 'ntc-brand');
+mkdirSync(branding, { recursive: true });
+copyFileSync(join(root, 'web', 'public', 'images', 'ntc-logo.png'), join(branding, 'ntc-logo.png'));
 cpSync(join(foundation, 'migrations'), join(target, 'migrations'), { recursive: true });
 copyFileSync(join(foundation, 'package-lock.json'), join(target, 'package-lock.json'));
 writeFileSync(join(target, 'package.json'), JSON.stringify(manifest, null, 2) + '\n');
