@@ -148,6 +148,13 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       assert.equal(comparison.status, 200);
       assert.deepEqual(comparison.json, { current: winner, previous: original });
     }
+    const restore = { ...compare, command: 'restore' };
+    assert.equal((await post(null, restore)).status, 401);
+    assert.equal((await post(sessions.password, restore)).status, 403);
+    assert.equal((await post(sessions.author, { ...restore, id: otherId })).status, 404);
+    const foreignRestore = { ...foreignTarget, command: 'restore' };
+    assert.equal((await post(sessions.author, foreignRestore)).status, 404);
+    assert.equal((await post(sessions.author, { ...restore, title: 'Injeção' })).status, 400);
     const persisted = await payload.findByID({
       collection: 'entries',
       id,
@@ -215,6 +222,9 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       (await post(sessions.author, { ...compare, revision: current.revision })).status,
       404,
     );
+    assert.equal((await post(sessions.author, restore)).status, 409);
+    const expiredRestore = { ...restore, revision: current.revision };
+    assert.equal((await post(sessions.author, expiredRestore)).status, 404);
     console.log('OK: comparação autorizada, revisão obsoleta e versão expirada recusadas.');
     assert.deepEqual((await post(sessions.author, get)).json, current);
     console.log('OK: histórico editorial autorizado, retenção e revisão obsoleta recusada.');
