@@ -18,9 +18,10 @@ $ntc_drafts_fixture$;
 -- Identifica exclusivamente rascunhos gerados pelo serviço escalar. Não adotar importados.
 CREATE TABLE ntc_security.draft_heads (
   entry_id integer PRIMARY KEY REFERENCES public.entries(id) ON DELETE CASCADE,
-  revision integer NOT NULL CHECK (revision > 0)
+  revision integer NOT NULL CHECK (revision > 0),
+  review_revision integer CHECK (review_revision IS NULL OR review_revision = revision)
 );
 REVOKE ALL ON ntc_security.draft_heads FROM PUBLIC;
-GRANT SELECT, INSERT, UPDATE (revision) ON ntc_security.draft_heads TO ntc_cms_poc;
+GRANT SELECT, INSERT, UPDATE (revision, review_revision) ON ntc_security.draft_heads TO ntc_cms_poc;
 
 COMMIT;
