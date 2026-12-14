@@ -285,7 +285,7 @@ admin_sql -c 'DROP SCHEMA ntc_security CASCADE' >/dev/null 2>&1
 mark 'OK: auditoria transacional, privilégios restritos, inatividade e admissão persistida.'
 [[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM ntc_native_recovery) = 0 AND (SELECT count(*) FROM ntc_native_totp) = 0')" == t ]]
 owner_sql -c 'DROP TABLE public.ntc_native_recovery; DROP TABLE public.ntc_native_totp; ALTER TABLE public.users_sessions DROP COLUMN mfa_factor, DROP COLUMN mfa_seen' >/dev/null
-[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == "$integrated_tables" ]]
+[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
 [[ "$(owner_sql -c "SELECT count(*) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users_sessions' AND column_name IN ('mfa_factor','mfa_seen')")" == 0 ]]
 [[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0 AND (SELECT count(*) FROM foundation_probes) = 0')" == t ]]
 [[ "$(owner_sql -c 'SELECT count(*) = 1 AND bool_and(consumed AND administrator_id IS NOT NULL) FROM ntc_identity_bootstrap')" == t ]]
@@ -295,7 +295,7 @@ mark 'OK: 03B.2C.1, HTTP nativo restrito, login, logout e zero sessões residuai
 timeout 90s node native-account-ci.mjs
 [[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0 AND (SELECT count(*) FROM foundation_probes) = 0')" == t ]]
 [[ "$(owner_sql -c 'SELECT count(*) = 1 AND bool_and(consumed AND administrator_id IS NOT NULL) FROM ntc_identity_bootstrap')" == t ]]
-[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == "$integrated_tables" ]]
+[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
 [[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
 mark 'OK: 03B.3A, mudança de conta, revogação, rollback e último administrador.'
 
@@ -303,7 +303,7 @@ mark 'OK: 03B.3A, mudança de conta, revogação, rollback e último administrad
 timeout 90s node native-session-ci.mjs
 [[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0 AND (SELECT count(*) FROM foundation_probes) = 0')" == t ]]
 [[ "$(owner_sql -c 'SELECT count(*) = 1 AND bool_and(consumed AND administrator_id IS NOT NULL) FROM ntc_identity_bootstrap')" == t ]]
-[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == "$integrated_tables" ]]
+[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
 [[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
 mark 'OK: 03B.3B.1, login e logout serializados, suspensão e expiração persistida.'
 
@@ -313,7 +313,7 @@ timeout 90s node native-mfa-binding-ci.mjs
 [[ "$(owner_sql -c 'SELECT count(*) FROM ntc_mfa_binding_probe')" == 0 ]]
 [[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0 AND (SELECT count(*) FROM foundation_probes) = 0')" == t ]]
 owner_sql -c 'DROP TABLE public.ntc_mfa_binding_probe; ALTER TABLE public.users_sessions DROP COLUMN binding_probe' >/dev/null
-[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == "$integrated_tables" ]]
+[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
 [[ "$(owner_sql -c "SELECT count(*) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users_sessions' AND column_name = 'binding_probe'")" == 0 ]]
 [[ "$(owner_sql -c 'SELECT count(*) = 1 AND bool_and(consumed AND administrator_id IS NOT NULL) FROM ntc_identity_bootstrap')" == t ]]
 [[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
@@ -325,7 +325,7 @@ timeout 90s node native-totp-ci.mjs
 [[ "$(owner_sql -c 'SELECT count(*) FROM ntc_native_totp')" == 0 ]]
 [[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0 AND (SELECT count(*) FROM foundation_probes) = 0')" == t ]]
 owner_sql -c 'DROP TABLE public.ntc_native_totp' >/dev/null
-[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == "$integrated_tables" ]]
+[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
 [[ "$(owner_sql -c 'SELECT count(*) = 1 AND bool_and(consumed AND administrator_id IS NOT NULL) FROM ntc_identity_bootstrap')" == t ]]
 [[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
 mark 'OK: 03C, fator TOTP e consumo concorrente; fixture descartada, assurance password.'
@@ -366,7 +366,7 @@ unset source_digest
 owner_sql -c 'DELETE FROM public.users; DELETE FROM public.foundation_probes' >/dev/null
 admin_sql -c 'DROP SCHEMA ntc_security CASCADE' >/dev/null 2>&1
 owner_sql -c 'DROP TABLE public.ntc_native_recovery; DROP TABLE public.ntc_native_totp; ALTER TABLE public.users_sessions DROP COLUMN mfa_factor, DROP COLUMN mfa_seen' >/dev/null
-[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == "$integrated_tables" ]]
+[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
 mark "OK: backup e restauração sintéticos, integridade conferida, credenciais em quarentena; total=$((restore_end - backup_start))s, restauração=$((restore_end - restore_start))s."
 
 # 04: modelo candidato em banco novo, push nativo somente nesta prova.
@@ -398,7 +398,7 @@ fi
 mark 'OK: fase 06, composição administrativa fechada e releitura sintética sem escrita.'
 PGPASSWORD="$admin_password" psql_run postgres postgres \
   -c 'DROP DATABASE ntc_cms_model_poc' >/dev/null
-[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == "$integrated_tables" ]]
+[[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
 [[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
 mark 'OK: fase 04, modelagem nativa em banco separado; sem alterar migration histórica.'
 
