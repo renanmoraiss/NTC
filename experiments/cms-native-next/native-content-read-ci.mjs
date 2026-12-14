@@ -1,0 +1,128 @@
+import assert from 'node:assert/strict';
+import { postgresAdapter } from '@payloadcms/db-postgres';
+import { buildConfig, getPayload } from 'payload';
+import { createAdminContentBoundary } from './admin-content-boundary.mjs';
+import { readNativeNextEnvironment } from './native-next-environment.mjs';
+import { verifyNativeNavigationBrowser } from './cms-native-navigation-browser.mjs';
+
+const path = '/api/ntc/admin/content';
+
+export async function proveNativeContent({ request, sessions }) {
+  const { connectionString, secret } = readNativeNextEnvironment();
+  if (process.env.NTC_CMS_INTEGRATED_FIXTURE !== '1') {
+    throw new Error('Conteúdo de prova fora da fixture integrada.');
+  }
+  const boundary = createAdminContentBoundary();
+  const config = await buildConfig({
+    ...boundary,
+    secret,
+    telemetry: false,
+    logger: { options: { level: 'silent' } },
+    typescript: { autoGenerate: false },
+    db: postgresAdapter({
+      pool: { connectionString, max: 2, connectionTimeoutMillis: 5000 },
+      push: false,
+      disableCreateDatabase: true,
+    }),
+  });
+  config.endpoints = [];
+  const payload = await getPayload({ config, key: 'integrated-content-ci' });
+  const created = [];
+  async function seed(collection, owner, slug, title) {
+    const doc = await payload.create({
+      collection,
+      data: { owner, slug, title, _status: 'published' },
+      overrideAccess: true,
+      draft: false,
+      depth: 0,
+    });
+    created.push({ collection, id: doc.id });
+    return { id: doc.id, title, status: 'published' };
+  }
+  const post = (cookie, collection, after = 0) =>
+    request(path, {
+      headers: cookie ? { Cookie: cookie } : {},
+      data: { collection, after },
+    });
+  try {
+    const { owners } = sessions;
+    const own = await seed('entries', owners.author, 'native-own', 'Página do autor');
+    const foreign = await seed('entries', owners.editor, 'native-foreign', 'Página de outro autor');
+    const categories = [];
+    for (let i = 0; i < 21; i += 1) {
+      categories.push(
+        await seed('categories', owners.author, 'native-category-' + i, 'Categoria ' + i),
+      );
+    }
+    await seed('categories', owners.editor, 'native-other-category', 'Categoria de outro autor');
+
+    assert.equal((await post(null, 'entries')).status, 401);
+    assert.equal((await post(sessions.password, 'entries')).status, 403);
+    const author = await post(sessions.author, 'entries');
+    assert.equal(author.status, 200);
+    assert.match(author.headers['cache-control'] ?? '', /no-store/i);
+    assert.ok(!author.headers['set-cookie']);
+    assert.deepEqual(author.json, { collection: 'entries', docs: [own], next: null });
+    for (const cookie of [sessions.administrator, sessions.editor]) {
+      const result = await post(cookie, 'entries');
+      assert.equal(result.status, 200);
+      assert.deepEqual(result.json, { collection: 'entries', docs: [own, foreign], next: null });
+    }
+    const first = await post(sessions.author, 'categories');
+    assert.equal(first.status, 200);
+    assert.deepEqual(first.json.docs, categories.slice(0, 20));
+    assert.equal(first.json.next, categories[19].id);
+    const last = await post(sessions.author, 'categories', first.json.next);
+    assert.equal(last.status, 200);
+    assert.deepEqual(last.json.docs, categories.slice(20));
+    assert.equal(last.json.next, null);
+
+    for (const collection of [
+      'laboratories',
+      'equipment',
+      'publications',
+      'projects',
+      'services',
+      'people',
+      'partners',
+      'media',
+    ]) {
+      const empty = await post(sessions.author, collection);
+      assert.equal(empty.status, 200);
+      assert.deepEqual(empty.json, { collection, docs: [], next: null });
+    }
+    for (const data of [
+      { collection: 'users', after: 0 },
+      { collection: 'entries; DROP TABLE users', after: 0 },
+      { collection: 'entries', after: -1 },
+      { collection: 'entries', after: '0' },
+      { collection: 'entries', after: 0, owner: owners.editor },
+      { collection: 'entries', after: 0, role: 'administrator' },
+    ]) {
+      const rejected = await request(path, {
+        headers: { Cookie: sessions.author },
+        data,
+      });
+      assert.equal(rejected.status, 400);
+      assert.ok(!Object.hasOwn(rejected.json ?? {}, 'docs'));
+    }
+    await verifyNativeNavigationBrowser({ ...sessions, content: { own, foreign } });
+    console.log('OK: consulta real por propriedade, paginação e projeção mínima das dez coleções.');
+  } finally {
+    try {
+      for (const item of created.reverse()) {
+        await payload.delete({ ...item, overrideAccess: true });
+      }
+      for (const collection of boundary.collections.slice(1)) {
+        const result = await payload.find({
+          collection: collection.slug,
+          overrideAccess: true,
+          limit: 1,
+        });
+        assert.equal(result.totalDocs, 0);
+      }
+    } finally {
+      await payload.destroy();
+    }
+  }
+}
