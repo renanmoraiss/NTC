@@ -155,11 +155,20 @@ try {
   assert.equal(published.docs[0]?.title, 'Página sintética');
   assert.equal(draft.docs[0]?.title, 'Rascunho não publicado');
   assert.equal(published.docs[0]?.id, draft.docs[0]?.id);
-  console.log('OK: 11 coleções compostas, identidade única e acesso negado em PostgreSQL somente leitura.');
+  console.log(
+    'OK: 11 coleções compostas, identidade única e acesso negado em PostgreSQL somente leitura.',
+  );
 } catch (error) {
   console.error('Falha na composição administrativa: ' + stage);
   console.error('Diagnóstico seguro: ' + describeNativeFailure(error));
   process.exitCode = 1;
 } finally {
-  if (payload) await payload.destroy();
+  if (payload) {
+    try {
+      await payload.destroy();
+    } catch (error) {
+      console.error('Falha no encerramento: ' + describeNativeFailure(error));
+      process.exitCode = 1;
+    }
+  }
 }
