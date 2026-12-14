@@ -49,7 +49,7 @@ export function validDraftCommand(data) {
   if (data.command === 'get') {
     return fields(data, 'command,slug') && validSlug(data.slug);
   }
-  if (data.command === 'history') {
+  if (data.command === 'history' || data.command === 'submit') {
     return fields(data, 'command,id,revision') && validId(data.id) && validId(data.revision);
   }
   if (data.command === 'compare' || data.command === 'restore') {
@@ -89,13 +89,14 @@ function project(row, structure, revision = row.revision) {
     summary: row.summary ?? '',
     kind: row.kind,
     status: 'draft',
+    reviewState: row.review_revision == null ? 'editing' : 'submitted',
     ...structure,
   };
 }
 
 // A API nativa de versões usa as tabelas deste modelo fixado. Somente rascunhos
 // gerenciados; o corpo e as relações permitidas são conferidos separadamente.
-const load = `SELECT e.id, e.owner_id, e.slug, e.title, e.kind, e.summary, h.revision
+const load = `SELECT e.id, e.owner_id, e.slug, e.title, e.kind, e.summary, h.revision, h.review_revision
   FROM public.entries e JOIN ntc_security.draft_heads h ON h.entry_id = e.id
   JOIN public._entries_v v ON v.id = h.revision AND v.parent_id = e.id
   WHERE e._status = 'draft' AND v.version__status = 'draft' AND v.latest IS TRUE
@@ -147,6 +148,7 @@ async function readHistory(client, row) {
   return {
     id: row.id,
     revision: row.revision,
+    reviewState: row.review_revision == null ? 'editing' : 'submitted',
     versions: versions.map(({ id, title }) => ({ revision: id, title })),
   };
 }
@@ -172,7 +174,11 @@ async function readComparison(client, row, current, target) {
     status: 200,
     body: {
       current: project(row, current),
-      previous: project({ ...row, title: version.title, summary }, previous, target),
+      previous: project(
+        { ...row, title: version.title, summary, review_revision: null },
+        previous,
+        target,
+      ),
     },
   };
 }
@@ -226,7 +232,9 @@ export async function runDraftCommand(client, actor, data) {
   const result = await client.query(load + ' AND ' + lookup + ' FOR UPDATE OF e, h, v', [key]);
   const row = result.rows[0];
   const restoring = data.command === 'restore';
-  const action = data.command === 'update' || restoring ? 'draft.update' : 'draft.read';
+  let action = 'draft.read';
+  if (data.command === 'update' || restoring) action = 'draft.update';
+  if (data.command === 'submit') action = 'draft.submit';
   if (!row || !permitsNativeAction(actor, action, { ownerId: row.owner_id })) {
     return failure(404, 'not_found');
   }
@@ -240,6 +248,20 @@ export async function runDraftCommand(client, actor, data) {
   if (data.command === 'get') return { status: 200, body: project(row, current) };
   if (data.command === 'history') return { status: 200, body: await readHistory(client, row) };
   if (data.command === 'compare') return readComparison(client, row, current, data.target);
+  if (row.review_revision !== null) return failure(409, 'conflict');
+  if (data.command === 'submit') {
+    if (!text(row.title, 300, true) || !text(row.summary ?? '', 600)) {
+      throw new Error('Rascunho incompatível.');
+    }
+    const submitted = await client.query(
+      `UPDATE ntc_security.draft_heads SET review_revision = revision
+      WHERE entry_id = $1 AND revision = $2 AND review_revision IS NULL`,
+      [row.id, row.revision],
+    );
+    if (submitted.rowCount !== 1) throw new Error('Submissão editorial não confirmada.');
+    await auditSecurity(client, 'draft.submit', 'accepted', actor.id, row.id);
+    return { status: 200, body: project({ ...row, review_revision: row.revision }, current) };
+  }
   let structure = commandStructure(data) ?? current;
   let { title, summary } = data;
   if (restoring) {
@@ -268,7 +290,8 @@ export async function runDraftCommand(client, actor, data) {
   const revision = await snapshot(client, row.id);
   await writeDraftStructure(client, row.id, revision, structure);
   const marked = await client.query(
-    'UPDATE ntc_security.draft_heads SET revision = $2 WHERE entry_id = $1 AND revision = $3',
+    `UPDATE ntc_security.draft_heads SET revision = $2
+    WHERE entry_id = $1 AND revision = $3 AND review_revision IS NULL`,
     [row.id, revision, row.revision],
   );
   if (marked.rowCount !== 1) throw new Error('Revisão editorial não confirmada.');
