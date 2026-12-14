@@ -50,6 +50,7 @@ const tests = [
   'provenance-proof.test.mjs',
   'persisted-projection.test.mjs',
   'relation-resolution.test.mjs',
+  'import-authorization.test.mjs',
 ];
 const reports = [
   'reconciliation-cli.mjs',
