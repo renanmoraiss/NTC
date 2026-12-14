@@ -303,3 +303,17 @@ test('composição administrativa sucede a prova de conteúdo e precede o descar
   assert.match(proof, /config\.admin\.disable, true/);
   assert.match(proof, /config\.graphQL\.disable, true/);
 });
+
+test('prova Next de navegação usa Chromium fixado sem alterar o gate', () => {
+  const cms = workflow.slice(
+    workflow.indexOf('  cms-foundation:'),
+    workflow.indexOf('  postgres-infrastructure:'),
+  );
+  assert.match(cms, /- run: npm ci\n/);
+  assert.match(cms, /- run: npx playwright install --with-deps chromium/);
+  const proof = readFileSync(
+    new URL('../../experiments/cms-native-next/native-next-ci.mjs', import.meta.url),
+    'utf8',
+  );
+  assert.match(proof, /verifyNavigation: verifyNativeNavigationBrowser/);
+});
