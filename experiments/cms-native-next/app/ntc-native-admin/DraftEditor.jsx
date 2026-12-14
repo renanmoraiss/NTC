@@ -66,11 +66,130 @@ function validHistory(data, loaded) {
   );
 }
 
+function validComparison(data, loaded, target) {
+  return (
+    validDraft(data?.current) &&
+    validDraft(data?.previous) &&
+    data.current.id === loaded.id &&
+    data.previous.id === loaded.id &&
+    data.current.revision === loaded.revision &&
+    data.previous.revision === target &&
+    target < loaded.revision &&
+    data.current.slug === data.previous.slug &&
+    data.current.kind === data.previous.kind
+  );
+}
+
+const formatLabels = {
+  plain: 'Normal',
+  strong: 'Negrito',
+  emphasis: 'Itálico',
+  both: 'Negrito e itálico',
+};
+
+function RevisionRuns({ runs }) {
+  return (
+    <ul>
+      {runs.map((run, index) => (
+        <li key={index}>
+          {`${run.text} (${formatLabels[run.format]})`}
+          {run.href && <p>Link: {run.href}</p>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function RevisionBody({ body }) {
+  if (!body.length) return 'Sem blocos';
+  return (
+    <ol>
+      {body.map((block, index) => (
+        <li key={index}>
+          {block.blockType === 'heading' && (
+            <p>
+              Título ({block.level}): {block.text}
+            </p>
+          )}
+          {block.blockType === 'paragraph' && (
+            <>
+              Parágrafo
+              <RevisionRuns runs={block.runs} />
+            </>
+          )}
+          {block.blockType === 'list' && (
+            <>
+              Lista ({block.style === 'ordered' ? 'numeração' : 'marcadores'})
+              <ol>
+                {block.items.map((item, position) => (
+                  <li key={position}>
+                    <RevisionRuns runs={item.runs} />
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+          {block.blockType === 'image' && (
+            <p>
+              Mídia {block.media}. Alternativa: {block.alt}. Legenda: {block.caption || '—'}
+            </p>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function DraftComparison({ comparison }) {
+  const { previous, current } = comparison;
+  const rows = [
+    ['title', 'Título'],
+    ['summary', 'Resumo'],
+    ['body', 'Blocos de conteúdo'],
+    ['categories', 'Categorias (IDs)'],
+  ];
+  function value(document, field) {
+    if (field === 'body') return <RevisionBody body={document.body} />;
+    if (field === 'categories') return document.categories.join(', ') || '—';
+    return document[field] || '—';
+  }
+  return (
+    <div className="ntc-records-scroll">
+      <table data-ntc-draft-comparison>
+        <caption>Comparação de revisões salvas — não inclui alterações não gravadas</caption>
+        <thead>
+          <tr>
+            <th scope="col">Campo</th>
+            <th scope="col">Anterior ({previous.revision})</th>
+            <th scope="col">Atual ({current.revision})</th>
+            <th scope="col">Diferença</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([field, label]) => (
+            <tr key={field}>
+              <th scope="row">{label}</th>
+              <td>{value(previous, field)}</td>
+              <td>{value(current, field)}</td>
+              <td>
+                {JSON.stringify(previous[field]) === JSON.stringify(current[field])
+                  ? 'Igual'
+                  : 'Alterado'}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export function DraftEditor() {
   const [fields, setFields] = useState(empty);
   const [loaded, setLoaded] = useState(null);
   const [status, setStatus] = useState('initializing');
   const [history, setHistory] = useState([]);
+  const [comparison, setComparison] = useState(null);
   const pending = useRef(null);
   const clear = useCallback(() => {
     pending.current?.abort();
@@ -78,6 +197,7 @@ export function DraftEditor() {
     setFields(empty);
     setLoaded(null);
     setHistory([]);
+    setComparison(null);
     setStatus('idle');
   }, []);
 
@@ -96,15 +216,18 @@ export function DraftEditor() {
     };
   }, [clear]);
 
-  async function submit(command) {
+  async function submit(command, target) {
     if (pending.current) return;
+    if ((command === 'history' || command === 'compare') && !loaded) return;
     const { slug } = fields;
     const { data: write, structure } = writeRequest(fields, loaded);
     let data = write;
     if (command === 'get') data = { command, slug };
     if (command === 'history') data = { command, id: loaded.id, revision: loaded.revision };
+    if (command === 'compare') data = { command, id: loaded.id, revision: loaded.revision, target };
     const writing = command === 'create' || command === 'update';
     setHistory([]);
+    setComparison(null);
     if ((writing && !validDraftStructure(structure)) || requestBytes(data) > 4096) {
       setStatus('invalid');
       return;
@@ -140,6 +263,12 @@ export function DraftEditor() {
         if (!validHistory(draft, loaded)) throw new Error('history_invalid');
         setHistory(draft.versions);
         setStatus('history');
+        return;
+      }
+      if (command === 'compare') {
+        if (!validComparison(draft, loaded, target)) throw new Error('comparison_invalid');
+        setComparison(draft);
+        setStatus('comparison');
         return;
       }
       if (!validDraft(draft)) throw new Error('draft_invalid');
@@ -264,6 +393,7 @@ export function DraftEditor() {
                 <th scope="col">Revisão</th>
                 <th scope="col">Título salvo</th>
                 <th scope="col">Situação</th>
+                <th scope="col">Comparar</th>
               </tr>
             </thead>
             <tbody>
@@ -272,12 +402,24 @@ export function DraftEditor() {
                   <td>{item.revision}</td>
                   <td>{item.title}</td>
                   <td>{item.revision === loaded.revision ? 'Atual' : 'Anterior'}</td>
+                  <td>
+                    {item.revision !== loaded.revision && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => submit('compare', item.revision)}
+                      >
+                        Comparar revisão {item.revision}
+                      </button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
+      {comparison && <DraftComparison comparison={comparison} />}
       <p role="status" data-ntc-draft-status>
         {status === 'initializing' && 'Preparando editor…'}
         {status === 'idle' && 'Informe o identificador para abrir ou criar um rascunho.'}
@@ -285,6 +427,7 @@ export function DraftEditor() {
         {status === 'loaded' && 'Rascunho aberto.'}
         {status === 'saved' && 'Rascunho salvo.'}
         {status === 'history' && 'Histórico disponível. Nenhuma revisão foi alterada.'}
+        {status === 'comparison' && 'Comparação disponível. Nenhuma revisão foi alterada.'}
         {status === 'conflict' &&
           'Conflito de identificador ou revisão. Abra novamente antes de editar.'}
         {status === 'invalid' &&

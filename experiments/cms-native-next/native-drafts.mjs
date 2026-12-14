@@ -4,6 +4,7 @@ import { auditSecurity } from './native-security-events.mjs';
 import { validDraftStructure } from './native-draft-structure-contract.mjs';
 import {
   currentDraftStructure,
+  readDraftStructure,
   referencesAllowed,
   writeDraftStructure,
 } from './native-draft-structure.mjs';
@@ -50,6 +51,15 @@ export function validDraftCommand(data) {
   }
   if (data.command === 'history') {
     return fields(data, 'command,id,revision') && validId(data.id) && validId(data.revision);
+  }
+  if (data.command === 'compare') {
+    return (
+      fields(data, 'command,id,revision,target') &&
+      validId(data.id) &&
+      validId(data.revision) &&
+      validId(data.target) &&
+      data.target < data.revision
+    );
   }
   if (!text(data.title, 300, true) || !text(data.summary, 600)) return false;
   if (data.command === 'create') {
@@ -141,6 +151,32 @@ async function readHistory(client, row) {
   };
 }
 
+async function readComparison(client, row, current, target) {
+  const history = await readHistory(client, row);
+  const version = history.versions.find((item) => item.revision === target);
+  if (!version) return failure(404, 'not_found');
+  const result = await client.query(
+    `SELECT version_summary AS summary FROM public._entries_v
+    WHERE parent_id = $1 AND id = $2`,
+    [row.id, target],
+  );
+  const summary = result.rows[0]?.summary ?? '';
+  if (result.rowCount !== 1 || !text(summary, 600) || !text(row.summary ?? '', 600)) {
+    throw new Error('Versão editorial incompatível.');
+  }
+  const previous = await readDraftStructure(client, target, true);
+  if (!(await referencesAllowed(client, row.owner_id, previous))) {
+    return failure(404, 'not_found');
+  }
+  return {
+    status: 200,
+    body: {
+      current: project(row, current),
+      previous: project({ ...row, title: version.title, summary }, previous, target),
+    },
+  };
+}
+
 async function snapshot(client, id) {
   const result = await client.query(
     `INSERT INTO public._entries_v (
@@ -202,6 +238,7 @@ export async function runDraftCommand(client, actor, data) {
   }
   if (data.command === 'get') return { status: 200, body: project(row, current) };
   if (data.command === 'history') return { status: 200, body: await readHistory(client, row) };
+  if (data.command === 'compare') return readComparison(client, row, current, data.target);
   const structure = commandStructure(data) ?? current;
   if (!(await referencesAllowed(client, row.owner_id, structure))) {
     return failure(400, 'invalid_reference');
