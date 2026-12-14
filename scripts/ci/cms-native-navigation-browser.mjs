@@ -207,6 +207,44 @@ export async function verifyNativeNavigationBrowser({
       'Parágrafo visual',
     );
     assert.equal(await page.getByLabel('Título do bloco 2').inputValue(), 'Seção visual');
+
+    stage = 'editor responsivo e navegação por teclado';
+    const titleField = page.getByLabel('Título do rascunho');
+    const summaryField = page.getByLabel('Resumo do rascunho');
+    const form = page.locator('#ntc-draft-heading').locator('..').locator('form');
+    for (const colorScheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme });
+      for (const width of [390, 1280]) {
+        await page.setViewportSize({ width, height: 844 });
+        assert.ok(
+          await page.evaluate(
+            (scheme) => matchMedia('(prefers-color-scheme: ' + scheme + ')').matches,
+            colorScheme,
+          ),
+        );
+        assert.ok(await form.evaluate((element) => element.scrollWidth <= element.clientWidth + 1));
+        await titleField.press('Tab');
+        assert.ok(await focused(summaryField));
+        assert.ok(
+          await summaryField.evaluate((element) => {
+            const style = getComputedStyle(element);
+            return (
+              element.matches(':focus-visible') &&
+              style.outlineStyle !== 'none' &&
+              parseFloat(style.outlineWidth) >= 2
+            );
+          }),
+        );
+        await summaryField.press('Shift+Tab');
+        assert.ok(await focused(titleField));
+        assert.equal(await titleField.inputValue(), 'Revisão no navegador');
+      }
+    }
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    console.log('OK: editor responsivo, foco visível e teclado em preferências clara e escura.');
+
+    stage = 'recusa de escrita sem sessão';
     await useCookie(null);
     await draftAction('Salvar revisão', 401, 'Operação não confirmada.');
     assert.equal(await page.getByLabel('Título do rascunho').inputValue(), '');
