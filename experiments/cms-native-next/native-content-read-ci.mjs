@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig, getPayload } from 'payload';
 import { createAdminContentBoundary } from './admin-content-boundary.mjs';
+import { createContentCollections } from './content-model.mjs';
 import { readNativeNextEnvironment } from './native-next-environment.mjs';
 import { verifyNativeNavigationBrowser } from './cms-native-navigation-browser.mjs';
 
@@ -79,6 +80,28 @@ export async function proveNativeContent({ request, sessions }) {
         next: null,
       });
     }
+    const concurrent = await Promise.all([
+      post(sessions.author, 'entries'),
+      post(sessions.editor, 'entries'),
+      post(sessions.administrator, 'entries'),
+    ]);
+    assert.ok(concurrent.every((result) => result.status === 200));
+    assert.deepEqual(
+      concurrent.map((result) => result.json.docs.length),
+      [2, 3, 3],
+    );
+    for (const options of [
+      { method: 'GET', headers: { Cookie: sessions.administrator } },
+      { method: 'PATCH', headers: { Cookie: sessions.administrator } },
+    ]) {
+      assert.equal((await request(path, options)).status, 404);
+    }
+    const genericWrite = await request('/api/entries', {
+      headers: { Cookie: sessions.administrator },
+      data: { title: 'Escrita não autorizada' },
+    });
+    assert.equal(genericWrite.status, 404);
+
     const first = await post(sessions.author, 'categories');
     assert.equal(first.status, 200);
     assert.deepEqual(first.json.docs, categories.slice(0, 20));
@@ -124,7 +147,7 @@ export async function proveNativeContent({ request, sessions }) {
       for (const item of created.reverse()) {
         await payload.delete({ ...item, overrideAccess: true });
       }
-      for (const collection of boundary.collections.slice(1)) {
+      for (const collection of createContentCollections()) {
         const result = await payload.find({
           collection: collection.slug,
           overrideAccess: true,
