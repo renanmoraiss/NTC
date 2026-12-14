@@ -317,7 +317,7 @@ test('prova Next de navegação usa Chromium fixado sem alterar o gate', () => {
   );
   assert.match(
     proof,
-    /verifyNavigation: \(sessions\) => proveNativeContent\(\{ request, sessions \}\)/,
+    /verifyNavigation: \(sessions\) => proveNativeContent\(\{ request, sessions, authority: payload \}\)/,
   );
 });
 
@@ -359,4 +359,25 @@ test('fixture integrada protege a migration histórica e restringe a consulta', 
   );
   assert.match(boundary, /content && !contentReader/);
   assert.match(boundary, /mfa\.authorize\(token, 'admin\.access', undefined, \(client, actor\)/);
+});
+
+test('escrita editorial exige fixture integrada, versão e auditoria transacional', () => {
+  const script = readFileSync(new URL('../ci/cms-persistence.sh', import.meta.url), 'utf8');
+  const writer = readFileSync(
+    new URL('../../experiments/cms-native-next/native-drafts.mjs', import.meta.url),
+    'utf8',
+  );
+  const boundary = readFileSync(
+    new URL('../../experiments/cms-identity/native-http-boundary.mjs', import.meta.url),
+    'utf8',
+  );
+  const setup = script.indexOf('admin_sql < native-next/native-drafts-ci.sql');
+  const integrated = script.indexOf('export NTC_CMS_INTEGRATED_FIXTURE=1');
+  assert.ok(integrated >= 0 && setup > integrated);
+  assert.match(writer, /ON CONFLICT \(slug\) DO NOTHING/);
+  assert.match(writer, /row\.revision !== data\.revision/);
+  assert.match(writer, /FOR UPDATE OF e, h, v/);
+  assert.match(writer, /await auditSecurity\(client, 'draft\.update'/);
+  assert.match(boundary, /draft && !draftWriter/);
+  assert.match(boundary, /mfa\.authorize\(token, action, undefined, \(client, actor\)/);
 });
