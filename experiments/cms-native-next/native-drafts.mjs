@@ -7,6 +7,7 @@ import {
   readDraftStructure,
   readEligibleMedia,
   referencesAllowed,
+  repairBlockedImages,
   writeDraftStructure,
 } from './native-draft-structure.mjs';
 
@@ -47,8 +48,24 @@ function validSlug(slug) {
 
 export function validDraftCommand(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
-  if (data.command === 'get') {
+  if (['get', 'repair-check'].includes(data.command)) {
     return fields(data, 'command,slug') && validSlug(data.slug);
+  }
+  if (data.command === 'repair') {
+    return (
+      fields(data, 'command,confirmed,id,positions,revision,round') &&
+      data.confirmed === true &&
+      validId(data.id) &&
+      validId(data.revision) &&
+      (data.round === 0 || validId(data.round)) &&
+      Array.isArray(data.positions) &&
+      data.positions.length > 0 &&
+      data.positions.length <= 12 &&
+      data.positions.every(
+        (position, index) =>
+          validId(position) && position <= 12 && (index === 0 || position > data.positions[index - 1]),
+      )
+    );
   }
   if (data.command === 'history') {
     return fields(data, 'command,id,revision') && validId(data.id) && validId(data.revision);
@@ -257,19 +274,24 @@ export async function runDraftCommand(client, actor, data) {
     return { status: 201, body: project(row, structure, revision) };
   }
 
-  const lookup = data.command === 'get' ? 'e.slug = $1' : 'e.id = $1';
-  const key = data.command === 'get' ? data.slug : data.id;
+  const bySlug = ['get', 'repair-check'].includes(data.command);
+  const repairing = data.command === 'repair';
+  const checkingRepair = data.command === 'repair-check';
+  const lookup = bySlug ? 'e.slug = $1' : 'e.id = $1';
+  const key = bySlug ? data.slug : data.id;
   const result = await client.query(load + ' AND ' + lookup + ' FOR UPDATE OF e, h, v', [key]);
   const row = result.rows[0];
   const restoring = data.command === 'restore';
   let action = 'draft.read';
-  if (data.command === 'update' || data.command === 'media' || restoring) action = 'draft.update';
+  if (['update', 'media', 'repair', 'repair-check'].includes(data.command) || restoring) {
+    action = 'draft.update';
+  }
   if (data.command === 'submit') action = 'draft.submit';
   if (data.command === 'decide') action = 'review.decide';
   if (!row || !permitsNativeAction(actor, action, { ownerId: row.owner_id })) {
     return failure(404, 'not_found');
   }
-  if (data.command !== 'get' && row.revision !== data.revision) {
+  if (!bySlug && row.revision !== data.revision) {
     return failure(409, 'conflict');
   }
   if (data.command === 'decide') {
@@ -306,7 +328,25 @@ export async function runDraftCommand(client, actor, data) {
     };
   }
   const current = await currentDraftStructure(client, row.id, row.revision);
-  if (!(await referencesAllowed(client, row.owner_id, current))) {
+  let repaired;
+  if (repairing || checkingRepair) {
+    if (row.review_revision !== null && !permitsNativeAction(actor, 'review.decide')) {
+      return failure(404, 'not_found');
+    }
+    if (repairing && row.review_round !== data.round) return failure(409, 'conflict');
+    repaired = await repairBlockedImages(client, row.owner_id, current);
+    if (!repaired) return failure(409, 'conflict');
+    const plan = {
+      id: row.id,
+      revision: row.revision,
+      round: row.review_round,
+      positions: repaired.positions,
+    };
+    if (checkingRepair) return { status: 200, body: plan };
+    if (JSON.stringify(data.positions) !== JSON.stringify(plan.positions)) {
+      return failure(409, 'conflict');
+    }
+  } else if (!(await referencesAllowed(client, row.owner_id, current))) {
     return failure(404, 'not_found');
   }
   if (data.command === 'get' || data.command === 'preview') {
@@ -319,7 +359,7 @@ export async function runDraftCommand(client, actor, data) {
     return { status: 200, body: await readHistory(client, row, actor) };
   }
   if (data.command === 'compare') return readComparison(client, row, current, data.target, actor);
-  if (row.review_revision !== null) return failure(409, 'conflict');
+  if (row.review_revision !== null && !repairing) return failure(409, 'conflict');
   if (data.command === 'media') {
     if (row.review_round !== data.round) return failure(409, 'conflict');
     const page = await readEligibleMedia(client, row.owner_id, data.after);
@@ -353,8 +393,15 @@ export async function runDraftCommand(client, actor, data) {
     const next = { ...row, review_state: 'submitted', review_round: row.review_round + 1 };
     return { status: 200, body: project(next, current, row.revision, actor) };
   }
-  let structure = commandStructure(data) ?? current;
+  let structure = repaired?.structure ?? commandStructure(data) ?? current;
   let { title, summary } = data;
+  if (repairing) {
+    title = row.title;
+    summary = row.summary ?? '';
+    if (!text(title, 300, true) || !text(summary, 600)) {
+      throw new Error('Rascunho incompatível.');
+    }
+  }
   if (restoring) {
     const comparison = await readComparison(client, row, current, data.target);
     if (comparison.status !== 200) return comparison;
@@ -380,11 +427,18 @@ export async function runDraftCommand(client, actor, data) {
   }
   const revision = await snapshot(client, row.id);
   await writeDraftStructure(client, row.id, revision, structure);
-  const marked = await client.query(
-    `UPDATE ntc_security.draft_heads SET revision = $2, review_state = 'editing'
-    WHERE entry_id = $1 AND revision = $3 AND review_revision IS NULL`,
-    [row.id, revision, row.revision],
-  );
+  const marked = repairing
+    ? await client.query(
+        `UPDATE ntc_security.draft_heads SET revision = $2, review_state = 'editing',
+          review_revision = NULL
+        WHERE entry_id = $1 AND revision = $3 AND review_round = $4`,
+        [row.id, revision, row.revision, row.review_round],
+      )
+    : await client.query(
+        `UPDATE ntc_security.draft_heads SET revision = $2, review_state = 'editing'
+        WHERE entry_id = $1 AND revision = $3 AND review_revision IS NULL`,
+        [row.id, revision, row.revision],
+      );
   if (marked.rowCount !== 1) throw new Error('Revisão editorial não confirmada.');
   await client.query(
     `DELETE FROM public._entries_v WHERE id IN (
@@ -392,7 +446,9 @@ export async function runDraftCommand(client, actor, data) {
     )`,
     [row.id],
   );
-  if (restoring) {
+  if (repairing) {
+    await auditSecurity(client, 'draft.repair', 'accepted', actor.id, row.id);
+  } else if (restoring) {
     await auditSecurity(client, 'draft.restore', 'accepted', actor.id, row.id);
   } else {
     await auditSecurity(client, 'draft.update', 'accepted', actor.id, row.id);
