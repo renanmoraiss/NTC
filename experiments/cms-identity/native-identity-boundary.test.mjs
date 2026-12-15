@@ -66,6 +66,7 @@ const matrix = [
   ['audit.read', [true, false, false]],
   ['draft.create', [true, true, true]],
   ['media.ingest', [true, true, true]],
+  ['media.decide', [true, true, false]],
   ['draft.read', [true, true, false]],
   ['draft.update', [true, true, false]],
   ['draft.submit', [true, true, false]],
@@ -152,4 +153,11 @@ test('03B: diagnóstico preserva SQLSTATE conhecido e omite dados de erro', () =
   );
   cause.cause = cause;
   assert.equal(describeNativeFailure(cause), 'DatabaseError/42703/unknown');
+});
+
+test('decisão de mídia exige outro responsável, mesmo para administrador', () => {
+  for (const role of ['administrator', 'editor', 'author']) {
+    assert.equal(permitsNativeAction(actor(role), 'media.decide', { ownerId: 1 }), false);
+    assert.equal(permitsNativeAction(actor(role), 'media.decide'), false);
+  }
 });
