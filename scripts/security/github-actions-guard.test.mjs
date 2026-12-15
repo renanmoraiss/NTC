@@ -28,6 +28,12 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
   assert.ok(workflow.indexOf(advisory) < workflow.indexOf('  windows-e2e:'));
 });
 
+test('todos os jobs Linux usam a mesma versão LTS explícita do Ubuntu', () => {
+  assert.equal(workflow.match(/^    runs-on: ubuntu-24\.04$/gm)?.length, 5);
+  assert.equal(workflow.match(/^    runs-on: windows-latest$/gm)?.length, 1);
+  assert.doesNotMatch(workflow, /^    runs-on: ubuntu-latest$/m);
+});
+
 test('não executa CI duplicado em pushes de branches com PR aberto', () => {
   assert.match(workflow, /^  push:\n    branches: \[main\]$/m);
   assert.match(workflow, /^  pull_request:$/m);
@@ -88,7 +94,7 @@ test('preserva evidência Windows da suíte principal antes de repetir Parceiros
 
 test('infraestrutura PostgreSQL roda somente em job hospedado com timeout', () => {
   const job = workflow.slice(workflow.indexOf('  postgres-infrastructure:'));
-  assert.match(job, /^    runs-on: ubuntu-latest$/m);
+  assert.match(job, /^    runs-on: ubuntu-24\.04$/m);
   assert.match(job, /^    timeout-minutes: 10$/m);
   assert.match(job, /NTC_POSTGRES_CI: '1'/);
   assert.match(job, /NTC_POSTGRES_CI=0 bash scripts\/ci\/postgres-infrastructure.sh/);
@@ -261,7 +267,7 @@ test('painel HTTP usa job hospedado, instalação estrita e evidência obrigató
     workflow.indexOf('  cms-admin-http:'),
     workflow.indexOf('  mandatory-quality-gate:'),
   );
-  assert.match(job, /runs-on: ubuntu-latest/);
+  assert.match(job, /runs-on: ubuntu-24\.04/);
   assert.match(job, /node scripts\/prepare-cms-admin.mjs/);
   assert.match(job, /- run: npm ci\n/);
   assert.match(job, /- run: npx playwright install --with-deps chromium/);

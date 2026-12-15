@@ -14,7 +14,7 @@ jobs:
   quality:
     outputs:
       evidence-id: ${{ steps.linux-evidence.outputs.artifact-id }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       NEXT_TELEMETRY_DISABLED: 1
@@ -117,7 +117,7 @@ jobs:
     outputs:
       persistence-id: ${{ steps.cms-persistence-evidence.outputs.artifact-id }}
     name: CMS foundation (Linux)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -177,7 +177,7 @@ jobs:
     outputs:
       evidence-id: ${{ steps.postgres-evidence.outputs.artifact-id }}
     name: PostgreSQL infrastructure (Linux)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -228,7 +228,7 @@ jobs:
     name: CMS admin HTTP (Linux)
     outputs:
       http-id: ${{ steps.cms-http-evidence.outputs.artifact-id }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -274,7 +274,7 @@ jobs:
     name: Mandatory quality gate
     if: ${{ always() }}
     needs: [quality, windows-e2e, cms-foundation, postgres-infrastructure, cms-admin-http]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
