@@ -429,7 +429,10 @@ export async function verifyNativeNavigationBrowser({
     await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
     await page.getByText('Revisão aprovada. Verifique a publicação controlada.').waitFor();
     // A restauração anterior removeu a imagem adicionada na segunda versão.
-    assert.equal(restored.body.some((item) => item.blockType === 'image'), false);
+    assert.equal(
+      restored.body.some((item) => item.blockType === 'image'),
+      false,
+    );
     const restoredPublication = await context.request.post(origin + '/api/ntc/admin/drafts', {
       headers: { Origin: origin },
       data: { command: 'publish-check', slug: 'managed-ui-ci' },
@@ -499,7 +502,9 @@ export async function verifyNativeNavigationBrowser({
     await uploadStatus.filter({ hasText: 'Envio não confirmado.' }).waitFor();
     assert.equal(await receipt.count(), 0);
     assert.equal(await uploadFile.inputValue(), '');
-    console.log('OK: upload privado real no Chromium, disponibilidade imediata e limpeza após recusa.');
+    console.log(
+      'OK: upload privado real no Chromium, disponibilidade imediata e limpeza após recusa.',
+    );
 
     stage = 'decisão de direitos de mídia pelo Chromium';
     const rightsPath = origin + '/api/ntc/admin/media/rights';
