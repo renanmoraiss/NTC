@@ -247,9 +247,41 @@ export async function verifyNativeNavigationBrowser({
     assert.equal(await imageBlock.getByLabel('ID da mídia').inputValue(), String(content.media.id));
     console.log('OK: biblioteca real no Chromium, seleção e relação persistida.');
 
-    stage = 'editor responsivo e navegação por teclado';
     const titleField = page.getByLabel('Título do rascunho');
     const summaryField = page.getByLabel('Resumo do rascunho');
+    stage = 'ocultação e revalidação do rascunho no navegador';
+    async function visibility(hidden) {
+      await page.evaluate((hide) => {
+        if (hide) {
+          Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+        } else {
+          delete document.visibilityState;
+        }
+        document.dispatchEvent(new Event('visibilitychange'));
+      }, hidden);
+    }
+    const suspendedDraft = page.locator('[data-ntc-draft-suspended]');
+    await titleField.fill('Edição local sintética preservada');
+    await visibility(true);
+    await suspendedDraft.waitFor({ state: 'visible' });
+    assert.equal(await titleField.count(), 0);
+    assert.equal(await page.locator('[data-ntc-draft-block]').count(), 0);
+    await visibility(false);
+    await draftStatus.filter({ hasText: 'Sessão revalidada.' }).waitFor({ state: 'visible' });
+    assert.equal(await titleField.inputValue(), 'Edição local sintética preservada');
+    await visibility(true);
+    await suspendedDraft.waitFor({ state: 'visible' });
+    await useCookie(editor);
+    await visibility(false);
+    await draftStatus.filter({ hasText: 'Operação não confirmada.' }).waitFor({ state: 'visible' });
+    assert.equal(await titleField.inputValue(), '');
+    assert.equal(await page.getByLabel('Identificador estável').inputValue(), '');
+    await useCookie(author);
+    await page.getByLabel('Identificador estável').fill('managed-ui-ci');
+    await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
+    assert.equal(await titleField.inputValue(), 'Revisão no navegador');
+    console.log('OK: ciclo de visibilidade sintético no Chromium, revalidação e descarte em outra conta.');
+    stage = 'editor responsivo e navegação por teclado';
     const form = page.locator('#ntc-draft-heading').locator('..').locator('form');
     for (const colorScheme of ['light', 'dark']) {
       await page.emulateMedia({ colorScheme });

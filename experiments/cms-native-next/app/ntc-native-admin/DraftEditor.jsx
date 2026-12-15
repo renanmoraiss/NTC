@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import {
   DRAFT_STRUCTURE_MAX_BYTES,
   draftJsonBytes,
@@ -344,11 +345,10 @@ export function DraftEditor() {
   const [submitConfirmed, setSubmitConfirmed] = useState(false);
   const [decisionConfirmed, setDecisionConfirmed] = useState(false);
   const pending = useRef(null);
-  const clear = useCallback(() => {
-    pending.current?.abort();
-    pending.current = null;
-    setFields(empty);
-    setLoaded(null);
+  const binding = useRef(null);
+  const suspension = useRef(null);
+  const [suspended, setSuspended] = useState(false);
+  const invalidatePlans = useCallback(() => {
     setHistory([]);
     setComparison(null);
     setPreview(null);
@@ -361,26 +361,120 @@ export function DraftEditor() {
     setConfirmed(false);
     setSubmitConfirmed(false);
     setDecisionConfirmed(false);
-    setStatus('idle');
   }, []);
+
+  const clear = useCallback(() => {
+    pending.current?.abort();
+    pending.current = null;
+    binding.current = null;
+    suspension.current = null;
+    setSuspended(false);
+    setFields(empty);
+    setLoaded(null);
+    invalidatePlans();
+    setStatus('idle');
+  }, [invalidatePlans]);
+
+  const resume = useCallback(async () => {
+    const snapshot = suspension.current;
+    if (!snapshot || pending.current || document.visibilityState !== 'visible') return;
+    const controller = new AbortController();
+    pending.current = controller;
+    setStatus('revalidating');
+    try {
+      const response = await fetch('/api/ntc/admin/drafts', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-NTC-Draft-Session': snapshot.binding,
+        },
+        credentials: 'same-origin',
+        cache: 'no-store',
+        redirect: 'error',
+        signal: controller.signal,
+        body: JSON.stringify({ command: 'get', slug: snapshot.draft.slug }),
+      });
+      if (pending.current !== controller || suspension.current !== snapshot) return;
+      if ([401, 403, 404].includes(response.status)) {
+        clear();
+        setStatus('denied');
+        return;
+      }
+      if (!response.ok) throw new Error('resume_unavailable');
+      const current = await response.json();
+      if (pending.current !== controller || suspension.current !== snapshot) return;
+      if (
+        !validDraft(current) ||
+        response.headers.get('X-NTC-Draft-Session') !== snapshot.binding ||
+        current.id !== snapshot.draft.id
+      ) {
+        clear();
+        setStatus('denied');
+        return;
+      }
+      if (
+        current.revision !== snapshot.draft.revision ||
+        current.reviewRound !== snapshot.draft.reviewRound ||
+        current.reviewState !== snapshot.draft.reviewState ||
+        current.reviewAllowed !== snapshot.draft.reviewAllowed ||
+        !sameContent(current, snapshot.draft)
+      ) {
+        setStatus('suspendedConflict');
+        return;
+      }
+      setLoaded(current);
+      suspension.current = null;
+      setSuspended(false);
+      setStatus('resumed');
+    } catch {
+      if (pending.current === controller && suspension.current === snapshot) {
+        setStatus('suspendedError');
+      }
+    } finally {
+      if (pending.current === controller) pending.current = null;
+    }
+  }, [clear]);
 
   useEffect(() => {
     setStatus('idle');
-    const hide = () => {
-      if (document.visibilityState === 'hidden') clear();
-    };
-    window.addEventListener('pagehide', clear);
-    document.addEventListener('visibilitychange', hide);
     return () => {
-      window.removeEventListener('pagehide', clear);
-      document.removeEventListener('visibilitychange', hide);
       pending.current?.abort();
       pending.current = null;
+      binding.current = null;
+      suspension.current = null;
     };
-  }, [clear]);
+  }, []);
+
+  useEffect(() => {
+    const visibility = () => {
+      if (document.visibilityState === 'hidden') {
+        pending.current?.abort();
+        pending.current = null;
+        flushSync(() => {
+          if (!loaded || !binding.current) {
+            clear();
+            return;
+          }
+          suspension.current ??= { draft: loaded, binding: binding.current };
+          invalidatePlans();
+          setSuspended(true);
+          setStatus('suspended');
+        });
+      } else if (document.visibilityState === 'visible') {
+        void resume();
+      }
+    };
+    const discard = () => flushSync(clear);
+    window.addEventListener('pagehide', discard);
+    document.addEventListener('visibilitychange', visibility);
+    return () => {
+      window.removeEventListener('pagehide', discard);
+      document.removeEventListener('visibilitychange', visibility);
+    };
+  }, [clear, invalidatePlans, loaded, resume]);
 
   async function submit(command, target) {
-    if (pending.current) return;
+    if (pending.current || suspension.current) return;
     if (command === 'repair-check' && loaded) return;
     const unloadedOnly = ['publication', 'unpublish-check', 'unpublish', 'return-check', 'return'];
     if (unloadedOnly.includes(command) && loaded) return;
@@ -457,7 +551,10 @@ export function DraftEditor() {
     try {
       const response = await fetch('/api/ntc/admin/drafts', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(loaded && binding.current ? { 'X-NTC-Draft-Session': binding.current } : {}),
+        },
         credentials: 'same-origin',
         cache: 'no-store',
         redirect: 'error',
@@ -610,6 +707,10 @@ export function DraftEditor() {
         return;
       }
       if (!validDraft(draft)) throw new Error('draft_invalid');
+      const confirmedBinding = response.headers.get('X-NTC-Draft-Session');
+      if (!/^[a-f0-9]{64}$/.test(confirmedBinding ?? '')) throw new Error('binding_invalid');
+      if (loaded && confirmedBinding !== binding.current) throw new Error('binding_changed');
+      binding.current = confirmedBinding;
       if (
         command === 'repair' &&
         (draft.id !== repairPlan.id ||
@@ -670,8 +771,7 @@ export function DraftEditor() {
       setStatus(resultStatus[command] ?? 'saved');
     } catch {
       if (pending.current !== controller) return;
-      setLoaded(null);
-      setFields(empty);
+      clear();
       setStatus('denied');
     } finally {
       if (pending.current === controller) pending.current = null;
@@ -718,6 +818,25 @@ export function DraftEditor() {
     setSubmitConfirmed(false);
     setFields((previous) => ({ ...previous, [field]: value }));
   };
+
+  if (suspended) {
+    return (
+      <section className="ntc-records" aria-labelledby="ntc-draft-heading">
+        <h2 id="ntc-draft-heading">Rascunhos de páginas e notícias</h2>
+        <p role="status" data-ntc-draft-suspended>
+          {status === 'suspendedConflict'
+            ? 'A revisão mudou. O conteúdo local permanece oculto; descarte ou aguarde a recuperação de conflitos.'
+            : status === 'suspendedError'
+              ? 'Não foi possível revalidar. O conteúdo permanece oculto.'
+              : 'Edição oculta até a revalidação da sessão e da revisão.'}
+        </p>
+        <button type="button" disabled={status === 'revalidating'} onClick={resume}>
+          Revalidar sessão editorial
+        </button>
+        <button type="button" onClick={clear}>Descartar edição local</button>
+      </section>
+    );
+  }
 
   return (
     <section className="ntc-records" aria-labelledby="ntc-draft-heading">
@@ -1141,6 +1260,7 @@ export function DraftEditor() {
         {status === 'idle' && 'Informe o identificador para abrir ou criar um rascunho.'}
         {status === 'loading' && 'Processando solicitação…'}
         {status === 'loaded' && 'Rascunho aberto.'}
+        {status === 'resumed' && 'Sessão revalidada. Edição local preservada.'}
         {status === 'repairPlan' && 'Recuperação disponível. Nenhuma revisão foi alterada.'}
         {status === 'repaired' && 'Rascunho recuperado. Nova revisão em edição.'}
         {status === 'returnPlan' && 'Devolução disponível. Nenhuma revisão foi alterada.'}

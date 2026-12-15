@@ -233,20 +233,20 @@ export async function dispatchNativeHttp(
         if (draft) {
           const action = data.command === 'create' ? 'draft.create' : 'admin.access';
           const expected = request.headers.get('x-ntc-draft-session');
+          let authorizedBinding;
           const result = await mfa.authorize(token, action, undefined, (client, actor, session) => {
-            if (data.command === 'session-check' || expected !== null) {
-              const binding = draftSessionBinding(
-                mfaContext.admissionKey,
-                mfaContext.scope,
-                actor,
-                session,
-              );
-              if (expected !== null && !matchesDraftSession(expected, binding)) {
-                return { status: 403, body: { error: 'forbidden' } };
-              }
-              if (data.command === 'session-check') {
-                return { status: 200, body: { binding } };
-              }
+            const binding = draftSessionBinding(
+              mfaContext.admissionKey,
+              mfaContext.scope,
+              actor,
+              session,
+            );
+            if (expected !== null && !matchesDraftSession(expected, binding)) {
+              return { status: 403, body: { error: 'forbidden' } };
+            }
+            authorizedBinding = binding;
+            if (data.command === 'session-check') {
+              return { status: 200, body: { binding } };
             }
             return draftWriter.run(client, actor, data);
           });
@@ -254,7 +254,11 @@ export async function dispatchNativeHttp(
             await auditSecurity(payload.db.pool, 'http.denial', 'denied');
             return response(403, { error: 'forbidden' });
           }
-          return response(result.status, result.body);
+          const outgoing = response(result.status, result.body);
+          if (result.status >= 200 && result.status < 300 && authorizedBinding) {
+            outgoing.headers.set('X-NTC-Draft-Session', authorizedBinding);
+          }
+          return outgoing;
         }
         const result = content
           ? await mfa.authorize(token, 'admin.access', undefined, (client, actor) =>

@@ -83,8 +83,12 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     assert.equal(original.status, 'draft');
     assert.ok(Number.isSafeInteger(original.revision));
     assert.deepEqual((await post(sessions.author, get)).json, original);
-    assert.deepEqual((await post(sessions.author, get, bindingHeader)).json, original);
-    assert.equal((await post(sessions.editor, get, bindingHeader)).status, 403);
+    const boundRead = await post(sessions.author, get, bindingHeader);
+    assert.deepEqual(boundRead.json, original);
+    assert.equal(boundRead.headers['x-ntc-draft-session'], authorBinding.json.binding);
+    const deniedBoundRead = await post(sessions.editor, get, bindingHeader);
+    assert.equal(deniedBoundRead.status, 403);
+    assert.equal(deniedBoundRead.headers['x-ntc-draft-session'], undefined);
     assert.deepEqual((await post(sessions.editor, get)).json, original);
     const outside = await post(sessions.author, { command: 'get', slug: 'native-foreign' });
     assert.equal(outside.status, 404);
