@@ -22,7 +22,11 @@ export async function provePrivateUpload({ payload, request, sessions }) {
     [altHeader]: encodeURIComponent(mediaAlt),
   };
   const post = (cookie, raw = bytes, extra = {}) =>
-    request(path, { raw, headers: { ...headers, ...(cookie ? { Cookie: cookie } : {}), ...extra } });
+    request(path, {
+      raw,
+      headers: { ...headers, ...(cookie ? { Cookie: cookie } : {}), ...extra },
+    });
+  const seeded = [];
   let stage = 'validação de transporte e sessão';
   try {
     assert.equal((await post(null)).status, 401);
@@ -37,9 +41,7 @@ export async function provePrivateUpload({ payload, request, sessions }) {
     ]) {
       assert.equal((await post(sessions.author, bytes, extra)).status, status);
     }
-    const oversized = await post(sessions.author, Buffer.from('x'), {
-      'Content-Length': 5 * 1024 * 1024 + 1,
-    });
+    const oversized = await post(sessions.author, Buffer.alloc(5 * 1024 * 1024 + 1));
     assert.equal(oversized.status, 413);
     assert.equal((await post(sessions.author, Buffer.from('arquivo inválido'))).status, 400);
     const denied = await request(path, { method: 'GET', headers: { Cookie: sessions.author } });
@@ -88,6 +90,7 @@ export async function provePrivateUpload({ payload, request, sessions }) {
           $2, 'image/png', $3, 1, 1) RETURNING id`,
         [sessions.owners.author, randomUUID() + '.png', seed.length],
       );
+      seeded.push(item.rows[0].id);
       await pool.query(
         `INSERT INTO ntc_security.media_blobs (media_id, owner_id, digest, bytes)
         VALUES ($1, $2, $3, $4)`,
@@ -113,7 +116,11 @@ export async function provePrivateUpload({ payload, request, sessions }) {
     throw error;
   } finally {
     // O banco é descartável e a prova começa sem outras mídias.
-    await pool.query('DELETE FROM public.media');
+    await pool.query(
+      `DELETE FROM public.media WHERE id = ANY($1::integer[])
+      OR id IN (SELECT media_id FROM ntc_security.media_blobs)`,
+      [seeded],
+    );
     const count = await pool.query('SELECT count(*)::int AS n FROM ntc_security.media_blobs');
     assert.equal(count.rows[0].n, 0);
   }
