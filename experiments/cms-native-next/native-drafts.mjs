@@ -1,9 +1,11 @@
+import { isDeepStrictEqual } from 'node:util';
 import { editorialPath } from './content-model.mjs';
 import { permitsNativeAction } from './native-identity-boundary.mjs';
 import { auditSecurity } from './native-security-events.mjs';
 import { validDraftStructure } from './native-draft-structure-contract.mjs';
 import {
   currentDraftStructure,
+  publicationMedia,
   readDraftStructure,
   readEligibleMedia,
   referencesAllowed,
@@ -48,8 +50,17 @@ function validSlug(slug) {
 
 export function validDraftCommand(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
-  if (['get', 'repair-check'].includes(data.command)) {
+  if (['get', 'repair-check', 'publish-check', 'publication'].includes(data.command)) {
     return fields(data, 'command,slug') && validSlug(data.slug);
+  }
+  if (data.command === 'publish') {
+    return (
+      fields(data, 'command,confirmed,id,revision,round') &&
+      data.confirmed === true &&
+      validId(data.id) &&
+      validId(data.revision) &&
+      validId(data.round)
+    );
   }
   if (data.command === 'repair') {
     return (
@@ -145,10 +156,11 @@ function project(row, structure, revision = row.revision, actor) {
 // A API nativa de versões usa as tabelas deste modelo fixado. Somente rascunhos
 // gerenciados; o corpo e as relações permitidas são conferidos separadamente.
 const load = `SELECT e.id, e.owner_id, e.slug, e.title, e.kind, e.summary,
-  h.revision, h.review_revision, h.review_round, h.review_state
+  h.revision, h.review_revision, h.review_round, h.review_state, h.approval_media
   FROM public.entries e JOIN ntc_security.draft_heads h ON h.entry_id = e.id
   JOIN public._entries_v v ON v.id = h.revision AND v.parent_id = e.id
   WHERE e._status = 'draft' AND v.version__status = 'draft' AND v.latest IS TRUE
+    AND h.published_revision IS NULL
     AND e.owner_id = v.version_owner_id AND e.slug = v.version_slug
     AND e.title = v.version_title AND e.kind::text = v.version_kind::text
     AND e.summary IS NOT DISTINCT FROM v.version_summary
@@ -249,6 +261,129 @@ async function snapshot(client, id) {
   return revision;
 }
 
+async function publishDraft(client, actor, row, current, data) {
+  if (
+    row.review_state !== 'approved' ||
+    row.review_revision !== row.revision ||
+    !validId(row.review_round) ||
+    row.approval_media === null ||
+    !text(row.title, 300, true) ||
+    !text(row.summary ?? '', 600)
+  ) {
+    return failure(409, 'conflict');
+  }
+  const media = await publicationMedia(client, row.owner_id, current);
+  if (media === null || !isDeepStrictEqual(media, row.approval_media)) {
+    return failure(409, 'conflict');
+  }
+  const plan = { id: row.id, revision: row.revision, round: row.review_round, slug: row.slug };
+  if (data.command === 'publish-check') return { status: 200, body: plan };
+  if (data.round !== row.review_round) return failure(409, 'conflict');
+  const changed = await client.query(
+    `UPDATE public.entries SET _status = 'published', publication_date = statement_timestamp(),
+      updated_at = statement_timestamp() WHERE id = $1 AND _status = 'draft'`,
+    [row.id],
+  );
+  const retired = await client.query(
+    'UPDATE public._entries_v SET latest = false WHERE id = $1 AND latest IS TRUE',
+    [row.revision],
+  );
+  if (changed.rowCount !== 1 || retired.rowCount !== 1) {
+    throw new Error('Publicação não confirmada.');
+  }
+  const version = await client.query(
+    `INSERT INTO public._entries_v (
+      parent_id, version_owner_id, version_slug, version_title, version_kind,
+      version_summary, version_updated_at, version_created_at, version_publication_date,
+      version__status, latest
+    ) SELECT id, owner_id, slug, title, kind::text::public.enum__entries_v_version_kind,
+      summary, updated_at, created_at, publication_date, 'published', true
+    FROM public.entries WHERE id = $1 AND _status = 'published' RETURNING id`,
+    [row.id],
+  );
+  const revision = version.rows[0]?.id;
+  if (version.rowCount !== 1 || !validId(revision) || revision <= row.revision) {
+    throw new Error('Versão publicada não confirmada.');
+  }
+  await writeDraftStructure(client, row.id, revision, current);
+  const marked = await client.query(
+    `UPDATE ntc_security.draft_heads SET published_revision = $2
+    WHERE entry_id = $1 AND revision = $3 AND review_round = $4 AND published_revision IS NULL`,
+    [row.id, revision, row.revision, row.review_round],
+  );
+  if (marked.rowCount !== 1) throw new Error('Marcador de publicação não confirmado.');
+  await client.query(
+    `DELETE FROM public._entries_v WHERE id IN (
+      SELECT id FROM public._entries_v WHERE parent_id = $1 ORDER BY id DESC OFFSET 10
+    )`,
+    [row.id],
+  );
+  await auditSecurity(client, 'content.publish', 'accepted', actor.id, row.id);
+  return { status: 200, body: { ...plan, publishedRevision: revision, status: 'published' } };
+}
+
+// Recibo administrativo, nunca leitura pública. Revalidar base, versões e direitos atuais.
+async function readPublication(client, actor, slug) {
+  const result = await client.query(
+    `SELECT e.id, e.owner_id, e.slug, h.revision, h.review_round, h.published_revision,
+      h.approval_media
+    FROM public.entries e JOIN ntc_security.draft_heads h ON h.entry_id = e.id
+    JOIN public._entries_v v ON v.parent_id = e.id AND v.id = h.published_revision
+    JOIN public._entries_v a ON a.parent_id = e.id AND a.id = h.revision
+    WHERE e.slug = $1 AND e._status = 'published'
+      AND h.review_state = 'approved' AND h.review_revision = h.revision
+      AND v.version__status = 'published' AND v.latest IS TRUE
+      AND a.version__status = 'draft' AND a.latest IS FALSE
+      AND e.owner_id = v.version_owner_id AND e.owner_id = a.version_owner_id
+      AND e.slug = v.version_slug AND e.slug = a.version_slug
+      AND e.title = v.version_title AND e.title = a.version_title
+      AND e.kind::text = v.version_kind::text AND e.kind::text = a.version_kind::text
+      AND e.summary IS NOT DISTINCT FROM v.version_summary
+      AND e.summary IS NOT DISTINCT FROM a.version_summary
+      AND e.updated_at = v.version_updated_at AND e.created_at = v.version_created_at
+      AND e.created_at = a.version_created_at
+      AND e.publication_date = v.version_publication_date AND a.version_publication_date IS NULL
+      AND e.cover_id IS NULL AND e.source_date IS NULL AND e.source_modified IS NULL
+      AND v.version_cover_id IS NULL AND a.version_cover_id IS NULL
+      AND v.version_source_date IS NULL AND a.version_source_date IS NULL
+      AND v.version_source_modified IS NULL AND a.version_source_modified IS NULL
+      AND NOT EXISTS (
+        SELECT 1 FROM public._entries_v other WHERE other.parent_id = e.id
+          AND other.id <> v.id AND (other.latest IS TRUE OR other.id > v.id
+            OR other.version__status IS DISTINCT FROM 'draft')
+      )
+    FOR UPDATE OF e, h, v, a`,
+    [slug],
+  );
+  const row = result.rows[0];
+  if (!row || !permitsNativeAction(actor, 'draft.read', { ownerId: row.owner_id })) {
+    return failure(404, 'not_found');
+  }
+  const current = await currentDraftStructure(client, row.id, row.published_revision);
+  const approved = await readDraftStructure(client, row.revision, true);
+  if (
+    !isDeepStrictEqual(current, approved) ||
+    !(await referencesAllowed(client, row.owner_id, current))
+  ) {
+    return failure(404, 'not_found');
+  }
+  const media = await publicationMedia(client, row.owner_id, current);
+  if (media === null || !isDeepStrictEqual(media, row.approval_media)) {
+    return failure(404, 'not_found');
+  }
+  return {
+    status: 200,
+    body: {
+      id: row.id,
+      slug: row.slug,
+      revision: row.revision,
+      round: row.review_round,
+      publishedRevision: row.published_revision,
+      status: 'published',
+    },
+  };
+}
+
 export async function runDraftCommand(client, actor, data) {
   if (!validDraftCommand(data) || !permitsNativeAction(actor, 'admin.access')) return false;
   if (data.command === 'create') {
@@ -276,7 +411,8 @@ export async function runDraftCommand(client, actor, data) {
     return { status: 201, body: project(row, structure, revision) };
   }
 
-  const bySlug = ['get', 'repair-check'].includes(data.command);
+  if (data.command === 'publication') return readPublication(client, actor, data.slug);
+  const bySlug = ['get', 'repair-check', 'publish-check'].includes(data.command);
   const repairing = data.command === 'repair';
   const checkingRepair = data.command === 'repair-check';
   const lookup = bySlug ? 'e.slug = $1' : 'e.id = $1';
@@ -290,6 +426,7 @@ export async function runDraftCommand(client, actor, data) {
   }
   if (data.command === 'submit') action = 'draft.submit';
   if (data.command === 'decide') action = 'review.decide';
+  if (['publish', 'publish-check'].includes(data.command)) action = 'content.publish';
   if (!row || !permitsNativeAction(actor, action, { ownerId: row.owner_id })) {
     return failure(404, 'not_found');
   }
@@ -301,20 +438,29 @@ export async function runDraftCommand(client, actor, data) {
       return failure(409, 'conflict');
     }
     const approving = data.decision === 'approve';
+    let approvalMedia = null;
     if (approving) {
       const current = await currentDraftStructure(client, row.id, row.revision);
       if (!(await referencesAllowed(client, row.owner_id, current))) {
         return failure(404, 'not_found');
       }
+      approvalMedia = await publicationMedia(client, row.owner_id, current);
     }
     const state = approving ? 'approved' : 'rejected';
     const reviewRevision = approving ? row.revision : null;
     const decided = await client.query(
       `UPDATE ntc_security.draft_heads SET review_state = $4::varchar(12),
-        review_revision = $5::integer
+        review_revision = $5::integer, approval_media = $6::jsonb
       WHERE entry_id = $1 AND revision = $2 AND review_round = $3
         AND review_state = 'submitted' AND review_revision = revision`,
-      [row.id, row.revision, row.review_round, state, reviewRevision],
+      [
+        row.id,
+        row.revision,
+        row.review_round,
+        state,
+        reviewRevision,
+        approvalMedia === null ? null : JSON.stringify(approvalMedia),
+      ],
     );
     if (decided.rowCount !== 1) throw new Error('Decisão editorial não confirmada.');
     const event = approving ? 'review.approve' : 'review.reject';
@@ -350,6 +496,9 @@ export async function runDraftCommand(client, actor, data) {
     }
   } else if (!(await referencesAllowed(client, row.owner_id, current))) {
     return failure(404, 'not_found');
+  }
+  if (['publish-check', 'publish'].includes(data.command)) {
+    return publishDraft(client, actor, row, current, data);
   }
   if (data.command === 'get' || data.command === 'preview') {
     if (data.command === 'preview' && data.round !== row.review_round) {
@@ -432,7 +581,7 @@ export async function runDraftCommand(client, actor, data) {
   const marked = repairing
     ? await client.query(
         `UPDATE ntc_security.draft_heads SET revision = $2, review_state = 'editing',
-          review_revision = NULL
+          review_revision = NULL, approval_media = NULL
         WHERE entry_id = $1 AND revision = $3 AND review_round = $4`,
         [row.id, revision, row.revision, row.review_round],
       )

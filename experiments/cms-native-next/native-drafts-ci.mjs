@@ -398,6 +398,68 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       ).status,
       404,
     );
+    stage = 'publicação controlada da revisão aprovada';
+    const check = { command: 'publish-check', slug: input.slug };
+    const receipt = { command: 'publication', slug: input.slug };
+    assert.equal((await post(sessions.author, check)).status, 404);
+    assert.equal((await post(sessions.editor, receipt)).status, 404);
+    const plan = await post(sessions.editor, check);
+    assert.equal(plan.status, 200);
+    assert.deepEqual(plan.json, { id, revision: current.revision, round: 2, slug: input.slug });
+    const publish = {
+      command: 'publish',
+      confirmed: true,
+      id,
+      revision: current.revision,
+      round: 2,
+    };
+    assert.equal((await post(sessions.author, publish)).status, 404);
+    assert.equal((await post(sessions.editor, { ...publish, round: 1 })).status, 409);
+    assert.equal((await post(sessions.editor, { ...publish, confirmed: false })).status, 400);
+    const reviewerToken = sessions.editor.slice(sessions.editor.indexOf('=') + 1);
+    const failPublication = async (client, actor) => {
+      await client.query("SET LOCAL ntc.audit_probe_failure = 'on'");
+      return runDraftCommand(client, actor, publish);
+    };
+    const failingWrite = service.authorize(
+      reviewerToken,
+      'admin.access',
+      undefined,
+      failPublication,
+    );
+    await assert.rejects(failingWrite, { code: 'P0001' });
+    assert.deepEqual((await post(sessions.editor, check)).json, plan.json);
+    assert.deepEqual((await post(sessions.author, get)).json, approved);
+    const publications = await Promise.all([
+      post(sessions.editor, publish),
+      post(sessions.administrator, publish),
+    ]);
+    assert.deepEqual(publications.map((item) => item.status).sort(), [200, 404]);
+    const published = publications.find((item) => item.status === 200).json;
+    assert.ok(published.publishedRevision > current.revision);
+    assert.deepEqual(published, {
+      ...plan.json,
+      publishedRevision: published.publishedRevision,
+      status: 'published',
+    });
+    assert.deepEqual((await post(sessions.author, receipt)).json, published);
+    assert.equal((await post(null, receipt)).status, 401);
+    assert.equal((await post(sessions.author, get)).status, 404);
+    const native = await payload.findByID({ collection: 'entries', id, overrideAccess: true });
+    assert.equal(native._status, 'published');
+    assert.equal(native.title, approved.title);
+    assert.ok(native.publicationDate);
+    const publishedVersions = await payload.findVersions({
+      collection: 'entries',
+      where: { parent: { equals: id } },
+      overrideAccess: true,
+      depth: 0,
+    });
+    assert.equal(publishedVersions.totalDocs, 10);
+    const latest = publishedVersions.docs.find((item) => item.id === published.publishedRevision);
+    assert.equal(latest.version._status, 'published');
+    assert.equal(latest.version.title, approved.title);
+    console.log('OK: publicação nativa única, rollback e recibo privado da revisão aprovada.');
     console.log('OK: rascunho nativo, revisão concorrente única e rollback de auditoria.');
   } catch (error) {
     console.error('Falha na prova editorial: ' + stage);

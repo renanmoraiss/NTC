@@ -20,7 +20,6 @@ function validRecord(data, id) {
 export function MediaRights() {
   const [id, setId] = useState('');
   const [record, setRecord] = useState(null);
-  const [evidence, setEvidence] = useState('');
   const [confirmed, setConfirmed] = useState(false);
   const [status, setStatus] = useState('initializing');
   const pending = useRef(null);
@@ -29,7 +28,6 @@ export function MediaRights() {
     pending.current = null;
     setId('');
     setRecord(null);
-    setEvidence('');
     setConfirmed(false);
     setStatus('idle');
   }, []);
@@ -54,7 +52,6 @@ export function MediaRights() {
     const controller = new AbortController();
     pending.current = controller;
     setRecord(null);
-    setEvidence('');
     setConfirmed(false);
     setStatus('loading');
     try {
@@ -105,11 +102,7 @@ export function MediaRights() {
 
   function decide(event) {
     event.preventDefault();
-    if (
-      !record?.decisionAllowed ||
-      !confirmed ||
-      !/^[A-Za-z0-9][A-Za-z0-9._-]{2,119}$/.test(evidence)
-    ) {
+    if (!record?.decisionAllowed || !confirmed) {
       return;
     }
     void submit({
@@ -118,35 +111,34 @@ export function MediaRights() {
       sha256: record.sha256,
       round: record.round,
       decision: record.rights === 'restricted' ? 'authorize' : 'revoke',
-      evidence,
       confirmed: true,
     });
   }
 
   const busy = ['initializing', 'loading'].includes(status);
+  const available = record?.rights === 'authorized';
   return (
     <section className="ntc-records" aria-labelledby="ntc-media-rights-title">
-      <h2 id="ntc-media-rights-title">Direitos de utilização de imagens</h2>
-      <p>Consulte pelo ID do recibo. A decisão não publica arquivos no site.</p>
+      <h2 id="ntc-media-rights-title">Disponibilidade de imagens</h2>
+      <p>Imagens válidas ficam disponíveis por padrão. A retirada manual é opcional.</p>
       <form method="post" onSubmit={inspect}>
         <fieldset className="ntc-draft-fields" disabled={busy}>
           <legend>Consultar mídia privada</legend>
           <label>
-            ID da mídia para revisão
+            ID da mídia
             <input
               inputMode="numeric"
               value={id}
               onChange={(event) => {
                 setId(event.target.value);
                 setRecord(null);
-                setEvidence('');
                 setConfirmed(false);
                 setStatus('idle');
               }}
               required
             />
           </label>
-          <button type="submit">Consultar direitos da imagem</button>
+          <button type="submit">Consultar imagem</button>
         </fieldset>
       </form>
       {record && (
@@ -154,23 +146,13 @@ export function MediaRights() {
           <p>{record.title}</p>
           <p>{record.alt}</p>
           <p style={{ overflowWrap: 'anywhere' }}>SHA-256: {record.sha256}</p>
-          <p>Revisão de direitos: {record.round}</p>
-          <p>{record.rights === 'authorized' ? 'Utilização autorizada' : 'Utilização restrita'}</p>
+          <p>Alterações de disponibilidade: {record.round}</p>
+          <p>{available ? 'Disponível na biblioteca' : 'Retirada da biblioteca'}</p>
           {record.decisionAllowed ? (
             <form method="post" onSubmit={decide}>
               <fieldset className="ntc-draft-fields" disabled={busy}>
-                <legend>Decisão independente sobre direitos</legend>
-                <p>Verifique a documentação institucional e sua correspondência com o digest.</p>
-                <label>
-                  Referência documental
-                  <input
-                    value={evidence}
-                    onChange={(event) => setEvidence(event.target.value)}
-                    minLength={3}
-                    maxLength={120}
-                    required
-                  />
-                </label>
+                <legend>Alterar disponibilidade da mídia</legend>
+                <p>A retirada impede novas referências. Não exclui o arquivo armazenado.</p>
                 <label>
                   <input
                     type="checkbox"
@@ -178,10 +160,10 @@ export function MediaRights() {
                     onChange={(event) => setConfirmed(event.target.checked)}
                     required
                   />
-                  Confirmo a verificação documental para esta decisão.
+                  Confirmo a alteração da disponibilidade desta imagem.
                 </label>
-                <button type="submit" disabled={!confirmed || evidence.length < 3}>
-                  {record.rights === 'restricted' ? 'Autorizar utilização' : 'Revogar autorização'}
+                <button type="submit" disabled={!confirmed}>
+                  {available ? 'Retirar da biblioteca' : 'Restaurar na biblioteca'}
                 </button>
               </fieldset>
             </form>
@@ -192,7 +174,7 @@ export function MediaRights() {
       )}
       <div className="ntc-records-controls">
         <button type="button" onClick={clear}>
-          Limpar revisão de mídia
+          Limpar consulta de mídia
         </button>
       </div>
       <p role="status" data-ntc-media-rights-status>
@@ -200,9 +182,9 @@ export function MediaRights() {
         {status === 'idle' && 'Informe o ID da imagem privada.'}
         {status === 'loading' && 'Consultando…'}
         {status === 'loaded' && 'Registro consultado.'}
-        {status === 'decided' && 'Decisão de direitos registrada.'}
+        {status === 'decided' && 'Disponibilidade atualizada.'}
         {status === 'invalid' && 'Identificador inválido.'}
-        {status === 'denied' && 'Operação de direitos não confirmada. Consulte novamente.'}
+        {status === 'denied' && 'Alteração de mídia não confirmada. Consulte novamente.'}
       </p>
     </section>
   );

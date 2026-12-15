@@ -57,6 +57,11 @@ function validDraft(data) {
   );
 }
 
+function validPublication(data, slug) {
+  const validId = (value) => Number.isSafeInteger(value) && value > 0 && value <= 2147483647;
+  return validId(data?.id) && validId(data.revision) && validId(data.round) && data.slug === slug;
+}
+
 function validRepairPlan(data) {
   const validId = (value) => Number.isSafeInteger(value) && value > 0 && value <= 2147483647;
   return (
@@ -328,6 +333,8 @@ export function DraftEditor() {
   const [preview, setPreview] = useState(null);
   const [mediaPage, setMediaPage] = useState(null);
   const [repairPlan, setRepairPlan] = useState(null);
+  const [publishPlan, setPublishPlan] = useState(null);
+  const [publication, setPublication] = useState(null);
   const [confirmed, setConfirmed] = useState(false);
   const [submitConfirmed, setSubmitConfirmed] = useState(false);
   const [decisionConfirmed, setDecisionConfirmed] = useState(false);
@@ -342,6 +349,8 @@ export function DraftEditor() {
     setPreview(null);
     setMediaPage(null);
     setRepairPlan(null);
+    setPublishPlan(null);
+    setPublication(null);
     setConfirmed(false);
     setSubmitConfirmed(false);
     setDecisionConfirmed(false);
@@ -366,6 +375,9 @@ export function DraftEditor() {
   async function submit(command, target) {
     if (pending.current) return;
     if (command === 'repair-check' && loaded) return;
+    if (command === 'publication' && loaded) return;
+    if (command === 'publish-check' && (!saved || loaded?.reviewState !== 'approved')) return;
+    if (command === 'publish' && (!publishPlan || !confirmed || !saved)) return;
     if (command === 'repair' && (!repairPlan || !confirmed || loaded)) return;
     const requiresDraft = ['history', 'compare', 'restore', 'submit', 'decide', 'preview', 'media'];
     if (requiresDraft.includes(command) && !loaded) {
@@ -378,7 +390,13 @@ export function DraftEditor() {
     const { slug } = fields;
     const { data: write, structure } = writeRequest(fields, loaded);
     let data = write;
-    if (['get', 'repair-check'].includes(command)) data = { command, slug };
+    if (['get', 'repair-check', 'publish-check', 'publication'].includes(command)) {
+      data = { command, slug };
+    }
+    if (command === 'publish') {
+      const { id, revision, round } = publishPlan;
+      data = { command, confirmed: true, id, revision, round };
+    }
     if (command === 'repair') data = { command, confirmed: true, ...repairPlan };
     if (command === 'history') data = { command, id: loaded.id, revision: loaded.revision };
     if (['preview', 'submit', 'decide'].includes(command)) {
@@ -403,6 +421,8 @@ export function DraftEditor() {
     setPreview(null);
     setMediaPage(null);
     setRepairPlan(null);
+    setPublishPlan(null);
+    setPublication(null);
     setConfirmed(false);
     setSubmitConfirmed(false);
     setDecisionConfirmed(false);
@@ -437,6 +457,38 @@ export function DraftEditor() {
       if (!response.ok) throw new Error('draft_denied');
       const draft = await response.json();
       if (pending.current !== controller) return;
+      if (command === 'publish-check') {
+        if (
+          !validPublication(draft, slug) ||
+          draft.id !== loaded.id ||
+          draft.revision !== loaded.revision ||
+          draft.round !== loaded.reviewRound
+        ) {
+          throw new Error('publication_plan_invalid');
+        }
+        setPublishPlan(draft);
+        setStatus('publishPlan');
+        return;
+      }
+      if (command === 'publish' || command === 'publication') {
+        if (
+          !validPublication(draft, slug) ||
+          draft.status !== 'published' ||
+          !Number.isSafeInteger(draft.publishedRevision) ||
+          draft.publishedRevision <= draft.revision ||
+          (command === 'publish' &&
+            (draft.id !== publishPlan.id ||
+              draft.revision !== publishPlan.revision ||
+              draft.round !== publishPlan.round))
+        ) {
+          throw new Error('publication_invalid');
+        }
+        setLoaded(null);
+        setFields({ ...empty, slug });
+        setPublication(draft);
+        setStatus('published');
+        return;
+      }
       if (command === 'repair-check') {
         if (!validRepairPlan(draft)) throw new Error('repair_plan_invalid');
         setLoaded(null);
@@ -560,15 +612,15 @@ export function DraftEditor() {
   const editable = { ...fields, categories: parseCategories(fields.categoryText) };
   const clean = comparison && sameContent(editable, comparison.current);
   const inReview = ['submitted', 'approved'].includes(loaded?.reviewState);
-  const canDecide = loaded?.reviewAllowed && decisionConfirmed && !busy;
+  const saved = loaded && sameContent(editable, loaded);
+  const canDecide = saved && loaded?.reviewAllowed && decisionConfirmed && !busy;
   const reviewLabels = {
     editing: 'Rascunho em edição.',
     submitted: 'Aguardando revisão editorial.',
-    approved: 'Revisão aprovada. Publicação indisponível.',
+    approved: 'Revisão aprovada. Verifique a publicação controlada.',
     rejected: 'Revisão rejeitada. Rascunho liberado para edição.',
   };
   const canRestore = clean && confirmed && !busy && !inReview;
-  const saved = loaded && sameContent(editable, loaded);
   const canSubmit = saved && submitConfirmed && !busy && !inReview;
   function insertMedia(item) {
     if (busy || inReview || fields.body.length >= 12 || !mediaPage?.docs.includes(item)) return;
@@ -583,6 +635,8 @@ export function DraftEditor() {
   const change = (field) => (event) => {
     const value = event.target.value;
     setRepairPlan(null);
+    setPublishPlan(null);
+    setPublication(null);
     setConfirmed(false);
     setSubmitConfirmed(false);
     setFields((previous) => ({ ...previous, [field]: value }));
@@ -591,7 +645,7 @@ export function DraftEditor() {
   return (
     <section className="ntc-records" aria-labelledby="ntc-draft-heading">
       <h2 id="ntc-draft-heading">Rascunhos de páginas e notícias</h2>
-      <p>Crie e revise conteúdo estruturado. Não é possível publicar nesta interface.</p>
+      <p>Crie e revise conteúdo. A publicação é experimental e não altera o site público.</p>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -649,6 +703,8 @@ export function DraftEditor() {
             body={fields.body}
             onChange={(body) => {
               setRepairPlan(null);
+              setPublishPlan(null);
+              setPublication(null);
               setConfirmed(false);
               setSubmitConfirmed(false);
               setFields((previous) => ({ ...previous, body }));
@@ -670,6 +726,11 @@ export function DraftEditor() {
             {!loaded && (
               <button type="button" onClick={() => submit('repair-check')} disabled={!fields.slug}>
                 Verificar imagens bloqueadas
+              </button>
+            )}
+            {!loaded && (
+              <button type="button" onClick={() => submit('publication')} disabled={!fields.slug}>
+                Consultar recibo de publicação
               </button>
             )}
             {loaded && !inReview && (
@@ -718,6 +779,36 @@ export function DraftEditor() {
               </button>
             )}
           </div>
+          {loaded.reviewState === 'approved' && (
+            <div className="ntc-records-controls">
+              <button
+                type="button"
+                disabled={busy || !saved}
+                onClick={() => submit('publish-check')}
+              >
+                Verificar publicação controlada
+              </button>
+            </div>
+          )}
+          {publishPlan && (
+            <fieldset disabled={busy || !saved} data-ntc-publish-plan>
+              <legend>Publicação da revisão aprovada</legend>
+              <p>
+                Revisão {publishPlan.revision}, ciclo {publishPlan.round}. Somente na fixture.
+              </p>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={confirmed}
+                  onChange={(event) => setConfirmed(event.target.checked)}
+                />
+                Confirmo a publicação experimental desta revisão.
+              </label>
+              <button type="button" disabled={!confirmed} onClick={() => submit('publish')}>
+                Publicar revisão aprovada
+              </button>
+            </fieldset>
+          )}
           {loaded.reviewAllowed && (
             <fieldset disabled={busy}>
               <legend>Decisão editorial</legend>
@@ -777,6 +868,12 @@ export function DraftEditor() {
               </div>
             </fieldset>
           )}
+        </div>
+      )}
+      {publication && (
+        <div data-ntc-publication-receipt>
+          <p>Publicação experimental confirmada: {publication.slug}.</p>
+          <p>Versão publicada: {publication.publishedRevision}.</p>
         </div>
       )}
       {mediaPage && !inReview && (
@@ -900,6 +997,8 @@ export function DraftEditor() {
         {status === 'loaded' && 'Rascunho aberto.'}
         {status === 'repairPlan' && 'Recuperação disponível. Nenhuma revisão foi alterada.'}
         {status === 'repaired' && 'Rascunho recuperado. Nova revisão em edição.'}
+        {status === 'publishPlan' && 'Revisão elegível para publicação experimental.'}
+        {status === 'published' && 'Publicação experimental confirmada.'}
         {status === 'saved' && 'Rascunho salvo.'}
         {status === 'restored' && 'Versão restaurada como nova revisão de rascunho.'}
         {status === 'submitted' && 'Rascunho enviado para revisão editorial.'}

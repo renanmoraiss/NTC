@@ -3,8 +3,6 @@ import { auditSecurity } from './native-security-events.mjs';
 
 const validId = (value) => Number.isSafeInteger(value) && value > 0 && value <= 2147483647;
 const validDigest = (value) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
-const validEvidence = (value) =>
-  typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{2,119}$/.test(value);
 const failure = (status, error) => ({ status, body: { error } });
 
 export function validMediaRights(data) {
@@ -13,12 +11,11 @@ export function validMediaRights(data) {
   if (data.command === 'get') return fields === 'command,id';
   return (
     data.command === 'decide' &&
-    fields === 'command,confirmed,decision,evidence,id,round,sha256' &&
+    fields === 'command,confirmed,decision,id,round,sha256' &&
     data.confirmed === true &&
     ['authorize', 'revoke'].includes(data.decision) &&
     (data.round === 0 || validId(data.round)) &&
-    validDigest(data.sha256) &&
-    validEvidence(data.evidence)
+    validDigest(data.sha256)
   );
 }
 
@@ -64,7 +61,7 @@ export async function runMediaRights(client, actor, data) {
   );
   const latest = history.rows[0];
   const round = latest?.round ?? 0;
-  const authorized = latest?.decision === 'authorize';
+  const authorized = !latest || latest.decision === 'authorize';
   const expectedRights = authorized ? 'authorized' : 'restricted';
   const expectedStatus = authorized ? 'published' : 'draft';
   if (
@@ -94,7 +91,7 @@ export async function runMediaRights(client, actor, data) {
     `INSERT INTO ntc_security.media_rights_decisions
       (media_id, round, owner_id, reviewer_id, digest, decision, evidence)
     VALUES ($1, $2, $3, $4, decode($5, 'hex'), $6, $7)`,
-    [row.id, round + 1, row.owner_id, actor.id, row.sha256, data.decision, data.evidence],
+    [row.id, round + 1, row.owner_id, actor.id, row.sha256, data.decision, 'manual-availability'],
   );
   if (recorded.rowCount !== 1) throw new Error('Histórico de mídia não confirmado.');
   const action = authorizing ? 'media.authorize' : 'media.revoke';

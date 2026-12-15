@@ -51,9 +51,8 @@ export async function proveNativeContent({ request, sessions, authority }) {
       headers: cookie ? { Cookie: cookie } : {},
       data: { collection, after },
     });
-  try {
-    // A prova editorial possui orçamento próprio na fixture descartável.
-    // A suíte de admissão posterior conserva suas provas independentes de saturação.
+  async function prepareEditorialBudget() {
+    // Somente a fixture integrada; cada grupo mantém o limite real durante sua execução.
     const admission = await authority.db.pool.query(
       `UPDATE ntc_security.admission SET hits = 1,
         window_id = floor(extract(epoch FROM clock_timestamp()) / 300)::bigint
@@ -63,6 +62,9 @@ export async function proveNativeContent({ request, sessions, authority }) {
     );
     assert.equal(admission.rowCount, 1);
     assert.equal(admission.rows[0].hits, 1);
+  }
+  try {
+    await prepareEditorialBudget();
     const { owners } = sessions;
     const own = await seed('entries', owners.author, 'native-own', 'Página do autor');
     const foreign = await seed('entries', owners.editor, 'native-foreign', 'Página de outro autor');
@@ -183,6 +185,8 @@ export async function proveNativeContent({ request, sessions, authority }) {
       [owners.author],
     );
     browserMedia.push(media.rows[0].id);
+    // A prova Chromium é independente da prova HTTP; não alterar a política de admissão.
+    await prepareEditorialBudget();
     await verifyNativeNavigationBrowser({
       ...sessions,
       content: { own, foreign, draft, media: media.rows[0] },

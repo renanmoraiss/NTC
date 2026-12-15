@@ -99,8 +99,8 @@ export async function provePrivateMedia({ payload, authority, sessions }) {
     const saved = attempts.find((item) => item.status === 201).body;
     assert.ok(attempts.every((item) => item.body.id === saved.id));
     for (const item of attempts) assert.deepEqual(item.body, saved);
-    assert.equal(saved.status, 'draft');
-    assert.equal(saved.rights, 'restricted');
+    assert.equal(saved.status, 'published');
+    assert.equal(saved.rights, 'authorized');
     assert.equal(saved.mimeType, 'image/png');
     assert.equal(await count('metadata'), 1);
     assert.equal(await count('blobs'), 1);
@@ -124,8 +124,8 @@ export async function provePrivateMedia({ payload, authority, sessions }) {
       new Set([sessions.owners.author, sessions.owners.editor]),
     );
     for (const row of rows.rows) {
-      assert.equal(row.rights, 'restricted');
-      assert.equal(row._status, 'draft');
+      assert.equal(row.rights, 'authorized');
+      assert.equal(row._status, 'published');
       assert.equal(row.mime_type, 'image/png');
       assert.match(row.filename, /^[a-f0-9-]{36}\.png$/);
       assert.equal(row.bytes.length, saved.size);
