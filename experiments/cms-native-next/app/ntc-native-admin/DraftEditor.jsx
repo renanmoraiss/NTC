@@ -793,7 +793,9 @@ export function DraftEditor() {
           {publishPlan && (
             <fieldset disabled={busy || !saved} data-ntc-publish-plan>
               <legend>Publicação da revisão aprovada</legend>
-              <p>Revisão {publishPlan.revision}, ciclo {publishPlan.round}. Somente na fixture.</p>
+              <p>
+                Revisão {publishPlan.revision}, ciclo {publishPlan.round}. Somente na fixture.
+              </p>
               <label>
                 <input
                   type="checkbox"
