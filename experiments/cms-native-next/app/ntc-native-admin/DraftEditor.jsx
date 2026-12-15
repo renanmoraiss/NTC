@@ -1,7 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { validDraftStructure } from '../../native-draft-structure-contract.mjs';
+import {
+  DRAFT_STRUCTURE_MAX_BYTES,
+  draftJsonBytes,
+  validDraftStructure,
+} from '../../native-draft-structure-contract.mjs';
 import { DraftBlocks } from './DraftBlocks.jsx';
 
 const empty = { slug: '', kind: 'page', title: '', summary: '', body: [], categoryText: '' };
@@ -22,9 +26,7 @@ function writeRequest(fields, loaded) {
   return { data, structure };
 }
 
-function requestBytes(data) {
-  return new TextEncoder().encode(JSON.stringify(data)).length;
-}
+const REQUEST_MAX_BYTES = 4096;
 
 function validReview(data) {
   return (
@@ -445,7 +447,7 @@ export function DraftEditor() {
     setConfirmed(false);
     setSubmitConfirmed(false);
     setDecisionConfirmed(false);
-    if ((writing && !validDraftStructure(structure)) || requestBytes(data) > 4096) {
+    if ((writing && !validDraftStructure(structure)) || draftJsonBytes(data) > REQUEST_MAX_BYTES) {
       setStatus('invalid');
       return;
     }
@@ -677,7 +679,11 @@ export function DraftEditor() {
   }
 
   const busy = status === 'initializing' || status === 'loading';
-  const bytes = requestBytes(writeRequest(fields, loaded).data);
+  const { data: writeData, structure: writeStructure } = writeRequest(fields, loaded);
+  const bytes = draftJsonBytes(writeData);
+  const structureBytes = draftJsonBytes(writeStructure);
+  const structureValid = validDraftStructure(writeStructure);
+  const overBudget = bytes > REQUEST_MAX_BYTES || structureBytes > DRAFT_STRUCTURE_MAX_BYTES;
   const editable = { ...fields, categories: parseCategories(fields.categoryText) };
   const clean = comparison && sameContent(editable, comparison.current);
   const inReview = ['submitted', 'approved'].includes(loaded?.reviewState);
@@ -784,11 +790,26 @@ export function DraftEditor() {
             }}
           />
           <p id="ntc-draft-budget" data-ntc-draft-budget={bytes}>
-            Solicitação de gravação: {bytes} / 4096 bytes.
-            {bytes > 4096 && ' Reduza o conteúdo antes de salvar.'}
+            Solicitação de gravação: {bytes} / {REQUEST_MAX_BYTES} bytes.
+            {bytes > REQUEST_MAX_BYTES && ' Reduza o conteúdo antes de salvar.'}
           </p>
+          <p id="ntc-draft-structure-budget" data-ntc-draft-structure-budget={structureBytes}>
+            Estrutura editorial: {structureBytes} / {DRAFT_STRUCTURE_MAX_BYTES} bytes.
+            {structureBytes > DRAFT_STRUCTURE_MAX_BYTES && ' Reduza os blocos ou categorias antes de salvar.'}
+          </p>
+          {!structureValid && !overBudget && (
+            <p id="ntc-draft-structure-invalid">Confira os blocos e categorias antes de salvar.</p>
+          )}
           <div className="ntc-records-controls">
-            <button type="submit" aria-describedby="ntc-draft-budget">
+            <button
+              type="submit"
+              disabled={!structureValid || overBudget}
+              aria-describedby={
+                !structureValid && !overBudget
+                  ? 'ntc-draft-budget ntc-draft-structure-budget ntc-draft-structure-invalid'
+                  : 'ntc-draft-budget ntc-draft-structure-budget'
+              }
+            >
               {loaded ? 'Salvar revisão' : 'Criar rascunho'}
             </button>
             {!loaded && (
@@ -1141,7 +1162,7 @@ export function DraftEditor() {
         {status === 'conflict' &&
           'Conflito de identificador ou revisão. Abra novamente antes de editar.'}
         {status === 'invalid' &&
-          'Confira campos, referências autorizadas e o limite de 4096 bytes por solicitação.'}
+          'Confira campos, referências autorizadas e os limites de 3000 bytes por estrutura e 4096 por solicitação.'}
         {status === 'denied' &&
           'Operação não confirmada. Confira a sessão e consulte o rascunho antes de repetir.'}
       </p>
