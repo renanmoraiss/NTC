@@ -138,6 +138,25 @@ export async function referencesAllowed(client, owner, structure) {
   return true;
 }
 
+// Retirar somente blocos de imagem que deixaram de ser elegíveis.
+export async function repairBlockedImages(client, owner, current) {
+  if (!(await referencesAllowed(client, owner, { body: [], categories: current.categories }))) {
+    return null;
+  }
+  const body = [];
+  const positions = [];
+  for (const [index, block] of current.body.entries()) {
+    const eligible =
+      block.blockType !== 'image' ||
+      (await referencesAllowed(client, owner, { body: [block], categories: [] }));
+    if (eligible) body.push(block);
+    else positions.push(index + 1);
+  }
+  const repaired = { body, categories: current.categories };
+  if (!positions.length || !(await referencesAllowed(client, owner, repaired))) return null;
+  return { positions, structure: repaired };
+}
+
 async function insert(client, table, fields) {
   const columns = Object.keys(fields);
   const result = await client.query(

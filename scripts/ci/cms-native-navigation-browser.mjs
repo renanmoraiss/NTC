@@ -530,7 +530,60 @@ export async function verifyNativeNavigationBrowser({
       await rightsStatus.filter({ hasText: 'Decisão de direitos registrada.' }).waitFor();
     }
     await decideRights('Autorizar utilização', 'CI-BROWSER-001', 'authorized');
+    await useCookie(editor);
+    const recoverySlug = 'managed-browser-recovery-ci';
+    const recoveryHeading = { blockType: 'heading', text: 'Texto preservado', level: 'h2' };
+    const recoveryImage = {
+      blockType: 'image',
+      media: savedImage.id,
+      alt: 'Alternativa',
+      caption: '',
+    };
+    const recoveryDraft = await context.request.post(origin + '/api/ntc/admin/drafts', {
+      headers: { Origin: origin },
+      data: {
+        command: 'create',
+        slug: recoverySlug,
+        kind: 'page',
+        title: 'Recuperação de imagem',
+        summary: '',
+        body: [recoveryHeading, recoveryImage],
+        categories: [],
+      },
+    });
+    assert.equal(recoveryDraft.status(), 201);
+    const recoveryOriginal = await recoveryDraft.json();
+    await useCookie(administrator);
     await decideRights('Revogar autorização', 'CI-BROWSER-002', 'restricted');
+    stage = 'recuperação de imagem bloqueada no Chromium';
+    await useCookie(editor);
+    await page.getByLabel('Identificador estável').fill(recoverySlug);
+    const checkResponse = page.waitForResponse(
+      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    );
+    await page.getByRole('button', { name: 'Verificar imagens bloqueadas' }).click();
+    assert.equal((await checkResponse).status(), 200);
+    const recoveryPlan = page.locator('[data-ntc-repair-plan]');
+    await recoveryPlan.waitFor({ state: 'visible' });
+    assert.match(await recoveryPlan.innerText(), /indisponíveis: 2\./);
+    const recoverButton = page.getByRole('button', { name: 'Recuperar como nova revisão' });
+    assert.equal(await recoverButton.isDisabled(), true);
+    await page.getByLabel('Confirmo a remoção dos blocos de imagem indisponíveis.').check();
+    const repairResponse = page.waitForResponse(
+      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    );
+    await recoverButton.click();
+    const recovered = await repairResponse;
+    assert.equal(recovered.status(), 200);
+    const recoveryResult = await recovered.json();
+    assert.ok(recoveryResult.revision > recoveryOriginal.revision);
+    assert.deepEqual(recoveryResult.body, [recoveryHeading]);
+    assert.equal(recoveryResult.reviewState, 'editing');
+    await draftStatus.filter({ hasText: 'Rascunho recuperado.' }).waitFor();
+    assert.equal(await recoveryPlan.count(), 0);
+    assert.equal(await page.getByLabel('Título do bloco 1').inputValue(), 'Texto preservado');
+    await page.getByRole('button', { name: 'Limpar formulário', exact: true }).click();
+    console.log('OK: recuperação de imagem bloqueada no Chromium, texto preservado.');
     await useCookie(null);
     await inspectRights(401);
     await rightsStatus.filter({ hasText: 'Operação de direitos não confirmada.' }).waitFor();
@@ -573,7 +626,7 @@ export async function verifyNativeNavigationBrowser({
       await refresh(200);
       assert.equal(await items.count(), 11);
       await readRecords(200);
-      assert.equal(await page.locator('[data-ntc-record]').count(), 4);
+      assert.equal(await page.locator('[data-ntc-record]').count(), 5);
       await page.getByLabel('Identificador estável').fill('managed-ui-ci');
       await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
       const terminal = createInterface({ input: process.stdin, output: process.stdout });
