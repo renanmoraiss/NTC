@@ -8,6 +8,7 @@ import { verifyNativeNavigationBrowser } from './cms-native-navigation-browser.m
 import { proveNativeDrafts } from './native-drafts-ci.mjs';
 import { proveStructuredDrafts } from './native-draft-structure-ci.mjs';
 import { provePrivateMedia } from './native-private-media-ci.mjs';
+import { provePrivateUpload } from './native-media-upload-ci.mjs';
 
 const path = '/api/ntc/admin/content';
 
@@ -161,6 +162,7 @@ export async function proveNativeContent({ request, sessions, authority }) {
       assert.ok(!Object.hasOwn(rejected.json ?? {}, 'docs'));
     }
     await provePrivateMedia({ payload, authority, sessions });
+    await provePrivateUpload({ payload, request, sessions });
     await proveNativeDrafts({ payload, authority, request, sessions });
     await proveStructuredDrafts({
       payload,
@@ -191,6 +193,9 @@ export async function proveNativeContent({ request, sessions, authority }) {
       for (const row of managed.rows) {
         await payload.delete({ collection: 'entries', id: row.entry_id, overrideAccess: true });
       }
+      await payload.db.pool.query(
+        'DELETE FROM public.media WHERE id IN (SELECT media_id FROM ntc_security.media_blobs)',
+      );
       if (browserMedia.length) {
         await payload.db.pool.query('DELETE FROM public.media WHERE id = ANY($1::integer[])', [
           browserMedia,
