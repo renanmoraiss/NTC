@@ -139,7 +139,8 @@ export async function proveStructuredDrafts({
     await pool.query("UPDATE public.media SET rights = 'restricted' WHERE id = $1", [revoked]);
     const refreshed = await post(sessions.author, library);
     assert.equal(refreshed.status, 200);
-    assert.deepEqual(refreshed.json.docs, expected.filter((item) => item.id !== catalogIds[0]));
+    const remaining = expected.filter((item) => item.id !== revoked);
+    assert.deepEqual(refreshed.json.docs, remaining);
     assert.equal(refreshed.json.next, null);
     for (const rejectedMedia of [catalogIds[0], ...excluded.rows.map((item) => item.id)]) {
       const attempted = await post(sessions.editor, {
