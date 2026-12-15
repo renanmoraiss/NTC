@@ -99,6 +99,9 @@ export function validDraftCommand(data) {
       data.positions.length + data.categoryPositions.length > 0
     );
   }
+  if (data.command === 'publication-provenance') {
+    return fields(data, 'command,id,target') && validId(data.id) && validId(data.target);
+  }
   if (data.command === 'history') {
     return fields(data, 'command,id,revision') && validId(data.id) && validId(data.revision);
   }
@@ -239,13 +242,17 @@ async function readComparison(client, row, current, target, actor) {
   const version = history.versions.find((item) => item.revision === target);
   if (!version) return failure(404, 'not_found');
   const result = await client.query(
-    `SELECT version_summary AS summary FROM public._entries_v
+    `SELECT version_summary AS summary, version__status AS status FROM public._entries_v
     WHERE parent_id = $1 AND id = $2`,
     [row.id, target],
   );
   const summary = result.rows[0]?.summary ?? '';
   if (result.rowCount !== 1 || !text(summary, 600) || !text(row.summary ?? '', 600)) {
     throw new Error('Versão editorial incompatível.');
+  }
+  if (result.rows[0].status === 'published' &&
+    (await classifyPublication(client, row, target)).classification !== 'verified') {
+    return failure(404, 'not_found');
   }
   const previous = await readDraftStructure(client, target, true);
   if (!(await referencesAllowed(client, row.owner_id, previous))) {
@@ -296,6 +303,94 @@ function publicationEvidence(row, current, media) {
     },
     dependencies: { categories: current.categories, media },
   };
+}
+
+// Verificação de evidência histórica; não confunde proveniência com disponibilidade atual.
+async function evidenceVersion(client, id, revision) {
+  const result = await client.query(
+    `SELECT id, version_owner_id AS owner_id, version_slug AS slug,
+      version_kind AS kind, version_title AS title, version_summary AS summary,
+      version__status AS status, version_publication_date AS published_at, latest,
+      version_cover_id AS cover, version_source_date AS source_date,
+      version_source_modified AS source_modified
+    FROM public._entries_v WHERE parent_id = $1 AND id = $2 FOR SHARE`,
+    [id, revision],
+  );
+  return result.rows[0];
+}
+
+async function classifyPublication(client, row, target) {
+  const version = await evidenceVersion(client, row.id, target);
+  if (!version || version.status !== 'published') return { classification: 'not_found' };
+  const result = await client.query(
+    `SELECT r.round, r.approved_revision, r.published_revision, r.digest_profile,
+      encode(r.content_digest, 'hex') AS digest, r.dependencies,
+      w.reopened_revision
+    FROM ntc_security.publication_receipts r
+    LEFT JOIN ntc_security.publication_withdrawals w
+      ON w.entry_id = r.entry_id AND w.round = r.round AND w.published_revision = r.published_revision
+    WHERE r.entry_id = $1 AND r.published_revision = $2`,
+    [row.id, target],
+  );
+  const receipt = result.rows[0];
+  if (!receipt) return { classification: 'indeterminate' };
+  const active = row.published_revision === target;
+  const inconsistent = { classification: 'inconsistent' };
+  if (
+    receipt.digest_profile !== 'ntc-publication-jsonb-v1' ||
+    (active
+      ? receipt.round !== row.review_round || receipt.approved_revision !== row.revision ||
+        receipt.reopened_revision !== null || version.latest !== true
+      : !validId(receipt.reopened_revision) || version.latest !== false)
+  ) return inconsistent;
+  const approved = await evidenceVersion(client, row.id, receipt.approved_revision);
+  if (!approved) return { classification: 'indeterminate' };
+  if (approved.status !== 'draft' || approved.published_at !== null ||
+    approved.latest !== false || !version.published_at) return inconsistent;
+  const media = receipt.dependencies?.media;
+  if (!Array.isArray(media) || media.some((item, index) =>
+    !validId(item?.id) || !/^[a-f0-9]{64}$/.test(item.sha256 ?? '') ||
+    (index > 0 && media[index - 1].id >= item.id))) return inconsistent;
+  for (const snapshot of [version, approved]) {
+    if (snapshot.owner_id !== row.owner_id || snapshot.slug !== version.slug ||
+      snapshot.kind !== version.kind || snapshot.cover !== null ||
+      snapshot.source_date !== null || snapshot.source_modified !== null ||
+      !text(snapshot.title, 300, true) || !text(snapshot.summary ?? '', 600)) return inconsistent;
+    let structure;
+    try {
+      structure = await readDraftStructure(client, snapshot.id, true);
+    } catch (error) {
+      if (error.message === 'Estrutura editorial incompatível.') return inconsistent;
+      throw error;
+    }
+    const ids = [...new Set(structure.body.filter((block) => block.blockType === 'image')
+      .map((block) => block.media))].sort((a, b) => a - b);
+    if (!isDeepStrictEqual(ids, media.map((item) => item.id))) return inconsistent;
+    const evidence = publicationEvidence(snapshot, structure, media);
+    if (!isDeepStrictEqual(evidence.dependencies, receipt.dependencies)) return inconsistent;
+    const digest = await client.query(
+      "SELECT encode(sha256(convert_to(($1::jsonb)::text, 'UTF8')), 'hex') AS digest",
+      [JSON.stringify(evidence.content)],
+    );
+    if (digest.rows[0].digest !== receipt.digest) return inconsistent;
+  }
+  return { classification: 'verified', receipt };
+}
+
+async function readProvenance(client, actor, data) {
+  const result = await client.query(
+    `SELECT e.id, e.owner_id, h.revision, h.review_round, h.published_revision
+    FROM public.entries e JOIN ntc_security.draft_heads h ON h.entry_id = e.id
+    WHERE e.id = $1 FOR UPDATE OF e, h`,
+    [data.id],
+  );
+  const row = result.rows[0];
+  if (!row || !permitsNativeAction(actor, 'draft.read', { ownerId: row.owner_id })) {
+    return failure(404, 'not_found');
+  }
+  const { classification } = await classifyPublication(client, row, data.target);
+  if (classification === 'not_found') return failure(404, 'not_found');
+  return { status: 200, body: { id: row.id, publishedRevision: data.target, classification } };
 }
 
 async function recordPublication(client, actor, row, revision, current, media) {
@@ -443,6 +538,11 @@ async function readPublication(client, actor, slug) {
   if (media === null || !isDeepStrictEqual(media, row.approval_media)) {
     return failure(404, 'not_found');
   }
+  const proof = await classifyPublication(client, row, row.published_revision);
+  if (proof.classification !== 'verified' ||
+    !isDeepStrictEqual(proof.receipt.dependencies.media, media)) {
+    return failure(404, 'not_found');
+  }
   return {
     status: 200,
     body: {
@@ -550,6 +650,7 @@ export async function runDraftCommand(client, actor, data) {
     return { status: 201, body: project(row, structure, revision) };
   }
 
+  if (data.command === 'publication-provenance') return readProvenance(client, actor, data);
   if (data.command === 'publication') return readPublication(client, actor, data.slug);
   if (['unpublish-check', 'unpublish'].includes(data.command)) {
     return withdrawPublication(client, actor, data);
