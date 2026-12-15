@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import sharp from 'sharp';
 import { createNativeMfaService } from './native-mfa-service.mjs';
 import { readNativeNextMfaContext } from './native-next-environment.mjs';
 import { runDraftCommand } from './native-drafts.mjs';
@@ -35,6 +36,7 @@ export async function proveStructuredDrafts({
   const pool = payload.db.pool;
   let id;
   let media;
+  let replacementMedia;
   const catalogIds = [];
   let stage = 'preparação de referências sintéticas';
   const run = { text: 'Texto sintético', format: 'strong', href: '/sobre/' };
@@ -327,6 +329,31 @@ export async function proveStructuredDrafts({
     const legacyCheck = { command: 'publish-check', slug: get.slug };
     assert.equal((await post(sessions.editor, legacyCheck)).status, 409);
     assert.equal((await post(sessions.author, get)).json.reviewState, 'submitted');
+    // Fixture de compatibilidade: o código anterior aceitava aprovação sem digest.
+    // Não contar esta preparação direta como nova decisão do serviço.
+    const legacyApproval = await pool.query(
+      `UPDATE ntc_security.draft_heads SET review_state = 'approved'
+      WHERE entry_id = $1 AND review_state = 'submitted' AND approval_media IS NULL`,
+      [id],
+    );
+    assert.equal(legacyApproval.rowCount, 1);
+    const returnCheck = { command: 'return-check', slug: get.slug };
+    const returnPlan = await post(sessions.editor, returnCheck);
+    assert.equal(returnPlan.status, 200);
+    const { slug: returnSlug, ...returnTarget } = returnPlan.json;
+    assert.equal(returnSlug, get.slug);
+    const returned = await post(sessions.editor, {
+      command: 'return',
+      confirmed: true,
+      ...returnTarget,
+    });
+    assert.equal(returned.status, 200);
+    const editable = await post(sessions.author, get);
+    assert.equal(editable.status, 200);
+    assert.equal(editable.json.reviewState, 'editing');
+    assert.deepEqual(editable.json.body, structure.body);
+    const submitAfterReturn = { ...nextSubmit, round: 2 };
+    assert.equal((await post(sessions.author, submitAfterReturn)).status, 200);
     const repairCheck = { command: 'repair-check', slug: get.slug };
     assert.equal((await post(sessions.author, repairCheck)).status, 404);
     const plan = await post(sessions.editor, repairCheck);
@@ -334,7 +361,7 @@ export async function proveStructuredDrafts({
     assert.deepEqual(plan.json, {
       id,
       revision: edited.json.revision,
-      round: 2,
+      round: 3,
       positions: [4],
       categoryPositions: [],
     });
@@ -392,13 +419,63 @@ export async function proveStructuredDrafts({
       assert.equal(categoryRepair.status, 200);
       assert.deepEqual(categoryRepair.json.body, fixed.json.body);
       assert.deepEqual(categoryRepair.json.categories, []);
+      const replacement = await sharp({
+        create: { width: 4, height: 3, channels: 3, background: '#526783' },
+      })
+        .png()
+        .toBuffer();
+      const uploaded = await request('/api/ntc/admin/media/upload', {
+        raw: replacement,
+        headers: {
+          Cookie: sessions.author,
+          'Content-Type': 'application/octet-stream',
+          'X-NTC-Media-Title': 'Imagem%20substituta',
+          'X-NTC-Media-Alt': 'Alternativa',
+        },
+      });
+      assert.equal(uploaded.status, 201);
+      replacementMedia = uploaded.json.id;
+      const replaced = await post(sessions.author, {
+        command: 'update',
+        id,
+        revision: categoryRepair.json.revision,
+        title: categoryRepair.json.title,
+        summary: categoryRepair.json.summary,
+        categories: [],
+        body: [
+          ...categoryRepair.json.body,
+          { ...structure.body[3], media: replacementMedia },
+        ],
+      });
+      assert.equal(replaced.status, 200);
+      assert.deepEqual(replaced.json.body.slice(0, 3), structure.body.slice(0, 3));
+      const replacementSubmit = {
+        command: 'submit',
+        id,
+        revision: replaced.json.revision,
+        round: 3,
+      };
+      assert.equal((await post(sessions.author, replacementSubmit)).status, 200);
+      const replacementApprove = {
+        ...replacementSubmit,
+        command: 'decide',
+        round: 4,
+        decision: 'approve',
+      };
+      assert.equal((await post(sessions.editor, replacementApprove)).status, 200);
+      const ready = await post(sessions.editor, legacyCheck);
+      assert.equal(ready.status, 200);
+      assert.equal(ready.json.revision, replaced.json.revision);
+      assert.equal(ready.json.round, 4);
     } finally {
       await pool.query("UPDATE public.categories SET _status = 'published' WHERE id = $1", [
         category,
       ]);
     }
     console.log('OK: metadados sem binário não podem ser aprovados nem publicados.');
-    console.log('OK: reparo de categoria isolada e de referências combinadas, rollback e conflito.');
+    console.log(
+      'OK: reparo de categoria isolada e de referências combinadas, rollback e conflito.',
+    );
     console.log('OK: mídia indisponível impede aprovação, mas não rejeição.');
     console.log('OK: restauração em nova revisão, concorrência, direitos e rollback.');
     console.log('OK: blocos e relações nativos, versões, revisão concorrente e rollback.');
@@ -409,6 +486,9 @@ export async function proveStructuredDrafts({
   } finally {
     if (id) await payload.delete({ collection: 'entries', id, overrideAccess: true });
     if (media) await pool.query('DELETE FROM public.media WHERE id = $1', [media]);
+    if (replacementMedia) {
+      await pool.query('DELETE FROM public.media WHERE id = $1', [replacementMedia]);
+    }
     if (catalogIds.length) {
       await pool.query('DELETE FROM public.media WHERE id = ANY($1::integer[])', [catalogIds]);
     }
