@@ -786,7 +786,11 @@ export function DraftEditor() {
           </div>
           {loaded.reviewState === 'approved' && (
             <div className="ntc-records-controls">
-              <button type="button" disabled={busy || !saved} onClick={() => submit('publish-check')}>
+              <button
+                type="button"
+                disabled={busy || !saved}
+                onClick={() => submit('publish-check')}
+              >
                 Verificar publicação controlada
               </button>
             </div>
@@ -794,7 +798,9 @@ export function DraftEditor() {
           {publishPlan && (
             <fieldset disabled={busy || !saved} data-ntc-publish-plan>
               <legend>Publicação da revisão aprovada</legend>
-              <p>Revisão {publishPlan.revision}, ciclo {publishPlan.round}. Somente na fixture.</p>
+              <p>
+                Revisão {publishPlan.revision}, ciclo {publishPlan.round}. Somente na fixture.
+              </p>
               <label>
                 <input
                   type="checkbox"
