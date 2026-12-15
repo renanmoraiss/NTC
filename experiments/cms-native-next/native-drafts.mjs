@@ -63,7 +63,9 @@ export function validDraftCommand(data) {
       data.positions.length <= 12 &&
       data.positions.every(
         (position, index) =>
-          validId(position) && position <= 12 && (index === 0 || position > data.positions[index - 1]),
+          validId(position) &&
+          position <= 12 &&
+          (index === 0 || position > data.positions[index - 1]),
       )
     );
   }
