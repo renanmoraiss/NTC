@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import {
   buildConfig,
@@ -104,6 +105,21 @@ export async function buildNativeHttpConfig({ origin, secret }) {
     throw new Error('Contrato HTTP nativo incompatível.');
   }
   return config;
+}
+
+// Vínculo de apresentação, não credencial: a autorização MFA continua obrigatória.
+// Domínio independente do cálculo de admissão, sem expor token, SID ou identidade.
+function draftSessionBinding(key, scope, actor, session) {
+  return createHmac('sha256', key)
+    .update(JSON.stringify(['ntc:draft-session:v1', scope, actor.id, actor.role, session.sid]))
+    .digest('hex');
+}
+
+function matchesDraftSession(expected, actual) {
+  return (
+    /^[a-f0-9]{64}$/.test(expected) &&
+    timingSafeEqual(Buffer.from(expected, 'hex'), Buffer.from(actual, 'hex'))
+  );
 }
 
 function response(status, data) {
@@ -216,9 +232,24 @@ export async function dispatchNativeHttp(
         }
         if (draft) {
           const action = data.command === 'create' ? 'draft.create' : 'admin.access';
-          const result = await mfa.authorize(token, action, undefined, (client, actor) =>
-            draftWriter.run(client, actor, data),
-          );
+          const expected = request.headers.get('x-ntc-draft-session');
+          const result = await mfa.authorize(token, action, undefined, (client, actor, session) => {
+            if (data.command === 'session-check' || expected !== null) {
+              const binding = draftSessionBinding(
+                mfaContext.admissionKey,
+                mfaContext.scope,
+                actor,
+                session,
+              );
+              if (expected !== null && !matchesDraftSession(expected, binding)) {
+                return { status: 403, body: { error: 'forbidden' } };
+              }
+              if (data.command === 'session-check') {
+                return { status: 200, body: { binding } };
+              }
+            }
+            return draftWriter.run(client, actor, data);
+          });
           if (!result) {
             await auditSecurity(payload.db.pool, 'http.denial', 'denied');
             return response(403, { error: 'forbidden' });

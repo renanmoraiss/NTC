@@ -6,7 +6,8 @@ import { runDraftCommand } from './native-drafts.mjs';
 const path = '/api/ntc/admin/drafts';
 
 export async function proveNativeDrafts({ payload, authority, request, sessions }) {
-  const post = (cookie, data) => request(path, { headers: cookie ? { Cookie: cookie } : {}, data });
+  const post = (cookie, data, extra = {}) =>
+    request(path, { headers: { ...(cookie ? { Cookie: cookie } : {}), ...extra }, data });
   const input = {
     command: 'create',
     slug: 'managed-draft-ci',
@@ -21,6 +22,30 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
   try {
     assert.equal((await post(null, input)).status, 401);
     assert.equal((await post(sessions.password, input)).status, 403);
+    const sessionCheck = { command: 'session-check' };
+    assert.equal((await post(null, sessionCheck)).status, 401);
+    assert.equal((await post(sessions.password, sessionCheck)).status, 403);
+    assert.equal((await post(sessions.author, { ...sessionCheck, slug: input.slug })).status, 400);
+    const authorBinding = await post(sessions.author, sessionCheck);
+    const editorBinding = await post(sessions.editor, sessionCheck);
+    assert.equal(authorBinding.status, 200);
+    assert.equal(editorBinding.status, 200);
+    assert.deepEqual(Object.keys(authorBinding.json), ['binding']);
+    assert.match(authorBinding.json.binding, /^[a-f0-9]{64}$/);
+    assert.notEqual(authorBinding.json.binding, editorBinding.json.binding);
+    const bindingHeader = { 'X-NTC-Draft-Session': authorBinding.json.binding };
+    assert.deepEqual((await post(sessions.author, sessionCheck, bindingHeader)).json, authorBinding.json);
+    assert.equal((await post(sessions.editor, sessionCheck, bindingHeader)).status, 403);
+    assert.equal((await post(null, sessionCheck, bindingHeader)).status, 401);
+    assert.equal((await post(sessions.password, sessionCheck, bindingHeader)).status, 403);
+    assert.equal((await post(sessions.author, sessionCheck, { 'X-NTC-Draft-Session': 'invalid' })).status, 403);
+    assert.equal((await post(sessions.editor, { ...input, slug: 'managed-binding-denied-ci' }, bindingHeader)).status, 403);
+    const rejectedBindingWrite = await payload.db.pool.query(
+      'SELECT id FROM public.entries WHERE slug = $1',
+      ['managed-binding-denied-ci'],
+    );
+    assert.equal(rejectedBindingWrite.rowCount, 0);
+    console.log('OK: vínculo editorial de sessão, MFA obrigatório e escrita cruzada recusada.');
     for (const data of [
       { ...input, owner: sessions.owners.editor },
       { ...input, _status: 'published' },
@@ -58,6 +83,8 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     assert.equal(original.status, 'draft');
     assert.ok(Number.isSafeInteger(original.revision));
     assert.deepEqual((await post(sessions.author, get)).json, original);
+    assert.deepEqual((await post(sessions.author, get, bindingHeader)).json, original);
+    assert.equal((await post(sessions.editor, get, bindingHeader)).status, 403);
     assert.deepEqual((await post(sessions.editor, get)).json, original);
     const outside = await post(sessions.author, { command: 'get', slug: 'native-foreign' });
     assert.equal(outside.status, 404);
