@@ -50,8 +50,20 @@ function validSlug(slug) {
 
 export function validDraftCommand(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
-  if (['get', 'repair-check', 'publish-check', 'publication'].includes(data.command)) {
+  const bySlug = ['get', 'repair-check', 'publish-check', 'publication', 'unpublish-check'];
+  if (bySlug.includes(data.command)) {
     return fields(data, 'command,slug') && validSlug(data.slug);
+  }
+  if (data.command === 'unpublish') {
+    return (
+      fields(data, 'command,confirmed,id,publishedRevision,revision,round') &&
+      data.confirmed === true &&
+      validId(data.id) &&
+      validId(data.revision) &&
+      validId(data.publishedRevision) &&
+      data.publishedRevision > data.revision &&
+      validId(data.round)
+    );
   }
   if (data.command === 'publish') {
     return (
@@ -172,11 +184,12 @@ const load = `SELECT e.id, e.owner_id, e.slug, e.title, e.kind, e.summary,
     AND NOT EXISTS (
       SELECT 1 FROM public._entries_v other
       WHERE other.parent_id = e.id AND (
-        other.version__status IS DISTINCT FROM 'draft'
+        other.version__status IS NULL
+        OR (other.version__status = 'draft' AND other.version_publication_date IS NOT NULL)
+        OR (other.version__status = 'published' AND other.version_publication_date IS NULL)
         OR (other.latest IS TRUE AND other.id <> h.revision)
         OR other.id > h.revision
         OR other.version_cover_id IS NOT NULL
-        OR other.version_publication_date IS NOT NULL
         OR other.version_source_date IS NOT NULL
         OR other.version_source_modified IS NOT NULL
       )
@@ -322,15 +335,16 @@ async function publishDraft(client, actor, row, current, data) {
   return { status: 200, body: { ...plan, publishedRevision: revision, status: 'published' } };
 }
 
-// Recibo administrativo, nunca leitura pública. Revalidar base, versões e direitos atuais.
-async function readPublication(client, actor, slug) {
+// Carregar a publicação mesmo se uma referência estiver indisponível, para permitir retirada.
+async function loadPublication(client, key, bySlug) {
   const result = await client.query(
-    `SELECT e.id, e.owner_id, e.slug, h.revision, h.review_round, h.published_revision,
+    `SELECT e.id, e.owner_id, e.slug, e.title, e.summary, e.kind,
+      h.revision, h.review_round, h.published_revision,
       h.approval_media
     FROM public.entries e JOIN ntc_security.draft_heads h ON h.entry_id = e.id
     JOIN public._entries_v v ON v.parent_id = e.id AND v.id = h.published_revision
     JOIN public._entries_v a ON a.parent_id = e.id AND a.id = h.revision
-    WHERE e.slug = $1 AND e._status = 'published'
+    WHERE ${bySlug ? 'e.slug' : 'e.id'} = $1 AND e._status = 'published'
       AND h.review_state = 'approved' AND h.review_revision = h.revision
       AND v.version__status = 'published' AND v.latest IS TRUE
       AND a.version__status = 'draft' AND a.latest IS FALSE
@@ -350,12 +364,21 @@ async function readPublication(client, actor, slug) {
       AND NOT EXISTS (
         SELECT 1 FROM public._entries_v other WHERE other.parent_id = e.id
           AND other.id <> v.id AND (other.latest IS TRUE OR other.id > v.id
-            OR other.version__status IS DISTINCT FROM 'draft')
+            OR other.version__status IS NULL
+            OR (other.version__status = 'draft' AND other.version_publication_date IS NOT NULL)
+            OR (other.version__status = 'published' AND other.version_publication_date IS NULL)
+            OR other.version_cover_id IS NOT NULL OR other.version_source_date IS NOT NULL
+            OR other.version_source_modified IS NOT NULL)
       )
     FOR UPDATE OF e, h, v, a`,
-    [slug],
+    [key],
   );
-  const row = result.rows[0];
+  return result.rows[0];
+}
+
+// Recibo administrativo, nunca leitura pública.
+async function readPublication(client, actor, slug) {
+  const row = await loadPublication(client, slug, true);
   if (!row || !permitsNativeAction(actor, 'draft.read', { ownerId: row.owner_id })) {
     return failure(404, 'not_found');
   }
@@ -380,6 +403,72 @@ async function readPublication(client, actor, slug) {
       round: row.review_round,
       publishedRevision: row.published_revision,
       status: 'published',
+    },
+  };
+}
+
+// Retirada preserva o snapshot histórico e não depende da disponibilidade das mídias.
+async function withdrawPublication(client, actor, data) {
+  if (!permitsNativeAction(actor, 'content.publish')) return failure(404, 'not_found');
+  const checking = data.command === 'unpublish-check';
+  const row = await loadPublication(client, checking ? data.slug : data.id, checking);
+  if (!row) return failure(404, 'not_found');
+  const current = await currentDraftStructure(client, row.id, row.published_revision);
+  const approved = await readDraftStructure(client, row.revision, true);
+  if (!isDeepStrictEqual(current, approved)) return failure(409, 'conflict');
+  const plan = {
+    id: row.id,
+    slug: row.slug,
+    revision: row.revision,
+    publishedRevision: row.published_revision,
+    round: row.review_round,
+  };
+  if (checking) return { status: 200, body: plan };
+  if (
+    data.revision !== plan.revision ||
+    data.publishedRevision !== plan.publishedRevision ||
+    data.round !== plan.round
+  ) {
+    return failure(409, 'conflict');
+  }
+  const changed = await client.query(
+    `UPDATE public.entries SET _status = 'draft', publication_date = NULL,
+      updated_at = clock_timestamp() WHERE id = $1 AND _status = 'published'`,
+    [row.id],
+  );
+  const retired = await client.query(
+    'UPDATE public._entries_v SET latest = false WHERE id = $1 AND latest IS TRUE',
+    [row.published_revision],
+  );
+  if (changed.rowCount !== 1 || retired.rowCount !== 1) {
+    throw new Error('Retirada não confirmada.');
+  }
+  const revision = await snapshot(client, row.id);
+  if (revision <= row.published_revision) throw new Error('Revisão de retirada incompatível.');
+  await writeDraftStructure(client, row.id, revision, current);
+  const marked = await client.query(
+    `UPDATE ntc_security.draft_heads SET revision = $2, review_revision = NULL,
+      review_state = 'editing', approval_media = NULL, published_revision = NULL
+    WHERE entry_id = $1 AND revision = $3 AND published_revision = $4 AND review_round = $5`,
+    [row.id, revision, row.revision, row.published_revision, row.review_round],
+  );
+  if (marked.rowCount !== 1) throw new Error('Marcador de retirada não confirmado.');
+  await client.query(
+    `DELETE FROM public._entries_v WHERE id IN (
+      SELECT id FROM public._entries_v WHERE parent_id = $1 ORDER BY id DESC OFFSET 10
+    )`,
+    [row.id],
+  );
+  await auditSecurity(client, 'content.unpublish', 'accepted', actor.id, row.id);
+  return {
+    status: 200,
+    body: {
+      id: row.id,
+      slug: row.slug,
+      revision,
+      withdrawnRevision: row.published_revision,
+      round: row.review_round,
+      status: 'draft',
     },
   };
 }
@@ -412,6 +501,9 @@ export async function runDraftCommand(client, actor, data) {
   }
 
   if (data.command === 'publication') return readPublication(client, actor, data.slug);
+  if (['unpublish-check', 'unpublish'].includes(data.command)) {
+    return withdrawPublication(client, actor, data);
+  }
   const bySlug = ['get', 'repair-check', 'publish-check'].includes(data.command);
   const repairing = data.command === 'repair';
   const checkingRepair = data.command === 'repair-check';
