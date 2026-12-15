@@ -9,6 +9,7 @@ import { proveNativeDrafts } from './native-drafts-ci.mjs';
 import { proveStructuredDrafts } from './native-draft-structure-ci.mjs';
 import { provePrivateMedia } from './native-private-media-ci.mjs';
 import { provePrivateUpload } from './native-media-upload-ci.mjs';
+import { proveMediaRights } from './native-media-rights-ci.mjs';
 
 const path = '/api/ntc/admin/content';
 
@@ -163,6 +164,7 @@ export async function proveNativeContent({ request, sessions, authority }) {
     }
     await provePrivateMedia({ payload, authority, sessions });
     await provePrivateUpload({ payload, request, sessions });
+    await proveMediaRights({ payload, authority, request, sessions });
     await proveNativeDrafts({ payload, authority, request, sessions });
     await proveStructuredDrafts({
       payload,
