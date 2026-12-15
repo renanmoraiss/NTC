@@ -421,10 +421,13 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       await client.query("SET LOCAL ntc.audit_probe_failure = 'on'");
       return runDraftCommand(client, actor, publish);
     };
-    await assert.rejects(
-      service.authorize(reviewerToken, 'admin.access', undefined, failPublication),
-      { code: 'P0001' },
+    const failingWrite = service.authorize(
+      reviewerToken,
+      'admin.access',
+      undefined,
+      failPublication,
     );
+    await assert.rejects(failingWrite, { code: 'P0001' });
     assert.deepEqual((await post(sessions.editor, check)).json, plan.json);
     assert.deepEqual((await post(sessions.author, get)).json, approved);
     const publications = await Promise.all([
