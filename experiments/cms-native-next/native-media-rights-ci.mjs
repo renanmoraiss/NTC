@@ -104,13 +104,14 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     const approved = attempts.find((item) => item.status === 200).json;
     assert.equal(approved.rights, 'authorized');
     assert.equal(approved.round, 1);
+    const preserved = { blockType: 'heading', text: 'Seção preservada', level: 'h2' };
     const created = await draft({
       command: 'create',
       slug: 'managed-media-rights-ci',
       kind: 'page',
       title: 'Direitos sintéticos',
-      summary: '',
-      body: [{ blockType: 'image', media: mediaId, alt: 'Alternativa', caption: '' }],
+      summary: 'Preservar texto',
+      body: [preserved, { blockType: 'image', media: mediaId, alt: 'Alternativa', caption: '' }],
       categories: [],
     });
     assert.equal(created.status, 201);
@@ -209,10 +210,10 @@ export async function proveMediaRights({ payload, authority, request, sessions }
       id: draftId,
       revision: created.json.revision,
       round: 0,
-      positions: [1],
+      positions: [2],
     });
     const repair = { command: 'repair', confirmed: true, ...plan.json };
-    const invalid = { ...repair, positions: [2] };
+    const invalid = { ...repair, positions: [1] };
     assert.equal((await draft(invalid)).status, 409);
     assert.equal((await draft({ ...repair, confirmed: false })).status, 400);
     const authorToken = sessions.author.slice(sessions.author.indexOf('=') + 1);
@@ -230,7 +231,9 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     assert.ok(repaired.revision > created.json.revision);
     assert.equal(repaired.reviewState, 'editing');
     assert.equal(repaired.title, created.json.title);
-    assert.deepEqual(repaired.body, []);
+    assert.equal(repaired.summary, created.json.summary);
+    assert.deepEqual(repaired.body, [preserved]);
+    assert.deepEqual(repaired.categories, created.json.categories);
     assert.equal((await draft(check)).status, 409);
     const oldPreview = await draft(preview);
     assert.equal(oldPreview.status, 409);
