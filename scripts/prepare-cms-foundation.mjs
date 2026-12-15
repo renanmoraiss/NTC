@@ -116,6 +116,8 @@ for (const name of [
   'native-draft-structure-contract.mjs',
   'native-draft-structure-ci.mjs',
   'native-private-media.mjs',
+  'native-media-upload.mjs',
+  'native-media-upload-ci.mjs',
   'native-private-media-ci.mjs',
   'native-drafts-ci.sql',
   'native-drafts-ci.mjs',
