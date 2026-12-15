@@ -49,14 +49,14 @@ export async function provePrivateUpload({ payload, request, sessions }) {
     const empty = await pool.query('SELECT count(*)::int AS n FROM ntc_security.media_blobs');
     assert.equal(empty.rows[0].n, 0);
 
-    stage = 'upload real, repetição e armazenamento restrito';
+    stage = 'upload real, repetição e disponibilidade imediata';
     const created = await post(sessions.author);
     assert.equal(created.status, 201);
     assert.match(created.headers['cache-control'] ?? '', /private, no-store/i);
     assert.ok(!created.headers['set-cookie']);
     const saved = created.json;
-    assert.equal(saved.status, 'draft');
-    assert.equal(saved.rights, 'restricted');
+    assert.equal(saved.status, 'published');
+    assert.equal(saved.rights, 'authorized');
     assert.equal(saved.mimeType, 'image/png');
     assert.equal(saved.width, 64);
     assert.equal(saved.height, 64);
@@ -70,8 +70,8 @@ export async function provePrivateUpload({ payload, request, sessions }) {
     );
     assert.equal(row.rowCount, 1);
     assert.equal(row.rows[0].owner_id, sessions.owners.author);
-    assert.equal(row.rows[0].rights, 'restricted');
-    assert.equal(row.rows[0]._status, 'draft');
+    assert.equal(row.rows[0].rights, 'authorized');
+    assert.equal(row.rows[0]._status, 'published');
     assert.equal(createHash('sha256').update(row.rows[0].bytes).digest('hex'), saved.sha256);
     assert.equal((await sharp(row.rows[0].bytes).metadata()).format, 'png');
 
