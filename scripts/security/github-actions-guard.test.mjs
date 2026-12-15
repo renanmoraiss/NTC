@@ -442,3 +442,15 @@ test('upload privado tem transporte exclusivo e revalidação antes da escrita',
   const commit = upload.indexOf("mfa.authorize(token, 'media.ingest', undefined");
   assert.ok(admission >= 0 && preflight > admission && body > preflight && commit > body);
 });
+
+test('fixture de direitos conserva expressão documental completa e ancorada', () => {
+  const sql = readFileSync(
+    new URL('../../experiments/cms-native-next/native-drafts-ci.sql', import.meta.url),
+    'utf8',
+  );
+  const pattern = "'^[A-Za-z0-9][A-Za-z0-9._-]{2,119}$'";
+  const constraint = 'evidence varchar(120) NOT NULL CHECK (evidence ~ ' + pattern + '),';
+  assert.ok(sql.includes(constraint));
+  assert.equal(sql.split(constraint).length, 2);
+  assert.equal(sql.split('COMMIT;').length, 2);
+});
