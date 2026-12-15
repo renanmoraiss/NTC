@@ -147,11 +147,11 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     const publicationHistory = { command: 'publication-history', id: publishedId, before: 0 };
     const verified = { id: publishedId, publishedRevision: published.json.publishedRevision, classification: 'verified' };
     assert.deepEqual((await draft(provenance)).json, verified);
-    const evidence = await pool.query(
+    const publicationEvidenceRows = await pool.query(
       'SELECT dependencies FROM ntc_security.publication_receipts WHERE entry_id = $1 AND round = 1',
       [publishedId],
     );
-    assert.deepEqual(evidence.rows, [{ dependencies: { categories: [], media: [{ id: mediaId, sha256: own.json.sha256 }] } }]);
+    assert.deepEqual(publicationEvidenceRows.rows, [{ dependencies: { categories: [], media: [{ id: mediaId, sha256: own.json.sha256 }] } }]);
     const evidenceRollback = new Error('rollback structural provenance fixture');
     await assert.rejects(
       mfa.authorize(token, 'admin.access', undefined, async (client, actor) => {
