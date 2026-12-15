@@ -431,6 +431,7 @@ export function DraftEditor() {
   const binding = useRef(null);
   const suspension = useRef(null);
   const [suspended, setSuspended] = useState(false);
+  const [newEditing, setNewEditing] = useState(false);
   const [localConflict, setLocalConflict] = useState(null);
   const [localChoices, setLocalChoices] = useState([]);
   const invalidatePlans = useCallback(() => {
@@ -456,6 +457,7 @@ export function DraftEditor() {
     binding.current = null;
     suspension.current = null;
     setSuspended(false);
+    setNewEditing(false);
     setFields(empty);
     setLoaded(null);
     invalidatePlans();
@@ -481,7 +483,9 @@ export function DraftEditor() {
         cache: 'no-store',
         redirect: 'error',
         signal: controller.signal,
-        body: JSON.stringify({ command: 'get', slug: snapshot.draft.slug }),
+        body: JSON.stringify(
+          snapshot.draft ? { command: 'get', slug: snapshot.draft.slug } : { command: 'session-check' },
+        ),
       });
       if (pending.current !== controller || suspension.current !== snapshot) return;
       if ([401, 403, 404].includes(response.status)) {
@@ -492,6 +496,20 @@ export function DraftEditor() {
       if (!response.ok) throw new Error('resume_unavailable');
       const current = await response.json();
       if (pending.current !== controller || suspension.current !== snapshot) return;
+      if (!snapshot.draft) {
+        if (
+          current?.binding !== snapshot.binding ||
+          response.headers.get('X-NTC-Draft-Session') !== snapshot.binding
+        ) {
+          clear();
+          setStatus('denied');
+          return;
+        }
+        suspension.current = null;
+        setSuspended(false);
+        setStatus(snapshot.reason === 'conflict' ? 'newConflict' : snapshot.reason === 'uncertain' ? 'newUncertain' : 'newResumed');
+        return;
+      }
       if (
         !validDraft(current) ||
         response.headers.get('X-NTC-Draft-Session') !== snapshot.binding ||
@@ -548,7 +566,7 @@ export function DraftEditor() {
         pending.current?.abort();
         pending.current = null;
         flushSync(() => {
-          if (!loaded || !binding.current) {
+          if ((!loaded && !newEditing) || !binding.current) {
             clear();
             return;
           }
@@ -568,10 +586,13 @@ export function DraftEditor() {
       window.removeEventListener('pagehide', discard);
       document.removeEventListener('visibilitychange', visibility);
     };
-  }, [clear, invalidatePlans, loaded, resume]);
+  }, [clear, invalidatePlans, loaded, newEditing, resume]);
 
   async function submit(command, target) {
     if (pending.current || suspension.current) return;
+    if (command === 'session-check' && (loaded || newEditing)) return;
+    if (command === 'create' && (!newEditing || !binding.current || loaded)) return;
+    if (newEditing && command !== 'create') return;
     if (command === 'repair-check' && loaded) return;
     const unloadedOnly = ['publication', 'unpublish-check', 'unpublish', 'return-check', 'return'];
     if (unloadedOnly.includes(command) && loaded) return;
@@ -590,7 +611,7 @@ export function DraftEditor() {
     if (command === 'restore' && (!canRestore || target !== comparison.previous.revision)) return;
     const { slug } = fields;
     const { data: write, structure } = writeRequest(fields, loaded);
-    let data = write;
+    let data = command === 'session-check' ? { command } : write;
     const bySlug = ['get', 'repair-check', 'publish-check', 'publication', 'unpublish-check'];
     if (bySlug.includes(command) || command === 'return-check') {
       data = { command, slug };
@@ -650,7 +671,7 @@ export function DraftEditor() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(loaded && binding.current ? { 'X-NTC-Draft-Session': binding.current } : {}),
+          ...((loaded || newEditing) && binding.current ? { 'X-NTC-Draft-Session': binding.current } : {}),
         },
         credentials: 'same-origin',
         cache: 'no-store',
@@ -659,6 +680,13 @@ export function DraftEditor() {
         body: JSON.stringify(data),
       });
       if (pending.current !== controller) return;
+      if (response.status === 409 && command === 'create' && newEditing && binding.current) {
+        suspension.current = { draft: null, binding: binding.current, reason: 'conflict' };
+        invalidatePlans();
+        setSuspended(true);
+        setStatus('suspended');
+        return;
+      }
       if (response.status === 409 && loaded && binding.current) {
         suspension.current = { draft: loaded, binding: binding.current };
         invalidatePlans();
@@ -684,6 +712,17 @@ export function DraftEditor() {
       if (!response.ok) throw new Error('draft_denied');
       const draft = await response.json();
       if (pending.current !== controller) return;
+      if (command === 'session-check') {
+        if (
+          !/^[a-f0-9]{64}$/.test(draft?.binding ?? '') ||
+          response.headers.get('X-NTC-Draft-Session') !== draft.binding
+        ) throw new Error('binding_invalid');
+        binding.current = draft.binding;
+        setFields(empty);
+        setNewEditing(true);
+        setStatus('newReady');
+        return;
+      }
       if (command === 'return-check') {
         if (!validPublication(draft, slug)) throw new Error('return_plan_invalid');
         setReturnPlan(draft);
@@ -818,7 +857,7 @@ export function DraftEditor() {
       if (!validDraft(draft)) throw new Error('draft_invalid');
       const confirmedBinding = response.headers.get('X-NTC-Draft-Session');
       if (!/^[a-f0-9]{64}$/.test(confirmedBinding ?? '')) throw new Error('binding_invalid');
-      if (loaded && confirmedBinding !== binding.current) throw new Error('binding_changed');
+      if ((loaded || newEditing) && confirmedBinding !== binding.current) throw new Error('binding_changed');
       binding.current = confirmedBinding;
       if (
         command === 'repair' &&
@@ -863,6 +902,7 @@ export function DraftEditor() {
         throw new Error('submit_invalid');
       }
       setLoaded(draft);
+      setNewEditing(false);
       setFields(fieldsFromDraft(draft));
       const resultStatus = {
         get: 'loaded',
@@ -873,8 +913,8 @@ export function DraftEditor() {
       setStatus(resultStatus[command] ?? 'saved');
     } catch {
       if (pending.current !== controller) return;
-      if (loaded && binding.current) {
-        suspension.current = { draft: loaded, binding: binding.current };
+      if ((loaded || newEditing) && binding.current) {
+        suspension.current = { draft: loaded, binding: binding.current, reason: 'uncertain' };
         invalidatePlans();
         setSuspended(true);
         setStatus('suspendedError');
@@ -972,6 +1012,11 @@ export function DraftEditor() {
     <section className="ntc-records" aria-labelledby="ntc-draft-heading">
       <h2 id="ntc-draft-heading">Rascunhos de páginas e notícias</h2>
       <p>Crie e revise conteúdo. A publicação é experimental e não altera o site público.</p>
+      {!loaded && !newEditing && (
+        <button type="button" disabled={busy} onClick={() => submit('session-check')}>
+          Iniciar novo rascunho
+        </button>
+      )}
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -990,6 +1035,8 @@ export function DraftEditor() {
             required
             readOnly={!!loaded}
           />
+          <fieldset disabled={!loaded && !newEditing} className="ntc-draft-fields">
+          <legend>Conteúdo editorial</legend>
           <label htmlFor="ntc-draft-kind">Tipo editorial</label>
           <select
             id="ntc-draft-kind"
@@ -1038,6 +1085,7 @@ export function DraftEditor() {
               setFields((previous) => ({ ...previous, body }));
             }}
           />
+          </fieldset>
           <p id="ntc-draft-budget" data-ntc-draft-budget={bytes}>
             Solicitação de gravação: {bytes} / {REQUEST_MAX_BYTES} bytes.
             {bytes > REQUEST_MAX_BYTES && ' Reduza o conteúdo antes de salvar.'}
@@ -1052,7 +1100,7 @@ export function DraftEditor() {
           <div className="ntc-records-controls">
             <button
               type="submit"
-              disabled={!structureValid || overBudget}
+              disabled={(!loaded && !newEditing) || !structureValid || overBudget}
               aria-describedby={
                 !structureValid && !overBudget
                   ? 'ntc-draft-budget ntc-draft-structure-budget ntc-draft-structure-invalid'
@@ -1061,22 +1109,22 @@ export function DraftEditor() {
             >
               {loaded ? 'Salvar revisão' : 'Criar rascunho'}
             </button>
-            {!loaded && (
+            {!loaded && !newEditing && (
               <button type="button" onClick={() => submit('get')} disabled={!fields.slug}>
                 Abrir rascunho
               </button>
             )}
-            {!loaded && (
+            {!loaded && !newEditing && (
               <button type="button" onClick={() => submit('repair-check')} disabled={!fields.slug}>
                 Verificar referências bloqueadas
               </button>
             )}
-            {!loaded && (
+            {!loaded && !newEditing && (
               <button type="button" onClick={() => submit('publication')} disabled={!fields.slug}>
                 Consultar recibo de publicação
               </button>
             )}
-            {!loaded && (
+            {!loaded && !newEditing && (
               <button
                 type="button"
                 onClick={() => submit('unpublish-check')}
@@ -1085,7 +1133,7 @@ export function DraftEditor() {
                 Verificar retirada de publicação
               </button>
             )}
-            {!loaded && (
+            {!loaded && !newEditing && (
               <button type="button" onClick={() => submit('return-check')} disabled={!fields.slug}>
                 Verificar devolução à edição
               </button>
@@ -1391,6 +1439,10 @@ export function DraftEditor() {
         {status === 'loading' && 'Processando solicitação…'}
         {status === 'loaded' && 'Rascunho aberto.'}
         {status === 'resumed' && 'Sessão revalidada. Edição local preservada.'}
+        {status === 'newReady' && 'Sessão vinculada. Novo rascunho em edição.'}
+        {status === 'newResumed' && 'Sessão revalidada. Novo rascunho preservado.'}
+        {status === 'newConflict' && 'Identificador já utilizado. Conteúdo preservado; escolha outro identificador antes de criar.'}
+        {status === 'newUncertain' && 'Criação não confirmada. O identificador pode já existir. Confira antes de criar novamente; nenhuma repetição foi automática.'}
         {status === 'reconciled' && 'Escolhas aplicadas ao formulário. Nenhuma alteração foi gravada.'}
         {status === 'repairPlan' && 'Recuperação disponível. Nenhuma revisão foi alterada.'}
         {status === 'repaired' && 'Rascunho recuperado. Nova revisão em edição.'}
