@@ -428,11 +428,13 @@ export async function verifyNativeNavigationBrowser({
     await page.getByText('Revisão aprovada. Abra novamente para consultar.').waitFor();
     await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
     await page.getByText('Revisão aprovada. Verifique a publicação controlada.').waitFor();
-    const legacyPublication = await context.request.post(origin + '/api/ntc/admin/drafts', {
+    // A restauração anterior removeu a imagem adicionada na segunda versão.
+    assert.equal(restored.body.some((item) => item.blockType === 'image'), false);
+    const restoredPublication = await context.request.post(origin + '/api/ntc/admin/drafts', {
       headers: { Origin: origin },
       data: { command: 'publish-check', slug: 'managed-ui-ci' },
     });
-    assert.equal(legacyPublication.status(), 409);
+    assert.equal(restoredPublication.status(), 200);
     assert.equal(await titleField.isDisabled(), true);
     assert.equal(await approveButton.count(), 0);
     assert.equal(await page.getByRole('button', { name: 'Enviar para revisão' }).count(), 0);
@@ -483,10 +485,10 @@ export async function verifyNativeNavigationBrowser({
     const uploaded = await uploadResponse;
     assert.equal(uploaded.status(), 201);
     const savedImage = await uploaded.json();
-    assert.equal(savedImage.status, 'draft');
-    assert.equal(savedImage.rights, 'restricted');
+    assert.equal(savedImage.status, 'published');
+    assert.equal(savedImage.rights, 'authorized');
     await uploadStatus.filter({ hasText: 'Imagem privada armazenada.' }).waitFor();
-    assert.match(await receipt.innerText(), /rascunho restrito/);
+    assert.match(await receipt.innerText(), /disponível para utilização editorial/);
     assert.equal(await uploadFile.inputValue(), '');
     assert.equal(await uploadTitle.inputValue(), '');
     await useCookie(null);
@@ -497,44 +499,42 @@ export async function verifyNativeNavigationBrowser({
     await uploadStatus.filter({ hasText: 'Envio não confirmado.' }).waitFor();
     assert.equal(await receipt.count(), 0);
     assert.equal(await uploadFile.inputValue(), '');
-    console.log('OK: upload privado real no Chromium, estado restrito e limpeza após recusa.');
+    console.log('OK: upload privado real no Chromium, disponibilidade imediata e limpeza após recusa.');
 
     stage = 'decisão de direitos de mídia pelo Chromium';
     const rightsPath = origin + '/api/ntc/admin/media/rights';
-    const rightsId = page.getByLabel('ID da mídia para revisão');
+    const rightsId = page.getByLabel('ID da mídia');
     const rightsRecord = page.locator('[data-ntc-media-rights-record]');
     const rightsStatus = page.locator('[data-ntc-media-rights-status]');
     async function inspectRights(expected) {
       await rightsId.fill(String(savedImage.id));
       const response = page.waitForResponse((result) => result.url() === rightsPath);
-      await page.getByRole('button', { name: 'Consultar direitos da imagem' }).click();
+      await page.getByRole('button', { name: 'Consultar imagem' }).click();
       assert.equal((await response).status(), expected);
       if (expected === 200) await rightsRecord.waitFor({ state: 'visible' });
     }
     await useCookie(editor);
     await inspectRights(200);
-    assert.match(await rightsRecord.innerText(), /Decisão indisponível/);
-    assert.equal(await page.getByRole('button', { name: 'Autorizar utilização' }).count(), 0);
+    assert.match(await rightsRecord.innerText(), /Disponível na biblioteca/);
+    assert.equal(await page.getByRole('button', { name: 'Retirar da biblioteca' }).count(), 1);
     await useCookie(author);
     await inspectRights(404);
-    await rightsStatus.filter({ hasText: 'Operação de direitos não confirmada.' }).waitFor();
+    await rightsStatus.filter({ hasText: 'Alteração de mídia não confirmada.' }).waitFor();
     assert.equal(await rightsRecord.count(), 0);
     await useCookie(administrator);
     await inspectRights(200);
     assert.ok((await rightsRecord.innerText()).includes(savedImage.sha256));
-    async function decideRights(name, reference, expected) {
-      await page.getByLabel('Referência documental').fill(reference);
+    async function decideRights(name, expected) {
       const button = page.getByRole('button', { name, exact: true });
       assert.equal(await button.isDisabled(), true);
-      await page.getByLabel('Confirmo a verificação documental para esta decisão.').check();
+      await page.getByLabel('Confirmo a alteração da disponibilidade desta imagem.').check();
       const response = page.waitForResponse((result) => result.url() === rightsPath);
       await button.click();
       const result = await response;
       assert.equal(result.status(), 200);
       assert.equal((await result.json()).rights, expected);
-      await rightsStatus.filter({ hasText: 'Decisão de direitos registrada.' }).waitFor();
+      await rightsStatus.filter({ hasText: 'Disponibilidade atualizada.' }).waitFor();
     }
-    await decideRights('Autorizar utilização', 'CI-BROWSER-001', 'authorized');
     await useCookie(editor);
     const recoverySlug = 'managed-browser-recovery-ci';
     const recoveryHeading = { blockType: 'heading', text: 'Texto preservado', level: 'h2' };
@@ -559,7 +559,7 @@ export async function verifyNativeNavigationBrowser({
     assert.equal(recoveryDraft.status(), 201);
     const recoveryOriginal = await recoveryDraft.json();
     await useCookie(administrator);
-    await decideRights('Revogar autorização', 'CI-BROWSER-002', 'restricted');
+    await decideRights('Retirar da biblioteca', 'restricted');
     stage = 'recuperação de imagem bloqueada no Chromium';
     await useCookie(editor);
     await page.getByLabel('Identificador estável').fill(recoverySlug);
@@ -589,6 +589,9 @@ export async function verifyNativeNavigationBrowser({
     assert.equal(await page.getByLabel('Título do bloco 1').inputValue(), 'Texto preservado');
     await page.getByRole('button', { name: 'Limpar formulário', exact: true }).click();
     console.log('OK: recuperação de imagem bloqueada no Chromium, texto preservado.');
+    // O proprietário editor pode restaurar a disponibilidade, sem outro aprovador.
+    await inspectRights(200);
+    await decideRights('Restaurar na biblioteca', 'authorized');
     stage = 'publicação controlada pelo Chromium';
     const publicationTarget = { id: recoveryResult.id, revision: recoveryResult.revision };
     const submittedRecovery = await context.request.post(origin + '/api/ntc/admin/drafts', {
@@ -651,9 +654,9 @@ export async function verifyNativeNavigationBrowser({
     console.log('OK: publicação experimental no Chromium, confirmação e recibo privado.');
     await useCookie(null);
     await inspectRights(401);
-    await rightsStatus.filter({ hasText: 'Operação de direitos não confirmada.' }).waitFor();
+    await rightsStatus.filter({ hasText: 'Alteração de mídia não confirmada.' }).waitFor();
     assert.equal(await rightsRecord.count(), 0);
-    console.log('OK: direitos de mídia no Chromium, revisão independente e revogação.');
+    console.log('OK: disponibilidade de mídia no Chromium, retirada e restauração manual.');
 
     stage = 'revogação limpa registros renderizados';
     await useCookie(null);
