@@ -31,6 +31,7 @@ export async function proveNativeContent({ request, sessions, authority }) {
   config.endpoints = [];
   const payload = await getPayload({ config, key: 'integrated-content-ci' });
   const created = [];
+  const browserMedia = [];
   async function seed(collection, owner, slug, title, status = 'published') {
     const doc = await payload.create({
       collection,
@@ -167,7 +168,19 @@ export async function proveNativeContent({ request, sessions, authority }) {
       category: categories[0].id,
       foreignCategory: foreignCategory.id,
     });
-    await verifyNativeNavigationBrowser({ ...sessions, content: { own, foreign, draft } });
+    const media = await payload.db.pool.query(
+      `INSERT INTO public.media
+        (owner_id, title, alt, rights, _status, filename, mime_type, filesize, width, height)
+      VALUES ($1, 'Imagem para o navegador', 'Alternativa visual', 'authorized', 'published',
+        'browser-media-ci.png', 'image/png', 128, 1, 1)
+      RETURNING id, title, alt`,
+      [owners.author],
+    );
+    browserMedia.push(media.rows[0].id);
+    await verifyNativeNavigationBrowser({
+      ...sessions,
+      content: { own, foreign, draft, media: media.rows[0] },
+    });
     console.log('OK: consulta real por propriedade, paginação e projeção mínima das dez coleções.');
   } finally {
     try {
@@ -175,6 +188,11 @@ export async function proveNativeContent({ request, sessions, authority }) {
       const managed = await payload.db.pool.query('SELECT entry_id FROM ntc_security.draft_heads');
       for (const row of managed.rows) {
         await payload.delete({ collection: 'entries', id: row.entry_id, overrideAccess: true });
+      }
+      if (browserMedia.length) {
+        await payload.db.pool.query('DELETE FROM public.media WHERE id = ANY($1::integer[])', [
+          browserMedia,
+        ]);
       }
       for (const item of created.reverse()) {
         await payload.delete({ ...item, overrideAccess: true });

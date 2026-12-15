@@ -35,6 +35,7 @@ export async function proveStructuredDrafts({
   const pool = payload.db.pool;
   let id;
   let media;
+  const catalogIds = [];
   let stage = 'preparação de referências sintéticas';
   const run = { text: 'Texto sintético', format: 'strong', href: '/sobre/' };
   try {
@@ -88,6 +89,78 @@ export async function proveStructuredDrafts({
     assert.deepEqual(structureOf(original), structure);
     const get = { command: 'get', slug: input.slug };
     assert.deepEqual((await post(sessions.author, get)).json, original);
+    stage = 'biblioteca de mídia autorizada e paginação';
+    const catalog = await pool.query(
+      `INSERT INTO public.media
+        (owner_id, title, alt, rights, _status, filename, mime_type, filesize, width, height)
+      SELECT $1, 'Imagem de catálogo ' || n, 'Alternativa ' || n, 'authorized', 'published',
+        'catalog-ci-' || n || '.png', 'image/png', 128, 1, 1
+      FROM generate_series(1, 20) AS n RETURNING id, title, alt`,
+      [sessions.owners.author],
+    );
+    catalogIds.push(...catalog.rows.map((item) => item.id));
+    const excluded = await pool.query(
+      `INSERT INTO public.media
+        (owner_id, title, alt, rights, _status, filename, mime_type, filesize, width, height)
+      VALUES
+        ($1, 'Restrita', 'Alternativa', 'restricted', 'published',
+          'catalog-restricted.png', 'image/png', 128, 1, 1),
+        ($2, 'Alheia', 'Alternativa', 'authorized', 'published',
+          'catalog-foreign.png', 'image/png', 128, 1, 1),
+        ($1, 'Não publicada', 'Alternativa', 'authorized', 'draft',
+          'catalog-draft.png', 'image/png', 128, 1, 1)
+      RETURNING id`,
+      [sessions.owners.author, sessions.owners.editor],
+    );
+    catalogIds.push(...excluded.rows.map((item) => item.id));
+    const library = { command: 'media', id, revision: original.revision, round: 0, after: 0 };
+    assert.equal((await post(sessions.password, library)).status, 403);
+    assert.equal((await post(sessions.author, { ...library, after: -1 })).status, 400);
+    assert.equal((await post(sessions.author, { ...library, owner: 1 })).status, 400);
+    assert.equal((await post(sessions.author, { ...library, round: 1 })).status, 409);
+    const expected = [{ id: media, title: 'Mídia sintética', alt: 'Alternativa' }, ...catalog.rows];
+    expected.sort((a, b) => a.id - b.id);
+    for (const cookie of [sessions.author, sessions.editor, sessions.administrator]) {
+      const first = await post(cookie, library);
+      assert.equal(first.status, 200);
+      assert.match(first.headers['cache-control'] ?? '', /private, no-store/i);
+      assert.deepEqual(first.json, {
+        id,
+        revision: original.revision,
+        round: 0,
+        docs: expected.slice(0, 20),
+        next: expected[19].id,
+      });
+      const last = await post(cookie, { ...library, after: first.json.next });
+      assert.equal(last.status, 200);
+      assert.deepEqual(last.json, { ...first.json, docs: expected.slice(20), next: null });
+    }
+    const revoked = catalogIds[0];
+    await pool.query("UPDATE public.media SET rights = 'restricted' WHERE id = $1", [revoked]);
+    const refreshed = await post(sessions.author, library);
+    assert.equal(refreshed.status, 200);
+    const remaining = expected.filter((item) => item.id !== revoked);
+    assert.deepEqual(refreshed.json.docs, remaining);
+    assert.equal(refreshed.json.next, null);
+    for (const rejectedMedia of [catalogIds[0], ...excluded.rows.map((item) => item.id)]) {
+      const attempted = await post(sessions.editor, {
+        command: 'update',
+        id,
+        revision: original.revision,
+        title: original.title,
+        summary: original.summary,
+        categories: original.categories,
+        body: [
+          ...original.body,
+          { blockType: 'image', media: rejectedMedia, alt: 'Alternativa', caption: '' },
+        ],
+      });
+      assert.equal(attempted.status, 400);
+      assert.deepEqual(attempted.json, { error: 'invalid_reference' });
+    }
+    assert.deepEqual((await post(sessions.author, get)).json, original);
+    console.log('OK: biblioteca paginada por proprietário, direitos e estado editorial.');
+
     stage = 'caminhos físicos dos blocos e relações';
     const paths = await pool.query(
       `SELECT
@@ -217,6 +290,8 @@ export async function proveStructuredDrafts({
     await pool.query("UPDATE public.media SET rights = 'authorized' WHERE id = $1", [media]);
     assert.deepEqual((await post(sessions.author, get)).json, restored);
     assert.equal((await post(sessions.author, submit)).status, 200);
+    const frozenLibrary = { ...library, revision: restored.revision, round: 1 };
+    assert.equal((await post(sessions.editor, frozenLibrary)).status, 409);
     const approve = { ...submit, command: 'decide', decision: 'approve', round: 1 };
     await pool.query("UPDATE public.media SET rights = 'restricted' WHERE id = $1", [media]);
     assert.equal((await post(sessions.editor, approve)).status, 404);
@@ -255,5 +330,8 @@ export async function proveStructuredDrafts({
   } finally {
     if (id) await payload.delete({ collection: 'entries', id, overrideAccess: true });
     if (media) await pool.query('DELETE FROM public.media WHERE id = $1', [media]);
+    if (catalogIds.length) {
+      await pool.query('DELETE FROM public.media WHERE id = ANY($1::integer[])', [catalogIds]);
+    }
   }
 }

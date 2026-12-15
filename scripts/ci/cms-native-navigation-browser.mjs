@@ -197,6 +197,24 @@ export async function verifyNativeNavigationBrowser({
     );
     stage = 'gravação e releitura do editor estruturado';
     await draftAction('Criar rascunho', 201, 'Rascunho salvo.');
+    stage = 'seleção de imagem autorizada no navegador';
+    const libraryResponse = page.waitForResponse(
+      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    );
+    const libraryButton = page.getByRole('button', { name: 'Consultar imagens autorizadas' });
+    await libraryButton.click();
+    const libraryResult = await libraryResponse;
+    assert.equal(libraryResult.status(), 200);
+    assert.deepEqual((await libraryResult.json()).docs, [content.media]);
+    const libraryTable = page.locator('[data-ntc-media-page]');
+    await libraryTable.waitFor({ state: 'visible' });
+    assert.equal(await libraryTable.locator('tbody tr').count(), 1);
+    const useImage = 'Usar imagem ' + content.media.id;
+    await libraryTable.getByRole('button', { name: useImage, exact: true }).click();
+    assert.equal(await libraryTable.count(), 0);
+    const imageBlock = block(2);
+    assert.equal(await imageBlock.getByLabel('ID da mídia').inputValue(), String(content.media.id));
+    assert.equal(await imageBlock.getByLabel('Texto alternativo').inputValue(), content.media.alt);
     await page.getByLabel('Título do rascunho').fill('Revisão no navegador');
     await draftAction('Salvar revisão', 200, 'Rascunho salvo.');
     await page.getByRole('button', { name: 'Limpar formulário' }).click();
@@ -208,6 +226,8 @@ export async function verifyNativeNavigationBrowser({
       'Parágrafo visual',
     );
     assert.equal(await page.getByLabel('Título do bloco 2').inputValue(), 'Seção visual');
+    assert.equal(await imageBlock.getByLabel('ID da mídia').inputValue(), String(content.media.id));
+    console.log('OK: biblioteca real no Chromium, seleção e relação persistida.');
 
     stage = 'editor responsivo e navegação por teclado';
     const titleField = page.getByLabel('Título do rascunho');
@@ -262,6 +282,7 @@ export async function verifyNativeNavigationBrowser({
     assert.match(await draftPreview.innerText(), /Parágrafo visual/);
     assert.ok((await draftPreview.innerText()).includes(literalMarkup));
     assert.equal(await draftPreview.locator('img, script, iframe, a').count(), 0);
+    assert.match(await draftPreview.locator('figure').innerText(), /Alternativa visual/);
     assert.equal(await titleField.inputValue(), 'Título ainda não gravado');
     assert.ok(
       await draftPreview.evaluate((element) => element.scrollWidth <= element.clientWidth + 1),
@@ -368,6 +389,7 @@ export async function verifyNativeNavigationBrowser({
     const rejectButton = page.getByRole('button', { name: 'Rejeitar revisão', exact: true });
     assert.equal(await approveButton.count(), 0);
     assert.equal(await rejectButton.count(), 0);
+    assert.equal(await libraryButton.count(), 0);
     assert.equal(await titleField.isDisabled(), true);
     assert.equal(await page.getByRole('button', { name: 'Salvar revisão' }).isDisabled(), true);
     await page.getByRole('button', { name: 'Consultar histórico', exact: true }).click();

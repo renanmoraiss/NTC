@@ -267,6 +267,29 @@ function DraftPreview({ draft }) {
   );
 }
 
+function validMediaPage(page, loaded, after) {
+  return (
+    page?.id === loaded.id &&
+    page.revision === loaded.revision &&
+    page.round === loaded.reviewRound &&
+    Array.isArray(page.docs) &&
+    page.docs.length <= 20 &&
+    page.docs.every(
+      (item, index) =>
+        Number.isSafeInteger(item?.id) &&
+        item.id > (index === 0 ? after : page.docs[index - 1].id) &&
+        item.id <= 2147483647 &&
+        typeof item.title === 'string' &&
+        item.title.length > 0 &&
+        item.title.length <= 300 &&
+        typeof item.alt === 'string' &&
+        item.alt.trim().length > 0 &&
+        item.alt.length <= 500,
+    ) &&
+    (page.next === null || (page.docs.length === 20 && page.next === page.docs[19].id))
+  );
+}
+
 function sameContent(left, right) {
   return (
     left.slug === right.slug &&
@@ -285,6 +308,7 @@ export function DraftEditor() {
   const [history, setHistory] = useState([]);
   const [comparison, setComparison] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [mediaPage, setMediaPage] = useState(null);
   const [confirmed, setConfirmed] = useState(false);
   const [submitConfirmed, setSubmitConfirmed] = useState(false);
   const [decisionConfirmed, setDecisionConfirmed] = useState(false);
@@ -297,6 +321,7 @@ export function DraftEditor() {
     setHistory([]);
     setComparison(null);
     setPreview(null);
+    setMediaPage(null);
     setConfirmed(false);
     setSubmitConfirmed(false);
     setDecisionConfirmed(false);
@@ -320,12 +345,12 @@ export function DraftEditor() {
 
   async function submit(command, target) {
     if (pending.current) return;
-    const requiresDraft = ['history', 'compare', 'restore', 'submit', 'decide', 'preview'];
+    const requiresDraft = ['history', 'compare', 'restore', 'submit', 'decide', 'preview', 'media'];
     if (requiresDraft.includes(command) && !loaded) {
       return;
     }
     if (command === 'decide' && (!canDecide || !['approve', 'reject'].includes(target))) return;
-    if (command === 'update' && inReview) return;
+    if (['update', 'media'].includes(command) && inReview) return;
     if (command === 'submit' && !canSubmit) return;
     if (command === 'restore' && (!canRestore || target !== comparison.previous.revision)) return;
     const { slug } = fields;
@@ -337,6 +362,15 @@ export function DraftEditor() {
       data = { command, id: loaded.id, revision: loaded.revision, round: loaded.reviewRound };
       if (command === 'decide') data.decision = target;
     }
+    if (command === 'media') {
+      data = {
+        command,
+        id: loaded.id,
+        revision: loaded.revision,
+        round: loaded.reviewRound,
+        after: target,
+      };
+    }
     if (command === 'compare' || command === 'restore') {
       data = { command, id: loaded.id, revision: loaded.revision, target };
     }
@@ -344,6 +378,7 @@ export function DraftEditor() {
     setHistory([]);
     setComparison(null);
     setPreview(null);
+    setMediaPage(null);
     setConfirmed(false);
     setSubmitConfirmed(false);
     setDecisionConfirmed(false);
@@ -378,6 +413,12 @@ export function DraftEditor() {
       if (!response.ok) throw new Error('draft_denied');
       const draft = await response.json();
       if (pending.current !== controller) return;
+      if (command === 'media') {
+        if (!validMediaPage(draft, loaded, target)) throw new Error('media_invalid');
+        setMediaPage(draft);
+        setStatus('media');
+        return;
+      }
       if (command === 'history') {
         if (!validHistory(draft, loaded)) throw new Error('history_invalid');
         setHistory(draft.versions);
@@ -477,6 +518,16 @@ export function DraftEditor() {
   const canRestore = clean && confirmed && !busy && !inReview;
   const saved = loaded && sameContent(editable, loaded);
   const canSubmit = saved && submitConfirmed && !busy && !inReview;
+  function insertMedia(item) {
+    if (busy || inReview || fields.body.length >= 12 || !mediaPage?.docs.includes(item)) return;
+    const block = { blockType: 'image', media: item.id, alt: item.alt, caption: '' };
+    setFields((previous) => ({ ...previous, body: [...previous.body, block] }));
+    setConfirmed(false);
+    setSubmitConfirmed(false);
+    setMediaPage(null);
+    setStatus('mediaSelected');
+  }
+
   const change = (field) => (event) => {
     const value = event.target.value;
     setConfirmed(false);
@@ -582,6 +633,11 @@ export function DraftEditor() {
             <button type="button" disabled={busy} onClick={() => submit('preview')}>
               Visualizar revisão salva
             </button>
+            {!inReview && (
+              <button type="button" disabled={busy} onClick={() => submit('media', 0)}>
+                Consultar imagens autorizadas
+              </button>
+            )}
           </div>
           {loaded.reviewAllowed && (
             <fieldset disabled={busy}>
@@ -643,6 +699,57 @@ export function DraftEditor() {
             </fieldset>
           )}
         </div>
+      )}
+      {mediaPage && !inReview && (
+        <section
+          className="ntc-records-scroll"
+          data-ntc-media-page
+          aria-label="Imagens autorizadas"
+        >
+          <p>Imagens do responsável pelo rascunho. Nenhum arquivo é carregado nesta consulta.</p>
+          <table>
+            <caption>Biblioteca de imagens disponíveis para referência</caption>
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Título</th>
+                <th scope="col">Texto alternativo</th>
+                <th scope="col">Selecionar</th>
+              </tr>
+            </thead>
+            <tbody>
+              {mediaPage.docs.map((item) => (
+                <tr key={item.id}>
+                  <td>{item.id}</td>
+                  <td>{item.title}</td>
+                  <td>{item.alt}</td>
+                  <td>
+                    <button
+                      type="button"
+                      disabled={busy || fields.body.length >= 12}
+                      onClick={() => insertMedia(item)}
+                    >
+                      Usar imagem {item.id}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!mediaPage.docs.length && <p>Nenhuma imagem autorizada nesta página.</p>}
+          <div className="ntc-records-controls">
+            <button type="button" disabled={busy} onClick={() => submit('media', 0)}>
+              Primeira página de imagens
+            </button>
+            <button
+              type="button"
+              disabled={busy || mediaPage.next === null}
+              onClick={() => submit('media', mediaPage.next)}
+            >
+              Próxima página de imagens
+            </button>
+          </div>
+        </section>
       )}
       {preview && <DraftPreview draft={preview} />}
       {history.length > 0 && (
@@ -718,6 +825,8 @@ export function DraftEditor() {
         {status === 'approved' && 'Revisão aprovada. Abra novamente para consultar.'}
         {status === 'rejected' && 'Revisão rejeitada. Abra novamente para editar.'}
         {status === 'preview' && 'Prévia privada disponível. Nenhuma revisão foi alterada.'}
+        {status === 'media' && 'Biblioteca disponível. Nenhuma revisão foi alterada.'}
+        {status === 'mediaSelected' && 'Imagem adicionada ao formulário. Salve para confirmar.'}
         {status === 'history' && 'Histórico disponível. Nenhuma revisão foi alterada.'}
         {status === 'comparison' && 'Comparação disponível. Nenhuma revisão foi alterada.'}
         {status === 'conflict' &&
