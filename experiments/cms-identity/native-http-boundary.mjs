@@ -31,6 +31,7 @@ const paths = new Set([
   '/api/ntc/admin/navigation',
   '/api/ntc/admin/content',
   '/api/ntc/admin/drafts',
+  '/api/ntc/admin/media/rights',
   '/api/ntc/audit-access',
   '/api/ntc/sessions/revoke-others',
 ]);
@@ -120,7 +121,7 @@ function response(status, data) {
 // Fronteira de teste: negar antes de chamar Payload, inclusive overrides e query strings.
 export async function dispatchNativeHttp(
   request,
-  { origin, config, cacheKey, mfaContext, contentReader, draftWriter },
+  { origin, config, cacheKey, mfaContext, contentReader, draftWriter, mediaRights },
 ) {
   const url = new URL(request.url);
   if (
@@ -162,6 +163,8 @@ export async function dispatchNativeHttp(
   if (content && !contentReader) return response(404, { error: 'not_found' });
   const draft = path === '/api/ntc/admin/drafts';
   if (draft && !draftWriter) return response(404, { error: 'not_found' });
+  const rights = path === '/api/ntc/admin/media/rights';
+  if (rights && !mediaRights) return response(404, { error: 'not_found' });
   const code = codePaths.has(path);
   if (
     (login &&
@@ -176,7 +179,8 @@ export async function dispatchNativeHttp(
         data.code.length > 32)) ||
     (content && !contentReader.validate(data)) ||
     (draft && !draftWriter.validate(data)) ||
-    (!login && !code && !content && !draft && Object.keys(data).length !== 0)
+    (rights && !mediaRights.validate(data)) ||
+    (!login && !code && !content && !draft && !rights && Object.keys(data).length !== 0)
   ) {
     return response(400, { error: 'invalid_request' });
   }
@@ -200,6 +204,16 @@ export async function dispatchNativeHttp(
       if (!token) throw new SessionDenied();
       if (path !== '/api/users/logout') {
         const mfa = createNativeMfaService(payload, mfaContext);
+        if (rights) {
+          const result = await mfa.authorize(token, 'admin.access', undefined, (client, actor) =>
+            mediaRights.run(client, actor, data),
+          );
+          if (!result) {
+            await auditSecurity(payload.db.pool, 'http.denial', 'denied');
+            return response(403, { error: 'forbidden' });
+          }
+          return response(result.status, result.body);
+        }
         if (draft) {
           const action = data.command === 'create' ? 'draft.create' : 'admin.access';
           const result = await mfa.authorize(token, action, undefined, (client, actor) =>
