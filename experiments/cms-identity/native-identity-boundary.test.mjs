@@ -155,9 +155,9 @@ test('03B: diagnóstico preserva SQLSTATE conhecido e omite dados de erro', () =
   assert.equal(describeNativeFailure(cause), 'DatabaseError/42703/unknown');
 });
 
-test('decisão de mídia exige outro responsável, mesmo para administrador', () => {
+test('retirada manual de mídia exige revisor, inclusive para mídia própria', () => {
   for (const role of ['administrator', 'editor', 'author']) {
-    assert.equal(permitsNativeAction(actor(role), 'media.decide', { ownerId: 1 }), false);
+    assert.equal(permitsNativeAction(actor(role), 'media.decide', { ownerId: 1 }), role !== 'author');
     assert.equal(permitsNativeAction(actor(role), 'media.decide'), false);
   }
 });
