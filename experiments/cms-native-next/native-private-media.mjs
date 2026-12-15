@@ -29,15 +29,32 @@ function dimensionsAllowed(width, height) {
   );
 }
 
+function allowedSignature(bytes) {
+  if (bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) {
+    return 'png';
+  }
+  if (bytes.subarray(0, 3).equals(Buffer.from([255, 216, 255]))) return 'jpeg';
+  if (
+    bytes.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    bytes.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return 'webp';
+  }
+  return null;
+}
+
 // Entrada binária interna, sem caminho, URL, extensão ou MIME fornecidos pelo cliente.
 // Usar o decodificador já fixado no lockfile; falhar fechado se indisponível.
 export async function normalizePrivateImage(bytes) {
   if (!Buffer.isBuffer(bytes) || bytes.length === 0 || bytes.length > maxBytes) return null;
+  const signature = allowedSignature(bytes);
+  if (!signature) return null;
   try {
     const image = sharp(bytes, { limitInputPixels: maxPixels, failOn: 'warning' });
     const metadata = await image.metadata();
     if (
       !formats.includes(metadata.format) ||
+      metadata.format !== signature ||
       (metadata.pages ?? 1) !== 1 ||
       !dimensionsAllowed(metadata.width, metadata.height)
     ) {
@@ -99,12 +116,13 @@ export async function ingestPrivateMedia(client, actor, input) {
   const image = await normalizePrivateImage(input.bytes);
   if (!image) return failure(400, 'invalid_media');
   const prior = await client.query(
-    `SELECT m.id, m.title, m.alt, m.rights, m._status, m.mime_type, m.width, m.height,
-      m.filesize, octet_length(b.bytes) AS size
+    `SELECT m.id, m.title, m.alt, m.rights, m._status, m.mime_type,
+      m.width = $3 AND m.height = $4 AND m.filesize = $5 AS matching_metadata,
+      octet_length(b.bytes) AS size
     FROM ntc_security.media_blobs b JOIN public.media m ON m.id = b.media_id
     WHERE b.owner_id = $1 AND b.digest = $2 AND m.owner_id = b.owner_id
     FOR UPDATE OF m`,
-    [actor.id, image.digest],
+    [actor.id, image.digest, image.width, image.height, image.bytes.length],
   );
   if (prior.rowCount === 1) {
     const row = prior.rows[0];
@@ -114,9 +132,7 @@ export async function ingestPrivateMedia(client, actor, input) {
       row.rights !== 'restricted' ||
       row._status !== 'draft' ||
       row.mime_type !== 'image/png' ||
-      row.width !== image.width ||
-      row.height !== image.height ||
-      row.filesize !== image.bytes.length ||
+      row.matching_metadata !== true ||
       row.size !== image.bytes.length
     ) {
       return failure(409, 'conflict');
