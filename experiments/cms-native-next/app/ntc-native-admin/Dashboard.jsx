@@ -1,6 +1,7 @@
 import { AdminNavigation } from '../ntc-admin-preview/AdminNavigation.jsx';
 import { ContentRecords } from './ContentRecords.jsx';
 import { DraftEditor } from './DraftEditor.jsx';
+import { PrivateMediaUpload } from './PrivateMediaUpload.jsx';
 import { DashboardIntro } from './branding/Brand.jsx';
 import '../ntc-admin-preview/navigation.css';
 
@@ -11,6 +12,7 @@ export function Dashboard() {
       <AdminNavigation readEnabled />
       <ContentRecords />
       <DraftEditor />
+      <PrivateMediaUpload />
     </div>
   );
 }
