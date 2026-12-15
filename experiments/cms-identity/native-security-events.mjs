@@ -16,6 +16,8 @@ const actions = new Set([
   'review.approve',
   'review.reject',
   'media.ingest',
+  'media.authorize',
+  'media.revoke',
   'revoke-others',
   'account.role',
   'account.status',
