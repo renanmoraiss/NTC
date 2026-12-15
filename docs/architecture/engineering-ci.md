@@ -47,6 +47,10 @@ Preservar a execução original e identificar job, etapa, teste, SHA e causa obs
 
 Não aumentar timeouts, remover testes, habilitar retries ou tolerar vulnerabilidades para obter aprovação. Playwright mantém retries zero e as repetições deliberadas são verificações adicionais, não tentativas para esconder uma falha. Não usar continue-on-error nos checks obrigatórios. Bloqueios por faturamento ou indisponibilidade de runner permanecem bloqueios. Em falha pós-merge, interromper novas entregas dependentes, investigar e preparar correção ou proposta de reversão para revisão humana; não reescrever main.
 
+## Política de formatação (revisão de 15/12/2026)
+
+O Prettier deixa de integrar `npm run check` e passa a ser verificação informativa isolada no job Linux, após os testes de navegador, com timeout de um minuto e `continue-on-error` apenas nessa etapa. O comando `npm run format:check` mantém o código de saída original e os diagnósticos; `npm run format` permanece disponível. Divergência de estilo ou indisponibilidade do formatador não impede revisão, testes ou merge. Esta decisão substitui exclusivamente as exigências anteriores de preflight e aprovação de formatação registradas nos incidentes históricos abaixo. Permanecem obrigatórios os seis jobs, sete artefatos e todos os controles funcionais, de segurança e integridade, sem tolerância a falhas desses controles.
+
 ## Segurança e isolamento
 
 Actions fixadas por SHA, checkout sem persistir credenciais, token com contents: read. Instalações experimentais estritas e lockfiles revisados; auditoria de produção e desenvolvimento sem exceções de severidade. Não confundir auditoria npm com auditoria de imagens, segurança completa ou ausência de vulnerabilidades desconhecidas.

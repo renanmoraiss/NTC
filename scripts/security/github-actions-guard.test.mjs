@@ -9,6 +9,25 @@ test('aceita somente actions revisadas, token de leitura e checkout sem credenci
   assert.deepEqual(validateWorkflowSecurity(workflow), []);
 });
 
+test('Prettier é informativo e não integra o check obrigatório', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.doesNotMatch(pkg.scripts.check, /format:check|prettier/);
+  assert.equal(pkg.scripts['format:check'], 'node scripts/check-format.mjs');
+  assert.match(pkg.scripts.check, /npm run lint && npm run typecheck && npm test/);
+  const advisory = [
+    '      - name: Prettier (informativo)',
+    '        run: npm run format:check',
+    '        continue-on-error: true',
+    '        timeout-minutes: 1',
+  ].join('\n');
+  assert.ok(workflow.includes(advisory));
+  assert.equal(workflow.match(/continue-on-error:/g)?.length, 1);
+  assert.equal(workflow.match(/npm run format:check/g)?.length, 1);
+  assert.equal(workflow.match(/^      - run: npm run check$/gm)?.length, 2);
+  assert.ok(workflow.indexOf(advisory) > workflow.indexOf('      - run: npm run test:e2e'));
+  assert.ok(workflow.indexOf(advisory) < workflow.indexOf('  windows-e2e:'));
+});
+
 test('não executa CI duplicado em pushes de branches com PR aberto', () => {
   assert.match(workflow, /^  push:\n    branches: \[main\]$/m);
   assert.match(workflow, /^  pull_request:$/m);

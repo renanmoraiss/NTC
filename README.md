@@ -35,7 +35,9 @@ npm.cmd run test:e2e
 npm.cmd run audit:policy
 ```
 
-`npm run check` inclui lint, Prettier, TypeScript, Vitest, segredos, rotas, integridade de conteúdo, independência técnica e controles de CI. O Playwright usa o servidor local e bloqueia acessos automáticos a outras origens. A [política de homologação automatizada](docs/architecture/engineering-ci.md) define quando o CI substitui a repetição local e quais verificações continuam exigindo evidência complementar. O CI executa seis jobs e exige sete artefatos; não é necessário repetir localmente cenários equivalentes já homologados no commit e base atuais. Uma falha de faturamento ou execução do GitHub Actions não significa aprovação dos testes.
+`npm run check` inclui lint, TypeScript, Vitest, segredos, rotas, integridade de conteúdo, independência técnica e controles de CI. O Playwright usa o servidor local e bloqueia acessos automáticos a outras origens. A [política de homologação automatizada](docs/architecture/engineering-ci.md) define quando o CI substitui a repetição local e quais verificações continuam exigindo evidência complementar. O CI executa seis jobs e exige sete artefatos; não é necessário repetir localmente cenários equivalentes já homologados no commit e base atuais. Uma falha de faturamento ou execução do GitHub Actions não significa aprovação dos testes.
+
+O Prettier é informativo: `npm run format:check` verifica a formatação separadamente e mantém seu código de saída; `npm run format` corrige os arquivos. O CI Linux registra a verificação sem bloquear os checks obrigatórios. No VS Code, a extensão recomendada formata ao salvar.
 
 A auditoria de dependências bloqueia qualquer vulnerabilidade conhecida em produção ou desenvolvimento, sem exceções. O [registro histórico do picomatch](docs/security/picomatch-excecao-temporaria.md) documenta a política anterior.
 
