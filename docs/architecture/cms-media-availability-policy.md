@@ -1,0 +1,21 @@
+# Política vigente de disponibilidade de mídia
+
+Decisão do mantenedor no PR #142, em 15/12/2026: imagens enviadas ao CMS já possuem autorização institucional de uso. A aprovação documental independente por arquivo deixa de ser requisito. Esta política substitui o fluxo obrigatório documentado nos PRs #138–140, preservados como histórico de desenvolvimento.
+
+## Contrato
+
+Uma conta ativa com MFA e media.ingest envia uma imagem. Após validar assinatura, formato, decodificação, dimensões, tamanho, metadados, cota e SHA-256, a transação grava registro e binário e registra media.ingest. O registro nasce authorized/published para seleção imediata no catálogo privado. Não significa servir a imagem ao público ou publicar a página. O servidor fixa proprietário e estado; a entrada não pode alterá-los. Repetição idêntica preserva ID; repetir upload de imagem retirada não contorna a retirada.
+
+O controle opcional de disponibilidade permite a editores e administradores retirar ou restaurar uma imagem gerenciada, inclusive de sua autoria, por ID, digest, rodada de operação e confirmação. A rodada serve somente para evitar escrita concorrente ou obsoleta; não é uma aprovação de direitos. Autor não pode alterar disponibilidade. Não há campo documental no transporte ou interface; o campo histórico evidence recebe a constante interna manual-availability, não declaração jurídica. Histórico e auditoria transacional permanecem. Nenhuma decisão é necessária após upload normal.
+
+A seleção preserva o escopo de proprietário e os critérios técnicos anteriores. A publicação da página exige revisão de conteúdo aprovada, disponibilidade atual, binário gerenciado e correspondência do SHA-256 registrado na aprovação. A retirada manual interrompe o uso enquanto estiver indisponível, mesmo se metadados forem forjados. A restauração explícita da mesma imagem íntegra revalida a disponibilidade sem novo ciclo de aprovação de direitos. O fluxo editorial da página permanece separado. Referências legadas sem binário não são publicáveis; isto é consistência de armazenamento, não política jurídica. Nenhuma rota pública, entrega de bytes, deploy ou autorização institucional automática.
+
+## Auditoria e correção do CI #1015
+
+[CI #1015](https://github.com/renanmoraiss/NTC/actions/runs/49450816978), head 67a9c066241808809ebd0e7bdf75f1159b63d1fb, merge sintético 2a36dda97eca92905a6be43ee8b10219de000235. PostgreSQL e HTTP administrativo passaram; Linux e Windows falharam no Prettier, linha 796 do DraftEditor.jsx. CMS Foundation completou provas HTTP de publicação, concorrência e rollback, mas falhou na etapa de decisão editorial Chromium: o teste esperava recusa de uma versão restaurada que não continha imagem. Corrigida a formatação e a expectativa, com asserção explícita de ausência da imagem. A prova de recusa de metadados sem binário foi transferida para a suíte estruturada que realmente mantém essa referência. Gate bloqueou corretamente.
+
+Três ZIPs disponíveis, SHA-256/CRC conferidos, SHA/run correspondentes. PostgreSQL com 32 verificações e journal válido; 13 HTTP administrativos aprovados. Relatório CMS confirma preservação histórica e descarte da fixture após reprovação. Não houve quatro relatórios de browser gerais, pois a formatação interrompeu a execução. Não inferir aprovação das novas alterações.
+
+Provas atualizadas: ingestão e upload disponíveis por padrão, uso e publicação de imagem sem decisão adicional, recusa de campos injetados, retirada concorrente e rollback, tentativa de contorno por metadados, reparo, restauração da mesma imagem sem reaprová-la, publicação e recibo privado, retirada/restauração pelo proprietário editor no Chromium. Mantêm-se limites, MFA, isolamento, integridade, cotas, eventos obrigatórios e gates. As nove submissões, sete aprovações, três publicações, duas restaurações e três retiradas previstas são eventos reais das provas atualizadas. Nenhuma alteração em migrations históricas, dependências, workflows ou critérios de aprovação.
+
+Prettier fixado e provas integradas não executados localmente: homologar no CI do novo SHA. A retirada formal e reabertura de conteúdo publicado continuam pendentes; a auditoria independente antecede a fase 08.
