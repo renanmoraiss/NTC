@@ -1,5 +1,7 @@
 # Direitos de utilização de mídia — Fase 07
 
+> Política revisada no PR #142 por decisão do mantenedor: uploads válidos ficam imediatamente disponíveis para utilização editorial. Não há aprovação individual de direitos, referência documental obrigatória ou segundo aprovador. O controle opcional de disponibilidade é administrativo, não um fluxo de autorização jurídica. Os arquivos continuam privados; somente referências tecnicamente válidas podem integrar uma publicação. Ver [política vigente](cms-media-availability-policy.md).
+
 ## Base homologada
 
 PR #139 consolidado em 4a1f904a162b8de8356e6bbd629b35add8fcfffd. [CI #1005 pré-merge](https://github.com/renanmoraiss/NTC/actions/runs/49431162063) e [CI #1006 pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/49432157029): seis jobs e sete artefatos por execução. No pós-merge, os sete ZIPs tiveram SHA-256 e CRC conferidos; quatro relatórios Playwright internos vinculados ao SHA e run registraram 214 execuções aprovadas, zero falhas, instabilidades ou omissões; 16 PNGs decodificados. Relatório PostgreSQL: 32 verificações, dez migrations e 27 cenários e bloqueios, journal válido. CMS: 13 HTTP originais, persistência e limpeza aprovadas. Logs confirmam Prettier, 87 testes unitários em cada sistema, upload binário real no Next, cota por quantidade, seleção pelo Chromium e limpeza após recusa.
