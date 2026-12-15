@@ -496,6 +496,13 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     assert.equal(firstReceipt.digest_profile, 'ntc-publication-jsonb-v1');
     assert.match(firstReceipt.digest, /^[a-f0-9]{64}$/);
     assert.deepEqual(firstReceipt.dependencies, { categories: [], media: [] });
+    const provenance = (target) => ({ command: 'publication-provenance', id, target });
+    const firstProof = { id, publishedRevision: published.publishedRevision, classification: 'verified' };
+    assert.deepEqual((await post(sessions.author, provenance(published.publishedRevision))).json, firstProof);
+    assert.equal((await post(null, provenance(published.publishedRevision))).status, 401);
+    assert.equal((await post(sessions.password, provenance(published.publishedRevision))).status, 403);
+    assert.equal((await post(sessions.author, { ...provenance(published.publishedRevision), id: otherId })).status, 404);
+    assert.equal((await post(sessions.author, { ...provenance(published.publishedRevision), extra: true })).status, 400);
     assert.equal((await post(null, receipt)).status, 401);
     assert.equal((await post(sessions.author, get)).status, 404);
     const native = await payload.findByID({ collection: 'entries', id, overrideAccess: true });
@@ -590,6 +597,40 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     assert.equal(draftHistory.json.versions.length, 10);
     const historyIds = draftHistory.json.versions.map((item) => item.revision);
     assert.ok(historyIds.includes(published.publishedRevision));
+    assert.deepEqual((await post(sessions.author, provenance(published.publishedRevision))).json, firstProof);
+    const historyTarget = { command: 'compare', id, revision: withdrawn.revision, target: published.publishedRevision };
+    assert.equal((await post(sessions.author, historyTarget)).status, 200);
+    // Alterações apenas dentro de transação de prova: restaurar tudo via rollback explícito.
+    const rollbackProof = new Error('rollback provenance fixture');
+    await assert.rejects(
+      service.authorize(reviewerToken, 'admin.access', undefined, async (client, actor) => {
+        const changed = await client.query(
+          "UPDATE public._entries_v SET version_summary = 'Divergência sintética' WHERE id = $1",
+          [published.publishedRevision],
+        );
+        assert.equal(changed.rowCount, 1);
+        const divergent = await runDraftCommand(client, actor, provenance(published.publishedRevision));
+        assert.deepEqual(divergent.body, { ...firstProof, classification: 'inconsistent' });
+        assert.equal((await runDraftCommand(client, actor, historyTarget)).status, 404);
+        assert.equal((await runDraftCommand(client, actor, { ...historyTarget, command: 'restore' })).status, 404);
+        const orphan = await client.query(
+          `UPDATE public._entries_v SET version__status = 'published', version_publication_date = now()
+          WHERE parent_id = $1 AND id = $2 AND version__status = 'draft' RETURNING id`,
+          [id, published.revision],
+        );
+        assert.equal(orphan.rowCount, 1);
+        const orphanTarget = provenance(published.revision);
+        const unknown = await runDraftCommand(client, actor, orphanTarget);
+        assert.deepEqual(unknown.body, { id, publishedRevision: published.revision, classification: 'indeterminate' });
+        const orphanCompare = { ...historyTarget, target: published.revision };
+        assert.equal((await runDraftCommand(client, actor, orphanCompare)).status, 404);
+        assert.equal((await runDraftCommand(client, actor, { ...orphanCompare, command: 'restore' })).status, 404);
+        throw rollbackProof;
+      }),
+      (error) => error === rollbackProof,
+    );
+    assert.deepEqual((await post(sessions.author, provenance(published.publishedRevision))).json, firstProof);
+    console.log('OK: proveniência verificada, versão órfã indeterminada e divergência bloqueada, sem promover legado.');
     const revised = await post(sessions.author, {
       command: 'update',
       id,
@@ -656,6 +697,9 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     assert.equal(finalReceipts[1].approved_revision, revised.json.revision);
     assert.equal(finalReceipts[1].published_revision, republished.json.publishedRevision);
     assert.notEqual(finalReceipts[1].digest, firstReceipt.digest);
+    assert.deepEqual((await post(sessions.author, provenance(republished.json.publishedRevision))).json,
+      { id, publishedRevision: republished.json.publishedRevision, classification: 'verified' });
+    assert.deepEqual((await post(sessions.author, provenance(published.publishedRevision))).json, firstProof);
     assert.deepEqual(await withdrawalReceipts(), retainedWithdrawals);
     for (const table of ['publication_receipts', 'publication_withdrawals']) {
       await assert.rejects(payload.db.pool.query('DELETE FROM ntc_security.' + table), { code: '42501' });
