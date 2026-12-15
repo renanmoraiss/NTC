@@ -1,5 +1,7 @@
 # Upload privado pelo painel — Fase 07
 
+> Política revisada no PR #142 por decisão do mantenedor: uploads válidos ficam imediatamente disponíveis para utilização editorial. Não há aprovação individual de direitos, referência documental obrigatória ou segundo aprovador. O controle opcional de disponibilidade é administrativo, não um fluxo de autorização jurídica. Os arquivos continuam privados; somente referências tecnicamente válidas podem integrar uma publicação. Ver [política vigente](cms-media-availability-policy.md).
+
 ## Base homologada
 
 PR #138 consolidado em 16d0f5b7a84b3f3dc098f70dda2f0ec1f5330dcf. [CI #1003 pré-merge](https://github.com/renanmoraiss/NTC/actions/runs/49428266791) e [CI #1004 pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/49429238035): seis jobs e sete artefatos por execução. Pós-merge: SHA-256 e CRC dos sete ZIPs conferidos, quatro relatórios Playwright vinculados ao SHA e run com 214 testes aprovados, sem falhas, instabilidades ou omissões, 16 PNGs estruturalmente válidos; 32 verificações PostgreSQL, dez migrations, 27 cenários e bloqueios, 13 testes HTTP. Logs confirmam ingestão, normalização, concorrência, isolamento, rollback, auditoria e descarte dos binários.
