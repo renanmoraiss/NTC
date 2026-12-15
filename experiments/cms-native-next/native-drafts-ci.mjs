@@ -497,6 +497,18 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     assert.match(firstReceipt.digest, /^[a-f0-9]{64}$/);
     assert.deepEqual(firstReceipt.dependencies, { categories: [], media: [] });
     const provenance = (target) => ({ command: 'publication-provenance', id, target });
+    const publicationHistory = (before = 0) => ({ command: 'publication-history', id, before });
+    const firstPage = await post(sessions.author, publicationHistory());
+    assert.equal(firstPage.status, 200);
+    assert.deepEqual(firstPage.json, { id, docs: [
+      { publishedRevision: published.publishedRevision, classification: 'verified', current: true },
+    ], next: null });
+    assert.equal((await post(null, publicationHistory())).status, 401);
+    assert.equal((await post(sessions.password, publicationHistory())).status, 403);
+    assert.equal((await post(sessions.author, { ...publicationHistory(), id: otherId })).status, 404);
+    for (const malformed of [{ before: -1 }, { before: '0' }, { before: 2147483648 }, { extra: true }]) {
+      assert.equal((await post(sessions.author, { ...publicationHistory(), ...malformed })).status, 400);
+    }
     const firstProof = { id, publishedRevision: published.publishedRevision, classification: 'verified' };
     assert.deepEqual((await post(sessions.author, provenance(published.publishedRevision))).json, firstProof);
     assert.equal((await post(null, provenance(published.publishedRevision))).status, 401);
@@ -622,6 +634,11 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
         const orphanTarget = provenance(published.revision);
         const unknown = await runDraftCommand(client, actor, orphanTarget);
         assert.deepEqual(unknown.body, { id, publishedRevision: published.revision, classification: 'indeterminate' });
+        const page = await runDraftCommand(client, actor, publicationHistory());
+        assert.deepEqual(page.body, { id, docs: [
+          { publishedRevision: published.publishedRevision, classification: 'inconsistent', current: false },
+          { publishedRevision: published.revision, classification: 'indeterminate', current: false },
+        ], next: null });
         const orphanCompare = { ...historyTarget, target: published.revision };
         assert.equal((await runDraftCommand(client, actor, orphanCompare)).status, 404);
         assert.equal((await runDraftCommand(client, actor, { ...orphanCompare, command: 'restore' })).status, 404);
@@ -757,6 +774,42 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       await assert.rejects(payload.db.pool.query('DELETE FROM ntc_security.' + table), { code: '42501' });
       await assert.rejects(payload.db.pool.query('TRUNCATE ntc_security.' + table), { code: '42501' });
     }
+    const firstHistorical = { publishedRevision: published.publishedRevision, classification: 'verified', current: false };
+    const secondHistorical = { publishedRevision: republished.json.publishedRevision, classification: 'verified', current: true };
+    assert.deepEqual((await post(sessions.author, publicationHistory())).json,
+      { id, docs: [secondHistorical, firstHistorical], next: null });
+    assert.deepEqual((await post(sessions.author, publicationHistory(secondHistorical.publishedRevision))).json,
+      { id, docs: [firstHistorical], next: null });
+    assert.deepEqual((await post(sessions.author, publicationHistory(firstHistorical.publishedRevision))).json,
+      { id, docs: [], next: null });
+    // Produzir mais de uma página sem novos ciclos efetivos nem alterar auditoria.
+    const paginationRollback = new Error('rollback publication pagination fixture');
+    await assert.rejects(
+      service.authorize(reviewerToken, 'admin.access', undefined, async (client, actor) => {
+        const inserted = await client.query(
+          `INSERT INTO public._entries_v (
+            parent_id, version_owner_id, version_slug, version_title, version_kind,
+            version_summary, version_created_at, version_updated_at, version_publication_date,
+            version__status, latest
+          ) SELECT parent_id, version_owner_id, version_slug, version_title, version_kind,
+            version_summary, version_created_at, version_updated_at, version_publication_date,
+            'published', false FROM public._entries_v CROSS JOIN generate_series(1, 6)
+          WHERE id = $1 RETURNING id`, [published.publishedRevision],
+        );
+        assert.equal(inserted.rowCount, 6);
+        const expected = inserted.rows.map(({ id }) => ({ publishedRevision: id, classification: 'indeterminate', current: false }))
+          .sort((a, b) => b.publishedRevision - a.publishedRevision);
+        const page1 = await runDraftCommand(client, actor, publicationHistory());
+        assert.deepEqual(page1.body, { id, docs: expected.slice(0, 5), next: expected[4].publishedRevision });
+        const page2 = await runDraftCommand(client, actor, publicationHistory(page1.body.next));
+        assert.deepEqual(page2.body, { id, docs: [expected[5], secondHistorical, firstHistorical], next: null });
+        throw paginationRollback;
+      }),
+      (error) => error === paginationRollback,
+    );
+    assert.deepEqual((await post(sessions.author, publicationHistory())).json,
+      { id, docs: [secondHistorical, firstHistorical], next: null });
+    console.log('OK: histórico de publicações paginado, acesso restrito, órfãos explícitos e cursor sem repetição.');
     console.log('OK: recibos imutáveis por ciclo, retirada vinculada e rollback transacional.');
     const finalEntry = await payload.findByID({ collection: 'entries', id, overrideAccess: true });
     assert.equal(finalEntry.title, revised.json.title);
