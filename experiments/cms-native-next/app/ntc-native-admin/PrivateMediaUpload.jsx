@@ -135,9 +135,7 @@ export function PrivateMediaUpload() {
         </div>
       </form>
       {receipt && (
-        <p data-ntc-media-receipt>
-          Imagem {receipt.id} disponível para utilização editorial.
-        </p>
+        <p data-ntc-media-receipt>Imagem {receipt.id} disponível para utilização editorial.</p>
       )}
       <p role="status" data-ntc-media-upload-status>
         {status === 'initializing' && 'Preparando formulário…'}
