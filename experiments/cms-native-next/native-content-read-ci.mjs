@@ -7,6 +7,7 @@ import { readNativeNextEnvironment } from './native-next-environment.mjs';
 import { verifyNativeNavigationBrowser } from './cms-native-navigation-browser.mjs';
 import { proveNativeDrafts } from './native-drafts-ci.mjs';
 import { proveStructuredDrafts } from './native-draft-structure-ci.mjs';
+import { provePrivateMedia } from './native-private-media-ci.mjs';
 
 const path = '/api/ntc/admin/content';
 
@@ -159,6 +160,7 @@ export async function proveNativeContent({ request, sessions, authority }) {
       assert.equal(rejected.status, 400);
       assert.ok(!Object.hasOwn(rejected.json ?? {}, 'docs'));
     }
+    await provePrivateMedia({ payload, authority, sessions });
     await proveNativeDrafts({ payload, authority, request, sessions });
     await proveStructuredDrafts({
       payload,

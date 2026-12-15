@@ -65,6 +65,7 @@ const matrix = [
   ['session.revoke-other', [true, false, false]],
   ['audit.read', [true, false, false]],
   ['draft.create', [true, true, true]],
+  ['media.ingest', [true, true, true]],
   ['draft.read', [true, true, false]],
   ['draft.update', [true, true, false]],
   ['draft.submit', [true, true, false]],

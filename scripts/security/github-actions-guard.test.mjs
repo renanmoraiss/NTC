@@ -404,6 +404,9 @@ test('auditoria editorial é conferida uma única vez no banco integrado, antes 
     "action = 'draft.submit' AND outcome = 'accepted'",
     "action = 'review.approve' AND outcome = 'accepted'",
     "action = 'review.reject' AND outcome = 'accepted'",
+    "action = 'media.ingest' AND outcome = 'accepted'",
+    'SELECT count(*) FROM ntc_security.media_blobs',
+    "'ntc_security.media_blobs','UPDATE,DELETE,TRUNCATE'",
     'SELECT count(*) FROM ntc_security.draft_heads',
     "'ntc_security.draft_heads','DELETE,TRUNCATE'",
   ]) {

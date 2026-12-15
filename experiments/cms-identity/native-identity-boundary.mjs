@@ -75,6 +75,7 @@ export function permitsNativeAction(actor, action, resource) {
   switch (action) {
     case 'admin.access':
     case 'draft.create':
+    case 'media.ingest':
       return true;
     case 'account.invite':
     case 'account.change-role':

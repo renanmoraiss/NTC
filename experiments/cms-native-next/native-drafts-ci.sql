@@ -32,4 +32,19 @@ CREATE TABLE ntc_security.draft_heads (
 REVOKE ALL ON ntc_security.draft_heads FROM PUBLIC;
 GRANT SELECT, INSERT, UPDATE (revision, review_revision, review_round, review_state) ON ntc_security.draft_heads TO ntc_cms_poc;
 
+-- Armazenamento privado, sem caminhos de arquivo nem acesso genérico do Payload.
+-- A FK composta vincula o binário ao mesmo proprietário do registro nativo.
+ALTER TABLE public.media ADD CONSTRAINT ntc_media_owner_key UNIQUE (id, owner_id);
+CREATE TABLE ntc_security.media_blobs (
+  media_id integer PRIMARY KEY,
+  owner_id integer NOT NULL,
+  digest bytea NOT NULL CHECK (octet_length(digest) = 32),
+  bytes bytea NOT NULL CHECK (octet_length(bytes) BETWEEN 1 AND 5242880),
+  CHECK (sha256(bytes) = digest),
+  UNIQUE (owner_id, digest),
+  FOREIGN KEY (media_id, owner_id) REFERENCES public.media(id, owner_id) ON DELETE CASCADE
+);
+REVOKE ALL ON ntc_security.media_blobs FROM PUBLIC;
+GRANT SELECT, INSERT ON ntc_security.media_blobs TO ntc_cms_poc;
+
 COMMIT;
