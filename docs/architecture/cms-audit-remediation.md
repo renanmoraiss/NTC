@@ -8,23 +8,23 @@ O relatório independente é referência de trabalho, não substitui o ADR Paylo
 
 ## Registro de todos os achados e incrementos
 
-| Incremento | Achados | Escopo | Marco | Estado inicial |
-| --- | --- | --- | --- | --- |
-| R01 | F01, F02, F05 | Aprovação incompleta, devolução e reparo de referências | Preparação 07 | Implementação candidata; CI pendente |
-| R02 | F03, F04 | Preservação de edição e validação coerente | Preparação 07 | Aberto |
-| R03 | F07, F08 | Recibos por ciclo, proveniência e retenção | Preparação 07 | Aberto |
-| R04 | F09, F10, F11, F12, F31, F33 | Adoção de registros, contrato de conteúdo, serviços, URLs e links | Preparação 07 | Aberto |
-| R05 | F13, F14, F15, F16 | Armazenamento único, biblioteca compartilhada, referências e ciclo de vida | Preparação 07 | Aberto |
-| R06 | F37, F38, F39, F40, F42 | Evidências, cobertura, disputa real, reprodutibilidade e documentação | Preparação 07 | Aberto |
-| R07 | F17, F19, F20 | Runtime de produto, acoplamento e dependências explícitas | 08 | Aberto |
-| R08 | F18 | Migrations definitivas e adoção idempotente | 08 | Aberto |
-| R09 | F06, F34, F35, F45, F46 | Revisão paralela, prévia, gestão, ergonomia e atualização do painel | 08 | Aberto |
-| R10 | F29, F30, F32 | Projeção publicada, invalidação e paginação | 08 | Aberto |
-| R11 | F25, F26 | Contas, recuperação institucional e custódia de chaves | 08–09 | Aberto |
-| R12 | F21, F22, F23, F24, F43 | Locks, conversão, custo SQL, commit incerto e observabilidade | 08–09 | Aberto |
-| R13 | F27, F28, F44 | Infraestrutura, recuperação e operação | 09 | Aberto |
-| R14 | F36, F47 | Acessibilidade e aceite institucional de contato | 09 | Aberto |
-| R15 | F41, F48 | Governança, proteção de merge e corte reversível | 10 | Aberto |
+| Incremento | Achados                      | Escopo                                                                     | Marco         | Estado inicial                       |
+| ---------- | ---------------------------- | -------------------------------------------------------------------------- | ------------- | ------------------------------------ |
+| R01        | F01, F02, F05                | Aprovação incompleta, devolução e reparo de referências                    | Preparação 07 | Implementação candidata; CI pendente |
+| R02        | F03, F04                     | Preservação de edição e validação coerente                                 | Preparação 07 | Aberto                               |
+| R03        | F07, F08                     | Recibos por ciclo, proveniência e retenção                                 | Preparação 07 | Aberto                               |
+| R04        | F09, F10, F11, F12, F31, F33 | Adoção de registros, contrato de conteúdo, serviços, URLs e links          | Preparação 07 | Aberto                               |
+| R05        | F13, F14, F15, F16           | Armazenamento único, biblioteca compartilhada, referências e ciclo de vida | Preparação 07 | Aberto                               |
+| R06        | F37, F38, F39, F40, F42      | Evidências, cobertura, disputa real, reprodutibilidade e documentação      | Preparação 07 | Aberto                               |
+| R07        | F17, F19, F20                | Runtime de produto, acoplamento e dependências explícitas                  | 08            | Aberto                               |
+| R08        | F18                          | Migrations definitivas e adoção idempotente                                | 08            | Aberto                               |
+| R09        | F06, F34, F35, F45, F46      | Revisão paralela, prévia, gestão, ergonomia e atualização do painel        | 08            | Aberto                               |
+| R10        | F29, F30, F32                | Projeção publicada, invalidação e paginação                                | 08            | Aberto                               |
+| R11        | F25, F26                     | Contas, recuperação institucional e custódia de chaves                     | 08–09         | Aberto                               |
+| R12        | F21, F22, F23, F24, F43      | Locks, conversão, custo SQL, commit incerto e observabilidade              | 08–09         | Aberto                               |
+| R13        | F27, F28, F44                | Infraestrutura, recuperação e operação                                     | 09            | Aberto                               |
+| R14        | F36, F47                     | Acessibilidade e aceite institucional de contato                           | 09            | Aberto                               |
+| R15        | F41, F48                     | Governança, proteção de merge e corte reversível                           | 10            | Aberto                               |
 
 Os 48 identificadores aparecem uma única vez na matriz. R01–R06 são preparatórios em isolamento, não a entrega integral da Fase 08. Confirmar o estado de cada achado nos SHAs posteriores; a lista é ajustável a evidências novas, não compromisso de exatamente 15 PRs. Dados privados, DNS, contratação, mudanças de proteção de branch e deploy dependem de autorização separada.
 
