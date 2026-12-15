@@ -108,7 +108,7 @@ export async function dispatchPrivateUpload(request, { config, cacheKey, mfaCont
     }
     // Nenhum lock da sessão fica aberto durante a transferência.
     const bytes = await readBoundedBody(request, Number(length));
-    if (!bytes) return reject(400, 'invalid_media');
+    if (!bytes || request.signal.aborted) return reject(400, 'invalid_media');
     const result = await mfa.authorize(token, 'media.ingest', undefined, (client, actor) =>
       ingestPrivateMedia(client, actor, { title, alt, bytes }),
     );
