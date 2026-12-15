@@ -3,7 +3,11 @@ import sharp from 'sharp';
 import { createNativeMfaService } from './native-mfa-service.mjs';
 import { readNativeNextMfaContext } from './native-next-environment.mjs';
 import { runDraftCommand } from './native-drafts.mjs';
-import { validDraftStructure } from './native-draft-structure-contract.mjs';
+import {
+  DRAFT_STRUCTURE_MAX_BYTES,
+  draftJsonBytes,
+  validDraftStructure,
+} from './native-draft-structure-contract.mjs';
 
 const path = '/api/ntc/admin/drafts';
 
@@ -69,6 +73,21 @@ export async function proveStructuredDrafts({
       ...structure,
     };
     stage = 'recusa de tipos, links e referências inválidos';
+    const paragraph = (text) => ({
+      blockType: 'paragraph',
+      runs: [{ text, format: 'plain', href: '' }],
+    });
+    const oversized = {
+      body: Array.from({ length: 5 }, () => paragraph('a'.repeat(540))),
+      categories: [],
+    };
+    assert.ok(draftJsonBytes(oversized) > DRAFT_STRUCTURE_MAX_BYTES);
+    assert.ok(draftJsonBytes({ ...input, ...oversized }) < 4096);
+    assert.equal(validDraftStructure(oversized), false);
+    assert.equal((await post(sessions.author, { ...input, ...oversized })).status, 400);
+    const multibyte = { body: [paragraph('é'.repeat(540))], categories: [] };
+    assert.equal(draftJsonBytes(multibyte), Buffer.byteLength(JSON.stringify(multibyte), 'utf8'));
+    assert.equal(validDraftStructure(multibyte), true);
     for (const invalid of [
       { ...input, categories: [foreignCategory] },
       { ...input, categories: [category, category] },
