@@ -625,6 +625,15 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
         assert.deepEqual(divergent.body, { ...firstProof, classification: 'inconsistent' });
         assert.equal((await runDraftCommand(client, actor, historyTarget)).status, 404);
         assert.equal((await runDraftCommand(client, actor, { ...historyTarget, command: 'restore' })).status, 404);
+        const relabelled = await client.query(
+          "UPDATE public._entries_v SET version__status = 'draft', version_publication_date = NULL WHERE id = $1",
+          [published.publishedRevision],
+        );
+        assert.equal(relabelled.rowCount, 1);
+        const disguised = await runDraftCommand(client, actor, provenance(published.publishedRevision));
+        assert.deepEqual(disguised.body, { ...firstProof, classification: 'inconsistent' });
+        assert.equal((await runDraftCommand(client, actor, historyTarget)).status, 404);
+        assert.equal((await runDraftCommand(client, actor, { ...historyTarget, command: 'restore' })).status, 404);
         const orphan = await client.query(
           `UPDATE public._entries_v SET version__status = 'published', version_publication_date = now()
           WHERE parent_id = $1 AND id = $2 AND version__status = 'draft' RETURNING id`,

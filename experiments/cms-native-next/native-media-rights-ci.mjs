@@ -142,6 +142,47 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     const published = await editorial(sessions.editor, publish);
     assert.equal(published.status, 200);
     assert.deepEqual((await draft(receipt)).json, published.json);
+    stage = 'proveniência estrutural e dependências da publicação';
+    const provenance = { command: 'publication-provenance', id: publishedId, target: published.json.publishedRevision };
+    const publicationHistory = { command: 'publication-history', id: publishedId, before: 0 };
+    const verified = { id: publishedId, publishedRevision: published.json.publishedRevision, classification: 'verified' };
+    assert.deepEqual((await draft(provenance)).json, verified);
+    const evidence = await pool.query(
+      'SELECT dependencies FROM ntc_security.publication_receipts WHERE entry_id = $1 AND round = 1',
+      [publishedId],
+    );
+    assert.deepEqual(evidence.rows, [{ dependencies: { categories: [], media: [{ id: mediaId, sha256: own.json.sha256 }] } }]);
+    const evidenceRollback = new Error('rollback structural provenance fixture');
+    await assert.rejects(
+      mfa.authorize(token, 'admin.access', undefined, async (client, actor) => {
+        for (const [sql, target, classification] of [
+          ["UPDATE public._entries_v_blocks_image SET alt = 'Alternativa divergente' WHERE _parent_id = $1", published.json.publishedRevision, 'inconsistent'],
+          ["UPDATE public._entries_v_blocks_image SET caption = 'Legenda divergente' WHERE _parent_id = $1", published.json.revision, 'inconsistent'],
+          ["UPDATE public._entries_v_blocks_image SET _order = 2 WHERE _parent_id = $1", published.json.publishedRevision, 'inconsistent'],
+          ['DELETE FROM public._entries_v WHERE id = $1', published.json.revision, 'indeterminate'],
+          ['DELETE FROM public._entries_v WHERE id = $1', published.json.publishedRevision, 'indeterminate'],
+        ]) {
+          await client.query('SAVEPOINT evidence_probe');
+          const changed = await client.query(sql, [target]);
+          assert.equal(changed.rowCount, 1);
+          const proof = await runDraftCommand(client, actor, provenance);
+          assert.equal(proof.status, 200);
+          assert.deepEqual(proof.body, { ...verified, classification });
+          const history = await runDraftCommand(client, actor, publicationHistory);
+          assert.deepEqual(history.body, { id: publishedId, docs: [
+            { publishedRevision: provenance.target, classification, current: true },
+          ], next: null });
+          await client.query('ROLLBACK TO SAVEPOINT evidence_probe');
+          await client.query('RELEASE SAVEPOINT evidence_probe');
+          assert.deepEqual((await runDraftCommand(client, actor, provenance)).body, verified);
+        }
+        throw evidenceRollback;
+      }),
+      (error) => error === evidenceRollback,
+    );
+    assert.deepEqual((await draft(provenance)).json, verified);
+    assert.deepEqual((await draft(receipt)).json, published.json);
+    console.log('OK: digest estrutural, dependências de mídia, snapshots ausentes e rollback de proveniência.');
     const stale = await preparePublication('managed-stale-rights-ci');
     staleId = stale.id;
     const library = {
@@ -198,6 +239,7 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     );
     assert.equal((await draft(preview)).status, 404);
     assert.equal((await draft(receipt)).status, 404);
+    assert.deepEqual((await draft(provenance)).json, verified);
     assert.equal((await editorial(sessions.editor, stale)).status, 404);
     // A consulta do catálogo exige um rascunho válido sem referências revogadas.
     const clean = await draft({
@@ -349,6 +391,10 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     });
     assert.equal(blockedWithdrawal.status, 200);
     assert.equal(blockedWithdrawal.json.status, 'draft');
+    assert.deepEqual((await draft(provenance)).json, verified);
+    assert.deepEqual((await draft(publicationHistory)).json, { id: publishedId, docs: [
+      { publishedRevision: provenance.target, classification: 'verified', current: false },
+    ], next: null });
     assert.equal((await draft(receipt)).status, 404);
     assert.equal((await draft({ command: 'get', slug: blockedSlug })).status, 404);
     const blockedRepairPlan = await draft({ command: 'repair-check', slug: blockedSlug });
