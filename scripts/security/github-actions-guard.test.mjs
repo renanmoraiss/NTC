@@ -407,6 +407,7 @@ test('auditoria editorial é conferida uma única vez no banco integrado, antes 
     "action = 'draft.submit' AND outcome = 'accepted'",
     "action = 'review.approve' AND outcome = 'accepted'",
     "action = 'review.reject' AND outcome = 'accepted'",
+    "action = 'review.return' AND outcome = 'accepted'",
     "action = 'media.ingest' AND outcome = 'accepted'",
     "action = 'media.authorize' AND outcome = 'accepted'",
     "action = 'media.revoke' AND outcome = 'accepted'",
