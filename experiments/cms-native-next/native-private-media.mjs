@@ -94,8 +94,8 @@ const failure = (status, error) => ({ status, body: { error } });
 function project(row, image) {
   return {
     id: row.id,
-    status: 'draft',
-    rights: 'restricted',
+    status: 'published',
+    rights: 'authorized',
     mimeType: 'image/png',
     width: image.width,
     height: image.height,
@@ -105,7 +105,7 @@ function project(row, image) {
 }
 
 // Somente callback da autoridade MFA transacional, que serializa o usuário.
-// Não é endpoint HTTP, não promove direitos nem serve o arquivo.
+// Disponível no catálogo após validação; não serve o arquivo na internet.
 export async function ingestPrivateMedia(client, actor, input) {
   if (!permitsNativeAction(actor, 'media.ingest')) return false;
   if (
@@ -133,8 +133,8 @@ export async function ingestPrivateMedia(client, actor, input) {
     if (
       row.title !== input.title ||
       row.alt !== input.alt ||
-      row.rights !== 'restricted' ||
-      row._status !== 'draft' ||
+      row.rights !== 'authorized' ||
+      row._status !== 'published' ||
       row.mime_type !== 'image/png' ||
       row.matching_metadata !== true ||
       row.size !== image.bytes.length
@@ -167,7 +167,7 @@ export async function ingestPrivateMedia(client, actor, input) {
   const created = await client.query(
     `INSERT INTO public.media
       (owner_id, title, alt, rights, _status, filename, mime_type, filesize, width, height)
-    VALUES ($1, $2, $3, 'restricted', 'draft', $4, 'image/png', $5, $6, $7)
+    VALUES ($1, $2, $3, 'authorized', 'published', $4, 'image/png', $5, $6, $7)
     RETURNING id`,
     [actor.id, input.title, input.alt, filename, image.bytes.length, image.width, image.height],
   );
