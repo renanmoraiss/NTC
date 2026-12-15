@@ -64,19 +64,20 @@ function validPublication(data, slug) {
 
 function validRepairPlan(data) {
   const validId = (value) => Number.isSafeInteger(value) && value > 0 && value <= 2147483647;
+  const validPositions = (positions) =>
+    Array.isArray(positions) &&
+    positions.length <= 12 &&
+    positions.every(
+      (position, index) =>
+        validId(position) && position <= 12 && (index === 0 || position > positions[index - 1]),
+    );
   return (
     validId(data?.id) &&
     validId(data.revision) &&
     (data.round === 0 || validId(data.round)) &&
-    Array.isArray(data.positions) &&
-    data.positions.length > 0 &&
-    data.positions.length <= 12 &&
-    data.positions.every(
-      (position, index) =>
-        validId(position) &&
-        position <= 12 &&
-        (index === 0 || position > data.positions[index - 1]),
-    )
+    validPositions(data.positions) &&
+    validPositions(data.categoryPositions) &&
+    data.positions.length + data.categoryPositions.length > 0
   );
 }
 
@@ -336,6 +337,7 @@ export function DraftEditor() {
   const [publishPlan, setPublishPlan] = useState(null);
   const [publication, setPublication] = useState(null);
   const [withdrawPlan, setWithdrawPlan] = useState(null);
+  const [returnPlan, setReturnPlan] = useState(null);
   const [confirmed, setConfirmed] = useState(false);
   const [submitConfirmed, setSubmitConfirmed] = useState(false);
   const [decisionConfirmed, setDecisionConfirmed] = useState(false);
@@ -353,6 +355,7 @@ export function DraftEditor() {
     setPublishPlan(null);
     setPublication(null);
     setWithdrawPlan(null);
+    setReturnPlan(null);
     setConfirmed(false);
     setSubmitConfirmed(false);
     setDecisionConfirmed(false);
@@ -377,7 +380,9 @@ export function DraftEditor() {
   async function submit(command, target) {
     if (pending.current) return;
     if (command === 'repair-check' && loaded) return;
-    if (['publication', 'unpublish-check', 'unpublish'].includes(command) && loaded) return;
+    const unloadedOnly = ['publication', 'unpublish-check', 'unpublish', 'return-check', 'return'];
+    if (unloadedOnly.includes(command) && loaded) return;
+    if (command === 'return' && (!returnPlan || !confirmed)) return;
     if (command === 'unpublish' && (!withdrawPlan || !confirmed)) return;
     if (command === 'publish-check' && (!saved || loaded?.reviewState !== 'approved')) return;
     if (command === 'publish' && (!publishPlan || !confirmed || !saved)) return;
@@ -394,7 +399,7 @@ export function DraftEditor() {
     const { data: write, structure } = writeRequest(fields, loaded);
     let data = write;
     const bySlug = ['get', 'repair-check', 'publish-check', 'publication', 'unpublish-check'];
-    if (bySlug.includes(command)) {
+    if (bySlug.includes(command) || command === 'return-check') {
       data = { command, slug };
     }
     if (command === 'publish') {
@@ -404,6 +409,10 @@ export function DraftEditor() {
     if (command === 'unpublish') {
       const { id, revision, publishedRevision, round } = withdrawPlan;
       data = { command, confirmed: true, id, revision, publishedRevision, round };
+    }
+    if (command === 'return') {
+      const { id, revision, round } = returnPlan;
+      data = { command, confirmed: true, id, revision, round };
     }
     if (command === 'repair') data = { command, confirmed: true, ...repairPlan };
     if (command === 'history') data = { command, id: loaded.id, revision: loaded.revision };
@@ -432,6 +441,7 @@ export function DraftEditor() {
     setPublishPlan(null);
     setPublication(null);
     setWithdrawPlan(null);
+    setReturnPlan(null);
     setConfirmed(false);
     setSubmitConfirmed(false);
     setDecisionConfirmed(false);
@@ -466,6 +476,26 @@ export function DraftEditor() {
       if (!response.ok) throw new Error('draft_denied');
       const draft = await response.json();
       if (pending.current !== controller) return;
+      if (command === 'return-check') {
+        if (!validPublication(draft, slug)) throw new Error('return_plan_invalid');
+        setReturnPlan(draft);
+        setStatus('returnPlan');
+        return;
+      }
+      if (command === 'return') {
+        if (
+          !validPublication(draft, slug) ||
+          draft.id !== returnPlan.id ||
+          draft.revision !== returnPlan.revision ||
+          draft.round !== returnPlan.round ||
+          draft.reviewState !== 'editing'
+        ) {
+          throw new Error('return_invalid');
+        }
+        setFields({ ...empty, slug });
+        setStatus('returned');
+        return;
+      }
       if (command === 'unpublish-check') {
         if (
           !validPublication(draft, slug) ||
@@ -536,6 +566,7 @@ export function DraftEditor() {
           revision: draft.revision,
           round: draft.round,
           positions: draft.positions,
+          categoryPositions: draft.categoryPositions,
         });
         setStatus('repairPlan');
         return;
@@ -676,6 +707,7 @@ export function DraftEditor() {
     setPublishPlan(null);
     setPublication(null);
     setWithdrawPlan(null);
+    setReturnPlan(null);
     setConfirmed(false);
     setSubmitConfirmed(false);
     setFields((previous) => ({ ...previous, [field]: value }));
@@ -745,6 +777,7 @@ export function DraftEditor() {
               setPublishPlan(null);
               setPublication(null);
               setWithdrawPlan(null);
+              setReturnPlan(null);
               setConfirmed(false);
               setSubmitConfirmed(false);
               setFields((previous) => ({ ...previous, body }));
@@ -765,7 +798,7 @@ export function DraftEditor() {
             )}
             {!loaded && (
               <button type="button" onClick={() => submit('repair-check')} disabled={!fields.slug}>
-                Verificar imagens bloqueadas
+                Verificar referências bloqueadas
               </button>
             )}
             {!loaded && (
@@ -780,6 +813,11 @@ export function DraftEditor() {
                 disabled={!fields.slug}
               >
                 Verificar retirada de publicação
+              </button>
+            )}
+            {!loaded && (
+              <button type="button" onClick={() => submit('return-check')} disabled={!fields.slug}>
+                Verificar devolução à edição
               </button>
             )}
             {loaded && !inReview && (
@@ -813,20 +851,40 @@ export function DraftEditor() {
           </button>
         </fieldset>
       )}
-      {repairPlan && (
-        <fieldset disabled={busy} data-ntc-repair-plan>
-          <legend>Recuperar rascunho com imagens bloqueadas</legend>
-          <p>Blocos de imagem indisponíveis: {repairPlan.positions.join(', ')}.</p>
-          <p>
-            Será criada uma nova revisão sem esses blocos. A aprovação anterior será invalidada.
-          </p>
+      {returnPlan && (
+        <fieldset disabled={busy} data-ntc-return-plan>
+          <legend>Devolver aprovação à edição</legend>
+          <p>A aprovação será invalidada, sem apagar texto ou histórico.</p>
           <label>
             <input
               type="checkbox"
               checked={confirmed}
               onChange={(event) => setConfirmed(event.target.checked)}
             />
-            Confirmo a remoção dos blocos de imagem indisponíveis.
+            Confirmo a devolução da revisão aprovada.
+          </label>
+          <button type="button" disabled={!confirmed} onClick={() => submit('return')}>
+            Devolver para edição
+          </button>
+        </fieldset>
+      )}
+      {repairPlan && (
+        <fieldset disabled={busy} data-ntc-repair-plan>
+          <legend>Recuperar rascunho com referências bloqueadas</legend>
+          {repairPlan.positions.length > 0 && (
+            <p>Blocos de imagem indisponíveis: {repairPlan.positions.join(', ')}.</p>
+          )}
+          {repairPlan.categoryPositions.length > 0 && (
+            <p>Posições de categorias indisponíveis: {repairPlan.categoryPositions.join(', ')}.</p>
+          )}
+          <p>Uma nova revisão sem essas referências invalidará a aprovação anterior.</p>
+          <label>
+            <input
+              type="checkbox"
+              checked={confirmed}
+              onChange={(event) => setConfirmed(event.target.checked)}
+            />
+            Confirmo a remoção das referências indisponíveis.
           </label>
           <button type="button" disabled={!confirmed} onClick={() => submit('repair')}>
             Recuperar como nova revisão
@@ -1064,6 +1122,8 @@ export function DraftEditor() {
         {status === 'loaded' && 'Rascunho aberto.'}
         {status === 'repairPlan' && 'Recuperação disponível. Nenhuma revisão foi alterada.'}
         {status === 'repaired' && 'Rascunho recuperado. Nova revisão em edição.'}
+        {status === 'returnPlan' && 'Devolução disponível. Nenhuma revisão foi alterada.'}
+        {status === 'returned' && 'Aprovação devolvida. Abra o rascunho para editar.'}
         {status === 'publishPlan' && 'Revisão elegível para publicação experimental.'}
         {status === 'published' && 'Publicação experimental confirmada.'}
         {status === 'withdrawPlan' && 'Retirada disponível. Nenhuma revisão foi alterada.'}
