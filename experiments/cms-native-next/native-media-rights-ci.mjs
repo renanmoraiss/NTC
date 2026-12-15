@@ -192,6 +192,19 @@ export async function proveMediaRights({ payload, authority, request, sessions }
       assert.ok(reviewers.includes(row.reviewer_id));
       assert.equal(row.sha256, own.json.sha256);
     }
+    // Exercitar a restrição diretamente no PostgreSQL, sem depender da validação HTTP.
+    const insertDecision = `INSERT INTO ntc_security.media_rights_decisions
+      (media_id, round, owner_id, reviewer_id, digest, decision, evidence)
+      VALUES ($1, 3, $2, $3, decode($4, 'hex'), 'authorize', $5)`;
+    for (const invalid of ['AB', 'CI-DOC-003!', 'https://example.invalid', 'CI-DOC-003\n']) {
+      const values = [mediaId, sessions.owners.author, reviewers[0], own.json.sha256, invalid];
+      await assert.rejects(pool.query(insertDecision, values), { code: '23514' });
+    }
+    const persisted = await pool.query(
+      'SELECT count(*)::int AS n FROM ntc_security.media_rights_decisions WHERE media_id = $1',
+      [mediaId],
+    );
+    assert.equal(persisted.rows[0].n, 2);
     for (const sql of [
       'UPDATE ntc_security.media_rights_decisions SET evidence = evidence',
       'DELETE FROM ntc_security.media_rights_decisions',
