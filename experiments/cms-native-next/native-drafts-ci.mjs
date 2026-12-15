@@ -446,14 +446,14 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     assert.equal(native._status, 'published');
     assert.equal(native.title, approved.title);
     assert.ok(native.publicationDate);
-    const versions = await payload.findVersions({
+    const publishedVersions = await payload.findVersions({
       collection: 'entries',
       where: { parent: { equals: id } },
       overrideAccess: true,
       depth: 0,
     });
-    assert.equal(versions.totalDocs, 10);
-    const latest = versions.docs.find((item) => item.id === published.publishedRevision);
+    assert.equal(publishedVersions.totalDocs, 10);
+    const latest = publishedVersions.docs.find((item) => item.id === published.publishedRevision);
     assert.equal(latest.version._status, 'published');
     assert.equal(latest.version.title, approved.title);
     console.log('OK: publicação nativa única, rollback e recibo privado da revisão aprovada.');
