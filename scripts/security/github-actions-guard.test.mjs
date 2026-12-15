@@ -400,7 +400,17 @@ test('escrita editorial exige fixture integrada, versão e auditoria transaciona
   assert.match(writer, /await auditSecurity\(client, 'draft\.restore'/);
   assert.match(writer, /await auditSecurity\(client, 'draft\.submit'/);
   assert.match(boundary, /draft && !draftWriter/);
-  assert.match(boundary, /mfa\.authorize\(token, action, undefined, \(client, actor\)/);
+  const draftStart = boundary.indexOf('if (draft) {');
+  const draftEnd = boundary.indexOf('const result = content', draftStart);
+  assert.ok(draftStart >= 0 && draftEnd > draftStart);
+  const draftBoundary = boundary.slice(draftStart, draftEnd);
+  assert.match(draftBoundary, /mfa\.authorize\(token, action, undefined, \(client, actor, session\)/);
+  assert.match(draftBoundary, /const expected = request\.headers\.get\('x-ntc-draft-session'\)/);
+  assert.match(draftBoundary, /draftSessionBinding\(\s*mfaContext\.admissionKey,\s*mfaContext\.scope,\s*actor,\s*session,/);
+  const mismatch = draftBoundary.indexOf('!matchesDraftSession(expected, binding)');
+  const refusal = draftBoundary.indexOf("return { status: 403, body: { error: 'forbidden' } }", mismatch);
+  const execute = draftBoundary.indexOf('return draftWriter.run(client, actor, data)');
+  assert.ok(mismatch >= 0 && refusal > mismatch && execute > refusal);
 });
 
 test('auditoria editorial é conferida uma única vez no banco integrado, antes do descarte', () => {
