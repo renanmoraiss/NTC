@@ -328,6 +328,89 @@ function sameContent(left, right) {
   );
 }
 
+function fieldsFromDraft(draft) {
+  return {
+    slug: draft.slug,
+    kind: draft.kind,
+    title: draft.title,
+    summary: draft.summary,
+    body: draft.body,
+    categoryText: draft.categories.join(', '),
+  };
+}
+
+function sameRevision(left, right) {
+  return (
+    left.id === right.id &&
+    left.revision === right.revision &&
+    left.reviewRound === right.reviewRound &&
+    left.reviewState === right.reviewState &&
+    left.reviewAllowed === right.reviewAllowed &&
+    sameContent(left, right)
+  );
+}
+
+const conflictFields = [
+  ['title', 'Título'],
+  ['summary', 'Resumo'],
+  ['body', 'Blocos de conteúdo'],
+  ['categoryText', 'Categorias (IDs)'],
+];
+
+function LocalConflict({ base, local, current, selected, onSelect }) {
+  const original = fieldsFromDraft(base);
+  const remote = fieldsFromDraft(current);
+  const frozen = ['submitted', 'approved'].includes(current.reviewState);
+  const display = (data, field) =>
+    field === 'body' ? <RevisionBody body={data.body} /> : data[field] || '—';
+  return (
+    <div className="ntc-records-scroll">
+      <table data-ntc-local-conflict>
+        <caption>Conflito editorial — revisão original, edição local e revisão atual</caption>
+        <thead>
+          <tr>
+            <th scope="col">Campo</th>
+            <th scope="col">Original ({base.revision})</th>
+            <th scope="col">Minha edição (não gravada)</th>
+            <th scope="col">Atual ({current.revision})</th>
+            <th scope="col">Escolha local</th>
+          </tr>
+        </thead>
+        <tbody>
+          {conflictFields.map(([field, label]) => {
+            const changed = JSON.stringify(local[field]) !== JSON.stringify(remote[field]);
+            return (
+              <tr key={field}>
+                <th scope="row">{label}</th>
+                <td>{display(original, field)}</td>
+                <td>{display(local, field)}</td>
+                <td>{display(remote, field)}</td>
+                <td>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(field)}
+                      disabled={frozen || !changed}
+                      onChange={(event) => onSelect(field, event.target.checked)}
+                    />
+                    Usar edição local: {label}
+                  </label>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p>
+        {frozen
+          ? 'A revisão atual está congelada. Somente a versão salva pode ser aberta.'
+          : 'Campos não marcados usarão a revisão atual. Confira os blocos e categorias como conjuntos.'}
+        {' Nenhuma escolha grava conteúdo automaticamente.'}
+      </p>
+    </div>
+  );
+}
+
 export function DraftEditor() {
   const [fields, setFields] = useState(empty);
   const [loaded, setLoaded] = useState(null);
@@ -348,7 +431,11 @@ export function DraftEditor() {
   const binding = useRef(null);
   const suspension = useRef(null);
   const [suspended, setSuspended] = useState(false);
+  const [localConflict, setLocalConflict] = useState(null);
+  const [localChoices, setLocalChoices] = useState([]);
   const invalidatePlans = useCallback(() => {
+    setLocalConflict(null);
+    setLocalChoices([]);
     setHistory([]);
     setComparison(null);
     setPreview(null);
@@ -375,11 +462,13 @@ export function DraftEditor() {
     setStatus('idle');
   }, [invalidatePlans]);
 
-  const resume = useCallback(async () => {
+  const resume = useCallback(async (resolution = null) => {
     const snapshot = suspension.current;
     if (!snapshot || pending.current || document.visibilityState !== 'visible') return;
     const controller = new AbortController();
     pending.current = controller;
+    setLocalConflict(null);
+    setLocalChoices([]);
     setStatus('revalidating');
     try {
       const response = await fetch('/api/ntc/admin/drafts', {
@@ -412,20 +501,28 @@ export function DraftEditor() {
         setStatus('denied');
         return;
       }
-      if (
-        current.revision !== snapshot.draft.revision ||
-        current.reviewRound !== snapshot.draft.reviewRound ||
-        current.reviewState !== snapshot.draft.reviewState ||
-        current.reviewAllowed !== snapshot.draft.reviewAllowed ||
-        !sameContent(current, snapshot.draft)
-      ) {
+      if (resolution) {
+        if (!sameRevision(current, resolution.current)) {
+          setLocalConflict(current);
+          setStatus('suspendedConflict');
+          return;
+        }
+        const next = fieldsFromDraft(current);
+        if (!['submitted', 'approved'].includes(current.reviewState)) {
+          for (const [field] of conflictFields) {
+            if (resolution.selected.includes(field)) next[field] = fields[field];
+          }
+        }
+        setFields(next);
+      } else if (!sameRevision(current, snapshot.draft)) {
+        setLocalConflict(current);
         setStatus('suspendedConflict');
         return;
       }
       setLoaded(current);
       suspension.current = null;
       setSuspended(false);
-      setStatus('resumed');
+      setStatus(resolution ? 'reconciled' : 'resumed');
     } catch {
       if (pending.current === controller && suspension.current === snapshot) {
         setStatus('suspendedError');
@@ -433,7 +530,7 @@ export function DraftEditor() {
     } finally {
       if (pending.current === controller) pending.current = null;
     }
-  }, [clear]);
+  }, [clear, fields]);
 
   useEffect(() => {
     setStatus('idle');
@@ -562,6 +659,13 @@ export function DraftEditor() {
         body: JSON.stringify(data),
       });
       if (pending.current !== controller) return;
+      if (response.status === 409 && loaded && binding.current) {
+        suspension.current = { draft: loaded, binding: binding.current };
+        invalidatePlans();
+        setSuspended(true);
+        setStatus('suspended');
+        return;
+      }
       if (response.status === 409) {
         setLoaded(null);
         setFields({ ...empty, slug });
@@ -570,6 +674,11 @@ export function DraftEditor() {
       }
       if (response.status === 400 || response.status === 413) {
         setStatus('invalid');
+        return;
+      }
+      if ([401, 403, 404].includes(response.status)) {
+        clear();
+        setStatus('denied');
         return;
       }
       if (!response.ok) throw new Error('draft_denied');
@@ -754,14 +863,7 @@ export function DraftEditor() {
         throw new Error('submit_invalid');
       }
       setLoaded(draft);
-      setFields({
-        slug: draft.slug,
-        kind: draft.kind,
-        title: draft.title,
-        summary: draft.summary,
-        body: draft.body,
-        categoryText: draft.categories.join(', '),
-      });
+      setFields(fieldsFromDraft(draft));
       const resultStatus = {
         get: 'loaded',
         repair: 'repaired',
@@ -771,8 +873,15 @@ export function DraftEditor() {
       setStatus(resultStatus[command] ?? 'saved');
     } catch {
       if (pending.current !== controller) return;
-      clear();
-      setStatus('denied');
+      if (loaded && binding.current) {
+        suspension.current = { draft: loaded, binding: binding.current };
+        invalidatePlans();
+        setSuspended(true);
+        setStatus('suspendedError');
+      } else {
+        clear();
+        setStatus('denied');
+      }
     } finally {
       if (pending.current === controller) pending.current = null;
     }
@@ -825,12 +934,33 @@ export function DraftEditor() {
         <h2 id="ntc-draft-heading">Rascunhos de páginas e notícias</h2>
         <p role="status" data-ntc-draft-suspended>
           {status === 'suspendedConflict'
-            ? 'A revisão mudou. O conteúdo local permanece oculto; descarte ou aguarde a recuperação de conflitos.'
+            ? 'A revisão mudou. Compare as versões antes de continuar.'
             : status === 'suspendedError'
               ? 'Não foi possível revalidar. O conteúdo permanece oculto.'
               : 'Edição oculta até a revalidação da sessão e da revisão.'}
         </p>
-        <button type="button" disabled={status === 'revalidating'} onClick={resume}>
+        {localConflict && status === 'suspendedConflict' && (
+          <>
+            <LocalConflict
+              base={suspension.current.draft}
+              local={fields}
+              current={localConflict}
+              selected={localChoices}
+              onSelect={(field, checked) =>
+                setLocalChoices((previous) =>
+                  checked ? [...previous, field] : previous.filter((item) => item !== field),
+                )
+              }
+            />
+            <button
+              type="button"
+              onClick={() => resume({ current: localConflict, selected: localChoices })}
+            >
+              Aplicar escolhas ao formulário
+            </button>
+          </>
+        )}
+        <button type="button" disabled={status === 'revalidating'} onClick={() => resume()}>
           Revalidar sessão editorial
         </button>
         <button type="button" onClick={clear}>Descartar edição local</button>
@@ -1261,6 +1391,7 @@ export function DraftEditor() {
         {status === 'loading' && 'Processando solicitação…'}
         {status === 'loaded' && 'Rascunho aberto.'}
         {status === 'resumed' && 'Sessão revalidada. Edição local preservada.'}
+        {status === 'reconciled' && 'Escolhas aplicadas ao formulário. Nenhuma alteração foi gravada.'}
         {status === 'repairPlan' && 'Recuperação disponível. Nenhuma revisão foi alterada.'}
         {status === 'repaired' && 'Rascunho recuperado. Nova revisão em edição.'}
         {status === 'returnPlan' && 'Devolução disponível. Nenhuma revisão foi alterada.'}
