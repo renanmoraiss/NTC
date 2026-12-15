@@ -138,7 +138,7 @@ export async function referencesAllowed(client, owner, structure) {
   return true;
 }
 
-// A aprovação pode existir para referências antigas, mas publicação exige binário gerenciado.
+// Aprovação e publicação exigem binário gerenciado.
 export async function publicationMedia(client, owner, structure) {
   const images = structure.body.filter((block) => block.blockType === 'image');
   const ids = [...new Set(images.map((block) => block.media))];
@@ -161,23 +161,30 @@ export async function publicationMedia(client, owner, structure) {
   return result.rowCount === ids.length ? result.rows : null;
 }
 
-// Retirar somente blocos de imagem que deixaram de ser elegíveis.
-export async function repairBlockedImages(client, owner, current) {
-  if (!(await referencesAllowed(client, owner, { body: [], categories: current.categories }))) {
-    return null;
+// Diagnosticar somente referências tecnicamente indisponíveis, sem revelar IDs alheios.
+export async function repairBlockedReferences(client, owner, current) {
+  const categories = [];
+  const categoryPositions = [];
+  for (const [index, category] of current.categories.entries()) {
+    const allowed = await referencesAllowed(client, owner, { body: [], categories: [category] });
+    if (allowed) categories.push(category);
+    else categoryPositions.push(index + 1);
   }
   const body = [];
   const positions = [];
   for (const [index, block] of current.body.entries()) {
     const eligible =
       block.blockType !== 'image' ||
-      (await referencesAllowed(client, owner, { body: [block], categories: [] }));
+      ((await referencesAllowed(client, owner, { body: [block], categories: [] })) &&
+        (await publicationMedia(client, owner, { body: [block], categories: [] })) !== null);
     if (eligible) body.push(block);
     else positions.push(index + 1);
   }
-  const repaired = { body, categories: current.categories };
-  if (!positions.length || !(await referencesAllowed(client, owner, repaired))) return null;
-  return { positions, structure: repaired };
+  const repaired = { body, categories };
+  if (!positions.length && !categoryPositions.length) return null;
+  if (!(await referencesAllowed(client, owner, repaired))) return null;
+  if ((await publicationMedia(client, owner, repaired)) === null) return null;
+  return { positions, categoryPositions, structure: repaired };
 }
 
 async function insert(client, table, fields) {
