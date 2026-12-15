@@ -9,7 +9,7 @@ import {
   readDraftStructure,
   readEligibleMedia,
   referencesAllowed,
-  repairBlockedImages,
+  repairBlockedReferences,
   writeDraftStructure,
 } from './native-draft-structure.mjs';
 
@@ -48,10 +48,21 @@ function validSlug(slug) {
   }
 }
 
+function validPositions(positions) {
+  return (
+    Array.isArray(positions) &&
+    positions.length <= 12 &&
+    positions.every(
+      (position, index) =>
+        validId(position) && position <= 12 && (index === 0 || position > positions[index - 1]),
+    )
+  );
+}
+
 export function validDraftCommand(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
   const bySlug = ['get', 'repair-check', 'publish-check', 'publication', 'unpublish-check'];
-  if (bySlug.includes(data.command)) {
+  if (bySlug.includes(data.command) || data.command === 'return-check') {
     return fields(data, 'command,slug') && validSlug(data.slug);
   }
   if (data.command === 'unpublish') {
@@ -65,7 +76,7 @@ export function validDraftCommand(data) {
       validId(data.round)
     );
   }
-  if (data.command === 'publish') {
+  if (data.command === 'publish' || data.command === 'return') {
     return (
       fields(data, 'command,confirmed,id,revision,round') &&
       data.confirmed === true &&
@@ -76,20 +87,14 @@ export function validDraftCommand(data) {
   }
   if (data.command === 'repair') {
     return (
-      fields(data, 'command,confirmed,id,positions,revision,round') &&
+      fields(data, 'categoryPositions,command,confirmed,id,positions,revision,round') &&
       data.confirmed === true &&
       validId(data.id) &&
       validId(data.revision) &&
       (data.round === 0 || validId(data.round)) &&
-      Array.isArray(data.positions) &&
-      data.positions.length > 0 &&
-      data.positions.length <= 12 &&
-      data.positions.every(
-        (position, index) =>
-          validId(position) &&
-          position <= 12 &&
-          (index === 0 || position > data.positions[index - 1]),
-      )
+      validPositions(data.positions) &&
+      validPositions(data.categoryPositions) &&
+      data.positions.length + data.categoryPositions.length > 0
     );
   }
   if (data.command === 'history') {
@@ -504,7 +509,7 @@ export async function runDraftCommand(client, actor, data) {
   if (['unpublish-check', 'unpublish'].includes(data.command)) {
     return withdrawPublication(client, actor, data);
   }
-  const bySlug = ['get', 'repair-check', 'publish-check'].includes(data.command);
+  const bySlug = ['get', 'repair-check', 'publish-check', 'return-check'].includes(data.command);
   const repairing = data.command === 'repair';
   const checkingRepair = data.command === 'repair-check';
   const lookup = bySlug ? 'e.slug = $1' : 'e.id = $1';
@@ -517,13 +522,33 @@ export async function runDraftCommand(client, actor, data) {
     action = 'draft.update';
   }
   if (data.command === 'submit') action = 'draft.submit';
-  if (data.command === 'decide') action = 'review.decide';
+  if (['decide', 'return-check', 'return'].includes(data.command)) action = 'review.decide';
   if (['publish', 'publish-check'].includes(data.command)) action = 'content.publish';
   if (!row || !permitsNativeAction(actor, action, { ownerId: row.owner_id })) {
     return failure(404, 'not_found');
   }
   if (!bySlug && row.revision !== data.revision) {
     return failure(409, 'conflict');
+  }
+  if (['return-check', 'return'].includes(data.command)) {
+    if (row.review_state !== 'approved' || row.review_revision !== row.revision) {
+      return failure(409, 'conflict');
+    }
+    await currentDraftStructure(client, row.id, row.revision);
+    const plan = { id: row.id, revision: row.revision, round: row.review_round, slug: row.slug };
+    if (data.command === 'return-check') return { status: 200, body: plan };
+    if (data.round !== row.review_round) return failure(409, 'conflict');
+    const returned = await client.query(
+      `UPDATE ntc_security.draft_heads SET review_state = 'editing',
+        review_revision = NULL, approval_media = NULL
+      WHERE entry_id = $1 AND revision = $2 AND review_round = $3
+        AND review_state = 'approved' AND review_revision = revision
+        AND published_revision IS NULL`,
+      [row.id, row.revision, row.review_round],
+    );
+    if (returned.rowCount !== 1) throw new Error('Devolução editorial não confirmada.');
+    await auditSecurity(client, 'review.return', 'accepted', actor.id, row.id);
+    return { status: 200, body: { ...plan, reviewState: 'editing' } };
   }
   if (data.command === 'decide') {
     if (row.review_state !== 'submitted' || row.review_round !== data.round) {
@@ -537,6 +562,7 @@ export async function runDraftCommand(client, actor, data) {
         return failure(404, 'not_found');
       }
       approvalMedia = await publicationMedia(client, row.owner_id, current);
+      if (approvalMedia === null) return failure(409, 'conflict');
     }
     const state = approving ? 'approved' : 'rejected';
     const reviewRevision = approving ? row.revision : null;
@@ -574,16 +600,20 @@ export async function runDraftCommand(client, actor, data) {
       return failure(404, 'not_found');
     }
     if (repairing && row.review_round !== data.round) return failure(409, 'conflict');
-    repaired = await repairBlockedImages(client, row.owner_id, current);
+    repaired = await repairBlockedReferences(client, row.owner_id, current);
     if (!repaired) return failure(409, 'conflict');
     const plan = {
       id: row.id,
       revision: row.revision,
       round: row.review_round,
       positions: repaired.positions,
+      categoryPositions: repaired.categoryPositions,
     };
     if (checkingRepair) return { status: 200, body: plan };
-    if (JSON.stringify(data.positions) !== JSON.stringify(plan.positions)) {
+    if (
+      !isDeepStrictEqual(data.positions, plan.positions) ||
+      !isDeepStrictEqual(data.categoryPositions, plan.categoryPositions)
+    ) {
       return failure(409, 'conflict');
     }
   } else if (!(await referencesAllowed(client, row.owner_id, current))) {
