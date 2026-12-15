@@ -323,11 +323,82 @@ export async function proveStructuredDrafts({
     const nextSubmit = { ...submit, revision: edited.json.revision, round: 1 };
     assert.equal((await post(sessions.author, nextSubmit)).status, 200);
     const nextApprove = { ...approve, revision: edited.json.revision, round: 2 };
-    assert.equal((await post(sessions.editor, nextApprove)).status, 200);
+    assert.equal((await post(sessions.editor, nextApprove)).status, 409);
     const legacyCheck = { command: 'publish-check', slug: get.slug };
     assert.equal((await post(sessions.editor, legacyCheck)).status, 409);
-    assert.equal((await post(sessions.author, get)).json.status, 'draft');
-    console.log('OK: metadados sem binário não podem ser publicados.');
+    assert.equal((await post(sessions.author, get)).json.reviewState, 'submitted');
+    const repairCheck = { command: 'repair-check', slug: get.slug };
+    assert.equal((await post(sessions.author, repairCheck)).status, 404);
+    const plan = await post(sessions.editor, repairCheck);
+    assert.equal(plan.status, 200);
+    assert.deepEqual(plan.json, {
+      id,
+      revision: edited.json.revision,
+      round: 2,
+      positions: [4],
+      categoryPositions: [],
+    });
+    // Simular a mudança de elegibilidade entre plano e confirmação.
+    await pool.query("UPDATE public.categories SET _status = 'draft' WHERE id = $1", [category]);
+    try {
+      const repair = { command: 'repair', confirmed: true, ...plan.json };
+      assert.equal((await post(sessions.editor, repair)).status, 409);
+      const combined = await post(sessions.editor, repairCheck);
+      assert.equal(combined.status, 200);
+      assert.deepEqual(combined.json, { ...plan.json, categoryPositions: [1] });
+      const corrected = { ...repair, categoryPositions: [1] };
+      assert.equal((await post(sessions.author, corrected)).status, 404);
+      const reviewer = sessions.editor.slice(sessions.editor.indexOf('=') + 1);
+      await assert.rejects(
+        service.authorize(reviewer, 'admin.access', undefined, async (client, actor) => {
+          await client.query("SET LOCAL ntc.audit_probe_failure = 'on'");
+          return runDraftCommand(client, actor, corrected);
+        }),
+        { code: 'P0001' },
+      );
+      assert.deepEqual((await post(sessions.editor, repairCheck)).json, combined.json);
+      const fixed = await post(sessions.editor, corrected);
+      assert.equal(fixed.status, 200);
+      assert.deepEqual(fixed.json.body, structure.body.slice(0, 3));
+      assert.deepEqual(fixed.json.categories, []);
+      assert.equal(fixed.json.reviewState, 'editing');
+      assert.equal(fixed.json.title, restored.title);
+      assert.equal((await post(sessions.editor, nextApprove)).status, 409);
+      assert.equal((await post(sessions.editor, legacyCheck)).status, 409);
+      // Nova revisão com apenas categoria indisponível, preservando os blocos.
+      await pool.query("UPDATE public.categories SET _status = 'published' WHERE id = $1", [
+        category,
+      ]);
+      const categoryEdit = await post(sessions.author, {
+        command: 'update',
+        id,
+        revision: fixed.json.revision,
+        title: fixed.json.title,
+        summary: fixed.json.summary,
+        body: fixed.json.body,
+        categories: [category],
+      });
+      assert.equal(categoryEdit.status, 200);
+      await pool.query("UPDATE public.categories SET _status = 'draft' WHERE id = $1", [category]);
+      const categoryPlan = await post(sessions.author, repairCheck);
+      assert.equal(categoryPlan.status, 200);
+      assert.deepEqual(categoryPlan.json.positions, []);
+      assert.deepEqual(categoryPlan.json.categoryPositions, [1]);
+      const categoryRepair = await post(sessions.author, {
+        command: 'repair',
+        confirmed: true,
+        ...categoryPlan.json,
+      });
+      assert.equal(categoryRepair.status, 200);
+      assert.deepEqual(categoryRepair.json.body, fixed.json.body);
+      assert.deepEqual(categoryRepair.json.categories, []);
+    } finally {
+      await pool.query("UPDATE public.categories SET _status = 'published' WHERE id = $1", [
+        category,
+      ]);
+    }
+    console.log('OK: metadados sem binário não podem ser aprovados nem publicados.');
+    console.log('OK: reparo de categoria isolada e de referências combinadas, rollback e conflito.');
     console.log('OK: mídia indisponível impede aprovação, mas não rejeição.');
     console.log('OK: restauração em nova revisão, concorrência, direitos e rollback.');
     console.log('OK: blocos e relações nativos, versões, revisão concorrente e rollback.');
