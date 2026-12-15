@@ -7,10 +7,12 @@ function validRecord(data, id) {
     data?.id === id &&
     typeof data.title === 'string' &&
     typeof data.alt === 'string' &&
+    typeof data.sha256 === 'string' &&
     /^[a-f0-9]{64}$/.test(data.sha256) &&
     ['authorized', 'restricted'].includes(data.rights) &&
     Number.isSafeInteger(data.round) &&
     data.round >= 0 &&
+    data.round <= 2147483647 &&
     typeof data.decisionAllowed === 'boolean'
   );
 }
