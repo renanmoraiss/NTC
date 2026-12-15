@@ -15,6 +15,8 @@ export async function proveMediaRights({ payload, authority, request, sessions }
   let mediaId;
   let draftId;
   let frozenId;
+  let publishedId;
+  let staleId;
   let stage = 'preparação da mídia privada';
   try {
     const image = await sharp({
@@ -140,6 +142,37 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     const approvedDraft = await editorial(sessions.editor, approve);
     assert.equal(approvedDraft.status, 200);
     assert.equal(approvedDraft.json.reviewState, 'approved');
+    stage = 'publicação de imagem com direitos vinculados à aprovação';
+    const preparePublication = async (slug) => {
+      const created = await draft({
+        command: 'create',
+        slug,
+        kind: 'page',
+        title: 'Publicação sintética com imagem',
+        summary: '',
+        body: [{ blockType: 'image', media: mediaId, alt: 'Alternativa', caption: '' }],
+        categories: [],
+      });
+      assert.equal(created.status, 201);
+      const target = { id: created.json.id, revision: created.json.revision };
+      assert.equal((await draft({ command: 'submit', ...target, round: 0 })).status, 200);
+      const approved = await editorial(sessions.editor, {
+        command: 'decide',
+        ...target,
+        round: 1,
+        decision: 'approve',
+      });
+      assert.equal(approved.status, 200);
+      return { command: 'publish', confirmed: true, ...target, round: 1 };
+    };
+    const publish = await preparePublication('managed-published-rights-ci');
+    publishedId = publish.id;
+    const receipt = { command: 'publication', slug: 'managed-published-rights-ci' };
+    const published = await editorial(sessions.editor, publish);
+    assert.equal(published.status, 200);
+    assert.deepEqual((await draft(receipt)).json, published.json);
+    const stale = await preparePublication('managed-stale-rights-ci');
+    staleId = stale.id;
     const library = {
       command: 'media',
       id: draftId,
@@ -173,6 +206,8 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     assert.equal(current.json.round, 2);
     assert.equal((await post(sessions.editor, decision)).status, 409);
     assert.equal((await draft(preview)).status, 404);
+    assert.equal((await draft(receipt)).status, 404);
+    assert.equal((await editorial(sessions.editor, stale)).status, 404);
     // A consulta do catálogo exige um rascunho válido sem referências revogadas.
     const clean = await draft({
       command: 'create',
@@ -295,6 +330,14 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     ]) {
       await assert.rejects(pool.query(sql), { code: '42501' });
     }
+    stage = 'reaquisição de direitos não revalida publicação anterior';
+    const reauthorize = { ...decision, round: 2, evidence: 'CI-DOC-003' };
+    assert.equal((await post(sessions.editor, reauthorize)).status, 200);
+    assert.equal((await draft(receipt)).status, 404);
+    assert.equal((await editorial(sessions.editor, stale)).status, 409);
+    const revokeAgain = { ...revoke, round: 3, evidence: 'CI-DOC-004' };
+    assert.equal((await post(sessions.editor, revokeAgain)).status, 200);
+    console.log('OK: publicação e aprovação anteriores bloqueadas após novo ciclo de direitos.');
     console.log(
       'OK: direitos de mídia, concorrência, revogação, histórico e referência bloqueada.',
     );
@@ -307,6 +350,9 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     }
     if (frozenId) {
       await payload.delete({ collection: 'entries', id: frozenId, overrideAccess: true });
+    }
+    for (const id of [publishedId, staleId].filter(Boolean)) {
+      await payload.delete({ collection: 'entries', id, overrideAccess: true });
     }
     if (mediaId) await pool.query('DELETE FROM public.media WHERE id = $1', [mediaId]);
   }
