@@ -57,6 +57,22 @@ function validDraft(data) {
   );
 }
 
+function validRepairPlan(data) {
+  const validId = (value) => Number.isSafeInteger(value) && value > 0 && value <= 2147483647;
+  return (
+    validId(data?.id) &&
+    validId(data.revision) &&
+    (data.round === 0 || validId(data.round)) &&
+    Array.isArray(data.positions) &&
+    data.positions.length > 0 &&
+    data.positions.length <= 12 &&
+    data.positions.every(
+      (position, index) =>
+        validId(position) && position <= 12 && (index === 0 || position > data.positions[index - 1]),
+    )
+  );
+}
+
 function validHistory(data, loaded) {
   return (
     loaded &&
@@ -309,6 +325,7 @@ export function DraftEditor() {
   const [comparison, setComparison] = useState(null);
   const [preview, setPreview] = useState(null);
   const [mediaPage, setMediaPage] = useState(null);
+  const [repairPlan, setRepairPlan] = useState(null);
   const [confirmed, setConfirmed] = useState(false);
   const [submitConfirmed, setSubmitConfirmed] = useState(false);
   const [decisionConfirmed, setDecisionConfirmed] = useState(false);
@@ -322,6 +339,7 @@ export function DraftEditor() {
     setComparison(null);
     setPreview(null);
     setMediaPage(null);
+    setRepairPlan(null);
     setConfirmed(false);
     setSubmitConfirmed(false);
     setDecisionConfirmed(false);
@@ -345,6 +363,8 @@ export function DraftEditor() {
 
   async function submit(command, target) {
     if (pending.current) return;
+    if (command === 'repair-check' && loaded) return;
+    if (command === 'repair' && (!repairPlan || !confirmed || loaded)) return;
     const requiresDraft = ['history', 'compare', 'restore', 'submit', 'decide', 'preview', 'media'];
     if (requiresDraft.includes(command) && !loaded) {
       return;
@@ -356,7 +376,8 @@ export function DraftEditor() {
     const { slug } = fields;
     const { data: write, structure } = writeRequest(fields, loaded);
     let data = write;
-    if (command === 'get') data = { command, slug };
+    if (['get', 'repair-check'].includes(command)) data = { command, slug };
+    if (command === 'repair') data = { command, confirmed: true, ...repairPlan };
     if (command === 'history') data = { command, id: loaded.id, revision: loaded.revision };
     if (['preview', 'submit', 'decide'].includes(command)) {
       data = { command, id: loaded.id, revision: loaded.revision, round: loaded.reviewRound };
@@ -379,6 +400,7 @@ export function DraftEditor() {
     setComparison(null);
     setPreview(null);
     setMediaPage(null);
+    setRepairPlan(null);
     setConfirmed(false);
     setSubmitConfirmed(false);
     setDecisionConfirmed(false);
@@ -413,6 +435,19 @@ export function DraftEditor() {
       if (!response.ok) throw new Error('draft_denied');
       const draft = await response.json();
       if (pending.current !== controller) return;
+      if (command === 'repair-check') {
+        if (!validRepairPlan(draft)) throw new Error('repair_plan_invalid');
+        setLoaded(null);
+        setFields({ ...empty, slug });
+        setRepairPlan({
+          id: draft.id,
+          revision: draft.revision,
+          round: draft.round,
+          positions: draft.positions,
+        });
+        setStatus('repairPlan');
+        return;
+      }
       if (command === 'media') {
         if (!validMediaPage(draft, loaded, target)) throw new Error('media_invalid');
         setMediaPage(draft);
@@ -450,6 +485,16 @@ export function DraftEditor() {
         return;
       }
       if (!validDraft(draft)) throw new Error('draft_invalid');
+      if (
+        command === 'repair' &&
+        (draft.id !== repairPlan.id ||
+          draft.slug !== slug ||
+          draft.revision <= repairPlan.revision ||
+          draft.reviewRound !== repairPlan.round ||
+          draft.reviewState !== 'editing')
+      ) {
+        throw new Error('repair_invalid');
+      }
       if (command === 'preview') {
         if (
           draft.id !== loaded.id ||
@@ -491,7 +536,12 @@ export function DraftEditor() {
         body: draft.body,
         categoryText: draft.categories.join(', '),
       });
-      const resultStatus = { get: 'loaded', restore: 'restored', submit: 'submitted' };
+      const resultStatus = {
+        get: 'loaded',
+        repair: 'repaired',
+        restore: 'restored',
+        submit: 'submitted',
+      };
       setStatus(resultStatus[command] ?? 'saved');
     } catch {
       if (pending.current !== controller) return;
@@ -530,6 +580,7 @@ export function DraftEditor() {
 
   const change = (field) => (event) => {
     const value = event.target.value;
+    setRepairPlan(null);
     setConfirmed(false);
     setSubmitConfirmed(false);
     setFields((previous) => ({ ...previous, [field]: value }));
@@ -595,6 +646,7 @@ export function DraftEditor() {
           <DraftBlocks
             body={fields.body}
             onChange={(body) => {
+              setRepairPlan(null);
               setConfirmed(false);
               setSubmitConfirmed(false);
               setFields((previous) => ({ ...previous, body }));
@@ -613,6 +665,11 @@ export function DraftEditor() {
                 Abrir rascunho
               </button>
             )}
+            {!loaded && (
+              <button type="button" onClick={() => submit('repair-check')} disabled={!fields.slug}>
+                Verificar imagens bloqueadas
+              </button>
+            )}
             {loaded && !inReview && (
               <button type="button" onClick={() => submit('history')}>
                 Consultar histórico
@@ -626,6 +683,24 @@ export function DraftEditor() {
           </div>
         </fieldset>
       </form>
+      {repairPlan && (
+        <fieldset disabled={busy} data-ntc-repair-plan>
+          <legend>Recuperar rascunho com imagens bloqueadas</legend>
+          <p>Blocos de imagem indisponíveis: {repairPlan.positions.join(', ')}.</p>
+          <p>Será criada uma nova revisão sem esses blocos. A aprovação anterior será invalidada.</p>
+          <label>
+            <input
+              type="checkbox"
+              checked={confirmed}
+              onChange={(event) => setConfirmed(event.target.checked)}
+            />
+            Confirmo a remoção dos blocos de imagem indisponíveis.
+          </label>
+          <button type="button" disabled={!confirmed} onClick={() => submit('repair')}>
+            Recuperar como nova revisão
+          </button>
+        </fieldset>
+      )}
       {loaded && (
         <div>
           <p data-ntc-review-state>{reviewLabels[loaded.reviewState]}</p>
@@ -819,6 +894,8 @@ export function DraftEditor() {
         {status === 'idle' && 'Informe o identificador para abrir ou criar um rascunho.'}
         {status === 'loading' && 'Processando solicitação…'}
         {status === 'loaded' && 'Rascunho aberto.'}
+        {status === 'repairPlan' && 'Recuperação disponível. Nenhuma revisão foi alterada.'}
+        {status === 'repaired' && 'Rascunho recuperado. Nova revisão em edição.'}
         {status === 'saved' && 'Rascunho salvo.'}
         {status === 'restored' && 'Versão restaurada como nova revisão de rascunho.'}
         {status === 'submitted' && 'Rascunho enviado para revisão editorial.'}
