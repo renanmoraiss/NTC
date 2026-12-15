@@ -13,6 +13,8 @@ export async function verifyNativeNavigationBrowser({
   password,
   administrator,
   administratorOther,
+  expiryCookie,
+  expireEditorialSession,
   editor,
   author,
   content,
@@ -831,7 +833,62 @@ export async function verifyNativeNavigationBrowser({
     await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
     assert.equal(await page.getByLabel('Título do bloco 1').inputValue(), 'Texto preservado');
     assert.equal(await page.getByRole('button', { name: 'Enviar para revisão' }).count(), 1);
+    stage = 'falha de gravação antes do envio e após commit';
+    const writePath = origin + '/api/ntc/admin/drafts';
+    const readRecovery = async () => {
+      const result = await context.request.post(writePath, {
+        headers: { Origin: origin },
+        data: { command: 'get', slug: recoverySlug },
+      });
+      assert.equal(result.status(), 200);
+      return result.json();
+    };
+    const beforeFailure = await readRecovery();
+    const localAfterFailure = 'Edição sintética com resposta perdida';
+    await titleField.fill(localAfterFailure);
+    const dropBefore = (route) => route.abort('failed');
+    await page.route(writePath, dropBefore);
+    try {
+      await page.getByRole('button', { name: 'Salvar revisão', exact: true }).click();
+      await suspendedDraft.filter({ hasText: 'Não foi possível revalidar.' }).waitFor();
+      assert.equal(await titleField.count(), 0);
+    } finally {
+      await page.unroute(writePath, dropBefore);
+    }
+    assert.deepEqual(await readRecovery(), beforeFailure);
+    await page.getByRole('button', { name: 'Revalidar sessão editorial' }).click();
+    await draftStatus.filter({ hasText: 'Sessão revalidada.' }).waitFor();
+    assert.equal(await titleField.inputValue(), localAfterFailure);
+
+    let committed = null;
+    let writeAttempts = 0;
+    const dropAfter = async (route) => {
+      writeAttempts += 1;
+      const result = await route.fetch({ maxRedirects: 0, maxRetries: 0 });
+      if (result.status() === 200) committed = await result.json();
+      await route.abort('failed');
+    };
+    await page.route(writePath, dropAfter);
+    try {
+      await page.getByRole('button', { name: 'Salvar revisão', exact: true }).click();
+      await suspendedDraft.filter({ hasText: 'Não foi possível revalidar.' }).waitFor();
+      assert.equal(await titleField.count(), 0);
+      assert.equal(writeAttempts, 1);
+      assert.ok(committed && committed.revision > beforeFailure.revision);
+      assert.equal(committed.title, localAfterFailure);
+    } finally {
+      await page.unroute(writePath, dropAfter);
+    }
+    assert.deepEqual(await readRecovery(), committed);
+    await page.getByRole('button', { name: 'Revalidar sessão editorial' }).click();
+    await page.locator('[data-ntc-local-conflict]').waitFor({ state: 'visible' });
+    assert.match(await page.locator('[data-ntc-local-conflict]').innerText(), /Edição sintética com resposta perdida/);
+    await page.getByRole('button', { name: 'Aplicar escolhas ao formulário' }).click();
+    await draftStatus.filter({ hasText: 'Escolhas aplicadas ao formulário.' }).waitFor();
+    assert.equal(await titleField.inputValue(), localAfterFailure);
+    assert.deepEqual(await readRecovery(), committed);
     await page.getByRole('button', { name: 'Limpar formulário', exact: true }).click();
+    console.log('OK: gravação não enviada e resposta perdida após commit, sem repetição automática.');
     console.log('OK: retirada no Chromium, confirmação e reabertura do rascunho.');
     await useCookie(null);
     await inspectRights(401);
@@ -939,6 +996,24 @@ export async function verifyNativeNavigationBrowser({
     assert.equal(await titleField.inputValue(), '');
     assert.equal(await titleField.isDisabled(), true);
     console.log('OK: navegação real e retorno pelo histórico sem recuperar edição local.');
+
+    stage = 'expiração real por inatividade durante edição privada';
+    assert.ok(expiryCookie && typeof expireEditorialSession === 'function');
+    await useCookie(expiryCookie);
+    await page.getByRole('button', { name: 'Iniciar novo rascunho', exact: true }).click();
+    await draftStatus.filter({ hasText: 'Sessão vinculada.' }).waitFor();
+    await titleField.fill('Edição sintética antes da expiração');
+    await visibility(true);
+    await suspendedDraft.waitFor({ state: 'visible' });
+    await expireEditorialSession();
+    const expired = page.waitForResponse((result) => result.url() === draftsPath);
+    await visibility(false);
+    assert.equal((await expired).status(), 403);
+    await draftStatus.filter({ hasText: 'Operação não confirmada.' }).waitFor();
+    assert.equal(await titleField.inputValue(), '');
+    assert.equal(await titleField.isDisabled(), true);
+    assert.equal((await check()).status(), 401);
+    console.log('OK: sessão expirada por inatividade no banco, conteúdo descartado no Chromium.');
 
     stage = 'painel nativo após remover sessão';
     await useCookie(null);

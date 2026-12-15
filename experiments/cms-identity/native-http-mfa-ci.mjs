@@ -347,10 +347,27 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix, verif
     if (verifyNavigation) {
       // Sessão de senha recém-emitida, sem elevar ou modificar o fator.
       const passwordOnly = await login(author);
+      // Sessão MFA adicional, descartável, exclusiva da prova de expiração visual.
+      const expiryPassword = await login(admin);
+      const expiryFactor = await factor(payload, admin.id);
+      const expiryCode = await codes(payload, adminSeed, Number(expiryFactor.last_step));
+      const expiryCookie = cookie(await post(mfaPath + 'verify', expiryPassword, { code: expiryCode }), 'mfa');
+      const expirySid = claims(expiryCookie).sid;
       await verifyNavigation({
         password: passwordOnly,
         administrator: adminCurrent,
         administratorOther: adminMfa.elevated,
+        expiryCookie,
+        expireEditorialSession: async () => {
+          const aged = await payload.db.pool.query(
+            `UPDATE public.users_sessions SET mfa_seen = now() - interval '31 minutes'
+            WHERE id = $1 AND _parent_id = $2 AND mfa_factor IS NOT NULL
+              AND current_database() = 'ntc_cms_poc' AND current_user = 'ntc_cms_poc'
+            RETURNING id`,
+            [expirySid, admin.id],
+          );
+          assert.equal(aged.rowCount, 1);
+        },
         editor: restored,
         author: authorMfa.elevated,
         owners: { administrator: admin.id, editor: editor.id, author: author.id },
