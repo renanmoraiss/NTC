@@ -36,6 +36,36 @@ CREATE TABLE ntc_security.draft_heads (
 REVOKE ALL ON ntc_security.draft_heads FROM PUBLIC;
 GRANT SELECT, INSERT, UPDATE (revision, review_revision, review_round, review_state, approval_media, published_revision) ON ntc_security.draft_heads TO ntc_cms_poc;
 
+-- Evidência por ciclo, independente da janela de versões e da remoção da fixture editorial.
+-- Identificadores históricos deliberadamente não têm FK para entries, users ou versões podáveis.
+CREATE TABLE ntc_security.publication_receipts (
+  entry_id integer NOT NULL CHECK (entry_id > 0),
+  round integer NOT NULL CHECK (round > 0),
+  approved_revision integer NOT NULL CHECK (approved_revision > 0),
+  published_revision integer NOT NULL UNIQUE CHECK (published_revision > approved_revision),
+  publisher_id integer NOT NULL CHECK (publisher_id > 0),
+  digest_profile text NOT NULL DEFAULT 'ntc-publication-jsonb-v1'
+    CHECK (digest_profile = 'ntc-publication-jsonb-v1'),
+  content_digest bytea NOT NULL CHECK (octet_length(content_digest) = 32),
+  dependencies jsonb NOT NULL CHECK (jsonb_typeof(dependencies) = 'object'),
+  published_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  PRIMARY KEY (entry_id, round),
+  UNIQUE (entry_id, round, published_revision)
+);
+CREATE TABLE ntc_security.publication_withdrawals (
+  entry_id integer NOT NULL,
+  round integer NOT NULL,
+  published_revision integer NOT NULL,
+  reopened_revision integer NOT NULL UNIQUE CHECK (reopened_revision > published_revision),
+  actor_id integer NOT NULL CHECK (actor_id > 0),
+  withdrawn_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  PRIMARY KEY (entry_id, round),
+  FOREIGN KEY (entry_id, round, published_revision)
+    REFERENCES ntc_security.publication_receipts(entry_id, round, published_revision)
+);
+REVOKE ALL ON ntc_security.publication_receipts, ntc_security.publication_withdrawals FROM PUBLIC;
+GRANT SELECT, INSERT ON ntc_security.publication_receipts, ntc_security.publication_withdrawals TO ntc_cms_poc;
+
 -- Armazenamento privado, sem caminhos de arquivo nem acesso genérico do Payload.
 -- A FK composta vincula o binário ao mesmo proprietário do registro nativo.
 ALTER TABLE public.media ADD CONSTRAINT ntc_media_owner_key UNIQUE (id, owner_id);
