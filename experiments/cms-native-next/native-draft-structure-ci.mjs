@@ -442,10 +442,7 @@ export async function proveStructuredDrafts({
         title: categoryRepair.json.title,
         summary: categoryRepair.json.summary,
         categories: [],
-        body: [
-          ...categoryRepair.json.body,
-          { ...structure.body[3], media: replacementMedia },
-        ],
+        body: [...categoryRepair.json.body, { ...structure.body[3], media: replacementMedia }],
       });
       assert.equal(replaced.status, 200);
       assert.deepEqual(replaced.json.body.slice(0, 3), structure.body.slice(0, 3));
