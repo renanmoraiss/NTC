@@ -9,8 +9,7 @@ const drafts = '/api/ntc/admin/drafts';
 
 export async function proveMediaRights({ payload, authority, request, sessions }) {
   const pool = payload.db.pool;
-  const post = (cookie, data) =>
-    request(path, { headers: cookie ? { Cookie: cookie } : {}, data });
+  const post = (cookie, data) => request(path, { headers: cookie ? { Cookie: cookie } : {}, data });
   const draft = (data) => request(drafts, { headers: { Cookie: sessions.author }, data });
   let mediaId;
   let draftId;
@@ -123,7 +122,8 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     };
     const available = await draft(library);
     assert.equal(available.status, 200);
-    assert.deepEqual(available.json.docs.map((item) => item.id), [mediaId]);
+    const eligibleIds = available.json.docs.map((item) => item.id);
+    assert.deepEqual(eligibleIds, [mediaId]);
     const preview = {
       command: 'preview',
       id: draftId,
@@ -180,9 +180,12 @@ export async function proveMediaRights({ payload, authority, request, sessions }
       [mediaId],
     );
     assert.equal(history.rowCount, 2);
-    assert.deepEqual(history.rows.map((item) => item.decision), ['authorize', 'revoke']);
-    assert.deepEqual(history.rows.map((item) => item.round), [1, 2]);
-    assert.deepEqual(history.rows.map((item) => item.evidence), ['CI-DOC-001', 'CI-DOC-002']);
+    const decisions = history.rows.map((item) => item.decision);
+    const rounds = history.rows.map((item) => item.round);
+    const evidence = history.rows.map((item) => item.evidence);
+    assert.deepEqual(decisions, ['authorize', 'revoke']);
+    assert.deepEqual(rounds, [1, 2]);
+    assert.deepEqual(evidence, ['CI-DOC-001', 'CI-DOC-002']);
     const reviewers = [sessions.owners.editor, sessions.owners.administrator];
     for (const row of history.rows) {
       assert.equal(row.owner_id, sessions.owners.author);
@@ -196,7 +199,9 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     ]) {
       await assert.rejects(pool.query(sql), { code: '42501' });
     }
-    console.log('OK: direitos de mídia, concorrência, revogação, histórico e referência bloqueada.');
+    console.log(
+      'OK: direitos de mídia, concorrência, revogação, histórico e referência bloqueada.',
+    );
   } catch (error) {
     console.error('Falha na prova de direitos: ' + stage);
     throw error;
