@@ -350,6 +350,7 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix, verif
       await verifyNavigation({
         password: passwordOnly,
         administrator: adminCurrent,
+        administratorOther: adminMfa.elevated,
         editor: restored,
         author: authorMfa.elevated,
         owners: { administrator: admin.id, editor: editor.id, author: author.id },
@@ -436,6 +437,7 @@ export async function proveHttpMfa({ payload, request, mfaContext, prefix, verif
       sid: claims(authorMfa.elevated).sid,
       service,
       login,
+      draftSessionProof: Boolean(verifyNavigation),
     };
     await proveOperationalHttp(operational);
   } finally {

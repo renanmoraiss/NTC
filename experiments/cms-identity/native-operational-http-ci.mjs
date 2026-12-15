@@ -48,6 +48,7 @@ export async function proveOperationalHttp({
   sid,
   service,
   login,
+  draftSessionProof = false,
 }) {
   const post = (path, current, data = {}) => request(path, { headers: { Cookie: current }, data });
   const pool = payload.db.pool;
@@ -89,9 +90,34 @@ export async function proveOperationalHttp({
   const refreshed = await sessionRow(payload, sid);
   assert.ok(refreshed.mfa_seen > original.mfa_seen);
   assert.deepEqual(refreshed.expires_at, original.expires_at);
+  const draftPath = '/api/ntc/admin/drafts';
+  const draftCheck = { command: 'session-check' };
+  let bound;
+  if (draftSessionProof) {
+    const result = await post(draftPath, cookie, draftCheck);
+    assert.equal(result.status, 200);
+    assert.ok(/^[a-f0-9]{64}$/.test(result.json.binding ?? ''));
+    assert.ok(result.headers['x-ntc-draft-session'] === result.json.binding);
+    bound = () =>
+      request(draftPath, {
+        headers: { Cookie: cookie, 'X-NTC-Draft-Session': result.json.binding },
+        data: draftCheck,
+      });
+  }
   const expire = "UPDATE public.users_sessions SET mfa_seen = now() - interval '31 minutes'";
   await pool.query(expire + ' WHERE id = $1', [sid]);
-  assert.equal((await post(access, cookie)).status, 403);
+  if (bound) {
+    const expired = await bound();
+    assert.equal(expired.status, 403);
+    assert.ok(!expired.headers['x-ntc-draft-session']);
+    assert.ok(!Object.hasOwn(expired.json ?? {}, 'binding'));
+    const replay = await bound();
+    assert.equal(replay.status, 401);
+    assert.ok(!replay.headers['x-ntc-draft-session']);
+    console.log('OK: vínculo editorial não recupera sessão expirada; replay recusado.');
+  } else {
+    assert.equal((await post(access, cookie)).status, 403);
+  }
   assert.equal(await sessionRow(payload, sid), undefined);
   assert.equal((await post(access, cookie)).status, 401);
   console.log('OK: revogação das demais sessões e inatividade sem estender validade absoluta.');
