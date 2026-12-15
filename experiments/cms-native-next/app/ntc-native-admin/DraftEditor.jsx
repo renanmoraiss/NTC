@@ -84,6 +84,32 @@ function validRepairPlan(data) {
   );
 }
 
+const provenanceLabels = {
+  verified: 'Verificada',
+  indeterminate: 'Indeterminada',
+  inconsistent: 'Inconsistente',
+};
+
+function validPublicationHistory(data, id, before) {
+  const validId = (value) => Number.isSafeInteger(value) && value > 0 && value <= 2147483647;
+  return (
+    data?.id === id &&
+    Object.keys(data).sort().join(',') === 'docs,id,next' &&
+    Array.isArray(data.docs) &&
+    data.docs.length <= 5 &&
+    data.docs.every((item, index) =>
+      item && Object.keys(item).sort().join(',') === 'classification,current,publishedRevision' &&
+      validId(item.publishedRevision) &&
+      (before === 0 || item.publishedRevision < before) &&
+      (index === 0 || item.publishedRevision < data.docs[index - 1].publishedRevision) &&
+      Object.hasOwn(provenanceLabels, item.classification) &&
+      typeof item.current === 'boolean'
+    ) &&
+    data.docs.filter((item) => item.current).length <= 1 &&
+    (data.next === null || (data.docs.length === 5 && data.next === data.docs[4].publishedRevision))
+  );
+}
+
 function validHistory(data, loaded) {
   return (
     loaded &&
@@ -416,6 +442,7 @@ export function DraftEditor() {
   const [loaded, setLoaded] = useState(null);
   const [status, setStatus] = useState('initializing');
   const [history, setHistory] = useState([]);
+  const [publicationPage, setPublicationPage] = useState(null);
   const [comparison, setComparison] = useState(null);
   const [preview, setPreview] = useState(null);
   const [mediaPage, setMediaPage] = useState(null);
@@ -438,6 +465,7 @@ export function DraftEditor() {
     setLocalConflict(null);
     setLocalChoices([]);
     setHistory([]);
+    setPublicationPage(null);
     setComparison(null);
     setPreview(null);
     setMediaPage(null);
@@ -593,6 +621,9 @@ export function DraftEditor() {
     if (command === 'session-check' && (loaded || newEditing)) return;
     if (command === 'create' && (!newEditing || !binding.current || loaded)) return;
     if (newEditing && command !== 'create') return;
+    const publicationId = loaded?.id ?? publication?.id ?? publicationPage?.id;
+    if (command === 'publication-history' && (!publicationId || !binding.current ||
+      (target !== 0 && target !== publicationPage?.next))) return;
     if (command === 'repair-check' && loaded) return;
     const unloadedOnly = ['publication', 'unpublish-check', 'unpublish', 'return-check', 'return'];
     if (unloadedOnly.includes(command) && loaded) return;
@@ -630,6 +661,7 @@ export function DraftEditor() {
     }
     if (command === 'repair') data = { command, confirmed: true, ...repairPlan };
     if (command === 'history') data = { command, id: loaded.id, revision: loaded.revision };
+    if (command === 'publication-history') data = { command, id: publicationId, before: target };
     if (['preview', 'submit', 'decide'].includes(command)) {
       data = { command, id: loaded.id, revision: loaded.revision, round: loaded.reviewRound };
       if (command === 'decide') data.decision = target;
@@ -648,6 +680,7 @@ export function DraftEditor() {
     }
     const writing = command === 'create' || command === 'update';
     setHistory([]);
+    setPublicationPage(null);
     setComparison(null);
     setPreview(null);
     setMediaPage(null);
@@ -671,7 +704,7 @@ export function DraftEditor() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...((loaded || newEditing) && binding.current ? { 'X-NTC-Draft-Session': binding.current } : {}),
+          ...((loaded || newEditing || command === 'publication-history') && binding.current ? { 'X-NTC-Draft-Session': binding.current } : {}),
         },
         credentials: 'same-origin',
         cache: 'no-store',
@@ -798,6 +831,10 @@ export function DraftEditor() {
         ) {
           throw new Error('publication_invalid');
         }
+        const receiptBinding = response.headers.get('X-NTC-Draft-Session');
+        if (!/^[a-f0-9]{64}$/.test(receiptBinding ?? '') ||
+          (command === 'publish' && receiptBinding !== binding.current)) throw new Error('binding_invalid');
+        binding.current = receiptBinding;
         setLoaded(null);
         setFields({ ...empty, slug });
         setPublication(draft);
@@ -822,6 +859,13 @@ export function DraftEditor() {
         if (!validMediaPage(draft, loaded, target)) throw new Error('media_invalid');
         setMediaPage(draft);
         setStatus('media');
+        return;
+      }
+      if (command === 'publication-history') {
+        if (response.headers.get('X-NTC-Draft-Session') !== binding.current ||
+          !validPublicationHistory(draft, publicationId, target)) throw new Error('publication_history_invalid');
+        setPublicationPage(draft);
+        setStatus('publicationHistory');
         return;
       }
       if (command === 'history') {
@@ -958,6 +1002,7 @@ export function DraftEditor() {
 
   const change = (field) => (event) => {
     const value = event.target.value;
+    setPublicationPage(null);
     setRepairPlan(null);
     setPublishPlan(null);
     setPublication(null);
@@ -1216,6 +1261,9 @@ export function DraftEditor() {
             <button type="button" disabled={busy} onClick={() => submit('preview')}>
               Visualizar revisão salva
             </button>
+            <button type="button" disabled={busy} onClick={() => submit('publication-history', 0)}>
+              Consultar histórico de publicações
+            </button>
             {!inReview && (
               <button type="button" disabled={busy} onClick={() => submit('media', 0)}>
                 Consultar imagens autorizadas
@@ -1317,7 +1365,53 @@ export function DraftEditor() {
         <div data-ntc-publication-receipt>
           <p>Publicação experimental confirmada: {publication.slug}.</p>
           <p>Versão publicada: {publication.publishedRevision}.</p>
+          <button type="button" disabled={busy} onClick={() => submit('publication-history', 0)}>
+            Consultar histórico de publicações
+          </button>
         </div>
+      )}
+      {publicationPage && (
+        <section className="ntc-records-scroll" data-ntc-publication-history aria-label="Histórico de publicações">
+          <p>Proveniência histórica não garante disponibilidade atual das referências.</p>
+          <table>
+            <caption>Histórico de publicações — somente leitura</caption>
+            <thead>
+              <tr>
+                <th scope="col">Versão publicada</th>
+                <th scope="col">Proveniência</th>
+                <th scope="col">Situação</th>
+                <th scope="col">Comparação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {publicationPage.docs.map((item) => (
+                <tr key={item.publishedRevision}>
+                  <td>{item.publishedRevision}</td>
+                  <td>{provenanceLabels[item.classification]}</td>
+                  <td>{item.current ? 'Vigente' : 'Anterior'}</td>
+                  <td>
+                    {loaded && !item.current && item.publishedRevision < loaded.revision &&
+                      item.classification === 'verified' ? (
+                      <button type="button" disabled={busy} onClick={() => submit('compare', item.publishedRevision)}>
+                        Comparar publicação {item.publishedRevision}
+                      </button>
+                    ) : 'Indisponível'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {publicationPage.docs.length === 0 && <p>Nenhuma publicação encontrada nesta página.</p>}
+          <div className="ntc-records-controls">
+            <button type="button" disabled={busy} onClick={() => submit('publication-history', 0)}>
+              Primeira página de publicações
+            </button>
+            <button type="button" disabled={busy || publicationPage.next === null}
+              onClick={() => submit('publication-history', publicationPage.next)}>
+              Próxima página de publicações
+            </button>
+          </div>
+        </section>
       )}
       {mediaPage && !inReview && (
         <section
@@ -1411,7 +1505,7 @@ export function DraftEditor() {
           <DraftComparison comparison={comparison} />
           <fieldset disabled={!clean || busy || inReview}>
             <legend>Restaurar versão anterior</legend>
-            <p>Cria uma nova revisão de rascunho, respeitando o limite de dez versões.</p>
+            <p>Cria uma nova revisão de rascunho. As dez revisões recentes e as evidências protegidas são preservadas conforme a política de retenção.</p>
             {!clean && <p>Salve ou descarte as alterações não gravadas antes de restaurar.</p>}
             <label>
               <input
@@ -1461,6 +1555,7 @@ export function DraftEditor() {
         {status === 'media' && 'Biblioteca disponível. Nenhuma revisão foi alterada.'}
         {status === 'mediaSelected' && 'Imagem adicionada ao formulário. Salve para confirmar.'}
         {status === 'history' && 'Histórico disponível. Nenhuma revisão foi alterada.'}
+        {status === 'publicationHistory' && 'Histórico de publicações disponível. Nenhuma revisão foi alterada.'}
         {status === 'comparison' && 'Comparação disponível. Nenhuma revisão foi alterada.'}
         {status === 'conflict' &&
           'Conflito de identificador ou revisão. Abra novamente antes de editar.'}
