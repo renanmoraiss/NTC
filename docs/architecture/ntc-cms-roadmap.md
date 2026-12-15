@@ -53,3 +53,7 @@ Ao concluir e homologar o fluxo editorial da fase 07, realizar auditoria indepen
 ## Política de disponibilidade de mídia revisada pelo mantenedor
 
 Todo upload tecnicamente válido efetuado por conta autorizada disponibiliza automaticamente a imagem na biblioteca editorial. O responsável institucional garante previamente a autorização de uso. Não exigir aprovação individual, segundo aprovador, documento ou ciclo de direitos. Preservar MFA, isolamento, validação e integridade, auditoria, controle administrativo opcional de retirada/restauração e revisão editorial do conteúdo. A publicação revalida disponibilidade e digest, não ciclo de direitos. Ver [política vigente](cms-media-availability-policy.md). A alteração não abre acesso público nem antecipa a Fase 08 ou a auditoria independente.
+
+## Remediação da primeira auditoria independente
+
+O marco de revisão foi realizado no SHA 9d0b1255c16a3ca8246572b07313e071b496705b após PR #143. A [matriz de remediação](cms-audit-remediation.md) registra os 48 achados e R01–R15. Não iniciar integração pública da Fase 08 até homologar R01–R06 e reavaliar os bloqueantes. O estado experimental aprovado não constitui prontidão de produção.

@@ -167,7 +167,10 @@ export async function proveNativeContent({ request, sessions, authority }) {
     await provePrivateMedia({ payload, authority, sessions });
     await provePrivateUpload({ payload, request, sessions });
     await proveMediaRights({ payload, authority, request, sessions });
+    // Provas independentes, cada uma com o limite real de admissão.
+    await prepareEditorialBudget();
     await proveNativeDrafts({ payload, authority, request, sessions });
+    await prepareEditorialBudget();
     await proveStructuredDrafts({
       payload,
       authority,

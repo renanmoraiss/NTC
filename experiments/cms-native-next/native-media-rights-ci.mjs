@@ -237,6 +237,7 @@ export async function proveMediaRights({ payload, authority, request, sessions }
       revision: created.json.revision,
       round: 0,
       positions: [2],
+      categoryPositions: [],
     });
     const repair = { command: 'repair', confirmed: true, ...plan.json };
     const invalid = { ...repair, positions: [1] };
