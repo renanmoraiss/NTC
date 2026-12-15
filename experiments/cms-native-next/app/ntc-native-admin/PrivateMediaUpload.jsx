@@ -136,7 +136,7 @@ export function PrivateMediaUpload() {
       </form>
       {receipt && (
         <p data-ntc-media-receipt>
-          Imagem {receipt.id} disponível para utilização editorial. Arquivo armazenado em privado.
+          Imagem {receipt.id} disponível para utilização editorial.
         </p>
       )}
       <p role="status" data-ntc-media-upload-status>
