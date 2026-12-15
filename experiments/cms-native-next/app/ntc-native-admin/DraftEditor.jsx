@@ -59,12 +59,7 @@ function validDraft(data) {
 
 function validPublication(data, slug) {
   const validId = (value) => Number.isSafeInteger(value) && value > 0 && value <= 2147483647;
-  return (
-    validId(data?.id) &&
-    validId(data.revision) &&
-    validId(data.round) &&
-    data.slug === slug
-  );
+  return validId(data?.id) && validId(data.revision) && validId(data.round) && data.slug === slug;
 }
 
 function validRepairPlan(data) {
@@ -622,7 +617,7 @@ export function DraftEditor() {
   const reviewLabels = {
     editing: 'Rascunho em edição.',
     submitted: 'Aguardando revisão editorial.',
-    approved: 'Revisão aprovada. Publicação depende de verificação adicional.',
+    approved: 'Revisão aprovada. Verifique a publicação controlada.',
     rejected: 'Revisão rejeitada. Rascunho liberado para edição.',
   };
   const canRestore = clean && confirmed && !busy && !inReview;
@@ -798,9 +793,7 @@ export function DraftEditor() {
           {publishPlan && (
             <fieldset disabled={busy || !saved} data-ntc-publish-plan>
               <legend>Publicação da revisão aprovada</legend>
-              <p>
-                Revisão {publishPlan.revision}, ciclo {publishPlan.round}. Somente na fixture.
-              </p>
+              <p>Revisão {publishPlan.revision}, ciclo {publishPlan.round}. Somente na fixture.</p>
               <label>
                 <input
                   type="checkbox"
