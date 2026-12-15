@@ -169,6 +169,7 @@ export async function verifyNativeNavigationBrowser({
         assert.equal(Number(budget), Buffer.byteLength(result.request().postData(), 'utf8'));
       }
       await draftStatus.filter({ hasText: message }).waitFor({ state: 'visible' });
+      return result;
     }
     await page.getByLabel('Identificador estável').fill('managed-ui-ci');
     await page.getByLabel('Título do rascunho').fill('Rascunho no navegador');
@@ -214,7 +215,7 @@ export async function verifyNativeNavigationBrowser({
     }
     assert.equal(await page.getByRole('button', { name: 'Criar rascunho', exact: true }).isEnabled(), true);
     stage = 'gravação e releitura do editor estruturado';
-    await draftAction('Criar rascunho', 201, 'Rascunho salvo.');
+    const firstDraft = await (await draftAction('Criar rascunho', 201, 'Rascunho salvo.')).json();
     stage = 'seleção de imagem autorizada no navegador';
     const libraryResponse = page.waitForResponse(
       (result) => result.url() === origin + '/api/ntc/admin/drafts',
@@ -233,8 +234,51 @@ export async function verifyNativeNavigationBrowser({
     const imageBlock = block(2);
     assert.equal(await imageBlock.getByLabel('ID da mídia').inputValue(), String(content.media.id));
     assert.equal(await imageBlock.getByLabel('Texto alternativo').inputValue(), content.media.alt);
-    await page.getByLabel('Título do rascunho').fill('Revisão no navegador');
-    await draftAction('Salvar revisão', 200, 'Rascunho salvo.');
+    stage = 'conflito real de gravação com outra sessão e reconciliação sem escrita';
+    await page.getByLabel('Título do rascunho').fill('Título local em conflito');
+    await useCookie(editor);
+    const concurrent = await context.request.post(origin + '/api/ntc/admin/drafts', {
+      headers: { Origin: origin },
+      data: {
+        command: 'update',
+        id: firstDraft.id,
+        revision: firstDraft.revision,
+        title: 'Revisão no navegador',
+        summary: firstDraft.summary,
+        body: [
+          ...firstDraft.body,
+          { blockType: 'image', media: content.media.id, alt: content.media.alt, caption: '' },
+        ],
+        categories: firstDraft.categories,
+      },
+    });
+    assert.equal(concurrent.status(), 200);
+    const concurrentDraft = await concurrent.json();
+    await useCookie(author);
+    const conflictResponse = page.waitForResponse(
+      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    );
+    await page.getByRole('button', { name: 'Salvar revisão', exact: true }).click();
+    assert.equal((await conflictResponse).status(), 409);
+    await page.locator('[data-ntc-draft-suspended]').waitFor({ state: 'visible' });
+    assert.equal(await page.getByLabel('Título do rascunho').count(), 0);
+    await page.getByRole('button', { name: 'Revalidar sessão editorial' }).click();
+    const localConflict = page.locator('[data-ntc-local-conflict]');
+    await localConflict.waitFor({ state: 'visible' });
+    assert.match(await localConflict.innerText(), /Título local em conflito/);
+    assert.match(await localConflict.innerText(), /Revisão no navegador/);
+    assert.match(await localConflict.innerText(), /Rascunho no navegador/);
+    await page.getByLabel('Usar edição local: Título', { exact: true }).check();
+    await page.getByRole('button', { name: 'Aplicar escolhas ao formulário' }).click();
+    await draftStatus.filter({ hasText: 'Escolhas aplicadas ao formulário.' }).waitFor();
+    assert.equal(await page.getByLabel('Título do rascunho').inputValue(), 'Título local em conflito');
+    assert.equal(await imageBlock.getByLabel('ID da mídia').inputValue(), String(content.media.id));
+    const unchanged = await context.request.post(origin + '/api/ntc/admin/drafts', {
+      headers: { Origin: origin },
+      data: { command: 'get', slug: firstDraft.slug },
+    });
+    assert.equal(unchanged.status(), 200);
+    assert.deepEqual(await unchanged.json(), concurrentDraft);
     await page.getByRole('button', { name: 'Limpar formulário' }).click();
     await page.getByLabel('Identificador estável').fill('managed-ui-ci');
     await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
