@@ -42,7 +42,8 @@ export async function provePrivateMedia({ payload, authority, sessions }) {
       assert.ok(normalized);
       assert.equal(normalized.width, 2);
       assert.equal(normalized.height, 3);
-      assert.deepEqual(normalized.digest, createHash('sha256').update(normalized.bytes).digest());
+      const digest = createHash('sha256').update(normalized.bytes).digest();
+      assert.deepEqual(normalized.digest, digest);
     }
     const wide = await image(4097, 1).png().toBuffer();
     const largePixels = await image(2001, 2000).png().toBuffer();
@@ -79,11 +80,12 @@ export async function provePrivateMedia({ payload, authority, sessions }) {
     assert.equal(await count('blobs'), 0);
 
     stage = 'rollback da trilha de auditoria';
+    const failAudit = async (client, actor) => {
+      await client.query("SET LOCAL ntc.audit_probe_failure = 'on'");
+      return ingestPrivateMedia(client, actor, input);
+    };
     await assert.rejects(
-      service.authorize(tokenOf(sessions.author), 'media.ingest', undefined, async (client, actor) => {
-        await client.query("SET LOCAL ntc.audit_probe_failure = 'on'");
-        return ingestPrivateMedia(client, actor, input);
-      }),
+      service.authorize(tokenOf(sessions.author), 'media.ingest', undefined, failAudit),
       { code: 'P0001' },
     );
     assert.equal(await count('metadata'), 0);
@@ -137,11 +139,11 @@ export async function provePrivateMedia({ payload, authority, sessions }) {
     ]) {
       await assert.rejects(pool.query(sql), { code: '42501' });
     }
+    const insertBlob = `INSERT INTO ntc_security.media_blobs (media_id, owner_id, digest, bytes)
+      VALUES ($1, $2, $3, $4)`;
+    const invalidBytes = Buffer.from('inválido');
     await assert.rejects(
-      pool.query(
-        'INSERT INTO ntc_security.media_blobs (media_id, owner_id, digest, bytes) VALUES ($1, $2, $3, $4)',
-        [saved.id, sessions.owners.author, Buffer.alloc(32), Buffer.from('inválido')],
-      ),
+      pool.query(insertBlob, [saved.id, sessions.owners.author, Buffer.alloc(32), invalidBytes]),
       { code: '23514' },
     );
     console.log('OK: mídia privada normalizada, concorrência, isolamento, integridade e rollback.');
