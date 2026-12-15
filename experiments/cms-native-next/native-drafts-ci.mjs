@@ -542,7 +542,48 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     assert.equal((await post(sessions.author, submitAgain)).status, 200);
     const reapprove = { ...submitAgain, command: 'decide', round: 3, decision: 'approve' };
     assert.equal((await post(sessions.editor, reapprove)).status, 200);
-    const republish = { ...publish, revision: revised.json.revision, round: 3 };
+    const returnCheck = { command: 'return-check', slug: input.slug };
+    const returnPlan = await post(sessions.editor, returnCheck);
+    assert.equal(returnPlan.status, 200);
+    assert.equal((await post(sessions.author, returnCheck)).status, 404);
+    const cancel = {
+      command: 'return',
+      confirmed: true,
+      id,
+      revision: revised.json.revision,
+      round: 3,
+    };
+    assert.equal((await post(sessions.author, cancel)).status, 404);
+    assert.equal((await post(sessions.editor, { ...cancel, confirmed: false })).status, 400);
+    await assert.rejects(
+      service.authorize(reviewerToken, 'admin.access', undefined, async (client, actor) => {
+        await client.query("SET LOCAL ntc.audit_probe_failure = 'on'");
+        return runDraftCommand(client, actor, cancel);
+      }),
+      { code: 'P0001' },
+    );
+    assert.deepEqual((await post(sessions.editor, returnCheck)).json, returnPlan.json);
+    const returned = await Promise.all([
+      post(sessions.editor, cancel),
+      post(sessions.administrator, cancel),
+    ]);
+    assert.deepEqual(returned.map((item) => item.status).sort(), [200, 409]);
+    const returnedDraft = await post(sessions.author, get);
+    assert.equal(returnedDraft.status, 200);
+    assert.deepEqual(returnedDraft.json, {
+      ...revised.json,
+      reviewRound: 3,
+      reviewState: 'editing',
+    });
+    const stalePublish = { ...cancel, command: 'publish' };
+    assert.equal((await post(sessions.editor, stalePublish)).status, 409);
+    assert.equal((await post(sessions.editor, reapprove)).status, 409);
+    const finalSubmit = { ...submitAgain, round: 3 };
+    assert.equal((await post(sessions.author, finalSubmit)).status, 200);
+    const finalApprove = { ...reapprove, round: 4 };
+    assert.equal((await post(sessions.editor, finalApprove)).status, 200);
+    assert.equal((await post(sessions.editor, cancel)).status, 409);
+    const republish = { ...publish, revision: revised.json.revision, round: 4 };
     const republished = await post(sessions.editor, republish);
     assert.equal(republished.status, 200);
     assert.ok(republished.json.publishedRevision > published.publishedRevision);
