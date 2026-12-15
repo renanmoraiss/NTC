@@ -6,6 +6,10 @@ import { auditSecurity } from './native-security-events.mjs';
 const maxBytes = 5 * 1024 * 1024;
 const maxPixels = 4000000;
 const maxDimension = 4096;
+const ownerMaxItems = 20;
+const ownerMaxBytes = 50 * 1024 * 1024;
+const globalMaxItems = 200;
+const globalMaxBytes = 256 * 1024 * 1024;
 const formats = ['jpeg', 'png', 'webp'];
 const text = (value, max) =>
   typeof value === 'string' &&
@@ -140,6 +144,25 @@ export async function ingestPrivateMedia(client, actor, input) {
     return { status: 200, body: project(row, image) };
   }
   if (prior.rowCount !== 0) throw new Error('Identidade de mídia incompatível.');
+  // A autoridade MFA mantém o lock global do bootstrap até o commit.
+  // Contar os bytes reais, inclusive mídias restritas; repetições não consomem cota.
+  const capacity = await client.query(
+    `SELECT count(*)::int AS total_items,
+      COALESCE(sum(octet_length(bytes)), 0)::bigint AS total_bytes,
+      count(*) FILTER (WHERE owner_id = $1)::int AS owner_items,
+      COALESCE(sum(octet_length(bytes)) FILTER (WHERE owner_id = $1), 0)::bigint AS owner_bytes
+    FROM ntc_security.media_blobs`,
+    [actor.id],
+  );
+  const usage = capacity.rows[0];
+  if (
+    usage.owner_items >= ownerMaxItems ||
+    Number(usage.owner_bytes) + image.bytes.length > ownerMaxBytes ||
+    usage.total_items >= globalMaxItems ||
+    Number(usage.total_bytes) + image.bytes.length > globalMaxBytes
+  ) {
+    return failure(409, 'media_quota');
+  }
   const filename = randomUUID() + '.png';
   const created = await client.query(
     `INSERT INTO public.media
