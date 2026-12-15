@@ -427,7 +427,7 @@ export async function verifyNativeNavigationBrowser({
     });
     await page.getByText('Revisão aprovada. Abra novamente para consultar.').waitFor();
     await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
-    await page.getByText('Revisão aprovada. Publicação indisponível.').waitFor();
+    await page.getByText('Revisão aprovada. Publicação depende de verificação adicional.').waitFor();
     assert.equal(await titleField.isDisabled(), true);
     assert.equal(await approveButton.count(), 0);
     assert.equal(await page.getByRole('button', { name: 'Enviar para revisão' }).count(), 0);
@@ -584,6 +584,66 @@ export async function verifyNativeNavigationBrowser({
     assert.equal(await page.getByLabel('Título do bloco 1').inputValue(), 'Texto preservado');
     await page.getByRole('button', { name: 'Limpar formulário', exact: true }).click();
     console.log('OK: recuperação de imagem bloqueada no Chromium, texto preservado.');
+    stage = 'publicação controlada pelo Chromium';
+    const publicationTarget = { id: recoveryResult.id, revision: recoveryResult.revision };
+    const submittedRecovery = await context.request.post(origin + '/api/ntc/admin/drafts', {
+      headers: { Origin: origin },
+      data: { command: 'submit', ...publicationTarget, round: recoveryResult.reviewRound },
+    });
+    assert.equal(submittedRecovery.status(), 200);
+    const submittedBody = await submittedRecovery.json();
+    await useCookie(administrator);
+    const approvedRecovery = await context.request.post(origin + '/api/ntc/admin/drafts', {
+      headers: { Origin: origin },
+      data: {
+        command: 'decide',
+        ...publicationTarget,
+        round: submittedBody.reviewRound,
+        decision: 'approve',
+      },
+    });
+    assert.equal(approvedRecovery.status(), 200);
+    await page.getByLabel('Identificador estável').fill(recoverySlug);
+    await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
+    const planResponse = page.waitForResponse(
+      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    );
+    await page.getByRole('button', { name: 'Verificar publicação controlada' }).click();
+    assert.equal((await planResponse).status(), 200);
+    const publishPlan = page.locator('[data-ntc-publish-plan]');
+    await publishPlan.waitFor({ state: 'visible' });
+    const publishButton = page.getByRole('button', { name: 'Publicar revisão aprovada' });
+    assert.equal(await publishButton.isDisabled(), true);
+    await page.getByLabel('Confirmo a publicação experimental desta revisão.').check();
+    const publishResponse = page.waitForResponse(
+      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    );
+    await publishButton.click();
+    const publishedRecovery = await publishResponse;
+    assert.equal(publishedRecovery.status(), 200);
+    const publishedBody = await publishedRecovery.json();
+    assert.ok(publishedBody.publishedRevision > recoveryResult.revision);
+    const publicationReceipt = page.locator('[data-ntc-publication-receipt]');
+    await publicationReceipt.waitFor({ state: 'visible' });
+    assert.ok((await publicationReceipt.innerText()).includes(recoverySlug));
+    await useCookie(editor);
+    const receiptResponse = page.waitForResponse(
+      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    );
+    await page.getByRole('button', { name: 'Consultar recibo de publicação' }).click();
+    const verifiedReceipt = await receiptResponse;
+    assert.equal(verifiedReceipt.status(), 200);
+    assert.deepEqual(await verifiedReceipt.json(), publishedBody);
+    await publicationReceipt.waitFor({ state: 'visible' });
+    await useCookie(null);
+    const deniedReceipt = page.waitForResponse(
+      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    );
+    await page.getByRole('button', { name: 'Consultar recibo de publicação' }).click();
+    assert.equal((await deniedReceipt).status(), 401);
+    await draftStatus.filter({ hasText: 'Operação não confirmada.' }).waitFor();
+    assert.equal(await publicationReceipt.count(), 0);
+    console.log('OK: publicação experimental no Chromium, confirmação e recibo privado.');
     await useCookie(null);
     await inspectRights(401);
     await rightsStatus.filter({ hasText: 'Operação de direitos não confirmada.' }).waitFor();
