@@ -571,14 +571,14 @@ export async function verifyNativeNavigationBrowser({
     const checkResponse = page.waitForResponse(
       (result) => result.url() === origin + '/api/ntc/admin/drafts',
     );
-    await page.getByRole('button', { name: 'Verificar imagens bloqueadas' }).click();
+    await page.getByRole('button', { name: 'Verificar referências bloqueadas' }).click();
     assert.equal((await checkResponse).status(), 200);
     const recoveryPlan = page.locator('[data-ntc-repair-plan]');
     await recoveryPlan.waitFor({ state: 'visible' });
     assert.match(await recoveryPlan.innerText(), /indisponíveis: 2\./);
     const recoverButton = page.getByRole('button', { name: 'Recuperar como nova revisão' });
     assert.equal(await recoverButton.isDisabled(), true);
-    await page.getByLabel('Confirmo a remoção dos blocos de imagem indisponíveis.').check();
+    await page.getByLabel('Confirmo a remoção das referências indisponíveis.').check();
     const repairResponse = page.waitForResponse(
       (result) => result.url() === origin + '/api/ntc/admin/drafts',
     );
@@ -616,6 +616,42 @@ export async function verifyNativeNavigationBrowser({
       },
     });
     assert.equal(approvedRecovery.status(), 200);
+    await page.getByLabel('Identificador estável').fill(recoverySlug);
+    const returnResponse = page.waitForResponse(
+      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    );
+    await page.getByRole('button', { name: 'Verificar devolução à edição' }).click();
+    assert.equal((await returnResponse).status(), 200);
+    const returnPlan = page.locator('[data-ntc-return-plan]');
+    await returnPlan.waitFor({ state: 'visible' });
+    const returnButton = page.getByRole('button', { name: 'Devolver para edição' });
+    assert.equal(await returnButton.isDisabled(), true);
+    await page.getByLabel('Confirmo a devolução da revisão aprovada.').check();
+    const returnedResponse = page.waitForResponse(
+      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    );
+    await returnButton.click();
+    assert.equal((await returnedResponse).status(), 200);
+    await draftStatus.filter({ hasText: 'Aprovação devolvida.' }).waitFor();
+    assert.equal(await returnPlan.count(), 0);
+    await useCookie(editor);
+    const submittedAgain = await context.request.post(origin + '/api/ntc/admin/drafts', {
+      headers: { Origin: origin },
+      data: { command: 'submit', ...publicationTarget, round: submittedBody.reviewRound },
+    });
+    assert.equal(submittedAgain.status(), 200);
+    const submittedAgainBody = await submittedAgain.json();
+    await useCookie(administrator);
+    const approvedAgain = await context.request.post(origin + '/api/ntc/admin/drafts', {
+      headers: { Origin: origin },
+      data: {
+        command: 'decide',
+        ...publicationTarget,
+        round: submittedAgainBody.reviewRound,
+        decision: 'approve',
+      },
+    });
+    assert.equal(approvedAgain.status(), 200);
     await page.getByLabel('Identificador estável').fill(recoverySlug);
     await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
     const planResponse = page.waitForResponse(
