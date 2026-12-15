@@ -8,8 +8,8 @@ function validReceipt(data) {
   return (
     Number.isSafeInteger(data?.id) &&
     data.id > 0 &&
-    data.status === 'draft' &&
-    data.rights === 'restricted' &&
+    data.status === 'published' &&
+    data.rights === 'authorized' &&
     data.mimeType === 'image/png' &&
     Number.isSafeInteger(data.size) &&
     data.size > 0 &&
@@ -107,7 +107,7 @@ export function PrivateMediaUpload() {
   return (
     <section className="ntc-records" aria-labelledby="ntc-private-upload-title">
       <h2 id="ntc-private-upload-title">Enviar imagem privada</h2>
-      <p>JPEG, PNG ou WebP, até 5 MiB. A imagem será restrita e não poderá ser publicada.</p>
+      <p>JPEG, PNG ou WebP, até 5 MiB. Imagens válidas ficam disponíveis na biblioteca.</p>
       <form ref={form} method="post" onSubmit={submit}>
         <fieldset
           className="ntc-draft-fields"
@@ -136,7 +136,7 @@ export function PrivateMediaUpload() {
       </form>
       {receipt && (
         <p data-ntc-media-receipt>
-          Imagem {receipt.id} registrada como rascunho restrito. Não autorizada para utilização.
+          Imagem {receipt.id} disponível para utilização editorial. Arquivo armazenado em privado.
         </p>
       )}
       <p role="status" data-ntc-media-upload-status>
