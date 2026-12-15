@@ -21,16 +21,20 @@ CREATE TABLE ntc_security.draft_heads (
   revision integer NOT NULL CHECK (revision > 0),
   review_revision integer CHECK (review_revision IS NULL OR review_revision = revision),
   review_round integer NOT NULL DEFAULT 0 CHECK (review_round >= 0),
+  approval_media jsonb CHECK (approval_media IS NULL OR jsonb_typeof(approval_media) = 'array'),
+  published_revision integer CHECK (published_revision > revision),
   review_state varchar(12) NOT NULL DEFAULT 'editing'
     CHECK (review_state IN ('editing', 'submitted', 'approved', 'rejected')),
   CHECK (
     (review_state IN ('editing', 'rejected') AND review_revision IS NULL)
     OR (review_state IN ('submitted', 'approved') AND review_revision IS NOT NULL)
   ),
-  CHECK (review_state = 'editing' OR review_round > 0)
+  CHECK (review_state = 'editing' OR review_round > 0),
+  CHECK (review_state = 'approved' OR approval_media IS NULL),
+  CHECK (published_revision IS NULL OR (review_state = 'approved' AND approval_media IS NOT NULL))
 );
 REVOKE ALL ON ntc_security.draft_heads FROM PUBLIC;
-GRANT SELECT, INSERT, UPDATE (revision, review_revision, review_round, review_state) ON ntc_security.draft_heads TO ntc_cms_poc;
+GRANT SELECT, INSERT, UPDATE (revision, review_revision, review_round, review_state, approval_media, published_revision) ON ntc_security.draft_heads TO ntc_cms_poc;
 
 -- Armazenamento privado, sem caminhos de arquivo nem acesso genérico do Payload.
 -- A FK composta vincula o binário ao mesmo proprietário do registro nativo.
