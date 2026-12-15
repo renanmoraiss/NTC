@@ -797,6 +797,38 @@ export async function verifyNativeNavigationBrowser({
     assert.equal(verifiedReceipt.status(), 200);
     assert.deepEqual(await verifiedReceipt.json(), publishedBody);
     await publicationReceipt.waitFor({ state: 'visible' });
+    stage = 'histórico da publicação vigente e vínculo da consulta';
+    const publicationHistory = page.locator('[data-ntc-publication-history]');
+    const historyButton = page.getByRole('button', { name: 'Consultar histórico de publicações', exact: true });
+    const historyQuery = async (button, expected) => {
+      const pendingHistory = page.waitForResponse((result) =>
+        result.url() === origin + '/api/ntc/admin/drafts' &&
+        result.request().postDataJSON().command === 'publication-history');
+      await button.click();
+      const result = await pendingHistory;
+      assert.equal(result.status(), expected);
+      return result;
+    };
+    const currentHistory = await historyQuery(historyButton, 200);
+    assert.match(currentHistory.request().headers()['x-ntc-draft-session'], /^[a-f0-9]{64}$/);
+    assert.deepEqual(await currentHistory.json(), { id: publishedBody.id, docs: [
+      { publishedRevision: publishedBody.publishedRevision, classification: 'verified', current: true },
+    ], next: null });
+    await publicationHistory.waitFor();
+    assert.match(await publicationHistory.innerText(), /Verificada/);
+    assert.match(await publicationHistory.innerText(), /Vigente/);
+    assert.equal(await publicationHistory.getByRole('button', { name: /Comparar publicação/ }).count(), 0);
+    assert.equal(await page.getByRole('button', { name: 'Próxima página de publicações' }).isDisabled(), true);
+    await useCookie(administrator);
+    await historyQuery(page.getByRole('button', { name: 'Primeira página de publicações' }), 403);
+    await draftStatus.filter({ hasText: 'Operação não confirmada.' }).waitFor();
+    assert.equal(await publicationHistory.count(), 0);
+    await useCookie(editor);
+    await page.getByLabel('Identificador estável').fill(recoverySlug);
+    const receiptAgain = page.waitForResponse((result) => result.url() === origin + '/api/ntc/admin/drafts');
+    await page.getByRole('button', { name: 'Consultar recibo de publicação' }).click();
+    assert.equal((await receiptAgain).status(), 200);
+    await publicationReceipt.waitFor();
     await useCookie(null);
     const deniedReceipt = page.waitForResponse(
       (result) => result.url() === origin + '/api/ntc/admin/drafts',
@@ -844,6 +876,31 @@ export async function verifyNativeNavigationBrowser({
       return result.json();
     };
     const beforeFailure = await readRecovery();
+    stage = 'histórico retirado, comparação sem escrita e ocultação';
+    await titleField.fill('Edição local durante consulta histórica');
+    const historical = await historyQuery(historyButton, 200);
+    assert.deepEqual(await historical.json(), { id: publishedBody.id, docs: [
+      { publishedRevision: publishedBody.publishedRevision, classification: 'verified', current: false },
+    ], next: null });
+    await publicationHistory.waitFor();
+    assert.match(await publicationHistory.innerText(), /Anterior/);
+    assert.equal(await titleField.inputValue(), 'Edição local durante consulta histórica');
+    await publicationHistory.getByRole('button', { name: 'Comparar publicação ' + publishedBody.publishedRevision }).click();
+    await page.locator('[data-ntc-draft-comparison]').waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Restaurar como nova revisão' }).isDisabled(), true);
+    assert.deepEqual(await readRecovery(), beforeFailure);
+    await historyQuery(historyButton, 200);
+    await publicationHistory.waitFor();
+    await visibility(true);
+    await suspendedDraft.waitFor();
+    assert.equal(await publicationHistory.count(), 0);
+    await visibility(false);
+    await draftStatus.filter({ hasText: 'Sessão revalidada.' }).waitFor();
+    assert.equal(await publicationHistory.count(), 0);
+    assert.equal(await titleField.inputValue(), 'Edição local durante consulta histórica');
+    await titleField.fill(beforeFailure.title);
+    console.log('OK: histórico de publicações no Chromium, vínculo, comparação sem escrita e ocultação.');
+    stage = 'falha de gravação antes do envio e após commit';
     const localAfterFailure = 'Edição sintética com resposta perdida';
     await titleField.fill(localAfterFailure);
     const dropBefore = (route) => route.abort('failed');
