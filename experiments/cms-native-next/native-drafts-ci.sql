@@ -47,4 +47,23 @@ CREATE TABLE ntc_security.media_blobs (
 REVOKE ALL ON ntc_security.media_blobs FROM PUBLIC;
 GRANT SELECT, INSERT ON ntc_security.media_blobs TO ntc_cms_poc;
 
+-- Histórico da decisão vinculado ao digest imutável e ao proprietário.
+ALTER TABLE ntc_security.media_blobs ADD UNIQUE (media_id, owner_id, digest);
+CREATE TABLE ntc_security.media_rights_decisions (
+  media_id integer NOT NULL,
+  round integer NOT NULL CHECK (round > 0),
+  owner_id integer NOT NULL CHECK (owner_id > 0),
+  reviewer_id integer NOT NULL CHECK (reviewer_id > 0 AND reviewer_id <> owner_id),
+  digest bytea NOT NULL,
+  decision varchar(12) NOT NULL CHECK (decision IN ('authorize', 'revoke')),
+  evidence varchar(120) NOT NULL CHECK (evidence ~ '^[A-Za-z0-9][A-Za-z0-9._-]{2,119}
+),
+  decided_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  PRIMARY KEY (media_id, round),
+  FOREIGN KEY (media_id, owner_id, digest)
+    REFERENCES ntc_security.media_blobs(media_id, owner_id, digest) ON DELETE CASCADE
+);
+REVOKE ALL ON ntc_security.media_rights_decisions FROM PUBLIC;
+GRANT SELECT, INSERT ON ntc_security.media_rights_decisions TO ntc_cms_poc;
+
 COMMIT;
