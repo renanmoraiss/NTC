@@ -157,7 +157,10 @@ test('03B: diagnóstico preserva SQLSTATE conhecido e omite dados de erro', () =
 
 test('retirada manual de mídia exige revisor, inclusive para mídia própria', () => {
   for (const role of ['administrator', 'editor', 'author']) {
-    assert.equal(permitsNativeAction(actor(role), 'media.decide', { ownerId: 1 }), role !== 'author');
+    assert.equal(
+      permitsNativeAction(actor(role), 'media.decide', { ownerId: 1 }),
+      role !== 'author',
+    );
     assert.equal(permitsNativeAction(actor(role), 'media.decide'), false);
   }
 });
