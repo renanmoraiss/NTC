@@ -88,7 +88,7 @@ export function permitsNativeAction(actor, action, resource) {
     case 'draft.submit':
       return validId(resource?.ownerId) && (reviewer || actor.id === resource.ownerId);
     case 'media.decide':
-      return reviewer && validId(resource?.ownerId) && actor.id !== resource.ownerId;
+      return reviewer && validId(resource?.ownerId);
     case 'review.decide':
     case 'content.publish':
       return reviewer;
