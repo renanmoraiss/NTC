@@ -461,6 +461,18 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     await assert.rejects(failingWrite, { code: 'P0001' });
     assert.deepEqual((await post(sessions.editor, check)).json, plan.json);
     assert.deepEqual((await post(sessions.author, get)).json, approved);
+    const receipts = async () => (await payload.db.pool.query(
+      `SELECT entry_id, round, approved_revision, published_revision, publisher_id,
+        digest_profile, encode(content_digest, 'hex') AS digest, dependencies
+      FROM ntc_security.publication_receipts WHERE entry_id = $1 ORDER BY round`,
+      [id],
+    )).rows;
+    const withdrawalReceipts = async () => (await payload.db.pool.query(
+      `SELECT entry_id, round, published_revision, reopened_revision, actor_id
+      FROM ntc_security.publication_withdrawals WHERE entry_id = $1 ORDER BY round`,
+      [id],
+    )).rows;
+    assert.deepEqual(await receipts(), []);
     const publications = await Promise.all([
       post(sessions.editor, publish),
       post(sessions.administrator, publish),
@@ -474,6 +486,16 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       status: 'published',
     });
     assert.deepEqual((await post(sessions.author, receipt)).json, published);
+    const firstReceipts = await receipts();
+    assert.equal(firstReceipts.length, 1);
+    const firstReceipt = firstReceipts[0];
+    assert.equal(firstReceipt.approved_revision, published.revision);
+    assert.equal(firstReceipt.published_revision, published.publishedRevision);
+    assert.equal(firstReceipt.round, published.round);
+    assert.ok([sessions.owners.editor, sessions.owners.administrator].includes(firstReceipt.publisher_id));
+    assert.equal(firstReceipt.digest_profile, 'ntc-publication-jsonb-v1');
+    assert.match(firstReceipt.digest, /^[a-f0-9]{64}$/);
+    assert.deepEqual(firstReceipt.dependencies, { categories: [], media: [] });
     assert.equal((await post(null, receipt)).status, 401);
     assert.equal((await post(sessions.author, get)).status, 404);
     const native = await payload.findByID({ collection: 'entries', id, overrideAccess: true });
@@ -522,6 +544,7 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     );
     await assert.rejects(failWithdrawal, { code: 'P0001' });
     assert.deepEqual((await post(sessions.editor, receipt)).json, published);
+    assert.deepEqual(await withdrawalReceipts(), []);
     const withdrawals = await Promise.all([
       post(sessions.editor, withdraw),
       post(sessions.administrator, withdraw),
@@ -538,6 +561,12 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       status: 'draft',
     });
     assert.equal((await post(sessions.author, receipt)).status, 404);
+    const retainedWithdrawals = await withdrawalReceipts();
+    assert.equal(retainedWithdrawals.length, 1);
+    assert.equal(retainedWithdrawals[0].round, published.round);
+    assert.equal(retainedWithdrawals[0].published_revision, published.publishedRevision);
+    assert.equal(retainedWithdrawals[0].reopened_revision, withdrawn.revision);
+    assert.deepEqual(await receipts(), firstReceipts);
     assert.equal((await post(sessions.editor, check)).status, 409);
     const reopened = await post(sessions.author, get);
     assert.equal(reopened.status, 200);
@@ -620,6 +649,19 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     assert.ok(republished.json.publishedRevision > published.publishedRevision);
     assert.equal((await post(sessions.editor, withdraw)).status, 409);
     assert.deepEqual((await post(sessions.author, receipt)).json, republished.json);
+    const finalReceipts = await receipts();
+    assert.equal(finalReceipts.length, 2);
+    assert.deepEqual(finalReceipts[0], firstReceipt);
+    assert.equal(finalReceipts[1].round, 4);
+    assert.equal(finalReceipts[1].approved_revision, revised.json.revision);
+    assert.equal(finalReceipts[1].published_revision, republished.json.publishedRevision);
+    assert.notEqual(finalReceipts[1].digest, firstReceipt.digest);
+    assert.deepEqual(await withdrawalReceipts(), retainedWithdrawals);
+    for (const table of ['publication_receipts', 'publication_withdrawals']) {
+      await assert.rejects(payload.db.pool.query('DELETE FROM ntc_security.' + table), { code: '42501' });
+      await assert.rejects(payload.db.pool.query('TRUNCATE ntc_security.' + table), { code: '42501' });
+    }
+    console.log('OK: recibos imutáveis por ciclo, retirada vinculada e rollback transacional.');
     const finalEntry = await payload.findByID({ collection: 'entries', id, overrideAccess: true });
     assert.equal(finalEntry.title, revised.json.title);
     assert.equal(finalEntry._status, 'published');

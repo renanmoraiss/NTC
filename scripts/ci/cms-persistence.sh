@@ -498,6 +498,10 @@ fi
 [[ "$(admin_sql -c "SELECT NOT has_table_privilege('ntc_cms_poc','ntc_security.media_rights_decisions','UPDATE,DELETE,TRUNCATE')")" == t ]]
 mark 'OK: decisões de direitos auditadas e histórico sintético descartado.'
 mark 'OK: ingestão privada auditada; binários descartados por FK.'
+[[ "$(admin_sql -c 'SELECT count(*) FROM ntc_security.publication_receipts')" == 4 ]]
+[[ "$(admin_sql -c 'SELECT count(*) FROM ntc_security.publication_withdrawals')" == 3 ]]
+[[ "$(admin_sql -c "SELECT NOT has_table_privilege('ntc_cms_poc','ntc_security.publication_receipts','UPDATE,DELETE,TRUNCATE') AND NOT has_table_privilege('ntc_cms_poc','ntc_security.publication_withdrawals','UPDATE,DELETE,TRUNCATE')")" == t ]]
+mark 'OK: recibos por ciclo sobrevivem à limpeza dos documentos sintéticos.'
 mark 'OK: auditoria editorial persistida e marcadores de rascunho descartados.'
 admin_sql -c 'DROP SCHEMA ntc_security CASCADE' >/dev/null 2>&1
 mark 'OK: auditoria transacional, privilégios restritos, inatividade e admissão persistida.'

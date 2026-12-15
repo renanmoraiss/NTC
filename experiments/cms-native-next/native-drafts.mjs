@@ -281,6 +281,47 @@ async function snapshot(client, id) {
   return revision;
 }
 
+// Perfil versionado: representação jsonb textual UTF-8 do PostgreSQL, não JSON arbitrário do cliente.
+// Não inclui timestamps mutáveis nem a identidade da versão; estes são colunas do recibo.
+function publicationEvidence(row, current, media) {
+  return {
+    content: {
+      owner: row.owner_id,
+      slug: row.slug,
+      kind: row.kind,
+      title: row.title,
+      summary: row.summary ?? '',
+      body: current.body,
+      categories: current.categories,
+    },
+    dependencies: { categories: current.categories, media },
+  };
+}
+
+async function recordPublication(client, actor, row, revision, current, media) {
+  const { content, dependencies } = publicationEvidence(row, current, media);
+  const inserted = await client.query(
+    `INSERT INTO ntc_security.publication_receipts
+      (entry_id, round, approved_revision, published_revision, publisher_id, content_digest, dependencies)
+    VALUES ($1, $2, $3, $4, $5, sha256(convert_to(($6::jsonb)::text, 'UTF8')), $7::jsonb)`,
+    [row.id, row.review_round, row.revision, revision, actor.id, JSON.stringify(content), JSON.stringify(dependencies)],
+  );
+  if (inserted.rowCount !== 1) throw new Error('Recibo de publicação não confirmado.');
+}
+
+async function recordWithdrawal(client, actor, row, revision) {
+  const inserted = await client.query(
+    `INSERT INTO ntc_security.publication_withdrawals
+      (entry_id, round, published_revision, reopened_revision, actor_id)
+    SELECT entry_id, round, published_revision, $4, $5
+    FROM ntc_security.publication_receipts
+    WHERE entry_id = $1 AND round = $2 AND published_revision = $3`,
+    [row.id, row.review_round, row.published_revision, revision, actor.id],
+  );
+  // Legado sem recibo não ganha evidência retroativa; a retirada segura continua possível.
+  if (inserted.rowCount > 1) throw new Error('Recibo de retirada incompatível.');
+}
+
 async function publishDraft(client, actor, row, current, data) {
   if (
     row.review_state !== 'approved' ||
@@ -332,6 +373,7 @@ async function publishDraft(client, actor, row, current, data) {
     [row.id, revision, row.revision, row.review_round],
   );
   if (marked.rowCount !== 1) throw new Error('Marcador de publicação não confirmado.');
+  await recordPublication(client, actor, row, revision, current, media);
   await client.query(
     `DELETE FROM public._entries_v WHERE id IN (
       SELECT id FROM public._entries_v WHERE parent_id = $1 ORDER BY id DESC OFFSET 10
@@ -460,6 +502,7 @@ async function withdrawPublication(client, actor, data) {
     [row.id, revision, row.revision, row.published_revision, row.review_round],
   );
   if (marked.rowCount !== 1) throw new Error('Marcador de retirada não confirmado.');
+  await recordWithdrawal(client, actor, row, revision);
   await client.query(
     `DELETE FROM public._entries_v WHERE id IN (
       SELECT id FROM public._entries_v WHERE parent_id = $1 ORDER BY id DESC OFFSET 10
