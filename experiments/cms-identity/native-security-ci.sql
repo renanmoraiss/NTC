@@ -22,7 +22,7 @@ CREATE TABLE ntc_security.events (
     'login', 'logout', 'enroll', 'activate', 'verify', 'recover', 'regenerate',
     'authorize', 'revoke-others', 'account.role', 'account.status', 'draft.create', 'draft.update',
     'draft.restore', 'draft.submit', 'review.approve', 'review.reject', 'media.ingest',
-    'draft.repair', 'media.authorize', 'media.revoke', 'http.denial', 'http.error', 'limit.origin', 'limit.account'
+    'draft.repair', 'content.publish', 'media.authorize', 'media.revoke', 'http.denial', 'http.error', 'limit.origin', 'limit.account'
   )),
   outcome varchar(8) NOT NULL CHECK (outcome IN ('accepted', 'denied', 'error')),
   actor_id integer CHECK (actor_id > 0),
