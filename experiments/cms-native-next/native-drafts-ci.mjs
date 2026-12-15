@@ -459,6 +459,99 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     const latest = publishedVersions.docs.find((item) => item.id === published.publishedRevision);
     assert.equal(latest.version._status, 'published');
     assert.equal(latest.version.title, approved.title);
+    stage = 'retirada concorrente, histórico e republicação';
+    const withdrawCheck = { command: 'unpublish-check', slug: input.slug };
+    const withdrawPlan = await post(sessions.editor, withdrawCheck);
+    assert.equal(withdrawPlan.status, 200);
+    const { status: publishedStatus, ...expectedPlan } = published;
+    assert.equal(publishedStatus, 'published');
+    assert.deepEqual(withdrawPlan.json, expectedPlan);
+    const withdraw = {
+      command: 'unpublish',
+      confirmed: true,
+      id,
+      revision: published.revision,
+      publishedRevision: published.publishedRevision,
+      round: published.round,
+    };
+    assert.equal((await post(null, withdrawCheck)).status, 401);
+    assert.equal((await post(sessions.password, withdraw)).status, 403);
+    assert.equal((await post(sessions.author, withdrawCheck)).status, 404);
+    assert.equal((await post(sessions.author, withdraw)).status, 404);
+    assert.equal((await post(sessions.editor, { ...withdraw, confirmed: false })).status, 400);
+    assert.equal((await post(sessions.editor, { ...withdraw, round: 1 })).status, 409);
+    const failWithdrawal = service.authorize(
+      reviewerToken,
+      'admin.access',
+      undefined,
+      async (client, actor) => {
+        await client.query("SET LOCAL ntc.audit_probe_failure = 'on'");
+        return runDraftCommand(client, actor, withdraw);
+      },
+    );
+    await assert.rejects(failWithdrawal, { code: 'P0001' });
+    assert.deepEqual((await post(sessions.editor, receipt)).json, published);
+    const withdrawals = await Promise.all([
+      post(sessions.editor, withdraw),
+      post(sessions.administrator, withdraw),
+    ]);
+    assert.deepEqual(withdrawals.map((item) => item.status).sort(), [200, 404]);
+    const withdrawn = withdrawals.find((item) => item.status === 200).json;
+    assert.ok(withdrawn.revision > published.publishedRevision);
+    assert.deepEqual(withdrawn, {
+      id,
+      slug: input.slug,
+      revision: withdrawn.revision,
+      withdrawnRevision: published.publishedRevision,
+      round: 2,
+      status: 'draft',
+    });
+    assert.equal((await post(sessions.author, receipt)).status, 404);
+    assert.equal((await post(sessions.editor, check)).status, 409);
+    const reopened = await post(sessions.author, get);
+    assert.equal(reopened.status, 200);
+    assert.deepEqual(reopened.json, {
+      ...approved,
+      revision: withdrawn.revision,
+      reviewState: 'editing',
+      reviewAllowed: false,
+    });
+    const retainedPublication = await payload.db.pool.query(
+      'SELECT version__status, latest FROM public._entries_v WHERE id = $1 AND parent_id = $2',
+      [published.publishedRevision, id],
+    );
+    assert.deepEqual(retainedPublication.rows, [{ version__status: 'published', latest: false }]);
+    const draftHistory = await post(sessions.author, {
+      command: 'history',
+      id,
+      revision: withdrawn.revision,
+    });
+    assert.equal(draftHistory.status, 200);
+    assert.equal(draftHistory.json.versions.length, 10);
+    const historyIds = draftHistory.json.versions.map((item) => item.revision);
+    assert.ok(historyIds.includes(published.publishedRevision));
+    const revised = await post(sessions.author, {
+      command: 'update',
+      id,
+      revision: withdrawn.revision,
+      title: 'Conteúdo revisado após retirada',
+      summary: reopened.json.summary,
+    });
+    assert.equal(revised.status, 200);
+    const submitAgain = { command: 'submit', id, revision: revised.json.revision, round: 2 };
+    assert.equal((await post(sessions.author, submitAgain)).status, 200);
+    const reapprove = { ...submitAgain, command: 'decide', round: 3, decision: 'approve' };
+    assert.equal((await post(sessions.editor, reapprove)).status, 200);
+    const republish = { ...publish, revision: revised.json.revision, round: 3 };
+    const republished = await post(sessions.editor, republish);
+    assert.equal(republished.status, 200);
+    assert.ok(republished.json.publishedRevision > published.publishedRevision);
+    assert.equal((await post(sessions.editor, withdraw)).status, 409);
+    assert.deepEqual((await post(sessions.author, receipt)).json, republished.json);
+    const finalEntry = await payload.findByID({ collection: 'entries', id, overrideAccess: true });
+    assert.equal(finalEntry.title, revised.json.title);
+    assert.equal(finalEntry._status, 'published');
+    console.log('OK: retirada concorrente, rollback, histórico e republicação em novo ciclo.');
     console.log('OK: publicação nativa única, rollback e recibo privado da revisão aprovada.');
     console.log('OK: rascunho nativo, revisão concorrente única e rollback de auditoria.');
   } catch (error) {

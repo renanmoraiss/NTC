@@ -335,6 +335,7 @@ export function DraftEditor() {
   const [repairPlan, setRepairPlan] = useState(null);
   const [publishPlan, setPublishPlan] = useState(null);
   const [publication, setPublication] = useState(null);
+  const [withdrawPlan, setWithdrawPlan] = useState(null);
   const [confirmed, setConfirmed] = useState(false);
   const [submitConfirmed, setSubmitConfirmed] = useState(false);
   const [decisionConfirmed, setDecisionConfirmed] = useState(false);
@@ -351,6 +352,7 @@ export function DraftEditor() {
     setRepairPlan(null);
     setPublishPlan(null);
     setPublication(null);
+    setWithdrawPlan(null);
     setConfirmed(false);
     setSubmitConfirmed(false);
     setDecisionConfirmed(false);
@@ -375,7 +377,8 @@ export function DraftEditor() {
   async function submit(command, target) {
     if (pending.current) return;
     if (command === 'repair-check' && loaded) return;
-    if (command === 'publication' && loaded) return;
+    if (['publication', 'unpublish-check', 'unpublish'].includes(command) && loaded) return;
+    if (command === 'unpublish' && (!withdrawPlan || !confirmed)) return;
     if (command === 'publish-check' && (!saved || loaded?.reviewState !== 'approved')) return;
     if (command === 'publish' && (!publishPlan || !confirmed || !saved)) return;
     if (command === 'repair' && (!repairPlan || !confirmed || loaded)) return;
@@ -390,12 +393,17 @@ export function DraftEditor() {
     const { slug } = fields;
     const { data: write, structure } = writeRequest(fields, loaded);
     let data = write;
-    if (['get', 'repair-check', 'publish-check', 'publication'].includes(command)) {
+    const bySlug = ['get', 'repair-check', 'publish-check', 'publication', 'unpublish-check'];
+    if (bySlug.includes(command)) {
       data = { command, slug };
     }
     if (command === 'publish') {
       const { id, revision, round } = publishPlan;
       data = { command, confirmed: true, id, revision, round };
+    }
+    if (command === 'unpublish') {
+      const { id, revision, publishedRevision, round } = withdrawPlan;
+      data = { command, confirmed: true, id, revision, publishedRevision, round };
     }
     if (command === 'repair') data = { command, confirmed: true, ...repairPlan };
     if (command === 'history') data = { command, id: loaded.id, revision: loaded.revision };
@@ -423,6 +431,7 @@ export function DraftEditor() {
     setRepairPlan(null);
     setPublishPlan(null);
     setPublication(null);
+    setWithdrawPlan(null);
     setConfirmed(false);
     setSubmitConfirmed(false);
     setDecisionConfirmed(false);
@@ -457,6 +466,35 @@ export function DraftEditor() {
       if (!response.ok) throw new Error('draft_denied');
       const draft = await response.json();
       if (pending.current !== controller) return;
+      if (command === 'unpublish-check') {
+        if (
+          !validPublication(draft, slug) ||
+          !Number.isSafeInteger(draft.publishedRevision) ||
+          draft.publishedRevision <= draft.revision ||
+          draft.publishedRevision > 2147483647
+        ) {
+          throw new Error('withdraw_plan_invalid');
+        }
+        setWithdrawPlan(draft);
+        setStatus('withdrawPlan');
+        return;
+      }
+      if (command === 'unpublish') {
+        if (
+          !validPublication(draft, slug) ||
+          draft.id !== withdrawPlan.id ||
+          draft.round !== withdrawPlan.round ||
+          draft.withdrawnRevision !== withdrawPlan.publishedRevision ||
+          draft.revision <= draft.withdrawnRevision ||
+          draft.status !== 'draft'
+        ) {
+          throw new Error('withdraw_invalid');
+        }
+        setLoaded(null);
+        setFields({ ...empty, slug });
+        setStatus('withdrawn');
+        return;
+      }
       if (command === 'publish-check') {
         if (
           !validPublication(draft, slug) ||
@@ -637,6 +675,7 @@ export function DraftEditor() {
     setRepairPlan(null);
     setPublishPlan(null);
     setPublication(null);
+    setWithdrawPlan(null);
     setConfirmed(false);
     setSubmitConfirmed(false);
     setFields((previous) => ({ ...previous, [field]: value }));
@@ -705,6 +744,7 @@ export function DraftEditor() {
               setRepairPlan(null);
               setPublishPlan(null);
               setPublication(null);
+              setWithdrawPlan(null);
               setConfirmed(false);
               setSubmitConfirmed(false);
               setFields((previous) => ({ ...previous, body }));
@@ -733,6 +773,15 @@ export function DraftEditor() {
                 Consultar recibo de publicação
               </button>
             )}
+            {!loaded && (
+              <button
+                type="button"
+                onClick={() => submit('unpublish-check')}
+                disabled={!fields.slug}
+              >
+                Verificar retirada de publicação
+              </button>
+            )}
             {loaded && !inReview && (
               <button type="button" onClick={() => submit('history')}>
                 Consultar histórico
@@ -746,6 +795,24 @@ export function DraftEditor() {
           </div>
         </fieldset>
       </form>
+      {withdrawPlan && (
+        <fieldset disabled={busy} data-ntc-withdraw-plan>
+          <legend>Retirar publicação e reabrir edição</legend>
+          <p>Versão publicada: {withdrawPlan.publishedRevision}.</p>
+          <p>Será criado um rascunho. Uma nova aprovação será necessária para publicar.</p>
+          <label>
+            <input
+              type="checkbox"
+              checked={confirmed}
+              onChange={(event) => setConfirmed(event.target.checked)}
+            />
+            Confirmo a retirada desta publicação.
+          </label>
+          <button type="button" disabled={!confirmed} onClick={() => submit('unpublish')}>
+            Retirar publicação
+          </button>
+        </fieldset>
+      )}
       {repairPlan && (
         <fieldset disabled={busy} data-ntc-repair-plan>
           <legend>Recuperar rascunho com imagens bloqueadas</legend>
@@ -999,6 +1066,8 @@ export function DraftEditor() {
         {status === 'repaired' && 'Rascunho recuperado. Nova revisão em edição.'}
         {status === 'publishPlan' && 'Revisão elegível para publicação experimental.'}
         {status === 'published' && 'Publicação experimental confirmada.'}
+        {status === 'withdrawPlan' && 'Retirada disponível. Nenhuma revisão foi alterada.'}
+        {status === 'withdrawn' && 'Publicação retirada. Abra o rascunho para editar.'}
         {status === 'saved' && 'Rascunho salvo.'}
         {status === 'restored' && 'Versão restaurada como nova revisão de rascunho.'}
         {status === 'submitted' && 'Rascunho enviado para revisão editorial.'}

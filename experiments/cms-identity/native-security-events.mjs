@@ -14,6 +14,7 @@ const actions = new Set([
   'draft.restore',
   'draft.repair',
   'content.publish',
+  'content.unpublish',
   'draft.submit',
   'review.approve',
   'review.reject',

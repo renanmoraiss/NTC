@@ -333,6 +333,34 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     const revokeAgain = { ...revoke, round: 2 };
     assert.equal((await post(sessions.editor, revokeAgain)).status, 200);
     assert.equal((await draft(receipt)).status, 404);
+    stage = 'retirada de publicação com imagem indisponível';
+    const blockedPlan = await editorial(sessions.editor, {
+      command: 'unpublish-check',
+      slug: receipt.slug,
+    });
+    assert.equal(blockedPlan.status, 200);
+    const { slug: blockedSlug, ...blockedTarget } = blockedPlan.json;
+    assert.equal(blockedSlug, receipt.slug);
+    const blockedWithdrawal = await editorial(sessions.editor, {
+      command: 'unpublish',
+      confirmed: true,
+      ...blockedTarget,
+    });
+    assert.equal(blockedWithdrawal.status, 200);
+    assert.equal(blockedWithdrawal.json.status, 'draft');
+    assert.equal((await draft(receipt)).status, 404);
+    assert.equal((await draft({ command: 'get', slug: blockedSlug })).status, 404);
+    const blockedRepairPlan = await draft({ command: 'repair-check', slug: blockedSlug });
+    assert.equal(blockedRepairPlan.status, 200);
+    const blockedRepair = await draft({
+      command: 'repair',
+      confirmed: true,
+      ...blockedRepairPlan.json,
+    });
+    assert.equal(blockedRepair.status, 200);
+    assert.deepEqual(blockedRepair.json.body, []);
+    assert.equal(blockedRepair.json.reviewState, 'editing');
+    console.log('OK: retirada de publicação indisponível e recuperação sem apagar histórico.');
     console.log('OK: restauração da mídia não exige nova aprovação do conteúdo inalterado.');
     console.log(
       'OK: direitos de mídia, concorrência, revogação, histórico e referência bloqueada.',
