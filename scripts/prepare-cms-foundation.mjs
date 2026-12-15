@@ -118,6 +118,8 @@ for (const name of [
   'native-private-media.mjs',
   'native-media-upload.mjs',
   'native-media-upload-ci.mjs',
+  'native-media-rights.mjs',
+  'native-media-rights-ci.mjs',
   'native-private-media-ci.mjs',
   'native-drafts-ci.sql',
   'native-drafts-ci.mjs',
