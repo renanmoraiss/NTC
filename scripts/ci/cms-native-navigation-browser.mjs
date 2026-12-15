@@ -427,7 +427,12 @@ export async function verifyNativeNavigationBrowser({
     });
     await page.getByText('Revisão aprovada. Abra novamente para consultar.').waitFor();
     await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
-    await page.getByText('Revisão aprovada. Publicação depende de verificação adicional.').waitFor();
+    await page.getByText('Revisão aprovada. Verifique a publicação controlada.').waitFor();
+    const legacyPublication = await context.request.post(origin + '/api/ntc/admin/drafts', {
+      headers: { Origin: origin },
+      data: { command: 'publish-check', slug: 'managed-ui-ci' },
+    });
+    assert.equal(legacyPublication.status(), 409);
     assert.equal(await titleField.isDisabled(), true);
     assert.equal(await approveButton.count(), 0);
     assert.equal(await page.getByRole('button', { name: 'Enviar para revisão' }).count(), 0);
