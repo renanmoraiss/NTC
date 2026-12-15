@@ -516,11 +516,11 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       reviewState: 'editing',
       reviewAllowed: false,
     });
-    const retained = await payload.db.pool.query(
+    const retainedPublication = await payload.db.pool.query(
       'SELECT version__status, latest FROM public._entries_v WHERE id = $1 AND parent_id = $2',
       [published.publishedRevision, id],
     );
-    assert.deepEqual(retained.rows, [{ version__status: 'published', latest: false }]);
+    assert.deepEqual(retainedPublication.rows, [{ version__status: 'published', latest: false }]);
     const draftHistory = await post(sessions.author, {
       command: 'history',
       id,
@@ -538,9 +538,9 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       summary: reopened.json.summary,
     });
     assert.equal(revised.status, 200);
-    const resubmit = { command: 'submit', id, revision: revised.json.revision, round: 2 };
-    assert.equal((await post(sessions.author, resubmit)).status, 200);
-    const reapprove = { ...resubmit, command: 'decide', round: 3, decision: 'approve' };
+    const submitAgain = { command: 'submit', id, revision: revised.json.revision, round: 2 };
+    assert.equal((await post(sessions.author, submitAgain)).status, 200);
+    const reapprove = { ...submitAgain, command: 'decide', round: 3, decision: 'approve' };
     assert.equal((await post(sessions.editor, reapprove)).status, 200);
     const republish = { ...publish, revision: revised.json.revision, round: 3 };
     const republished = await post(sessions.editor, republish);
