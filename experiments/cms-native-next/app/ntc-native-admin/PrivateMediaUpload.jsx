@@ -21,7 +21,7 @@ function validReceipt(data) {
 export function PrivateMediaUpload() {
   const form = useRef(null);
   const pending = useRef(null);
-  const [status, setStatus] = useState('idle');
+  const [status, setStatus] = useState('initializing');
   const [receipt, setReceipt] = useState(null);
   const clear = useCallback(() => {
     pending.current?.abort();
@@ -32,6 +32,7 @@ export function PrivateMediaUpload() {
   }, []);
 
   useEffect(() => {
+    setStatus('idle');
     const hide = () => {
       if (document.visibilityState === 'hidden') clear();
     };
@@ -107,8 +108,11 @@ export function PrivateMediaUpload() {
     <section className="ntc-records" aria-labelledby="ntc-private-upload-title">
       <h2 id="ntc-private-upload-title">Enviar imagem privada</h2>
       <p>JPEG, PNG ou WebP, até 5 MiB. A imagem será restrita e não poderá ser publicada.</p>
-      <form ref={form} onSubmit={submit}>
-        <fieldset className="ntc-draft-fields" disabled={status === 'loading'}>
+      <form ref={form} method="post" onSubmit={submit}>
+        <fieldset
+          className="ntc-draft-fields"
+          disabled={status === 'initializing' || status === 'loading'}
+        >
           <legend>Nova imagem privada</legend>
           <label>
             Título da imagem privada
@@ -136,6 +140,7 @@ export function PrivateMediaUpload() {
         </p>
       )}
       <p role="status" data-ntc-media-upload-status>
+        {status === 'initializing' && 'Preparando formulário…'}
         {status === 'idle' && 'Selecione a imagem e informe os metadados.'}
         {status === 'loading' && 'Processando imagem…'}
         {status === 'saved' && 'Imagem privada armazenada.'}
