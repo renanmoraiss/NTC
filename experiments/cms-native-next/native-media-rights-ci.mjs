@@ -38,7 +38,7 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     const get = { command: 'get', id: mediaId };
     const own = await post(sessions.author, get);
     assert.equal(own.status, 200);
-    assert.equal(own.json.rights, 'restricted');
+    assert.equal(own.json.rights, 'authorized');
     assert.equal(own.json.round, 0);
     assert.equal(own.json.decisionAllowed, false);
     assert.equal(own.json.sha256, uploaded.json.sha256);
@@ -51,8 +51,7 @@ export async function proveMediaRights({ payload, authority, request, sessions }
       sha256: own.json.sha256,
       round: 0,
       confirmed: true,
-      decision: 'authorize',
-      evidence: 'CI-DOC-001',
+      decision: 'revoke',
     };
     stage = 'recusas e rollback';
     assert.equal((await post(sessions.author, decision)).status, 403);
@@ -66,26 +65,6 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     }
     const wrong = { ...decision, sha256: '0'.repeat(64) };
     assert.equal((await post(sessions.editor, wrong)).status, 409);
-    // Metadados alterados sem histórico não tornam o binário elegível.
-    await pool.query(
-      "UPDATE public.media SET rights = 'authorized', _status = 'published' WHERE id = $1",
-      [mediaId],
-    );
-    assert.equal((await post(sessions.editor, get)).status, 409);
-    const forged = await draft({
-      command: 'create',
-      slug: 'managed-forged-rights-ci',
-      kind: 'page',
-      title: 'Prova de direitos inconsistentes',
-      summary: '',
-      body: [{ blockType: 'image', media: mediaId, alt: 'Alternativa', caption: '' }],
-      categories: [],
-    });
-    assert.equal(forged.status, 400);
-    await pool.query(
-      "UPDATE public.media SET rights = 'restricted', _status = 'draft' WHERE id = $1",
-      [mediaId],
-    );
     const mfa = createNativeMfaService(authority, readNativeNextMfaContext());
     const token = sessions.editor.slice(sessions.editor.indexOf('=') + 1);
     const rollback = async (client, actor) => {
@@ -97,15 +76,7 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     });
     assert.deepEqual((await post(sessions.author, get)).json, own.json);
 
-    stage = 'autorização concorrente e uso editorial';
-    const attempts = await Promise.all([
-      post(sessions.editor, decision),
-      post(sessions.administrator, decision),
-    ]);
-    assert.deepEqual(attempts.map((item) => item.status).sort(), [200, 409]);
-    const approved = attempts.find((item) => item.status === 200).json;
-    assert.equal(approved.rights, 'authorized');
-    assert.equal(approved.round, 1);
+    stage = 'uso editorial imediatamente após upload sem aprovação adicional';
     const preserved = { blockType: 'heading', text: 'Seção preservada', level: 'h2' };
     const created = await draft({
       command: 'create',
@@ -142,7 +113,7 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     const approvedDraft = await editorial(sessions.editor, approve);
     assert.equal(approvedDraft.status, 200);
     assert.equal(approvedDraft.json.reviewState, 'approved');
-    stage = 'publicação de imagem com direitos vinculados à aprovação';
+    stage = 'publicação imediata de mídia gerenciada após revisão do conteúdo';
     const preparePublication = async (slug) => {
       const created = await draft({
         command: 'create',
@@ -195,7 +166,7 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     assert.equal((await draft(check)).status, 409);
 
     stage = 'revogação concorrente e bloqueio editorial';
-    const revoke = { ...decision, round: 1, decision: 'revoke', evidence: 'CI-DOC-002' };
+    const revoke = decision;
     const reversals = await Promise.all([
       post(sessions.editor, revoke),
       post(sessions.administrator, revoke),
@@ -203,8 +174,28 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     assert.deepEqual(reversals.map((item) => item.status).sort(), [200, 409]);
     const current = await post(sessions.author, get);
     assert.equal(current.json.rights, 'restricted');
-    assert.equal(current.json.round, 2);
+    assert.equal(current.json.round, 1);
     assert.equal((await post(sessions.editor, decision)).status, 409);
+    // Metadados forjados não contornam a retirada manual registrada.
+    await pool.query(
+      "UPDATE public.media SET rights = 'authorized', _status = 'published' WHERE id = $1",
+      [mediaId],
+    );
+    assert.equal((await post(sessions.editor, get)).status, 409);
+    const forged = await draft({
+      command: 'create',
+      slug: 'managed-forged-rights-ci',
+      kind: 'page',
+      title: 'Prova de direitos inconsistentes',
+      summary: '',
+      body: [{ blockType: 'image', media: mediaId, alt: 'Alternativa', caption: '' }],
+      categories: [],
+    });
+    assert.equal(forged.status, 400);
+    await pool.query(
+      "UPDATE public.media SET rights = 'restricted', _status = 'draft' WHERE id = $1",
+      [mediaId],
+    );
     assert.equal((await draft(preview)).status, 404);
     assert.equal((await draft(receipt)).status, 404);
     assert.equal((await editorial(sessions.editor, stale)).status, 404);
@@ -297,13 +288,13 @@ export async function proveMediaRights({ payload, authority, request, sessions }
       FROM ntc_security.media_rights_decisions WHERE media_id = $1 ORDER BY round`,
       [mediaId],
     );
-    assert.equal(history.rowCount, 2);
+    assert.equal(history.rowCount, 1);
     const decisions = history.rows.map((item) => item.decision);
     const rounds = history.rows.map((item) => item.round);
     const evidence = history.rows.map((item) => item.evidence);
-    assert.deepEqual(decisions, ['authorize', 'revoke']);
-    assert.deepEqual(rounds, [1, 2]);
-    assert.deepEqual(evidence, ['CI-DOC-001', 'CI-DOC-002']);
+    assert.deepEqual(decisions, ['revoke']);
+    assert.deepEqual(rounds, [1]);
+    assert.deepEqual(evidence, ['manual-availability']);
     const reviewers = [sessions.owners.editor, sessions.owners.administrator];
     for (const row of history.rows) {
       assert.equal(row.owner_id, sessions.owners.author);
@@ -322,7 +313,7 @@ export async function proveMediaRights({ payload, authority, request, sessions }
       'SELECT count(*)::int AS n FROM ntc_security.media_rights_decisions WHERE media_id = $1',
       [mediaId],
     );
-    assert.equal(persisted.rows[0].n, 2);
+    assert.equal(persisted.rows[0].n, 1);
     for (const sql of [
       'UPDATE ntc_security.media_rights_decisions SET evidence = evidence',
       'DELETE FROM ntc_security.media_rights_decisions',
@@ -330,14 +321,19 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     ]) {
       await assert.rejects(pool.query(sql), { code: '42501' });
     }
-    stage = 'reaquisição de direitos não revalida publicação anterior';
-    const reauthorize = { ...decision, round: 2, evidence: 'CI-DOC-003' };
+    stage = 'restauração manual sem novo ciclo obrigatório de aprovação';
+    const reauthorize = { ...decision, round: 1, decision: 'authorize' };
     assert.equal((await post(sessions.editor, reauthorize)).status, 200);
-    assert.equal((await draft(receipt)).status, 404);
-    assert.equal((await editorial(sessions.editor, stale)).status, 409);
-    const revokeAgain = { ...revoke, round: 3, evidence: 'CI-DOC-004' };
+    assert.deepEqual((await draft(receipt)).json, published.json);
+    const restoredPlan = await editorial(sessions.editor, {
+      command: 'publish-check',
+      slug: 'managed-stale-rights-ci',
+    });
+    assert.equal(restoredPlan.status, 200);
+    const revokeAgain = { ...revoke, round: 2 };
     assert.equal((await post(sessions.editor, revokeAgain)).status, 200);
-    console.log('OK: publicação e aprovação anteriores bloqueadas após novo ciclo de direitos.');
+    assert.equal((await draft(receipt)).status, 404);
+    console.log('OK: restauração da mídia não exige nova aprovação do conteúdo inalterado.');
     console.log(
       'OK: direitos de mídia, concorrência, revogação, histórico e referência bloqueada.',
     );
