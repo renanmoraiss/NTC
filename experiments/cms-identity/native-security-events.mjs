@@ -18,6 +18,7 @@ const actions = new Set([
   'draft.submit',
   'review.approve',
   'review.reject',
+  'review.return',
   'media.ingest',
   'media.authorize',
   'media.revoke',
