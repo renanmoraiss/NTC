@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import { createNativeMfaService } from './native-mfa-service.mjs';
 import { readNativeNextMfaContext } from './native-next-environment.mjs';
 import { runMediaRights } from './native-media-rights.mjs';
+import { runDraftCommand } from './native-drafts.mjs';
 
 const path = '/api/ntc/admin/media/rights';
 const drafts = '/api/ntc/admin/drafts';
@@ -13,6 +14,7 @@ export async function proveMediaRights({ payload, authority, request, sessions }
   const draft = (data) => request(drafts, { headers: { Cookie: sessions.author }, data });
   let mediaId;
   let draftId;
+  let frozenId;
   let stage = 'preparação da mídia privada';
   try {
     const image = await sharp({
@@ -113,6 +115,30 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     });
     assert.equal(created.status, 201);
     draftId = created.json.id;
+    const frozen = await draft({
+      command: 'create',
+      slug: 'managed-frozen-rights-ci',
+      kind: 'page',
+      title: 'Rascunho aprovado com imagem',
+      summary: 'Preservar este resumo',
+      body: [{ blockType: 'image', media: mediaId, alt: 'Alternativa', caption: '' }],
+      categories: [],
+    });
+    assert.equal(frozen.status, 201);
+    frozenId = frozen.json.id;
+    const submit = {
+      command: 'submit',
+      id: frozenId,
+      revision: frozen.json.revision,
+      round: 0,
+    };
+    const submitted = await draft(submit);
+    assert.equal(submitted.status, 200);
+    const editorial = (cookie, data) => request(drafts, { headers: { Cookie: cookie }, data });
+    const approve = { ...submit, command: 'decide', round: 1, decision: 'approve' };
+    const approvedDraft = await editorial(sessions.editor, approve);
+    assert.equal(approvedDraft.status, 200);
+    assert.equal(approvedDraft.json.reviewState, 'approved');
     const library = {
       command: 'media',
       id: draftId,
@@ -131,6 +157,8 @@ export async function proveMediaRights({ payload, authority, request, sessions }
       round: 0,
     };
     assert.equal((await draft(preview)).status, 200);
+    const check = { command: 'repair-check', slug: 'managed-media-rights-ci' };
+    assert.equal((await draft(check)).status, 409);
 
     stage = 'revogação concorrente e bloqueio editorial';
     const revoke = { ...decision, round: 1, decision: 'revoke', evidence: 'CI-DOC-002' };
@@ -174,6 +202,58 @@ export async function proveMediaRights({ payload, authority, request, sessions }
       categories: [],
     });
     assert.equal(deniedCreate.status, 400);
+    stage = 'recuperação explícita de rascunhos bloqueados';
+    const plan = await draft(check);
+    assert.equal(plan.status, 200);
+    assert.deepEqual(plan.json, {
+      id: draftId,
+      revision: created.json.revision,
+      round: 0,
+      positions: [1],
+    });
+    const repair = { command: 'repair', confirmed: true, ...plan.json };
+    const invalid = { ...repair, positions: [2] };
+    assert.equal((await draft(invalid)).status, 409);
+    assert.equal((await draft({ ...repair, confirmed: false })).status, 400);
+    const authorToken = sessions.author.slice(sessions.author.indexOf('=') + 1);
+    const repairRollback = async (client, actor) => {
+      await client.query("SET LOCAL ntc.audit_probe_failure = 'on'");
+      return runDraftCommand(client, actor, repair);
+    };
+    await assert.rejects(mfa.authorize(authorToken, 'admin.access', undefined, repairRollback), {
+      code: 'P0001',
+    });
+    assert.deepEqual((await draft(check)).json, plan.json);
+    const repairs = await Promise.all([draft(repair), draft(repair)]);
+    assert.deepEqual(repairs.map((item) => item.status).sort(), [200, 409]);
+    const repaired = repairs.find((item) => item.status === 200).json;
+    assert.ok(repaired.revision > created.json.revision);
+    assert.equal(repaired.reviewState, 'editing');
+    assert.equal(repaired.title, created.json.title);
+    assert.deepEqual(repaired.body, []);
+    assert.equal((await draft(check)).status, 409);
+    const oldPreview = await draft(preview);
+    assert.equal(oldPreview.status, 409);
+    const frozenCheck = { command: 'repair-check', slug: 'managed-frozen-rights-ci' };
+    assert.equal((await draft(frozenCheck)).status, 404);
+    const frozenPlan = await editorial(sessions.editor, frozenCheck);
+    assert.equal(frozenPlan.status, 200);
+    assert.equal(frozenPlan.json.round, 1);
+    const frozenRepair = { command: 'repair', confirmed: true, ...frozenPlan.json };
+    assert.equal((await draft(frozenRepair)).status, 404);
+    const reopened = await editorial(sessions.editor, frozenRepair);
+    assert.equal(reopened.status, 200);
+    assert.equal(reopened.json.reviewState, 'editing');
+    assert.equal(reopened.json.reviewRound, 1);
+    assert.ok(reopened.json.revision > frozen.json.revision);
+    assert.equal(reopened.json.summary, frozen.json.summary);
+    assert.deepEqual(reopened.json.body, []);
+    assert.equal((await editorial(sessions.editor, approve)).status, 409);
+    const heads = await pool.query(
+      'SELECT review_revision, review_state FROM ntc_security.draft_heads WHERE entry_id = $1',
+      [frozenId],
+    );
+    assert.deepEqual(heads.rows, [{ review_revision: null, review_state: 'editing' }]);
     const history = await pool.query(
       `SELECT round, owner_id, reviewer_id, decision, evidence, encode(digest, 'hex') AS sha256
       FROM ntc_security.media_rights_decisions WHERE media_id = $1 ORDER BY round`,
@@ -221,6 +301,9 @@ export async function proveMediaRights({ payload, authority, request, sessions }
   } finally {
     if (draftId) {
       await payload.delete({ collection: 'entries', id: draftId, overrideAccess: true });
+    }
+    if (frozenId) {
+      await payload.delete({ collection: 'entries', id: frozenId, overrideAccess: true });
     }
     if (mediaId) await pool.query('DELETE FROM public.media WHERE id = $1', [mediaId]);
   }
