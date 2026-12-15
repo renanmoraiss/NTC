@@ -415,3 +415,26 @@ test('auditoria editorial é conferida uma única vez no banco integrado, antes 
     assert.equal(script.lastIndexOf(check), index, check);
   }
 });
+
+test('upload privado tem transporte exclusivo e revalidação antes da escrita', () => {
+  const handler = readFileSync(
+    new URL('../../experiments/cms-native-next/native-next-handler.mjs', import.meta.url),
+    'utf8',
+  );
+  const upload = readFileSync(
+    new URL('../../experiments/cms-native-next/native-media-upload.mjs', import.meta.url),
+    'utf8',
+  );
+  const branch = handler.indexOf('if (upload) {');
+  const jsonLimit = handler.indexOf('Number(length) > 4096');
+  assert.ok(branch > handler.indexOf("headers.get('origin') !== origin"));
+  assert.ok(jsonLimit > branch);
+  assert.match(upload, /NTC_CMS_INTEGRATED_FIXTURE !== '1'/);
+  assert.match(upload, /application\/octet-stream/);
+  assert.match(upload, /activeUploads >= 2/);
+  const admission = upload.indexOf('admitted = await admitNativeHttp');
+  const preflight = upload.indexOf("await mfa.authorize(token, 'media.ingest')");
+  const body = upload.indexOf('await readBoundedBody(request');
+  const commit = upload.indexOf("mfa.authorize(token, 'media.ingest', undefined");
+  assert.ok(admission >= 0 && preflight > admission && body > preflight && commit > body);
+});
