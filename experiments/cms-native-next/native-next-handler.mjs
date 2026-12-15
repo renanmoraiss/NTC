@@ -7,6 +7,7 @@ import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-ne
 
 import { readNativeContent, validContentRead } from './native-content-read.mjs';
 import { runDraftCommand, validDraftCommand } from './native-drafts.mjs';
+import { dispatchPrivateUpload, privateUploadPath } from './native-media-upload.mjs';
 
 const { origin, secret } = readNativeNextEnvironment();
 const contentReader =
@@ -63,8 +64,13 @@ export async function nativeNextHandler(request) {
   }
 
   const url = new URL(request.url);
-  if (request.method !== 'POST' || url.search || !isNativeHttpPath(url.pathname)) {
+  const upload = url.pathname === privateUploadPath;
+  if (request.method !== 'POST' || url.search || (!upload && !isNativeHttpPath(url.pathname))) {
     return reject(404, 'not_found');
+  }
+  if (upload) {
+    config ??= buildNativeHttpConfig({ origin, secret });
+    return dispatchPrivateUpload(request, { config, cacheKey: 'ntc-native-next', mfaContext });
   }
   if (headers.get('content-type') !== 'application/json') {
     return reject(415, 'unsupported_media_type');
