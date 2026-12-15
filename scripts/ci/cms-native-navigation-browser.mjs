@@ -171,7 +171,11 @@ export async function verifyNativeNavigationBrowser({
       await draftStatus.filter({ hasText: message }).waitFor({ state: 'visible' });
       return result;
     }
-    await page.getByLabel('Identificador estável').fill('managed-ui-ci');
+    stage = 'vínculo antes da primeira gravação';
+    assert.equal(await page.getByLabel('Título do rascunho').isDisabled(), true);
+    await page.getByRole('button', { name: 'Iniciar novo rascunho', exact: true }).click();
+    await draftStatus.filter({ hasText: 'Sessão vinculada.' }).waitFor();
+    await page.getByLabel('Identificador estável').fill('native-own');
     await page.getByLabel('Título do rascunho').fill('Rascunho no navegador');
     const literalMarkup = 'Prova visual sintética <img src=x onerror=alert(1)>';
     await page.getByLabel('Resumo do rascunho').fill(literalMarkup);
@@ -214,6 +218,19 @@ export async function verifyNativeNavigationBrowser({
       await block(index).getByRole('button', { name: 'Remover bloco', exact: true }).click();
     }
     assert.equal(await page.getByRole('button', { name: 'Criar rascunho', exact: true }).isEnabled(), true);
+    stage = 'identificador ocupado antes da primeira gravação';
+    const duplicate = page.waitForResponse((result) => result.url() === origin + '/api/ntc/admin/drafts');
+    await page.getByRole('button', { name: 'Criar rascunho', exact: true }).click();
+    assert.equal((await duplicate).status(), 409);
+    await page.locator('[data-ntc-draft-suspended]').waitFor({ state: 'visible' });
+    assert.equal(await page.getByLabel('Título do rascunho').count(), 0);
+    await page.getByRole('button', { name: 'Revalidar sessão editorial' }).click();
+    await draftStatus.filter({ hasText: 'Identificador já utilizado.' }).waitFor();
+    assert.equal(await page.getByLabel('Título do rascunho').inputValue(), 'Rascunho no navegador');
+    assert.equal(await page.getByLabel('Resumo do rascunho').inputValue(), literalMarkup);
+    assert.equal(await page.getByLabel('Texto do bloco 1 — trecho 1').inputValue(), 'Parágrafo visual');
+    assert.equal(await page.getByRole('button', { name: 'Abrir rascunho', exact: true }).count(), 0);
+    await page.getByLabel('Identificador estável').fill('managed-ui-ci');
     stage = 'gravação e releitura do editor estruturado';
     const firstDraft = await (await draftAction('Criar rascunho', 201, 'Rascunho salvo.')).json();
     stage = 'seleção de imagem autorizada no navegador';
