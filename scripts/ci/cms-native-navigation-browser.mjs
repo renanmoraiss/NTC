@@ -657,6 +657,35 @@ export async function verifyNativeNavigationBrowser({
     await draftStatus.filter({ hasText: 'Operação não confirmada.' }).waitFor();
     assert.equal(await publicationReceipt.count(), 0);
     console.log('OK: publicação experimental no Chromium, confirmação e recibo privado.');
+    stage = 'retirada de publicação pelo Chromium';
+    await useCookie(administrator);
+    await page.getByLabel('Identificador estável').fill(recoverySlug);
+    const withdrawalResponse = page.waitForResponse(
+      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    );
+    await page.getByRole('button', { name: 'Verificar retirada de publicação' }).click();
+    assert.equal((await withdrawalResponse).status(), 200);
+    const withdrawalPlan = page.locator('[data-ntc-withdraw-plan]');
+    await withdrawalPlan.waitFor({ state: 'visible' });
+    const withdrawButton = page.getByRole('button', { name: 'Retirar publicação', exact: true });
+    assert.equal(await withdrawButton.isDisabled(), true);
+    await page.getByLabel('Confirmo a retirada desta publicação.').check();
+    const withdrawnResponse = page.waitForResponse(
+      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    );
+    await withdrawButton.click();
+    const withdrawal = await withdrawnResponse;
+    assert.equal(withdrawal.status(), 200);
+    const withdrawnBody = await withdrawal.json();
+    assert.ok(withdrawnBody.revision > publishedBody.publishedRevision);
+    await draftStatus.filter({ hasText: 'Publicação retirada.' }).waitFor();
+    assert.equal(await withdrawalPlan.count(), 0);
+    await useCookie(editor);
+    await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
+    assert.equal(await page.getByLabel('Título do bloco 1').inputValue(), 'Texto preservado');
+    assert.equal(await page.getByRole('button', { name: 'Enviar para revisão' }).count(), 1);
+    await page.getByRole('button', { name: 'Limpar formulário', exact: true }).click();
+    console.log('OK: retirada no Chromium, confirmação e reabertura do rascunho.');
     await useCookie(null);
     await inspectRights(401);
     await rightsStatus.filter({ hasText: 'Alteração de mídia não confirmada.' }).waitFor();
