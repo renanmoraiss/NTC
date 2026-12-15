@@ -68,7 +68,9 @@ function validRepairPlan(data) {
     data.positions.length <= 12 &&
     data.positions.every(
       (position, index) =>
-        validId(position) && position <= 12 && (index === 0 || position > data.positions[index - 1]),
+        validId(position) &&
+        position <= 12 &&
+        (index === 0 || position > data.positions[index - 1]),
     )
   );
 }
@@ -687,7 +689,9 @@ export function DraftEditor() {
         <fieldset disabled={busy} data-ntc-repair-plan>
           <legend>Recuperar rascunho com imagens bloqueadas</legend>
           <p>Blocos de imagem indisponíveis: {repairPlan.positions.join(', ')}.</p>
-          <p>Será criada uma nova revisão sem esses blocos. A aprovação anterior será invalidada.</p>
+          <p>
+            Será criada uma nova revisão sem esses blocos. A aprovação anterior será invalidada.
+          </p>
           <label>
             <input
               type="checkbox"
