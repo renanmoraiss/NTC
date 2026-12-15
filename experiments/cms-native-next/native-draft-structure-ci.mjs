@@ -320,7 +320,15 @@ export async function proveStructuredDrafts({
       revision: edited.json.revision,
       reviewRound: 1,
     });
-    console.log('OK: direitos revogados impedem aprovação, mas não rejeição.');
+    const nextSubmit = { ...submit, revision: edited.json.revision, round: 1 };
+    assert.equal((await post(sessions.author, nextSubmit)).status, 200);
+    const nextApprove = { ...approve, revision: edited.json.revision, round: 2 };
+    assert.equal((await post(sessions.editor, nextApprove)).status, 200);
+    const legacyCheck = { command: 'publish-check', slug: get.slug };
+    assert.equal((await post(sessions.editor, legacyCheck)).status, 409);
+    assert.equal((await post(sessions.author, get)).json.status, 'draft');
+    console.log('OK: metadados sem binário não podem ser publicados.');
+    console.log('OK: mídia indisponível impede aprovação, mas não rejeição.');
     console.log('OK: restauração em nova revisão, concorrência, direitos e rollback.');
     console.log('OK: blocos e relações nativos, versões, revisão concorrente e rollback.');
   } catch (error) {
