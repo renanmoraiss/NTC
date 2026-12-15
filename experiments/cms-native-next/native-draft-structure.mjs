@@ -138,6 +138,29 @@ export async function referencesAllowed(client, owner, structure) {
   return true;
 }
 
+// A aprovação pode existir para referências antigas, mas publicação exige binário gerenciado.
+export async function publicationMedia(client, owner, structure) {
+  const images = structure.body.filter((block) => block.blockType === 'image');
+  const ids = [...new Set(images.map((block) => block.media))];
+  if (!ids.length) return [];
+  const result = await client.query(
+    `SELECT m.id, encode(b.digest, 'hex') AS sha256, d.round
+    FROM public.media m JOIN ntc_security.media_blobs b
+      ON b.media_id = m.id AND b.owner_id = m.owner_id
+    JOIN LATERAL (
+      SELECT round, decision FROM ntc_security.media_rights_decisions
+      WHERE media_id = b.media_id AND owner_id = b.owner_id AND digest = b.digest
+      ORDER BY round DESC LIMIT 1
+    ) d ON d.decision = 'authorize'
+    WHERE m.id = ANY($1::integer[]) AND m.owner_id = $2 AND m.rights = 'authorized'
+      AND m._status = 'published' AND m.mime_type = 'image/png'
+      AND m.filename IS NOT NULL AND m.filesize = octet_length(b.bytes)
+    ORDER BY m.id FOR SHARE OF m`,
+    [ids, owner],
+  );
+  return result.rowCount === ids.length ? result.rows : null;
+}
+
 // Retirar somente blocos de imagem que deixaram de ser elegíveis.
 export async function repairBlockedImages(client, owner, current) {
   if (!(await referencesAllowed(client, owner, { body: [], categories: current.categories }))) {
