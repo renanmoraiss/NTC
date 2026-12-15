@@ -52,6 +52,10 @@ CREATE TABLE ntc_security.publication_receipts (
   PRIMARY KEY (entry_id, round),
   UNIQUE (entry_id, round, published_revision)
 );
+CREATE INDEX publication_receipts_entry_revision_idx
+  ON ntc_security.publication_receipts (entry_id, published_revision DESC);
+CREATE INDEX ntc_published_versions_entry_id_idx
+  ON public._entries_v (parent_id, id DESC) WHERE version__status = 'published';
 CREATE TABLE ntc_security.publication_withdrawals (
   entry_id integer NOT NULL,
   round integer NOT NULL,

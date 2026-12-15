@@ -99,6 +99,10 @@ export function validDraftCommand(data) {
       data.positions.length + data.categoryPositions.length > 0
     );
   }
+  if (data.command === 'publication-history') {
+    return fields(data, 'before,command,id') && validId(data.id) &&
+      (data.before === 0 || validId(data.before));
+  }
   if (data.command === 'publication-provenance') {
     return fields(data, 'command,id,target') && validId(data.id) && validId(data.target);
   }
@@ -401,6 +405,46 @@ async function classifyPublication(client, row, target) {
   return { classification: 'verified', receipt };
 }
 
+// Cursor descendente por ID da versão: zero inicia uma consulta; próximos IDs são estritamente menores.
+async function readPublicationHistory(client, actor, data) {
+  const result = await client.query(
+    `SELECT e.id, e.owner_id, h.revision, h.review_round, h.published_revision
+    FROM public.entries e JOIN ntc_security.draft_heads h ON h.entry_id = e.id
+    WHERE e.id = $1 FOR UPDATE OF e, h`,
+    [data.id],
+  );
+  const row = result.rows[0];
+  if (!row || !permitsNativeAction(actor, 'draft.read', { ownerId: row.owner_id })) {
+    return failure(404, 'not_found');
+  }
+  // Incluir versões publicadas sem recibo e recibos cuja versão já não existe.
+  // A página não expõe conteúdo, hashes, usuários ou dependências.
+  const candidates = await client.query(
+    `SELECT candidate.id FROM (
+      SELECT id FROM public._entries_v
+      WHERE parent_id = $1 AND version__status = 'published' AND ($2 = 0 OR id < $2)
+      UNION
+      SELECT published_revision AS id FROM ntc_security.publication_receipts
+      WHERE entry_id = $1 AND ($2 = 0 OR published_revision < $2)
+    ) candidate ORDER BY candidate.id DESC LIMIT 6`,
+    [row.id, data.before],
+  );
+  const docs = [];
+  for (const { id } of candidates.rows.slice(0, 5)) {
+    const proof = await classifyPublication(client, row, id);
+    docs.push({
+      publishedRevision: id,
+      classification: proof.classification === 'not_found' ? 'indeterminate' : proof.classification,
+      current: row.published_revision === id,
+    });
+  }
+  return { status: 200, body: {
+    id: row.id,
+    docs,
+    next: candidates.rows.length > 5 ? docs[4].publishedRevision : null,
+  } };
+}
+
 async function readProvenance(client, actor, data) {
   const result = await client.query(
     `SELECT e.id, e.owner_id, h.revision, h.review_round, h.published_revision
@@ -664,6 +708,7 @@ export async function runDraftCommand(client, actor, data) {
     return { status: 201, body: project(row, structure, revision) };
   }
 
+  if (data.command === 'publication-history') return readPublicationHistory(client, actor, data);
   if (data.command === 'publication-provenance') return readProvenance(client, actor, data);
   if (data.command === 'publication') return readPublication(client, actor, data.slug);
   if (['unpublish-check', 'unpublish'].includes(data.command)) {
