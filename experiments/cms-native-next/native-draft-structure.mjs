@@ -94,7 +94,15 @@ export async function readDraftStructure(client, parent, version = false) {
 
 const eligibleImage = `owner_id = $2 AND _status = 'published' AND rights = 'authorized'
   AND mime_type IN ('image/jpeg', 'image/png', 'image/webp')
-  AND filename IS NOT NULL AND filesize > 0`;
+  AND filename IS NOT NULL AND filesize > 0
+  AND NOT EXISTS (
+    SELECT 1 FROM ntc_security.media_blobs b WHERE b.media_id = media.id
+      AND COALESCE((
+        SELECT d.decision FROM ntc_security.media_rights_decisions d
+        WHERE d.media_id = b.media_id AND d.owner_id = b.owner_id AND d.digest = b.digest
+        ORDER BY d.round DESC LIMIT 1
+      ), 'revoke') <> 'authorize'
+  )`;
 
 export async function readEligibleMedia(client, owner, after) {
   const result = await client.query(

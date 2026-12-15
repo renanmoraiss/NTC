@@ -485,9 +485,14 @@ fi
 [[ "$(admin_sql -c 'SELECT count(*) FROM ntc_security.draft_heads')" == 0 ]]
 [[ "$(admin_sql -c "SELECT NOT has_table_privilege('ntc_cms_poc','ntc_security.draft_heads','DELETE,TRUNCATE')")" == t ]]
 [[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action IN ('draft.create','draft.update','draft.restore','draft.submit','review.approve','review.reject') AND outcome = 'accepted' AND (actor_id IS NULL OR target_id IS NULL)")" == 0 ]]
-[[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action = 'media.ingest' AND outcome = 'accepted' AND actor_id IS NOT NULL AND target_id IS NOT NULL")" == 4 ]]
+[[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action = 'media.ingest' AND outcome = 'accepted' AND actor_id IS NOT NULL AND target_id IS NOT NULL")" == 5 ]]
 [[ "$(admin_sql -c 'SELECT count(*) FROM ntc_security.media_blobs')" == 0 ]]
 [[ "$(admin_sql -c "SELECT NOT has_table_privilege('ntc_cms_poc','ntc_security.media_blobs','UPDATE,DELETE,TRUNCATE')")" == t ]]
+[[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action = 'media.authorize' AND outcome = 'accepted' AND actor_id IS NOT NULL AND target_id IS NOT NULL")" == 2 ]]
+[[ "$(admin_sql -c "SELECT count(*) FROM ntc_security.events WHERE action = 'media.revoke' AND outcome = 'accepted' AND actor_id IS NOT NULL AND target_id IS NOT NULL")" == 2 ]]
+[[ "$(admin_sql -c 'SELECT count(*) FROM ntc_security.media_rights_decisions')" == 0 ]]
+[[ "$(admin_sql -c "SELECT NOT has_table_privilege('ntc_cms_poc','ntc_security.media_rights_decisions','UPDATE,DELETE,TRUNCATE')")" == t ]]
+mark 'OK: decisões de direitos auditadas e histórico sintético descartado.'
 mark 'OK: ingestão privada auditada; binários descartados por FK.'
 mark 'OK: auditoria editorial persistida e marcadores de rascunho descartados.'
 admin_sql -c 'DROP SCHEMA ntc_security CASCADE' >/dev/null 2>&1

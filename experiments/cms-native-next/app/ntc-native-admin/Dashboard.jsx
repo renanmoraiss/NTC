@@ -2,6 +2,7 @@ import { AdminNavigation } from '../ntc-admin-preview/AdminNavigation.jsx';
 import { ContentRecords } from './ContentRecords.jsx';
 import { DraftEditor } from './DraftEditor.jsx';
 import { PrivateMediaUpload } from './PrivateMediaUpload.jsx';
+import { MediaRights } from './MediaRights.jsx';
 import { DashboardIntro } from './branding/Brand.jsx';
 import '../ntc-admin-preview/navigation.css';
 
@@ -13,6 +14,7 @@ export function Dashboard() {
       <ContentRecords />
       <DraftEditor />
       <PrivateMediaUpload />
+      <MediaRights />
     </div>
   );
 }

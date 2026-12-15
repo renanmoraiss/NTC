@@ -8,6 +8,7 @@ import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-ne
 import { readNativeContent, validContentRead } from './native-content-read.mjs';
 import { runDraftCommand, validDraftCommand } from './native-drafts.mjs';
 import { dispatchPrivateUpload, privateUploadPath } from './native-media-upload.mjs';
+import { runMediaRights, validMediaRights } from './native-media-rights.mjs';
 
 const { origin, secret } = readNativeNextEnvironment();
 const contentReader =
@@ -17,6 +18,10 @@ const contentReader =
 const draftWriter =
   process.env.NTC_CMS_INTEGRATED_FIXTURE === '1'
     ? { validate: validDraftCommand, run: runDraftCommand }
+    : undefined;
+const mediaRights =
+  process.env.NTC_CMS_INTEGRATED_FIXTURE === '1'
+    ? { validate: validMediaRights, run: runMediaRights }
     : undefined;
 const host = new URL(origin).host;
 const mfaContext = readNativeNextMfaContext();
@@ -108,7 +113,15 @@ export async function nativeNextHandler(request) {
         headers,
         body: Buffer.concat(chunks),
       }),
-      { origin, config, cacheKey: 'ntc-native-next', mfaContext, contentReader, draftWriter },
+      {
+        origin,
+        config,
+        cacheKey: 'ntc-native-next',
+        mfaContext,
+        contentReader,
+        draftWriter,
+        mediaRights,
+      },
     );
   } catch {
     return reject(500, 'internal_error');
