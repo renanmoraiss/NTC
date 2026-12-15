@@ -61,6 +61,8 @@ function validPositions(positions) {
 
 export function validDraftCommand(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+  // Respondido exclusivamente pela fronteira HTTP, sob autorização e lock de sessão.
+  if (data.command === 'session-check') return fields(data, 'command');
   const bySlug = ['get', 'repair-check', 'publish-check', 'publication', 'unpublish-check'];
   if (bySlug.includes(data.command) || data.command === 'return-check') {
     return fields(data, 'command,slug') && validSlug(data.slug);
