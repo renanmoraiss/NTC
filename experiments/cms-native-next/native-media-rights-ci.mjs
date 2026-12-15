@@ -1,0 +1,168 @@
+import assert from 'node:assert/strict';
+import sharp from 'sharp';
+import { createNativeMfaService } from './native-mfa-service.mjs';
+import { readNativeNextMfaContext } from './native-next-environment.mjs';
+import { runMediaRights } from './native-media-rights.mjs';
+
+const path = '/api/ntc/admin/media/rights';
+const drafts = '/api/ntc/admin/drafts';
+
+export async function proveMediaRights({ payload, authority, request, sessions }) {
+  const pool = payload.db.pool;
+  const post = (cookie, data) =>
+    request(path, { headers: cookie ? { Cookie: cookie } : {}, data });
+  const draft = (data) => request(drafts, { headers: { Cookie: sessions.author }, data });
+  let mediaId;
+  let draftId;
+  let stage = 'preparação da mídia privada';
+  try {
+    const image = await sharp({
+      create: { width: 3, height: 2, channels: 3, background: '#346789' },
+    })
+      .png()
+      .toBuffer();
+    const uploaded = await request('/api/ntc/admin/media/upload', {
+      raw: image,
+      headers: {
+        Cookie: sessions.author,
+        'Content-Type': 'application/octet-stream',
+        'X-NTC-Media-Title': 'M%C3%ADdia%20de%20direitos',
+        'X-NTC-Media-Alt': 'Alternativa',
+      },
+    });
+    assert.equal(uploaded.status, 201);
+    mediaId = uploaded.json.id;
+    const get = { command: 'get', id: mediaId };
+    const own = await post(sessions.author, get);
+    assert.equal(own.status, 200);
+    assert.equal(own.json.rights, 'restricted');
+    assert.equal(own.json.round, 0);
+    assert.equal(own.json.decisionAllowed, false);
+    assert.equal(own.json.sha256, uploaded.json.sha256);
+    assert.match(own.headers['cache-control'], /private, no-store/i);
+    assert.equal((await post(null, get)).status, 401);
+    assert.equal((await post(sessions.password, get)).status, 403);
+    const decision = {
+      command: 'decide',
+      id: mediaId,
+      sha256: own.json.sha256,
+      round: 0,
+      confirmed: true,
+      decision: 'authorize',
+      evidence: 'CI-DOC-001',
+    };
+    stage = 'recusas e rollback';
+    assert.equal((await post(sessions.author, decision)).status, 403);
+    for (const invalid of [
+      { ...decision, evidence: '' },
+      { ...decision, evidence: 'https://example.invalid' },
+      { ...decision, confirmed: false },
+      { ...decision, ownerId: sessions.owners.editor },
+    ]) {
+      assert.equal((await post(sessions.editor, invalid)).status, 400);
+    }
+    const wrong = { ...decision, sha256: '0'.repeat(64) };
+    assert.equal((await post(sessions.editor, wrong)).status, 409);
+    const mfa = createNativeMfaService(authority, readNativeNextMfaContext());
+    const token = sessions.editor.slice(sessions.editor.indexOf('=') + 1);
+    const rollback = async (client, actor) => {
+      await client.query("SET LOCAL ntc.audit_probe_failure = 'on'");
+      return runMediaRights(client, actor, decision);
+    };
+    await assert.rejects(mfa.authorize(token, 'admin.access', undefined, rollback), {
+      code: 'P0001',
+    });
+    assert.deepEqual((await post(sessions.author, get)).json, own.json);
+
+    stage = 'autorização concorrente e uso editorial';
+    const attempts = await Promise.all([
+      post(sessions.editor, decision),
+      post(sessions.administrator, decision),
+    ]);
+    assert.deepEqual(attempts.map((item) => item.status).sort(), [200, 409]);
+    const approved = attempts.find((item) => item.status === 200).json;
+    assert.equal(approved.rights, 'authorized');
+    assert.equal(approved.round, 1);
+    const created = await draft({
+      command: 'create',
+      slug: 'managed-media-rights-ci',
+      kind: 'page',
+      title: 'Direitos sintéticos',
+      summary: '',
+      body: [{ blockType: 'image', media: mediaId, alt: 'Alternativa', caption: '' }],
+      categories: [],
+    });
+    assert.equal(created.status, 201);
+    draftId = created.json.id;
+    const library = {
+      command: 'media',
+      id: draftId,
+      revision: created.json.revision,
+      round: 0,
+      after: 0,
+    };
+    const available = await draft(library);
+    assert.equal(available.status, 200);
+    assert.deepEqual(available.json.docs.map((item) => item.id), [mediaId]);
+    const preview = {
+      command: 'preview',
+      id: draftId,
+      revision: created.json.revision,
+      round: 0,
+    };
+    assert.equal((await draft(preview)).status, 200);
+
+    stage = 'revogação concorrente e bloqueio editorial';
+    const revoke = { ...decision, round: 1, decision: 'revoke', evidence: 'CI-DOC-002' };
+    const reversals = await Promise.all([
+      post(sessions.editor, revoke),
+      post(sessions.administrator, revoke),
+    ]);
+    assert.deepEqual(reversals.map((item) => item.status).sort(), [200, 409]);
+    const current = await post(sessions.author, get);
+    assert.equal(current.json.rights, 'restricted');
+    assert.equal(current.json.round, 2);
+    assert.equal((await post(sessions.editor, decision)).status, 409);
+    assert.equal((await draft(preview)).status, 404);
+    const deniedCreate = await draft({
+      command: 'create',
+      slug: 'managed-revoked-ci',
+      kind: 'page',
+      title: 'Referência revogada',
+      summary: '',
+      body: [{ blockType: 'image', media: mediaId, alt: 'Alternativa', caption: '' }],
+      categories: [],
+    });
+    assert.equal(deniedCreate.status, 400);
+    const history = await pool.query(
+      `SELECT round, owner_id, reviewer_id, decision, evidence, encode(digest, 'hex') AS sha256
+      FROM ntc_security.media_rights_decisions WHERE media_id = $1 ORDER BY round`,
+      [mediaId],
+    );
+    assert.equal(history.rowCount, 2);
+    assert.deepEqual(history.rows.map((item) => item.decision), ['authorize', 'revoke']);
+    assert.deepEqual(history.rows.map((item) => item.round), [1, 2]);
+    assert.deepEqual(history.rows.map((item) => item.evidence), ['CI-DOC-001', 'CI-DOC-002']);
+    for (const row of history.rows) {
+      assert.equal(row.owner_id, sessions.owners.author);
+      assert.ok([sessions.owners.editor, sessions.owners.administrator].includes(row.reviewer_id));
+      assert.equal(row.sha256, own.json.sha256);
+    }
+    for (const sql of [
+      'UPDATE ntc_security.media_rights_decisions SET evidence = evidence',
+      'DELETE FROM ntc_security.media_rights_decisions',
+      'TRUNCATE ntc_security.media_rights_decisions',
+    ]) {
+      await assert.rejects(pool.query(sql), { code: '42501' });
+    }
+    console.log('OK: decisão de direitos concorrente, revogação, histórico e referência bloqueada.');
+  } catch (error) {
+    console.error('Falha na prova de direitos: ' + stage);
+    throw error;
+  } finally {
+    if (draftId) {
+      await payload.delete({ collection: 'entries', id: draftId, overrideAccess: true });
+    }
+    if (mediaId) await pool.query('DELETE FROM public.media WHERE id = $1', [mediaId]);
+  }
+}
