@@ -124,6 +124,26 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     assert.equal(current.json.round, 2);
     assert.equal((await post(sessions.editor, decision)).status, 409);
     assert.equal((await draft(preview)).status, 404);
+    // A consulta do catálogo exige um rascunho válido sem referências revogadas.
+    const clean = await draft({
+      command: 'create',
+      slug: 'managed-media-catalog-ci',
+      kind: 'page',
+      title: 'Catálogo sintético',
+      summary: '',
+    });
+    assert.equal(clean.status, 201);
+    try {
+      const refreshed = await draft({
+        ...library,
+        id: clean.json.id,
+        revision: clean.json.revision,
+      });
+      assert.equal(refreshed.status, 200);
+      assert.deepEqual(refreshed.json.docs, []);
+    } finally {
+      await payload.delete({ collection: 'entries', id: clean.json.id, overrideAccess: true });
+    }
     const deniedCreate = await draft({
       command: 'create',
       slug: 'managed-revoked-ci',
@@ -140,7 +160,10 @@ export async function proveMediaRights({ payload, authority, request, sessions }
       [mediaId],
     );
     assert.equal(history.rowCount, 2);
-    assert.deepEqual(history.rows.map((item) => item.decision), ['authorize', 'revoke']);
+    assert.deepEqual(
+      history.rows.map((item) => item.decision),
+      ['authorize', 'revoke'],
+    );
     assert.deepEqual(history.rows.map((item) => item.round), [1, 2]);
     assert.deepEqual(history.rows.map((item) => item.evidence), ['CI-DOC-001', 'CI-DOC-002']);
     for (const row of history.rows) {
