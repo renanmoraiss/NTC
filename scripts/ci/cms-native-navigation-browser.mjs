@@ -494,6 +494,49 @@ export async function verifyNativeNavigationBrowser({
     assert.equal(await uploadFile.inputValue(), '');
     console.log('OK: upload privado real no Chromium, estado restrito e limpeza após recusa.');
 
+    stage = 'decisão de direitos de mídia pelo Chromium';
+    const rightsPath = origin + '/api/ntc/admin/media/rights';
+    const rightsId = page.getByLabel('ID da mídia para revisão');
+    const rightsRecord = page.locator('[data-ntc-media-rights-record]');
+    const rightsStatus = page.locator('[data-ntc-media-rights-status]');
+    async function inspectRights(expected) {
+      await rightsId.fill(String(savedImage.id));
+      const response = page.waitForResponse((result) => result.url() === rightsPath);
+      await page.getByRole('button', { name: 'Consultar direitos da imagem' }).click();
+      assert.equal((await response).status(), expected);
+      if (expected === 200) await rightsRecord.waitFor({ state: 'visible' });
+    }
+    await useCookie(editor);
+    await inspectRights(200);
+    assert.match(await rightsRecord.innerText(), /Decisão indisponível/);
+    assert.equal(await page.getByRole('button', { name: 'Autorizar utilização' }).count(), 0);
+    await useCookie(author);
+    await inspectRights(404);
+    await rightsStatus.filter({ hasText: 'Operação de direitos não confirmada.' }).waitFor();
+    assert.equal(await rightsRecord.count(), 0);
+    await useCookie(administrator);
+    await inspectRights(200);
+    assert.ok((await rightsRecord.innerText()).includes(savedImage.sha256));
+    async function decideRights(name, reference, expected) {
+      await page.getByLabel('Referência documental').fill(reference);
+      const button = page.getByRole('button', { name, exact: true });
+      assert.equal(await button.isDisabled(), true);
+      await page.getByLabel('Confirmo a verificação documental para esta decisão.').check();
+      const response = page.waitForResponse((result) => result.url() === rightsPath);
+      await button.click();
+      const result = await response;
+      assert.equal(result.status(), 200);
+      assert.equal((await result.json()).rights, expected);
+      await rightsStatus.filter({ hasText: 'Decisão de direitos registrada.' }).waitFor();
+    }
+    await decideRights('Autorizar utilização', 'CI-BROWSER-001', 'authorized');
+    await decideRights('Revogar autorização', 'CI-BROWSER-002', 'restricted');
+    await useCookie(null);
+    await inspectRights(401);
+    await rightsStatus.filter({ hasText: 'Operação de direitos não confirmada.' }).waitFor();
+    assert.equal(await rightsRecord.count(), 0);
+    console.log('OK: direitos de mídia no Chromium, revisão independente e revogação.');
+
     stage = 'revogação limpa registros renderizados';
     await useCookie(null);
     await readRecords(401);
