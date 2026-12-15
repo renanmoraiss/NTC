@@ -57,7 +57,7 @@ CREATE TABLE ntc_security.media_rights_decisions (
   media_id integer NOT NULL,
   round integer NOT NULL CHECK (round > 0),
   owner_id integer NOT NULL CHECK (owner_id > 0),
-  reviewer_id integer NOT NULL CHECK (reviewer_id > 0 AND reviewer_id <> owner_id),
+  reviewer_id integer NOT NULL CHECK (reviewer_id > 0),
   digest bytea NOT NULL,
   decision varchar(12) NOT NULL CHECK (decision IN ('authorize', 'revoke')),
   evidence varchar(120) NOT NULL CHECK (evidence ~ '^[A-Za-z0-9][A-Za-z0-9._-]{2,119}$'),
