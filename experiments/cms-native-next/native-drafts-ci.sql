@@ -56,8 +56,7 @@ CREATE TABLE ntc_security.media_rights_decisions (
   reviewer_id integer NOT NULL CHECK (reviewer_id > 0 AND reviewer_id <> owner_id),
   digest bytea NOT NULL,
   decision varchar(12) NOT NULL CHECK (decision IN ('authorize', 'revoke')),
-  evidence varchar(120) NOT NULL CHECK (evidence ~ '^[A-Za-z0-9][A-Za-z0-9._-]{2,119}
-),
+  evidence varchar(120) NOT NULL CHECK (evidence ~ '^[A-Za-z0-9][A-Za-z0-9._-]{2,119}$'),
   decided_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   PRIMARY KEY (media_id, round),
   FOREIGN KEY (media_id, owner_id, digest)
