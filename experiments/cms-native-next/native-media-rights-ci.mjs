@@ -63,6 +63,26 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     }
     const wrong = { ...decision, sha256: '0'.repeat(64) };
     assert.equal((await post(sessions.editor, wrong)).status, 409);
+    // Metadados alterados sem histórico não tornam o binário elegível.
+    await pool.query(
+      "UPDATE public.media SET rights = 'authorized', _status = 'published' WHERE id = $1",
+      [mediaId],
+    );
+    assert.equal((await post(sessions.editor, get)).status, 409);
+    const forged = await draft({
+      command: 'create',
+      slug: 'managed-forged-rights-ci',
+      kind: 'page',
+      title: 'Prova de direitos inconsistentes',
+      summary: '',
+      body: [{ blockType: 'image', media: mediaId, alt: 'Alternativa', caption: '' }],
+      categories: [],
+    });
+    assert.equal(forged.status, 400);
+    await pool.query(
+      "UPDATE public.media SET rights = 'restricted', _status = 'draft' WHERE id = $1",
+      [mediaId],
+    );
     const mfa = createNativeMfaService(authority, readNativeNextMfaContext());
     const token = sessions.editor.slice(sessions.editor.indexOf('=') + 1);
     const rollback = async (client, actor) => {
@@ -160,15 +180,13 @@ export async function proveMediaRights({ payload, authority, request, sessions }
       [mediaId],
     );
     assert.equal(history.rowCount, 2);
-    assert.deepEqual(
-      history.rows.map((item) => item.decision),
-      ['authorize', 'revoke'],
-    );
+    assert.deepEqual(history.rows.map((item) => item.decision), ['authorize', 'revoke']);
     assert.deepEqual(history.rows.map((item) => item.round), [1, 2]);
     assert.deepEqual(history.rows.map((item) => item.evidence), ['CI-DOC-001', 'CI-DOC-002']);
+    const reviewers = [sessions.owners.editor, sessions.owners.administrator];
     for (const row of history.rows) {
       assert.equal(row.owner_id, sessions.owners.author);
-      assert.ok([sessions.owners.editor, sessions.owners.administrator].includes(row.reviewer_id));
+      assert.ok(reviewers.includes(row.reviewer_id));
       assert.equal(row.sha256, own.json.sha256);
     }
     for (const sql of [
@@ -178,7 +196,7 @@ export async function proveMediaRights({ payload, authority, request, sessions }
     ]) {
       await assert.rejects(pool.query(sql), { code: '42501' });
     }
-    console.log('OK: decisão de direitos concorrente, revogação, histórico e referência bloqueada.');
+    console.log('OK: direitos de mídia, concorrência, revogação, histórico e referência bloqueada.');
   } catch (error) {
     console.error('Falha na prova de direitos: ' + stage);
     throw error;
