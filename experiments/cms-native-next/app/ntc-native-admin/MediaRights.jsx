@@ -116,6 +116,7 @@ export function MediaRights() {
   }
 
   const busy = ['initializing', 'loading'].includes(status);
+  const available = record?.rights === 'authorized';
   return (
     <section className="ntc-records" aria-labelledby="ntc-media-rights-title">
       <h2 id="ntc-media-rights-title">Disponibilidade de imagens</h2>
@@ -146,9 +147,7 @@ export function MediaRights() {
           <p>{record.alt}</p>
           <p style={{ overflowWrap: 'anywhere' }}>SHA-256: {record.sha256}</p>
           <p>Alterações de disponibilidade: {record.round}</p>
-          <p>
-            {record.rights === 'authorized' ? 'Disponível na biblioteca' : 'Retirada da biblioteca'}
-          </p>
+          <p>{available ? 'Disponível na biblioteca' : 'Retirada da biblioteca'}</p>
           {record.decisionAllowed ? (
             <form method="post" onSubmit={decide}>
               <fieldset className="ntc-draft-fields" disabled={busy}>
@@ -164,7 +163,7 @@ export function MediaRights() {
                   Confirmo a alteração da disponibilidade desta imagem.
                 </label>
                 <button type="submit" disabled={!confirmed}>
-                  {record.rights === 'restricted' ? 'Restaurar na biblioteca' : 'Retirar da biblioteca'}
+                  {available ? 'Retirar da biblioteca' : 'Restaurar na biblioteca'}
                 </button>
               </fieldset>
             </form>
