@@ -205,11 +205,34 @@ const load = `SELECT e.id, e.owner_id, e.slug, e.title, e.kind, e.summary,
       )
     )`;
 
+// Janela de trabalho limitada; evidência de publicação não concorre com a poda.
+async function pruneDraftVersions(client, id) {
+  await client.query(
+    `DELETE FROM public._entries_v v
+    WHERE v.parent_id = $1 AND v.id IN (
+      SELECT id FROM public._entries_v WHERE parent_id = $1 ORDER BY id DESC OFFSET 10
+    )
+    AND NOT EXISTS (
+      SELECT 1 FROM ntc_security.draft_heads h WHERE h.entry_id = v.parent_id
+      AND v.id IN (h.revision, h.review_revision, h.published_revision)
+    )
+    AND NOT EXISTS (
+      SELECT 1 FROM ntc_security.publication_receipts r WHERE r.entry_id = v.parent_id
+      AND v.id IN (r.approved_revision, r.published_revision)
+    )
+    AND NOT EXISTS (
+      SELECT 1 FROM ntc_security.publication_withdrawals w WHERE w.entry_id = v.parent_id
+      AND v.id = w.reopened_revision
+    )`,
+    [id],
+  );
+}
+
 async function readHistory(client, row, actor) {
   const result = await client.query(
     `SELECT id, version_title AS title, latest, version_owner_id AS owner_id,
       version_slug AS slug, version_kind AS kind
-    FROM public._entries_v WHERE parent_id = $1 ORDER BY id DESC LIMIT 11 FOR SHARE`,
+    FROM public._entries_v WHERE parent_id = $1 ORDER BY id DESC LIMIT 10 FOR SHARE`,
     [row.id],
   );
   const versions = result.rows;
@@ -239,20 +262,21 @@ async function readHistory(client, row, actor) {
 
 async function readComparison(client, row, current, target, actor) {
   const history = await readHistory(client, row, actor);
-  const version = history.versions.find((item) => item.revision === target);
-  if (!version) return failure(404, 'not_found');
-  const result = await client.query(
-    `SELECT version_summary AS summary, version__status AS status FROM public._entries_v
-    WHERE parent_id = $1 AND id = $2`,
-    [row.id, target],
-  );
-  const summary = result.rows[0]?.summary ?? '';
-  if (result.rowCount !== 1 || !text(summary, 600) || !text(row.summary ?? '', 600)) {
-    throw new Error('Versão editorial incompatível.');
-  }
-  if (result.rows[0].status === 'published' &&
+  const recent = history.versions.some((item) => item.revision === target);
+  const version = await evidenceVersion(client, row.id, target);
+  if (!version || version.latest !== false || version.owner_id !== row.owner_id ||
+    version.slug !== row.slug || version.kind !== row.kind ||
+    version.cover !== null || version.source_date !== null || version.source_modified !== null ||
+    !text(version.title, 300, true)) return failure(404, 'not_found');
+  // Fora da janela, somente publicação efetivamente comprovada pode ser recuperada.
+  if (!recent && version.status !== 'published') return failure(404, 'not_found');
+  if (version.status === 'published' &&
     (await classifyPublication(client, row, target)).classification !== 'verified') {
     return failure(404, 'not_found');
+  }
+  const summary = version.summary ?? '';
+  if (!text(summary, 600) || !text(row.summary ?? '', 600)) {
+    throw new Error('Versão editorial incompatível.');
   }
   const previous = await readDraftStructure(client, target, true);
   if (!(await referencesAllowed(client, row.owner_id, previous))) {
@@ -469,12 +493,7 @@ async function publishDraft(client, actor, row, current, data) {
   );
   if (marked.rowCount !== 1) throw new Error('Marcador de publicação não confirmado.');
   await recordPublication(client, actor, row, revision, current, media);
-  await client.query(
-    `DELETE FROM public._entries_v WHERE id IN (
-      SELECT id FROM public._entries_v WHERE parent_id = $1 ORDER BY id DESC OFFSET 10
-    )`,
-    [row.id],
-  );
+  await pruneDraftVersions(client, row.id);
   await auditSecurity(client, 'content.publish', 'accepted', actor.id, row.id);
   return { status: 200, body: { ...plan, publishedRevision: revision, status: 'published' } };
 }
@@ -603,12 +622,7 @@ async function withdrawPublication(client, actor, data) {
   );
   if (marked.rowCount !== 1) throw new Error('Marcador de retirada não confirmado.');
   await recordWithdrawal(client, actor, row, revision);
-  await client.query(
-    `DELETE FROM public._entries_v WHERE id IN (
-      SELECT id FROM public._entries_v WHERE parent_id = $1 ORDER BY id DESC OFFSET 10
-    )`,
-    [row.id],
-  );
+  await pruneDraftVersions(client, row.id);
   await auditSecurity(client, 'content.unpublish', 'accepted', actor.id, row.id);
   return {
     status: 200,
@@ -859,12 +873,7 @@ export async function runDraftCommand(client, actor, data) {
         [row.id, revision, row.revision],
       );
   if (marked.rowCount !== 1) throw new Error('Revisão editorial não confirmada.');
-  await client.query(
-    `DELETE FROM public._entries_v WHERE id IN (
-      SELECT id FROM public._entries_v WHERE parent_id = $1 ORDER BY id DESC OFFSET 10
-    )`,
-    [row.id],
-  );
+  await pruneDraftVersions(client, row.id);
   if (repairing) {
     await auditSecurity(client, 'draft.repair', 'accepted', actor.id, row.id);
   } else if (restoring) {

@@ -631,7 +631,7 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     );
     assert.deepEqual((await post(sessions.author, provenance(published.publishedRevision))).json, firstProof);
     console.log('OK: proveniência verificada, versão órfã indeterminada e divergência bloqueada, sem promover legado.');
-    const revised = await post(sessions.author, {
+    let revised = await post(sessions.author, {
       command: 'update',
       id,
       revision: withdrawn.revision,
@@ -639,6 +639,58 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       summary: reopened.json.summary,
     });
     assert.equal(revised.status, 200);
+    stage = 'retenção de evidência após mais de dez novas revisões';
+    const protectedIds = [published.revision, published.publishedRevision, withdrawn.revision];
+    const discardedRevision = revised.json.revision;
+    const recentIds = [];
+    for (let index = 0; index < 11; index += 1) {
+      const next = await post(sessions.author, {
+        command: 'update', id, revision: revised.json.revision,
+        title: 'Conteúdo revisado após retirada', summary: revised.json.summary,
+      });
+      assert.equal(next.status, 200);
+      revised = next;
+      recentIds.push(next.json.revision);
+      if (index < 9) continue;
+      const retainedRows = await payload.db.pool.query(
+        'SELECT id FROM public._entries_v WHERE parent_id = $1 ORDER BY id DESC', [id],
+      );
+      assert.deepEqual(
+        retainedRows.rows.map((item) => item.id),
+        [...recentIds.slice(-10).reverse(), ...protectedIds.slice().reverse()],
+      );
+      assert.deepEqual((await post(sessions.author, provenance(published.publishedRevision))).json, firstProof);
+    }
+    const recentHistory = await post(sessions.author, { command: 'history', id, revision: revised.json.revision });
+    assert.equal(recentHistory.status, 200);
+    assert.deepEqual(recentHistory.json.versions.map((item) => item.revision), recentIds.slice(-10).reverse());
+    const oldPublic = { command: 'compare', id, revision: revised.json.revision, target: published.publishedRevision };
+    const oldComparison = await post(sessions.author, oldPublic);
+    assert.equal(oldComparison.status, 200);
+    assert.equal(oldComparison.json.previous.revision, published.publishedRevision);
+    assert.equal(oldComparison.json.previous.title, approved.title);
+    assert.equal((await post(sessions.author, { ...oldPublic, target: discardedRevision })).status, 404);
+    assert.equal((await post(sessions.author, { ...oldPublic, target: published.revision })).status, 404);
+    const retentionRollback = new Error('rollback retention fixture');
+    await assert.rejects(
+      service.authorize(reviewerToken, 'admin.access', undefined, async (client, actor) => {
+        const restored = await runDraftCommand(client, actor, { ...oldPublic, command: 'restore' });
+        assert.equal(restored.status, 200);
+        assert.equal(restored.body.title, approved.title);
+        assert.ok(restored.body.revision > revised.json.revision);
+        assert.equal(restored.body.reviewState, 'editing');
+        const retained = await client.query(
+          'SELECT id FROM public._entries_v WHERE parent_id = $1 ORDER BY id DESC', [id],
+        );
+        assert.deepEqual(retained.rows.map((item) => item.id),
+          [restored.body.revision, ...recentIds.slice(-9).reverse(), ...protectedIds.slice().reverse()]);
+        throw retentionRollback;
+      }),
+      (error) => error === retentionRollback,
+    );
+    assert.deepEqual((await post(sessions.author, get)).json, revised.json);
+    console.log('OK: retenção de snapshots por recibo, dez versões recentes, poda repetida e restauração histórica com rollback.');
+    stage = 'republicação após retenção protegida';
     const submitAgain = { command: 'submit', id, revision: revised.json.revision, round: 2 };
     assert.equal((await post(sessions.author, submitAgain)).status, 200);
     const reapprove = { ...submitAgain, command: 'decide', round: 3, decision: 'approve' };
