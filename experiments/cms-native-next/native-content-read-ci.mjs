@@ -7,6 +7,7 @@ import { readNativeNextEnvironment } from './native-next-environment.mjs';
 import { verifyNativeNavigationBrowser } from './cms-native-navigation-browser.mjs';
 import { proveNativeDrafts } from './native-drafts-ci.mjs';
 import { proveStructuredDrafts } from './native-draft-structure-ci.mjs';
+import { inspectAdoptionCandidate } from './native-adoption-preflight.mjs';
 import { provePrivateMedia } from './native-private-media-ci.mjs';
 import { provePrivateUpload } from './native-media-upload-ci.mjs';
 import { proveMediaRights } from './native-media-rights-ci.mjs';
@@ -75,6 +76,52 @@ export async function proveNativeContent({ request, sessions, authority }) {
       'Rascunho do autor',
       'draft',
     );
+    // Inspeção de registros nativos sem marcador, antes de qualquer adoção.
+    // A transação somente leitura é a prova de que o diagnóstico não escreve.
+    const inspection = await payload.db.pool.connect();
+    try {
+      await inspection.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      const published = await inspectAdoptionCandidate(inspection, own.id);
+      assert.equal(published.classification, 'blocked');
+      assert.ok(published.reasons.includes('not-draft'));
+      const candidate = await inspectAdoptionCandidate(inspection, draft.id);
+      assert.equal(candidate.authorized, false);
+      assert.ok(['blocked', 'structural-candidate'].includes(candidate.classification));
+      assert.deepEqual(await inspectAdoptionCandidate(inspection, draft.id), candidate);
+      await inspection.query('COMMIT');
+
+      // Divergência e metadados de origem em fixture nativa: nunca converter
+      // em candidato estrutural removendo os campos que não sabemos preservar.
+      await inspection.query('BEGIN');
+      const changed = await inspection.query(
+        "UPDATE public.entries SET source_date = '2020-01-01T00:00:00Z' WHERE id = $1",
+        [draft.id],
+      );
+      assert.equal(changed.rowCount, 1);
+      const historical = await inspectAdoptionCandidate(inspection, draft.id);
+      assert.equal(historical.classification, 'blocked');
+      assert.equal(historical.authorized, false);
+      assert.ok(historical.reasons.includes('source-metadata-requires-preservation'));
+      if (historical.revision !== null)
+        assert.ok(historical.reasons.includes('snapshot-scalar-divergence'));
+      await inspection.query('ROLLBACK');
+
+      const preserved = await inspection.query(
+        'SELECT source_date FROM public.entries WHERE id = $1', [draft.id],
+      );
+      assert.deepEqual(preserved.rows, [{ source_date: null }]);
+      assert.equal((await inspection.query(
+        'SELECT entry_id FROM ntc_security.draft_heads WHERE entry_id = ANY($1::integer[])',
+        [[own.id, draft.id]],
+      )).rowCount, 0);
+      await inspection.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      assert.deepEqual(await inspectAdoptionCandidate(inspection, draft.id), candidate);
+      await inspection.query('COMMIT');
+      console.log('OK: inspeção de adoção em SQL somente leitura, metadados bloqueados e nenhum marcador criado.');
+    } finally {
+      await inspection.query('ROLLBACK');
+      inspection.release();
+    }
     const categories = [];
     for (let i = 0; i < 21; i += 1) {
       categories.push(
