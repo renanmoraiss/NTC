@@ -1,6 +1,6 @@
 // Contrato experimental 03B. Não conectar ao painel ou a uma rota pública.
-const roles = ['administrator', 'editor', 'author'];
-const states = ['active', 'suspended'];
+import { nativeRoles as roles, nativeStates as states } from './native-access-policy.mts';
+export { permitsNativeAction } from './native-access-policy.mts';
 
 const deny = () => false;
 
@@ -47,52 +47,4 @@ export function createNativeIdentityBoundary() {
       },
     ],
   };
-}
-
-function validId(id) {
-  return (
-    (typeof id === 'string' && id.length > 0 && id.trim() === id) ||
-    (Number.isSafeInteger(id) && id > 0)
-  );
-}
-
-// Matriz alvo, não um autenticador. Recebe somente fatos revalidados pelo servidor.
-// Não é usada para conceder acesso na configuração fechada acima.
-export function permitsNativeAction(actor, action, resource) {
-  if (
-    !actor ||
-    !validId(actor.id) ||
-    !roles.includes(actor.role) ||
-    actor.status !== 'active' ||
-    actor.assurance !== 'mfa'
-  ) {
-    return false;
-  }
-
-  const administrator = actor.role === 'administrator';
-  const reviewer = administrator || actor.role === 'editor';
-
-  switch (action) {
-    case 'admin.access':
-    case 'draft.create':
-    case 'media.ingest':
-      return true;
-    case 'account.invite':
-    case 'account.change-role':
-    case 'account.suspend':
-    case 'session.revoke-other':
-    case 'audit.read':
-      return administrator;
-    case 'draft.read':
-    case 'draft.update':
-    case 'draft.submit':
-      return validId(resource?.ownerId) && (reviewer || actor.id === resource.ownerId);
-    case 'media.decide':
-      return reviewer && validId(resource?.ownerId);
-    case 'review.decide':
-    case 'content.publish':
-      return reviewer;
-    default:
-      return false;
-  }
 }

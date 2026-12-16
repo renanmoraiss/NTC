@@ -39,6 +39,7 @@ for (const name of [
   'payload-closed-boundary.mjs',
   'payload-framework.test.mjs',
   'native-identity-boundary.mjs',
+  'native-access-policy.mts',
   'native-identity-boundary.test.mjs',
   'native-auth-ci.mjs',
   'native-auth-diagnostics.mts',
@@ -137,6 +138,7 @@ for (const name of [
 for (const name of [
   'environment.mjs',
   'native-identity-boundary.mjs',
+  'native-access-policy.mts',
   'native-auth-diagnostics.mts',
   'collection-presentation.mjs',
   'admin-content-boundary.mjs',
