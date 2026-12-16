@@ -109,6 +109,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-native-next/native-draft-structure-writer.mts',
     '../cms-native-next/native-draft-structure.mts',
     '../cms-native-next/native-dependency-rows.mts',
+    '../cms-native-next/native-dependency-expectation.mts',
     '../cms-native-next/native-import-sql-reader.mts',
     '../cms-native-next/native-import-projection-core.mts',
     '../cms-identity/native-recovery.mts',
@@ -801,6 +802,16 @@ test('lotes de dependências históricas usam fronteira SQL tipada e obrigatóri
   assert.ok(source.includes('indexDependencyDocuments(categories, categoryIds)'));
   assert.ok(source.includes('indexDependencyDocuments(media, mediaIds)'));
   assert.ok(source.includes('normalizeDependencyMedia(row)'));
+  assert.ok(source.includes("from './native-dependency-expectation.mts'"));
+  assert.ok(source.includes("prepareDependencyExpectation(input, (doc) => projectPersistedDocument('entries', doc, definitions))"));
+  assert.ok(source.indexOf("if (expectation.classification === 'blocked')") < source.indexOf('await readAdoptionProvenanceRows(client'));
+  assert.ok(source.includes('[logicalKeys, physicalKeys, dependencies.length + 1]'));
+  assert.ok(prepare.includes("'native-dependency-expectation.mts'"));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-dependency-expectation.test.mjs'));
+  const expectation = readFileSync(new URL('../../experiments/cms-native-next/native-dependency-expectation.mts', import.meta.url), 'utf8');
+  assert.ok(expectation.includes('used.size !== map.size'));
+  assert.ok(expectation.includes('isDeepStrictEqual(project(intended), project(expectedDocument))'));
+  assert.ok(expectation.includes("classification: 'ready'"));
   assert.ok(!source.includes('Number(actual[key])'));
 });
 
