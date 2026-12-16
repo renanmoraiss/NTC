@@ -1,4 +1,4 @@
-import { createSecretKey } from 'node:crypto';
+import { createSecretKey, type KeyObject } from 'node:crypto';
 import {
   isLocalPersistenceAllowed,
   isPersistenceFixtureAllowed,
@@ -6,26 +6,29 @@ import {
 } from './environment.mts';
 
 export const nativeNextOrigin = 'http://127.0.0.1:3201';
+export type NativeNextEnvironment = { connectionString: string; origin: typeof nativeNextOrigin; secret: string };
+export type NativeNextMfaContext = { key: KeyObject; admissionKey: KeyObject; keyId: 'next-mfa-ci'; scope: string };
 
-export function readNativeNextEnvironment(env = process.env) {
+export function readNativeNextEnvironment(env: NodeJS.ProcessEnv = process.env): NativeNextEnvironment {
+  const secret = env.NTC_CMS_NATIVE_NEXT_SECRET;
   if (
     !isPersistenceFixtureAllowed(env) ||
     (isLocalPersistenceAllowed(env)
       ? env.NTC_CMS_NATIVE_NEXT_LOCAL !== '1'
       : env.NTC_CMS_NATIVE_NEXT_CI !== '1') ||
-    !/^[a-f0-9]{64}$/.test(env.NTC_CMS_NATIVE_NEXT_SECRET ?? '')
+    typeof secret !== 'string' || !/^[a-f0-9]{64}$/.test(secret)
   ) {
     throw new Error('Integração Next nativa exclusiva do CI descartável.');
   }
   return {
     ...readProbeEnvironment(env),
     origin: nativeNextOrigin,
-    secret: env.NTC_CMS_NATIVE_NEXT_SECRET,
+    secret,
   };
 }
 
-export function readNativeNextMfaContext(env = process.env) {
-  readNativeNextEnvironment(env);
+export function readNativeNextMfaContext(env: NodeJS.ProcessEnv = process.env): NativeNextMfaContext {
+  const { secret } = readNativeNextEnvironment(env);
   const key = env.NTC_CMS_NATIVE_MFA_KEY ?? '';
   const scope = env.NTC_CMS_NATIVE_MFA_SCOPE ?? '';
   const admission = env.NTC_CMS_NATIVE_ADMISSION_KEY ?? '';
@@ -33,7 +36,7 @@ export function readNativeNextMfaContext(env = process.env) {
   if (
     !/^[a-f0-9]{64}$/.test(key) ||
     !/^[a-f0-9]{64}$/.test(admission) ||
-    new Set([key, admission, env.NTC_CMS_NATIVE_NEXT_SECRET]).size !== 3 ||
+    new Set([key, admission, secret]).size !== 3 ||
     !uuid.test(scope)
   ) {
     throw new Error('Contexto MFA Next indisponível.');

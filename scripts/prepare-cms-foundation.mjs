@@ -121,7 +121,7 @@ mkdirSync(join(target, 'cms-content'));
 copyFileSync(join(content, 'editorial-routes.mts'), join(target, 'cms-content', 'editorial-routes.mts'));
 for (const name of [
   'next.config.mjs',
-  'native-next-environment.mjs',
+  'native-next-environment.mts',
   'native-next-environment.test.mjs',
   'native-next-handler.mjs',
   'native-admin-session.mjs',

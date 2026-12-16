@@ -3,7 +3,7 @@ import {
   dispatchNativeHttp,
   isNativeHttpPath,
 } from './native-http-boundary.mjs';
-import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-next-environment.mjs';
+import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-next-environment.mts';
 
 import { readNativeContent, validContentRead } from './native-content-read.mts';
 import { runDraftCommand, validDraftCommand } from './native-drafts.mts';

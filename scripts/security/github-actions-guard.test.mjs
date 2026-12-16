@@ -648,7 +648,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.allowJs, false);
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts', 'native-next/native-content-read.mts', 'native-next/native-media-rights.mts', 'native-next/native-private-media.mts', 'native-next/native-draft-history.mts', 'native-next/native-publication-read.mts', 'native-next/native-publication-workflow.mts', 'native-next/native-drafts.mts']);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts', 'native-next/native-content-read.mts', 'native-next/native-media-rights.mts', 'native-next/native-private-media.mts', 'native-next/native-draft-history.mts', 'native-next/native-publication-read.mts', 'native-next/native-publication-workflow.mts', 'native-next/native-drafts.mts', 'native-next/native-next-environment.mts']);
   assert.deepEqual(config.compilerOptions.types, ['node']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
@@ -1186,4 +1186,24 @@ test('serviço editorial integral em TypeScript substitui JavaScript e integra g
   assert.ok(draft.includes("data.command === 'session-check') return false;"));
   assert.ok(draft.includes('const row = draftHead(raw)'));
   assert.ok(draft.includes('revision <= row.revision'));
+});
+
+
+test('ambiente Next em TypeScript integra preparação, consumidores e gate obrigatório', () => {
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-next-environment.mts'"));
+  assert.ok(prepare.includes("'native-next-environment.test.mjs'"));
+  assert.ok(!prepare.includes("'native-next-environment.mjs'"));
+  assert.ok(!existsSync(new URL('../../experiments/cms-native-next/native-next-environment.mjs', import.meta.url)));
+  for (const name of ['next.config.mjs', 'native-admin-session.mjs', 'app/ntc-admin-preview/page.jsx', 'native-admin-config.mjs', 'native-next-handler.mjs', 'native-next-ci.mjs', 'native-private-media-ci.mjs', 'native-drafts-ci.mjs', 'native-media-rights-ci.mjs', 'native-content-read-ci.mjs', 'native-draft-structure-ci.mjs']) {
+    const consumer = readFileSync(new URL('../../experiments/cms-native-next/' + name, import.meta.url), 'utf8');
+    assert.ok(consumer.includes('native-next-environment.mts'));
+    assert.ok(!consumer.includes('native-next-environment.mjs'));
+  }
+  const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
+  assert.ok(foundation.scripts.test.includes('native-next/native-next-environment.test.mjs'));
+  const source = readFileSync(new URL('../../experiments/cms-native-next/native-next-environment.mts', import.meta.url), 'utf8');
+  assert.ok(source.includes('new Set([key, admission, secret]).size !== 3'));
+  assert.ok(source.includes('bytes.fill(0)'));
+  assert.ok(source.includes('admissionBytes.fill(0)'));
 });

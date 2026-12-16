@@ -3,7 +3,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig, getPayload } from 'payload';
 import { createAdminContentBoundary } from './admin-content-boundary.mjs';
 import { createContentCollections } from './content-model.mjs';
-import { readNativeNextEnvironment } from './native-next-environment.mjs';
+import { readNativeNextEnvironment } from './native-next-environment.mts';
 import { verifyNativeNavigationBrowser } from './cms-native-navigation-browser.mjs';
 import { proveNativeDrafts } from './native-drafts-ci.mjs';
 import { proveStructuredDrafts } from './native-draft-structure-ci.mjs';

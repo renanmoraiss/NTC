@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import { createNativeMfaService } from './native-mfa-service.mjs';
-import { readNativeNextMfaContext } from './native-next-environment.mjs';
+import { readNativeNextMfaContext } from './native-next-environment.mts';
 import { runMediaRights } from './native-media-rights.mts';
 import { runDraftCommand } from './native-drafts.mts';
 

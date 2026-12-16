@@ -27,6 +27,7 @@
     "native-next/native-draft-history.mts",
     "native-next/native-publication-read.mts",
     "native-next/native-publication-workflow.mts",
-    "native-next/native-drafts.mts"
+    "native-next/native-drafts.mts",
+    "native-next/native-next-environment.mts"
   ]
 }
