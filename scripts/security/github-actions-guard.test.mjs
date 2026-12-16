@@ -110,7 +110,8 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/mfa-key-reconciliation.mts',
     '../cms-authority/authority.mts',
     '../cms-authority/mfa-key-provider.mts',
-    '../cms-identity/payload-authorization.mts', '../cms-native-next/native-draft-structure-contract.mts',
+    '../cms-identity/payload-authorization.mts',
+    '../cms-identity/payload-closed-boundary.mts', '../cms-native-next/native-draft-structure-contract.mts',
     '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
     '../cms-identity/native-access-policy.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
@@ -1788,7 +1789,7 @@ test('autorização Payload usa contrato TypeScript único e mantém resolução
   const root = '../../experiments/cms-identity/';
   const read = (path) => readFileSync(new URL(root + path, import.meta.url), 'utf8');
   assert.ok(!existsSync(new URL(root + 'payload-authorization.mjs', import.meta.url)));
-  for (const name of ['payload-closed-boundary.mjs', 'payload-authorization.test.mjs', 'payload-authorization-contract.test.mjs']) {
+  for (const name of ['payload-closed-boundary.mts', 'payload-authorization.test.mjs', 'payload-authorization-contract.test.mjs']) {
     assert.ok(read(name).includes("from './payload-authorization.mts'"));
   }
   for (const name of ['import-authorization.mjs', 'owner-assignment-review.mjs']) {
@@ -1805,4 +1806,25 @@ test('autorização Payload usa contrato TypeScript único e mantém resolução
   assert.ok(source.includes('future(session.idleExpiresAt, checkedAt)'));
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:cms-identity'].includes('experiments/cms-identity/payload-authorization-contract.test.mjs'));
+});
+
+
+test('fronteira Payload fechada tem contrato TypeScript único e preserva negação', () => {
+  const root = '../../experiments/cms-identity/';
+  const read = (path) => readFileSync(new URL(root + path, import.meta.url), 'utf8');
+  assert.ok(!existsSync(new URL(root + 'payload-closed-boundary.mjs', import.meta.url)));
+  for (const name of ['payload-framework.test.mjs', 'payload-authorization.test.mjs', 'payload-closed-boundary.test.mjs']) {
+    assert.ok(read(name).includes("from './payload-closed-boundary.mts'"));
+  }
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'payload-closed-boundary.mts'"));
+  assert.ok(!prepare.includes("'payload-closed-boundary.mjs'"));
+  const source = read('payload-closed-boundary.mts');
+  assert.ok(source.includes('createClosedPayloadBoundary(): ClosedPayloadBoundary'));
+  assert.ok(source.includes('disableLocalStrategy: true'));
+  assert.ok(source.includes('useAPIKey: false'));
+  assert.ok(source.includes('useSessions: false'));
+  assert.ok(source.includes('authenticate: async () => ({ user: null })'));
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:cms-identity'].includes('experiments/cms-identity/payload-closed-boundary.test.mjs'));
 });

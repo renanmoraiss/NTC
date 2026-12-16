@@ -27,7 +27,7 @@ Fontes versionadas:
 
 ## Configuração fechada
 
-`payload-closed-boundary.mjs` fornece fragmento experimental: coleção de projeções explícita, painel e GraphQL desabilitados, endpoints da coleção desabilitados, estratégia local e API keys desabilitadas, estratégia customizada que sempre retorna usuário nulo, CRUD, unlock, readVersions e acesso aos campos sensíveis negados. Não é importado pelo runtime 02B, não abre servidor, não altera banco e não usa getPayload. Os testes Node verificam o contrato do fragmento, não a configuração sanitizada pelo framework.
+`payload-closed-boundary.mts` fornece fragmento experimental: coleção de projeções explícita, painel e GraphQL desabilitados, endpoints da coleção desabilitados, estratégia local e API keys desabilitadas, estratégia customizada que sempre retorna usuário nulo, CRUD, unlock, readVersions e acesso aos campos sensíveis negados. Não é importado pelo runtime 02B, não abre servidor, não altera banco e não usa getPayload. Os testes Node verificam o contrato do fragmento, não a configuração sanitizada pelo framework.
 
 Não expor a Local API bruta a entradas de usuário; em operações autorizadas usar overrideAccess:false e requisição construída no servidor. O fragmento não impede código privilegiado de chamar overrideAccess:true. Antes da abertura do painel, auditar também endpoints globais e internos, Server Actions, operações de versões/rascunhos, jobs e acesso direto ao banco. Validar a configuração real sanitizada e rotas HTTP, não somente objetos JavaScript.
 

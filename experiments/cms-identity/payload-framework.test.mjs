@@ -15,7 +15,7 @@ import {
   unlockOperation,
   verifyEmailOperation,
 } from 'payload';
-import { createClosedPayloadBoundary } from './payload-closed-boundary.mjs';
+import { createClosedPayloadBoundary } from './payload-closed-boundary.mts';
 import './native-identity-boundary.test.mjs';
 import './native-session-cookie.test.mjs';
 import './native-mfa-binding-boundary.test.mjs';
