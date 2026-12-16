@@ -119,6 +119,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-session-execution.mts',
     '../cms-identity/native-factor-writes.mts',
     '../cms-identity/native-mfa-session-writes.mts',
+    '../cms-identity/native-totp-service.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -871,4 +872,21 @@ test('persistência tipada de recuperação e sessões integra consumidor, prepa
   const consumer = readFileSync(new URL('../../experiments/cms-identity/native-mfa-service.mjs', import.meta.url), 'utf8');
   assert.ok(consumer.includes("from './native-mfa-session-writes.mts'"));
   assert.ok(!consumer.includes('async function replaceRecovery('));
+});
+
+
+test('orquestração TOTP tipada integra adaptador, preparação e gate obrigatório', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-totp-service.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.equal(prepare.split("'native-totp-service.mts'").length - 1, 2);
+  const adapter = readFileSync(new URL('../../experiments/cms-identity/native-totp-enrollment.mjs', import.meta.url), 'utf8');
+  assert.ok(adapter.includes("from './native-totp-service.mts'"));
+  assert.ok(adapter.includes('withNativeSessionLock(payload, token, work)'));
+  assert.ok(adapter.includes('{ matchNativeTotpStep, nativeTotpUri }'));
+  assert.ok(!adapter.includes('async function prove('));
+  const core = readFileSync(new URL('../../experiments/cms-identity/native-totp-service.mts', import.meta.url), 'utf8');
+  for (const dependency of ['native-mfa-rows', 'native-factor-writes', 'native-totp-envelope']) {
+    assert.ok(core.includes("from './" + dependency + ".mts'"));
+  }
 });
