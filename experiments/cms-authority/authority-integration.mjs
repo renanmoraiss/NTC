@@ -15,7 +15,7 @@ import {
   createMfaFenceAuthority,
   createMfaRecoveryAuthority,
   createMfaUsageAuthority,
-} from './authority.mjs';
+} from './authority.mts';
 import {
   createExperimentalMfaKeyProvider,
   createManagedMfaOperations,

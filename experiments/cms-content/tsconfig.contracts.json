@@ -26,6 +26,7 @@
     "../cms-identity/mfa-verifier.mts",
     "../cms-identity/mfa-enrollment.mts",
     "../cms-identity/mfa-key-reconciliation.mts",
+    "../cms-authority/authority.mts",
     "../cms-native-next/native-draft-structure-contract.mts",
     "../cms-identity/native-session-cookie.mts",
     "../cms-identity/native-auth-diagnostics.mts",

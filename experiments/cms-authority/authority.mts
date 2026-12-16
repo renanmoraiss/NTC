@@ -2,16 +2,22 @@ const unavailable = () => new Error('Autoridade MFA indisponível.');
 const maxVersion = 2147483647;
 const maxUses = 1048576;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const isUuid = (value) => typeof value === 'string' && uuid.test(value);
-const isVersion = (value) => Number.isInteger(value) && value >= 1 && value <= maxVersion;
+const isUuid = (value: unknown): value is string => typeof value === 'string' && uuid.test(value);
+const isVersion = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= maxVersion;
+type Row = Record<string, unknown>;
+const isRow = (value: unknown): value is Row => value !== null && typeof value === 'object' && !Array.isArray(value);
+type QueryResult = { rows?: unknown[]; command?: string };
+type Client = { query(sql: string, args?: string[]): Promise<QueryResult>; release(discard: boolean): void | Promise<void> };
+type Connect = () => Promise<Client>;
+type InventoryEntry = { version: number; keyId: string };
 
-function one(result) {
-  if (result?.rows?.length !== 1 || !result.rows[0]) throw unavailable();
+function one(result: QueryResult): Row {
+  if (!Array.isArray(result?.rows) || result.rows.length !== 1 || !isRow(result.rows[0])) throw unavailable();
   return result.rows[0];
 }
 
-async function transaction(connect, execute) {
-  let client;
+async function transaction<T>(connect: Connect, execute: (client: Client) => Promise<T>): Promise<T> {
+  let client: Client | undefined;
   let discard = true;
   try {
     client = await connect();
@@ -44,14 +50,15 @@ async function transaction(connect, execute) {
   }
 }
 
-function snapshotInventory(inventory) {
+function snapshotInventory(inventory: unknown): InventoryEntry[] {
   if (!Array.isArray(inventory)) throw unavailable();
-  const seen = new Set();
+  const seen = new Set<number>();
   let latest = 0;
   let active = 0;
-  const snapshot = [];
+  const snapshot: InventoryEntry[] = [];
   for (const row of inventory) {
-    const { version, keyId, state } = row ?? {};
+    if (!isRow(row)) throw unavailable();
+    const { version, keyId, state } = row;
     if (!isVersion(version) || !isUuid(keyId) || seen.has(version)) throw unavailable();
     if (state !== 'active' && state !== 'decrypt_only') throw unavailable();
     seen.add(version);
@@ -66,10 +73,10 @@ function snapshotInventory(inventory) {
   return snapshot;
 }
 
-async function inspect(client, token, snapshot) {
+async function inspect(client: Client, token: string, snapshot: InventoryEntry[]): Promise<number> {
   const control = await client.query('SELECT ntc_authority.lock_recovery($1) AS floor', [token]);
   const floor = one(control).floor;
-  if (!Number.isInteger(floor) || floor < 0 || floor >= maxVersion) throw unavailable();
+  if (typeof floor !== 'number' || !Number.isInteger(floor) || floor < 0 || floor >= maxVersion) throw unavailable();
   const result = await client.query(
     'SELECT version, key_id AS "keyId" FROM ntc_authority.recovery_inventory($1) ORDER BY version',
     [token],
@@ -77,10 +84,11 @@ async function inspect(client, token, snapshot) {
   if (!Array.isArray(result?.rows) || result.rows.length !== floor) throw unavailable();
   for (let i = 0; i < result.rows.length; i += 1) {
     const row = result.rows[i];
-    if (row?.version !== i + 1 || !isUuid(row.keyId)) throw unavailable();
+    if (!isRow(row) || row.version !== i + 1 || !isUuid(row.keyId)) throw unavailable();
   }
   for (const row of snapshot) {
-    if (result.rows[row.version - 1]?.keyId !== row.keyId) throw unavailable();
+    const recorded = result.rows[row.version - 1];
+    if (!isRow(recorded) || recorded.keyId !== row.keyId) throw unavailable();
   }
   return floor;
 }
@@ -88,8 +96,8 @@ async function inspect(client, token, snapshot) {
 // Adaptador experimental de metadados. connect entrega conexão exclusiva;
 // provisionKey cria material novo, exclusivo, não habilitado para cifragem.
 // Nunca repetir provisionamento ou operações cujo COMMIT ficou incerto.
-export function createMfaRecoveryAuthority({ connect, provisionKey }) {
-  const run = (execute) => transaction(connect, execute);
+export function createMfaRecoveryAuthority({ connect, provisionKey }: { connect: Connect; provisionKey(request: Readonly<{ version: number }>): unknown | Promise<unknown> }) {
+  const run = <T,>(execute: (client: Client) => Promise<T>) => transaction(connect, execute);
   return Object.freeze({
     async claim() {
       return run(async (client) => {
@@ -98,7 +106,7 @@ export function createMfaRecoveryAuthority({ connect, provisionKey }) {
         return token;
       });
     },
-    async stage(token, inventory) {
+    async stage(token: unknown, inventory: unknown) {
       try {
         if (!isUuid(token)) throw unavailable();
         const snapshot = snapshotInventory(inventory);
@@ -119,8 +127,9 @@ export function createMfaRecoveryAuthority({ connect, provisionKey }) {
         throw unavailable();
       }
     },
-    async activate(token, evidence) {
-      const { version, keyId } = evidence ?? {};
+    async activate(token: unknown, evidence: unknown) {
+      if (!isRow(evidence)) throw unavailable();
+      const { version, keyId } = evidence;
       if (!isUuid(token) || !isVersion(version) || !isUuid(keyId)) throw unavailable();
       await run(async (client) => {
         const result = await client.query('SELECT ntc_authority.activate($1, $2, $3)', [
@@ -134,7 +143,7 @@ export function createMfaRecoveryAuthority({ connect, provisionKey }) {
   });
 }
 
-export function createMfaFenceAuthority({ connect }) {
+export function createMfaFenceAuthority({ connect }: { connect: Connect }) {
   return Object.freeze({
     async fence() {
       await transaction(connect, async (client) => {
@@ -144,11 +153,12 @@ export function createMfaFenceAuthority({ connect }) {
   });
 }
 
-export function createMfaUsageAuthority({ connect }) {
-  const run = (execute) => transaction(connect, execute);
+export function createMfaUsageAuthority({ connect }: { connect: Connect }) {
+  const run = <T,>(execute: (client: Client) => Promise<T>) => transaction(connect, execute);
   return Object.freeze({
-    async reserveUse(binding) {
-      const { keyVersion, keyId } = binding ?? {};
+    async reserveUse(binding: unknown) {
+      if (!isRow(binding)) throw unavailable();
+      const { keyVersion, keyId } = binding;
       if (!isVersion(keyVersion) || !isUuid(keyId)) throw unavailable();
       return run(async (client) => {
         const result = await client.query(

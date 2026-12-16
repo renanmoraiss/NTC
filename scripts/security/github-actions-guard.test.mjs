@@ -107,7 +107,8 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/totp-envelope.mts',
     '../cms-identity/mfa-verifier.mts',
     '../cms-identity/mfa-enrollment.mts',
-    '../cms-identity/mfa-key-reconciliation.mts', '../cms-native-next/native-draft-structure-contract.mts',
+    '../cms-identity/mfa-key-reconciliation.mts',
+    '../cms-authority/authority.mts', '../cms-native-next/native-draft-structure-contract.mts',
     '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
     '../cms-identity/native-access-policy.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
@@ -1739,4 +1740,22 @@ test('reconciliação MFA usa contrato TypeScript único e plano validado imutá
   assert.ok(source.includes('await authority.activate(token, evidence)'));
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:cms-identity'].includes('experiments/cms-identity/mfa-key-reconciliation.test.mjs'));
+});
+
+
+test('autoridade MFA histórica usa contrato TypeScript único e mantém capacidades separadas', () => {
+  const root = '../../experiments/cms-authority/';
+  const read = (path) => readFileSync(new URL(root + path, import.meta.url), 'utf8');
+  assert.ok(!existsSync(new URL(root + 'authority.mjs', import.meta.url)));
+  for (const name of ['authority-integration.mjs', 'authority.test.mjs']) {
+    assert.ok(read(name).includes("from './authority.mts'"));
+  }
+  const source = read('authority.mts');
+  for (const name of ['createMfaRecoveryAuthority', 'createMfaFenceAuthority', 'createMfaUsageAuthority']) assert.ok(source.includes('export function ' + name));
+  assert.ok(source.includes("?.command !== 'COMMIT'"));
+  assert.ok(source.includes('ntc_authority.lock_recovery'));
+  assert.ok(source.includes('ntc_authority.reserve_use'));
+  assert.ok(source.includes('await client.release(discard)'));
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:cms-identity'].includes('experiments/cms-authority/authority.test.mjs'));
 });

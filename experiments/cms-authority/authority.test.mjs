@@ -5,7 +5,7 @@ import {
   createMfaFenceAuthority,
   createMfaRecoveryAuthority,
   createMfaUsageAuthority,
-} from './authority.mjs';
+} from './authority.mts';
 
 function fixture(fault) {
   const token = randomUUID();
@@ -146,4 +146,28 @@ test('capacidades Node expõem somente os métodos de sua responsabilidade', () 
   assert.deepEqual(Object.keys(fence), ['fence']);
   assert.deepEqual(Object.keys(usage), ['reserveUse']);
   assert.ok([recovery, fence, usage].every(Object.isFrozen));
+});
+
+test('nega registros de inventário, evidência e vínculo que sejam arrays ou funções', async () => {
+  const f = fixture();
+  for (const make of [value => Object.assign([], value), value => Object.assign(() => {}, value)]) {
+    await assert.rejects(f.authority.stage(f.token, [make(f.inventory[0])]));
+    await assert.rejects(f.authority.activate(f.token, make({ version: 3, keyId: f.fresh })));
+    await assert.rejects(f.authority.reserveUse(make({ keyVersion: 3, keyId: f.fresh })));
+  }
+  assert.deepEqual(f.events, []);
+});
+
+test('respostas SQL ambíguas ou não estruturadas impedem provisionamento', async () => {
+  for (const rows of [[], [null], [[], []], [Object.assign([], { floor: 0 })], [{ floor: '0' }]]) {
+    let provisions = 0;
+    const releases = [];
+    const authority = createMfaRecoveryAuthority({
+      connect: async () => ({ async query(sql) { return sql.includes('AS floor') ? { rows } : { command: 'COMMIT' }; }, release(discard) { releases.push(discard); } }),
+      provisionKey: async () => { provisions++; return randomUUID(); },
+    });
+    await assert.rejects(authority.stage(randomUUID(), []));
+    assert.equal(provisions, 0);
+    assert.deepEqual(releases, [true]);
+  }
 });
