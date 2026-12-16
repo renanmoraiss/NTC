@@ -15,7 +15,7 @@
     "typecheck:cms:payload": "tsc --project ../.local/cms-foundation/tsconfig.payload-contracts.json"
   },
   "dependencies": {
-    "next": "16.4.6",
+    "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
