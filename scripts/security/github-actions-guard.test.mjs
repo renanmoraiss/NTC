@@ -1564,3 +1564,37 @@ test('metadados de apresentação das coleções usam contrato TypeScript único
   assert.ok(source.includes('columns: [...columns]'));
   assert.ok(pkg.scripts['test:cms-admin'].includes('experiments/cms-admin/collection-presentation.test.mjs'));
 });
+
+
+test('identidade visual compartilhada usa TSX e mantém mapas de importação', () => {
+  const admin = '../../experiments/cms-admin/';
+  const native = '../../experiments/cms-native-next/';
+  const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const brand = read(admin + 'app/(payload)/branding/Brand.tsx');
+  assert.ok(!existsSync(new URL(admin + 'app/(payload)/branding/Brand.jsx', import.meta.url)));
+  assert.ok(brand.includes("import './brand.css'"));
+  const config = read(admin + 'payload.config.js');
+  for (const name of ['Logo', 'Icon', 'LoginIntro', 'DashboardIntro']) {
+    assert.ok(brand.includes('export function ' + name + '()'));
+    assert.ok(config.includes('/app/(payload)/branding/Brand.tsx#' + name));
+  }
+  assert.ok(read(admin + 'ci-auth-smoke.mjs').includes('/app/(payload)/branding/Brand.tsx#'));
+  const map = read(native + 'app/ntc-native-admin/importMap.ts');
+  assert.ok(map.includes("from './branding/Brand.tsx'"));
+  assert.ok(map.includes('/app/ntc-native-admin/branding/Brand.tsx#Icon'));
+  assert.ok(read(native + 'native-admin-config.mjs').includes('/app/ntc-native-admin/branding/Brand.tsx#Icon'));
+  assert.ok(read(native + 'app/ntc-native-admin/Dashboard.tsx').includes("from './branding/Brand.tsx'"));
+  const ts = JSON.parse(read(admin + 'tsconfig.json'));
+  assert.equal(ts.compilerOptions.strict, true);
+  assert.equal(ts.compilerOptions.noUncheckedIndexedAccess, true);
+  assert.equal(ts.compilerOptions.noEmit, true);
+  assert.deepEqual(ts.compilerOptions.paths['@payload-config'], ['./payload.config.js']);
+  assert.ok(ts.include.includes('app/**/*.tsx'));
+  assert.ok(!existsSync(new URL(admin + 'jsconfig.json', import.meta.url)));
+  const prepareAdmin = read('../prepare-cms-admin.mjs');
+  assert.ok(prepareAdmin.includes("'tsconfig.json'"));
+  assert.ok(!prepareAdmin.includes("'jsconfig.json'"));
+  const prepareFoundation = read('../prepare-cms-foundation.mjs');
+  assert.ok(prepareFoundation.includes("join(admin, 'app', '(payload)', 'branding')"));
+  assert.ok(prepareFoundation.includes("join(nativeNextTarget, 'app', 'ntc-native-admin', 'branding')"));
+});

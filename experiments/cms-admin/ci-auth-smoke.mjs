@@ -17,7 +17,7 @@ const importMapSource = readFileSync(
   'utf8',
 );
 for (const component of ['Logo', 'Icon', 'LoginIntro', 'DashboardIntro']) {
-  const key = '/app/(payload)/branding/Brand.jsx#' + component;
+  const key = '/app/(payload)/branding/Brand.tsx#' + component;
   assert.ok(
     importMapSource.includes('"' + key + '"') || importMapSource.includes("'" + key + "'"),
     'Componente institucional ausente no import map: ' + component,

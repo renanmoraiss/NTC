@@ -3,7 +3,7 @@ import { ContentRecords } from './ContentRecords.tsx';
 import { DraftEditor } from './DraftEditor.tsx';
 import { PrivateMediaUpload } from './PrivateMediaUpload.tsx';
 import { MediaRights } from './MediaRights.tsx';
-import { DashboardIntro } from './branding/Brand.jsx';
+import { DashboardIntro } from './branding/Brand.tsx';
 import '../ntc-admin-preview/navigation.css';
 
 export function Dashboard() {

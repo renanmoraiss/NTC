@@ -30,7 +30,7 @@ for (const name of [
   'environment.test.mjs',
   'payload.config.js',
   'next.config.mjs',
-  'jsconfig.json',
+  'tsconfig.json',
   'proxy.js',
   'start-admin.mjs',
   'payload-cli.mjs',

@@ -56,7 +56,7 @@ const config = buildConfig({
     importMap: { autoGenerate: false },
     components: {
       graphics: {
-        Icon: '/app/ntc-native-admin/branding/Brand.jsx#Icon',
+        Icon: '/app/ntc-native-admin/branding/Brand.tsx#Icon',
       },
       views: {
         dashboard: { Component: '/app/ntc-native-admin/Dashboard.tsx#Dashboard' },
