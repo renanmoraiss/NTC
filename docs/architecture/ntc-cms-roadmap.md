@@ -15,6 +15,17 @@ Monólito modular Next.js/TypeScript + Payload CMS com área pública e painel a
 
 A coleção users do Payload será a fonte única de identidade. Papéis administrator, editor e author; acesso negado por padrão e autorização por operação no servidor. MFA TOTP, Recovery Codes, revogação, auditoria, proteção contra abuso, validação de uploads e restauração testada são critérios de homologação. Não introduzir IdP, segundo banco de autoridade criptográfica ou protocolo distribuído próprio.
 
+## Marco obrigatório de padronização TypeScript (TS01–TS04)
+
+Diretriz confirmada pelo mantenedor em 16/12/2026: TypeScript é a linguagem definitiva de todo código de aplicação do NTC, incluindo frontend, painel, APIs, serviços, identidade, autorização e contratos. A implementação experimental JavaScript não define o runtime definitivo. Não adiar a decisão até o lançamento: concluir este marco após as remediações estruturais e antes da fase 08, sem substituir os bloqueios R01–R06 ou a reavaliação dos demais achados.
+
+- TS01 — Inventário por domínio: classificar fontes .js/.jsx/.mjs, dependências, fronteiras Node/Next/Payload, código gerado e provas históricas; definir configuração de compilação e resolução de módulos, e lista fechada de exceções justificadas.
+- TS02 — Contratos e infraestrutura: tipos compartilhados de conteúdo, identidade, sessão e erros; entradas externas como unknown e validação real em runtime; tipos gerados pelo Payload e consultas PostgreSQL verificadas. Configurar strict e noEmit, impedir any explícito não justificado e supressões indiscriminadas. Integrar verificação obrigatória ao CI Linux e Windows.
+- TS03 — Conversão incremental de aplicação e testes ativos por domínio: APIs e serviços, autenticação/autorização, painel TSX, conteúdo/mídia e provas. Preservar comportamento, contratos HTTP, transações, schema, digests, acessibilidade e contagens de regressão; cada PR de conversão isolado de mudanças funcionais. Remover implementação substituída, sem manter dois runtimes.
+- TS04 — Homologação: inventário residual sem JavaScript de aplicação próprio fora de exceções aprovadas, strict e typecheck obrigatório em todo código ativo, testes de segurança/persistência/browser aprovados, build Next/Payload e auditoria do commit exato. Validar a integração pública somente depois.
+
+SQL, YAML, JSON, CSS, scripts auxiliares justificados, arquivos gerados e referências históricas imutáveis não exigem conversão artificial. Não reescrever migrations ou evidências antigas para satisfazer contagem de extensões. Nenhuma flexibilização de teste, segurança ou governança para atingir a meta. O marco não autoriza deploy/DNS. A conversão começa em PR próprio; este registro não afirma que TS01–TS04 foram executados.
+
 ## Entregas incrementais
 
 1. Preparação para produção: base do site, segurança, SEO e regressões. Base existente; autorização de lançamento permanece pendente.
