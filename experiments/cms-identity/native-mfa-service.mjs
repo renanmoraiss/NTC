@@ -6,17 +6,7 @@ import { createNativeTotpService, readFactor, recordFailure } from './native-tot
 import { generateRecoveryBatch, recoveryDigest } from './native-recovery.mts';
 import { auditSecurity } from './native-security-events.mts';
 
-async function readSession(client, session) {
-  const result = await client.query(
-    `SELECT u.email, u.role, s.mfa_factor, s.expires_at,
-      s.mfa_seen > clock_timestamp() - interval '30 minutes'
-        AND s.mfa_seen <= clock_timestamp() AS recent
-    FROM public.users u JOIN public.users_sessions s ON s._parent_id = u.id
-    WHERE u.id = $1 AND s.id = $2 AND s.expires_at > clock_timestamp()`,
-    [session.id, session.sid],
-  );
-  return result.rows[0];
-}
+import { readMfaSession as readSession } from './native-mfa-rows.mts';
 
 async function passwordChallenge(client, session) {
   if (!session.fresh) return false;

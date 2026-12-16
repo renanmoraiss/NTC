@@ -3,6 +3,7 @@ import { createLocalReq, executeAuthStrategies, logoutOperation } from 'payload'
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
 import { securityEvent } from './native-security-events.mts';
 import { isNativeSessionToken, readNativeLoginInput } from './native-identity-inputs.mts';
+import { readLockedSession } from './native-mfa-rows.mts';
 
 // Limitar a uma transação de sessão por instância: o contador de falhas nativo
 // usa outra conexão fora da transação. O lock PostgreSQL coordena instâncias.
@@ -214,8 +215,9 @@ export async function withNativeSessionLock(payload, token, work) {
         FOR UPDATE OF u, s
       `;
       const session = await client.query(query, [user.id, user._sid]);
-      if (session.rows.length !== 1) throw new SessionDenied();
-      const result = await work(client, session.rows[0]);
+      const locked = readLockedSession(session, user.id, user._sid);
+      if (!locked) throw new SessionDenied();
+      const result = await work(client, locked);
       commitStarted = true;
       await client.query('COMMIT');
       return result;

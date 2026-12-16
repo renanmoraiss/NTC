@@ -115,6 +115,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-totp-envelope.mts',
     '../cms-identity/native-admission.mts',
     '../cms-identity/native-identity-inputs.mts',
+    '../cms-identity/native-mfa-rows.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -819,5 +820,17 @@ test('entradas tipadas de conta e sessão integram consumidores e gates obrigat�
   for (const name of ['native-account-transactions', 'native-session-transactions']) {
     const consumer = readFileSync(new URL('../../experiments/cms-identity/' + name + '.mjs', import.meta.url), 'utf8');
     assert.ok(consumer.includes("from './native-identity-inputs.mts'"));
+  }
+});
+
+
+test('leitores SQL de identidade tipados integram a preparação e o gate obrigatório', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-mfa-rows.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.equal(prepare.split("'native-mfa-rows.mts'").length - 1, 2);
+  for (const name of ['native-totp-enrollment', 'native-mfa-service', 'native-session-transactions']) {
+    const consumer = readFileSync(new URL('../../experiments/cms-identity/' + name + '.mjs', import.meta.url), 'utf8');
+    assert.ok(consumer.includes("from './native-mfa-rows.mts'"));
   }
 });

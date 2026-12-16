@@ -7,16 +7,8 @@ import {
 } from './native-totp-envelope.mts';
 import { matchNativeTotpStep, nativeTotpUri } from './native-totp.mjs';
 
-export async function readFactor(client, id) {
-  const result = await client.query(
-    `SELECT *, pending_until > clock_timestamp() AS pending_valid,
-      locked_until > clock_timestamp() AS locked,
-      floor(extract(epoch FROM clock_timestamp()))::bigint AS epoch
-    FROM public.ntc_native_totp WHERE account_id = $1 FOR UPDATE`,
-    [id],
-  );
-  return result.rows[0];
-}
+import { readFactor } from './native-mfa-rows.mts';
+export { readFactor } from './native-mfa-rows.mts';
 
 export async function recordFailure(client, id, factor) {
   const attempts = factor.state === 'active' && factor.locked_until ? 1 : factor.attempts + 1;
