@@ -11,6 +11,7 @@ import {
 
 const sources = [
   ['../cms-content/content-model.mjs', 'content-model.mjs'],
+  ['../cms-content/editorial-routes.mjs', 'editorial-routes.mjs'],
   ['../cms-identity/native-mfa-boundary.mjs', 'native-mfa-boundary.mjs'],
   ['../cms-identity/native-identity-boundary.mjs', 'native-identity-boundary.mjs'],
 ];
@@ -25,6 +26,13 @@ test('organiza o modelo real sem modificar sua fronteira de segurança', async (
       pathToFileURL(join(directory, 'content-model.mjs')).href
     );
     const boundary = createContentBoundary();
+    // Exercitar a dependência real também na montagem temporária do painel.
+    const slug = boundary.collections.find((collection) => collection.slug === 'entries')
+      .fields.find((field) => field.name === 'slug');
+    assert.equal(slug.validate('quem-somos'), true);
+    for (const reserved of ['880-2', 'como-solicitar-servicos', 'gestao-da-qualidade', 'author', 'images']) {
+      assert.notEqual(slug.validate(reserved), true, reserved);
+    }
     const result = boundary.collections.map(withAdminCollectionPresentation);
     assert.equal(result.length, 11);
     const navigation = listAdminCollectionPresentation(true);
