@@ -117,6 +117,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-identity-inputs.mts',
     '../cms-identity/native-mfa-rows.mts',
     '../cms-identity/native-session-execution.mts',
+    '../cms-identity/native-factor-writes.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -846,4 +847,16 @@ test('execução tipada de sessão integra preparação, consumidor e gate obrig
   assert.ok(consumer.includes("from './native-session-execution.mts'"));
   assert.ok(consumer.includes('requireClosed(payload);\n  return enqueue(payload, work);'));
   assert.ok(consumer.includes('runNativeSessionTransaction(payload.db.pool, async (client) =>'));
+});
+
+
+test('gravações de fatores tipadas integram consumidores, preparação e gate obrigatório', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-factor-writes.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.equal(prepare.split("'native-factor-writes.mts'").length - 1, 2);
+  for (const name of ['native-totp-enrollment', 'native-mfa-service']) {
+    const consumer = readFileSync(new URL('../../experiments/cms-identity/' + name + '.mjs', import.meta.url), 'utf8');
+    assert.ok(consumer.includes("from './native-factor-writes.mts'"));
+  }
 });

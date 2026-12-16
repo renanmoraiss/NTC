@@ -7,6 +7,7 @@ import { generateRecoveryBatch, recoveryDigest } from './native-recovery.mts';
 import { auditSecurity } from './native-security-events.mts';
 
 import { readMfaSession as readSession } from './native-mfa-rows.mts';
+import { resetFactorFailures } from './native-factor-writes.mts';
 
 async function passwordChallenge(client, session) {
   if (!session.fresh) return false;
@@ -103,11 +104,7 @@ export function createNativeMfaService(payload, context) {
         await event('recover', 'denied')(client, session);
         return false;
       }
-      const reset = await client.query(
-        'UPDATE public.ntc_native_totp SET attempts = 0, locked_until = NULL WHERE account_id = $1',
-        [session.id],
-      );
-      if (reset.rowCount !== 1) throw new Error('Recuperação não confirmada.');
+      await resetFactorFailures(client, session.id);
       return complete(client, session, factor, 'recover');
     });
   }
