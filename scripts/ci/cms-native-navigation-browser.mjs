@@ -3,7 +3,7 @@ import { createInterface } from 'node:readline/promises';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 import { isLocalPersistenceAllowed } from './environment.mjs';
-import { DRAFT_STRUCTURE_MAX_BYTES, DRAFT_REQUEST_MAX_BYTES } from './native-draft-structure-contract.mjs';
+import { DRAFT_STRUCTURE_MAX_BYTES, DRAFT_REQUEST_MAX_BYTES } from './native-draft-structure-contract.mts';
 
 const origin = 'http://127.0.0.1:3201';
 const preview = origin + '/ntc-admin-preview';

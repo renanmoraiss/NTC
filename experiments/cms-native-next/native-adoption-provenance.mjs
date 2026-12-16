@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
-import { validReferenceId } from './native-draft-structure-contract.mjs';
+import { validReferenceId } from './native-draft-structure-contract.mts';
 import { createContentCollections } from './content-model.mjs';
 import { projectPersistedDocument } from './cms-migration/persisted-projection.mjs';
 import { fingerprint } from './cms-migration/payload-contract.mjs';

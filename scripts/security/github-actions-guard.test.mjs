@@ -16,9 +16,11 @@ test('aceita somente actions revisadas, token de leitura e checkout sem credenci
 
 test('módulos nativos do CMS passam na verificação de sintaxe antes da persistência', () => {
   const directory = new URL('../../experiments/cms-native-next/', import.meta.url);
-  const modules = readdirSync(directory).filter((name) => name.endsWith('.mjs')).sort();
+  const modules = readdirSync(directory).filter((name) => /\.(mjs|mts)$/.test(name)).sort();
   assert.ok(modules.includes('native-media-rights-ci.mjs'));
   assert.ok(modules.includes('native-drafts-ci.mjs'));
+  assert.ok(modules.includes('native-draft-structure-contract.mts'));
+  assert.ok(!modules.includes('native-draft-structure-contract.mjs'));
   for (const name of modules) {
     execFileSync(process.execPath, ['--check', fileURLToPath(new URL(name, directory))], {
       stdio: 'pipe',
@@ -85,7 +87,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
   for (const key of ['strict', 'noUncheckedIndexedAccess', 'noEmit', 'erasableSyntaxOnly'])
     assert.equal(cmsTs.compilerOptions[key], true);
   assert.equal(cmsTs.compilerOptions.allowJs, false);
-  assert.deepEqual(cmsTs.files, ['editorial-routes.mts']);
+  assert.deepEqual(cmsTs.files, ['editorial-routes.mts', '../cms-native-next/native-draft-structure-contract.mts']);
   const advisory = [
     '      - name: Prettier (informativo)',
     '        run: npm run format:check',

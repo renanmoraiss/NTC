@@ -9,7 +9,7 @@ import {
   DRAFT_MAX_CATEGORIES,
   draftJsonBytes,
   validDraftStructure,
-} from '../../native-draft-structure-contract.mjs';
+} from '../../native-draft-structure-contract.mts';
 import { DraftBlocks } from './DraftBlocks.jsx';
 
 const empty = { slug: '', kind: 'page', title: '', summary: '', body: [], categoryText: '' };

@@ -1,7 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef } from 'react';
-import { DRAFT_MAX_BLOCKS } from '../../native-draft-structure-contract.mjs';
+import { DRAFT_MAX_BLOCKS } from '../../native-draft-structure-contract.mts';
 
 const formats = [
   ['plain', 'Normal'],

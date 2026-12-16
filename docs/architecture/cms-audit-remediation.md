@@ -185,3 +185,7 @@ R04C.8 integrada em 0d1f27ae0b9b06ccb08be0d363f1173efa6fb70f, CI 49735080192, se
 ## TS02A.1 — contrato de URLs TypeScript
 
 TS01 integrada em 6b1902242e82b50a172be91414afea73b523b5cd, CI 49737968346, seis jobs e sete artefatos disponíveis. Primeira conversão isolada de linguagem em contrato puro, sem alteração funcional; ver [inventário TS01 e TS02A.1](typescript-transition-inventory.md). Verificação strict da fatia integrada ao typecheck obrigatório Linux/Windows, testes de entradas e rotas preservados. R04C.8 não encerra F09; retomar remediações e manter bloqueios R01–R06/TS04. Artefatos conferidos por metadados; CI candidato pendente.
+
+## TS02A.2 — tipagem da estrutura editorial
+
+TS02A.1 integrada em dccac1e653972e5ede50e666cb06227495d84424, CI 49740573973, seis jobs e sete artefatos disponíveis; logs comprovam typecheck e 102 E2E Linux/Windows. Segunda fatia converte contrato de blocos, estrutura e referências para TypeScript, compartilha validação de links no contrato de URLs e preserva limites. Testes de entradas inválidas, quatro blocos e UTF-8. F09/F10/F11/F12/F33 e R05/R06 continuam condicionados a provas específicas; nenhuma autorização de adoção. Artefatos conferidos por metadados; CI candidato pendente.

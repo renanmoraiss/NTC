@@ -101,6 +101,9 @@ for (const name of [
 const nativeNext = join(root, 'experiments', 'cms-native-next');
 const nativeNextTarget = join(target, 'native-next');
 mkdirSync(nativeNextTarget);
+// Manter o caminho relativo da fonte TypeScript na fixture.
+mkdirSync(join(target, 'cms-content'));
+copyFileSync(join(content, 'editorial-routes.mts'), join(target, 'cms-content', 'editorial-routes.mts'));
 for (const name of [
   'next.config.mjs',
   'native-next-environment.mjs',
@@ -117,7 +120,7 @@ for (const name of [
   'native-import-projection.mjs',
   'native-drafts.mjs',
   'native-draft-structure.mjs',
-  'native-draft-structure-contract.mjs',
+  'native-draft-structure-contract.mts',
   'native-draft-structure-ci.mjs',
   'native-private-media.mjs',
   'native-media-upload.mjs',

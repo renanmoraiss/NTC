@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { createContentCollections } from './content-model.mjs';
-import { validReferenceId } from './native-draft-structure-contract.mjs';
+import { validReferenceId } from './native-draft-structure-contract.mts';
 import { projectPersistedDocument } from './cms-migration/persisted-projection.mjs';
 
 const definitions = createContentCollections();
