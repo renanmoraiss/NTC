@@ -128,6 +128,7 @@ for (const name of [
   'native-import-projection.mjs',
   'native-drafts.mjs',
   'native-draft-structure.mjs',
+  'native-draft-structure-reader.mts',
   'native-draft-structure-contract.mts',
   'native-draft-structure-ci.mjs',
   'native-private-media.mjs',
