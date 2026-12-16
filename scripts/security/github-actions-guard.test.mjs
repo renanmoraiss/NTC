@@ -1231,3 +1231,30 @@ test('contratos TypeScript de interface e sessão administrativa integram consum
   const headers = readFileSync(new URL(root + 'native-admin-session-headers.mts', import.meta.url), 'utf8');
   assert.ok(headers.includes("return readSessionCookie(headers.get('cookie'))"));
 });
+
+
+test('infraestrutura TSX do Next usa dependências fixadas e verificação antes do servidor', () => {
+  const root = '../../';
+  const read = path => readFileSync(new URL(root + path, import.meta.url), 'utf8');
+  const pkg = JSON.parse(read('experiments/cms-foundation/package.template.json'));
+  const lock = JSON.parse(read('experiments/cms-foundation/package-lock.json'));
+  const web = JSON.parse(read('web/package.json'));
+  const rootLock = JSON.parse(read('package-lock.json'));
+  for (const name of ['typescript', '@types/react', '@types/react-dom']) {
+    assert.equal(pkg.devDependencies[name], web.devDependencies[name]);
+    assert.equal(lock.packages[''].devDependencies[name], pkg.devDependencies[name]);
+    assert.equal(lock.packages['node_modules/' + name].version, pkg.devDependencies[name]);
+    assert.equal(lock.packages['node_modules/' + name].integrity, rootLock.packages['node_modules/' + name].integrity);
+  }
+  const config = JSON.parse(read('experiments/cms-native-next/tsconfig.json'));
+  assert.equal(config.compilerOptions.strict, true);
+  assert.equal(config.compilerOptions.noUncheckedIndexedAccess, true);
+  assert.equal(config.compilerOptions.noEmit, true);
+  assert.ok(config.include.includes('app/**/*.tsx'));
+  const prepare = read('scripts/prepare-cms-foundation.mjs');
+  assert.ok(prepare.includes("'next.config.mjs',\n  'tsconfig.json',"));
+  const ci = read('scripts/ci/cms-persistence.sh');
+  const check = ci.indexOf('node node_modules/typescript/bin/tsc --project native-next/tsconfig.json');
+  assert.ok(check >= 0 && check < ci.indexOf('node node_modules/next/dist/bin/next dev native-next'));
+  assert.ok(!ci.includes('! -e native-next/tsconfig.json'));
+});

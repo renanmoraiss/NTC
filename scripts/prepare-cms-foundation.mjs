@@ -112,7 +112,7 @@ for (const name of [
 ]) {
   copyFileSync(join(admin, name), join(target, name));
 }
-// Raiz JavaScript própria: o tsconfig das migrations permanece na foundation.
+// Raiz Next própria: separar a configuração da interface daquela das migrations.
 const nativeNext = join(root, 'experiments', 'cms-native-next');
 const nativeNextTarget = join(target, 'native-next');
 mkdirSync(nativeNextTarget);
@@ -121,6 +121,7 @@ mkdirSync(join(target, 'cms-content'));
 copyFileSync(join(content, 'editorial-routes.mts'), join(target, 'cms-content', 'editorial-routes.mts'));
 for (const name of [
   'next.config.mjs',
+  'tsconfig.json',
   'native-next-environment.mts',
   'native-next-environment.test.mjs',
   'native-next-handler.mjs',

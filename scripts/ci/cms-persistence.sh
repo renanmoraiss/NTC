@@ -451,7 +451,10 @@ if [[ "$local_mode" == 0 ]]; then echo "::add-mask::$NTC_CMS_NATIVE_MFA_KEY"; fi
 export NTC_CMS_NATIVE_ADMISSION_KEY="$(openssl rand -hex 32)"
 [[ "$NTC_CMS_NATIVE_ADMISSION_KEY" =~ ^[a-f0-9]{64}$ && "$NTC_CMS_NATIVE_ADMISSION_KEY" != "$NTC_CMS_NATIVE_MFA_KEY" && "$NTC_CMS_NATIVE_ADMISSION_KEY" != "$NTC_CMS_NATIVE_NEXT_SECRET" ]]
 if [[ "$local_mode" == 0 ]]; then echo "::add-mask::$NTC_CMS_NATIVE_ADMISSION_KEY"; fi
-[[ -f tsconfig.json && -f native-next/next.config.mjs && ! -e native-next/tsconfig.json ]]
+[[ -f tsconfig.json && -f native-next/next.config.mjs && -f native-next/tsconfig.json ]]
+# Dependências TypeScript fixadas: não deixar Next instalar pacotes implicitamente.
+node --input-type=module -e 'import { createRequire } from "node:module"; import assert from "node:assert/strict"; const require = createRequire(process.cwd() + "/package.json"); const { devDependencies } = require("./package.json"); for (const name of ["typescript", "@types/react", "@types/react-dom"]) { const location = require.resolve(name + "/package.json"); assert.ok(location.startsWith(process.cwd() + "/node_modules/")); assert.equal(require(location).version, devDependencies[name]); }'
+node node_modules/typescript/bin/tsc --project native-next/tsconfig.json
 setsid env NODE_ENV=development node node_modules/next/dist/bin/next dev native-next --hostname 127.0.0.1 --port 3201 &
 native_next_pid=$!
 ready=0

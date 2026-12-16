@@ -35,5 +35,10 @@
   },
   "allowScripts": {
     "esbuild": false
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3"
   }
 }
