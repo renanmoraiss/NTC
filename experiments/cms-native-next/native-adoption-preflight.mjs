@@ -114,3 +114,33 @@ export async function inspectAdoptionCandidate(client, id) {
   }
   return result(reasons.length ? 'blocked' : 'structural-candidate', reasons, version.id, evidence);
 }
+
+// A review pin is not an authorization token. It is valid only for the exact
+// document, revision and digest profile, and cannot grant any mutation.
+// This diagnostic uses a consistent read-only transaction; a future writer
+// must revalidate under its own locks in the same transaction as adoption.
+export async function revalidateAdoptionEvidence(client, pin) {
+  const denied = (reason) => ({ classification: 'blocked', reason, authorized: false });
+  if (!pin || Object.getPrototypeOf(pin) !== Object.prototype ||
+      Reflect.ownKeys(pin).length !== 4 ||
+      !['id', 'revision', 'profile', 'digest'].every((key) =>
+        Object.hasOwn(Object.getOwnPropertyDescriptor(pin, key) ?? {}, 'value')) ||
+      !validReferenceId(pin.id) || !validReferenceId(pin.revision) ||
+      pin.profile !== profile || typeof pin.digest !== 'string' ||
+      !/^[a-f0-9]{64}$/.test(pin.digest))
+    return denied('invalid-pin');
+  const expected = { ...pin };
+  const transaction = await client.query(
+    "SELECT current_setting('transaction_isolation') AS isolation, current_setting('transaction_read_only') AS read_only",
+  );
+  if (transaction.rowCount !== 1 ||
+      !['repeatable read', 'serializable'].includes(transaction.rows[0].isolation) ||
+      transaction.rows[0].read_only !== 'on')
+    return denied('consistent-read-required');
+  const current = await inspectAdoptionCandidate(client, expected.id);
+  if (current.classification !== 'structural-candidate' || current.evidence?.matches !== true)
+    return denied('candidate-blocked');
+  if (current.revision !== expected.revision || current.evidence.baseDigest !== expected.digest)
+    return denied('stale-evidence');
+  return { classification: 'matched', reason: null, authorized: false };
+}

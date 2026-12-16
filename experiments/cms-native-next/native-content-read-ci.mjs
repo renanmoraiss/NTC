@@ -7,7 +7,7 @@ import { readNativeNextEnvironment } from './native-next-environment.mjs';
 import { verifyNativeNavigationBrowser } from './cms-native-navigation-browser.mjs';
 import { proveNativeDrafts } from './native-drafts-ci.mjs';
 import { proveStructuredDrafts } from './native-draft-structure-ci.mjs';
-import { inspectAdoptionCandidate } from './native-adoption-preflight.mjs';
+import { inspectAdoptionCandidate, revalidateAdoptionEvidence } from './native-adoption-preflight.mjs';
 import { writeDraftStructure } from './native-draft-structure.mjs';
 import { provePrivateMedia } from './native-private-media-ci.mjs';
 import { provePrivateUpload } from './native-media-upload-ci.mjs';
@@ -259,6 +259,97 @@ export async function proveNativeContent({ request, sessions, authority }) {
       await inspection.query('ROLLBACK');
       assert.equal((await inspectAdoptionCandidate(inspection, evidenceId)).classification, 'not-found');
       console.log('OK: perfil de evidência de adoção, datas de origem, divergência estrutural e rollback sem marcador.');
+
+      // Novo par sintético, temporariamente confirmado para permitir que
+      // duas conexões reais observem snapshots distintos. Limpeza por ID exato.
+      let pinnedId;
+      try {
+        await inspection.query('BEGIN');
+        const inserted = await inspection.query(
+          `INSERT INTO public.entries (owner_id, slug, title, kind, summary, _status)
+          VALUES ($1, 'native-adoption-pin-ci', 'Revisão inspecionada', 'page', '', 'draft')
+          RETURNING id`, [owners.author],
+        );
+        assert.equal(inserted.rowCount, 1);
+        pinnedId = inserted.rows[0].id;
+        const pinnedVersion = await inspection.query(
+          `INSERT INTO public._entries_v (
+            parent_id, version_owner_id, version_slug, version_title, version_kind,
+            version_summary, version_created_at, version_updated_at, version__status, latest
+          ) SELECT id, owner_id, slug, title, kind::text::public.enum__entries_v_version_kind,
+            summary, created_at, updated_at, 'draft', true FROM public.entries
+            WHERE id = $1 RETURNING id`, [pinnedId],
+        );
+        assert.equal(pinnedVersion.rowCount, 1);
+        const pinnedRevision = pinnedVersion.rows[0].id;
+        await writeDraftStructure(inspection, pinnedId, pinnedRevision, {
+          body: [{ blockType: 'heading', text: 'Versão analisada', level: 'h2' }],
+          categories: [],
+        });
+        await inspection.query('COMMIT');
+
+        await inspection.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+        const inspected = await inspectAdoptionCandidate(inspection, pinnedId);
+        assert.equal(inspected.classification, 'structural-candidate');
+        const pin = {
+          id: pinnedId, revision: pinnedRevision,
+          profile: inspected.evidence.profile, digest: inspected.evidence.baseDigest,
+        };
+        const matched = { classification: 'matched', reason: null, authorized: false };
+        const denied = (reason) => ({ classification: 'blocked', reason, authorized: false });
+        assert.deepEqual(await revalidateAdoptionEvidence(inspection, pin), matched);
+        for (const invalid of [
+          { ...pin, authorized: true },
+          { ...pin, revision: 0 },
+          { ...pin, digest: 'invalid' },
+          { ...pin, profile: 'ntc-publication-jsonb-v1' },
+        ]) assert.deepEqual(await revalidateAdoptionEvidence(inspection, invalid), denied('invalid-pin'));
+        assert.deepEqual(await revalidateAdoptionEvidence(inspection, { ...pin, revision: pinnedRevision + 1 }), denied('stale-evidence'));
+        assert.deepEqual(await revalidateAdoptionEvidence(inspection, { ...pin, digest: '0'.repeat(64) }), denied('stale-evidence'));
+
+        // Alterar ambos os lados mantém a igualdade estrutural, mas invalida
+        // a evidência anterior. A conexão de leitura conserva seu snapshot.
+        const writer = await payload.db.pool.connect();
+        try {
+          await writer.query('BEGIN');
+          assert.equal((await writer.query(
+            "UPDATE public.entries SET title = 'Revisão alterada' WHERE id = $1", [pinnedId],
+          )).rowCount, 1);
+          assert.equal((await writer.query(
+            "UPDATE public._entries_v SET version_title = 'Revisão alterada' WHERE id = $1", [pinnedRevision],
+          )).rowCount, 1);
+          await writer.query('COMMIT');
+        } finally {
+          await writer.query('ROLLBACK');
+          writer.release();
+        }
+        assert.deepEqual(await revalidateAdoptionEvidence(inspection, pin), matched);
+        await inspection.query('COMMIT');
+        assert.deepEqual(await revalidateAdoptionEvidence(inspection, pin), denied('consistent-read-required'));
+        await inspection.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+        assert.deepEqual(await revalidateAdoptionEvidence(inspection, pin), denied('stale-evidence'));
+        const current = await inspectAdoptionCandidate(inspection, pinnedId);
+        assert.equal(current.classification, 'structural-candidate');
+        assert.notEqual(current.evidence.baseDigest, pin.digest);
+        assert.deepEqual(await revalidateAdoptionEvidence(inspection, {
+          ...pin, digest: current.evidence.baseDigest,
+        }), matched);
+        assert.equal((await inspection.query(
+          'SELECT entry_id FROM ntc_security.draft_heads WHERE entry_id = $1', [pinnedId],
+        )).rowCount, 0);
+        await inspection.query('COMMIT');
+        console.log('OK: evidência vinculada à revisão, duas conexões reais, snapshot consistente e recusa de evidência obsoleta.');
+      } finally {
+        await inspection.query('ROLLBACK');
+        if (pinnedId) {
+          // A fixture não possui marcador nem recibos; excluir apenas o ID gerado.
+          await inspection.query('DELETE FROM public.entries WHERE id = $1 AND slug = $2',
+            [pinnedId, 'native-adoption-pin-ci']);
+          assert.equal((await inspection.query(
+            'SELECT id FROM public._entries_v WHERE parent_id = $1', [pinnedId],
+          )).rowCount, 0);
+        }
+      }
     } finally {
       await inspection.query('ROLLBACK');
       inspection.release();
