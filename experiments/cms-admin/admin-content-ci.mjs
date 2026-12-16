@@ -10,7 +10,7 @@ import {
   isPersistenceFixtureAllowed,
   readProbeEnvironment,
 } from './environment.mjs';
-import { describeNativeFailure } from './native-auth-diagnostics.mjs';
+import { describeNativeFailure } from './native-auth-diagnostics.mts';
 
 if (
   process.argv.length !== 2 ||

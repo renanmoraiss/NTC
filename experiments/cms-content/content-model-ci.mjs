@@ -9,7 +9,7 @@ import {
   isPersistenceFixtureAllowed,
   readProbeEnvironment,
 } from './environment.mjs';
-import { describeNativeFailure } from './native-auth-diagnostics.mjs';
+import { describeNativeFailure } from './native-auth-diagnostics.mts';
 
 const database = 'ntc_cms_model_poc';
 if (

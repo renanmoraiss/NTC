@@ -10,7 +10,7 @@ import {
   loginNativeSession,
   logoutNativeSession,
 } from './native-session-transactions.mjs';
-import { describeNativeFailure } from './native-auth-diagnostics.mjs';
+import { describeNativeFailure } from './native-auth-diagnostics.mts';
 
 if (process.argv.length !== 2 || !isPersistenceFixtureAllowed()) {
   throw new Error('Prova de vínculo MFA exclusiva do CI hospedado.');

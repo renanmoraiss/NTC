@@ -1,7 +1,7 @@
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig } from 'payload';
 import { createAdminContentBoundary } from './admin-content-boundary.mjs';
-import { cookiePrefix } from './native-session-cookie.mjs';
+import { cookiePrefix } from './native-session-cookie.mts';
 import { readNativeNextEnvironment } from './native-next-environment.mjs';
 import { resolveNativeAdminUser } from './native-admin-session.mjs';
 

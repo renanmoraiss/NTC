@@ -6,7 +6,7 @@ import { buildConfig, getPayload } from 'payload';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
 import { createNativeIdentityBoundary } from './native-identity-boundary.mjs';
 import { bootstrapNativeAdministrator, BootstrapClosed } from './native-bootstrap.mjs';
-import { describeNativeFailure } from './native-auth-diagnostics.mjs';
+import { describeNativeFailure } from './native-auth-diagnostics.mts';
 
 if (process.argv.length !== 2 || !isPersistenceFixtureAllowed()) {
   throw new Error('Prova de bootstrap exclusiva do CI hospedado.');

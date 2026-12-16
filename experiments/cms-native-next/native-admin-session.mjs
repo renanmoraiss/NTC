@@ -2,7 +2,7 @@ import { cache } from 'react';
 import { getPayload } from 'payload';
 import { buildNativeHttpConfig } from './native-http-boundary.mjs';
 import { createNativeMfaService } from './native-mfa-service.mjs';
-import { readSessionCookie } from './native-session-cookie.mjs';
+import { readSessionCookie } from './native-session-cookie.mts';
 import { admitNativeHttp } from './native-admission.mjs';
 import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-next-environment.mjs';
 

@@ -9,7 +9,7 @@ import {
   logoutOperation,
   registerFirstUserOperation,
 } from 'payload';
-import { describeNativeFailure } from './native-auth-diagnostics.mjs';
+import { describeNativeFailure } from './native-auth-diagnostics.mts';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
 import { createNativeIdentityBoundary, permitsNativeAction } from './native-identity-boundary.mjs';
 

@@ -3,7 +3,7 @@ import { createSecretKey, randomBytes, randomUUID } from 'node:crypto';
 import http from 'node:http';
 import { getPayload } from 'payload';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
-import { describeNativeFailure } from './native-auth-diagnostics.mjs';
+import { describeNativeFailure } from './native-auth-diagnostics.mts';
 import { proveHttpSessions } from './native-http-session-ci.mjs';
 import { proveHttpMfa } from './native-http-mfa-ci.mjs';
 import { buildNativeHttpConfig, dispatchNativeHttp } from './native-http-boundary.mjs';

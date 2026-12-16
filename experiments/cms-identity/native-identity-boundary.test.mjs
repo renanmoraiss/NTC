@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig } from 'payload';
-import { describeNativeFailure } from './native-auth-diagnostics.mjs';
+import { describeNativeFailure } from './native-auth-diagnostics.mts';
 import { createNativeIdentityBoundary, permitsNativeAction } from './native-identity-boundary.mjs';
 
 test('03B: configuração sanitizada tem identidade única e acesso fechado', async () => {
