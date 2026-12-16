@@ -6,7 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { createInvitationToken } from './invitation-token.mts';
 import { concurrencyTransport } from './concurrency-transport.mjs';
 import { createMfaChallengeToken, verifyMfaChallenge } from './mfa-verifier.mjs';
-import { openTotpSecret, sealTotpSecret } from './totp-envelope.mjs';
+import { openTotpSecret, sealTotpSecret } from './totp-envelope.mts';
 import { createLocalMfaSealer, enrollMfa } from './mfa-enrollment.mjs';
 import { hotp } from './totp.mts';
 import {

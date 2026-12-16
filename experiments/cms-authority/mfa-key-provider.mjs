@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { openTotpSecret, sealTotpSecret } from '../cms-identity/totp-envelope.mjs';
+import { openTotpSecret, sealTotpSecret } from '../cms-identity/totp-envelope.mts';
 
 const unavailable = () => new Error('Provedor criptográfico MFA indisponível.');
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { createLocalMfaSealer, enrollMfa } from './mfa-enrollment.mjs';
-import { openTotpSecret } from './totp-envelope.mjs';
+import { openTotpSecret } from './totp-envelope.mts';
 
 function fixture() {
   const context = { accountId: randomUUID(), factorId: randomUUID(), securityVersion: 1n };

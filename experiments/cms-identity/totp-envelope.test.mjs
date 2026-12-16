@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { test } from 'node:test';
-import { openTotpSecret, sealTotpSecret } from './totp-envelope.mjs';
+import { openTotpSecret, sealTotpSecret } from './totp-envelope.mts';
 
 const key = randomBytes(32);
 const secret = randomBytes(20);
@@ -61,4 +61,17 @@ test('rejeita formatos e versões fora do contrato', () => {
   assert.throws(() => sealTotpSecret(secret, Buffer.alloc(31), context));
   assert.throws(() => openTotpSecret({ ...envelope, authTag: Buffer.alloc(15) }, key, context));
   assert.throws(() => openTotpSecret(null, key, context));
+});
+
+test('nega contextos e envelopes que sejam arrays ou funções', () => {
+  const key = randomBytes(32), secret = randomBytes(20);
+  const context = { accountId: randomUUID(), factorId: randomUUID(), keyVersion: 1 };
+  const envelope = sealTotpSecret(secret, key, context);
+  for (const value of [Object.assign([], context), Object.assign(() => {}, context)]) {
+    assert.throws(() => sealTotpSecret(secret, key, value), /Contexto criptográfico MFA inválido/);
+    assert.throws(() => openTotpSecret(envelope, key, value), /Contexto criptográfico MFA inválido/);
+  }
+  for (const value of [Object.assign([], envelope), Object.assign(() => {}, envelope)]) {
+    assert.throws(() => openTotpSecret(value, key, context), /Envelope MFA inválido/);
+  }
 });

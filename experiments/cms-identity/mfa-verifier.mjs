@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { openTotpSecret } from './totp-envelope.mjs';
+import { openTotpSecret } from './totp-envelope.mts';
 import { matchTotpTimeStep } from './totp.mts';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

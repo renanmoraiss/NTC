@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { sealTotpSecret } from './totp-envelope.mjs';
+import { sealTotpSecret } from './totp-envelope.mts';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const unavailable = () => new Error('Inscrição MFA indisponível.');

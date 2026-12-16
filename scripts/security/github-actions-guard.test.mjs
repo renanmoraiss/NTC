@@ -103,7 +103,8 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-admin/collection-presentation.mts',
     '../cms-identity/authorization.mts',
     '../cms-identity/invitation-token.mts',
-    '../cms-identity/totp.mts', '../cms-native-next/native-draft-structure-contract.mts',
+    '../cms-identity/totp.mts',
+    '../cms-identity/totp-envelope.mts', '../cms-native-next/native-draft-structure-contract.mts',
     '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
     '../cms-identity/native-access-policy.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
@@ -1659,4 +1660,21 @@ test('contratos de identidade e OTP usam fontes TypeScript únicas', () => {
   assert.ok(!prepare.includes("'authorization.mjs'"));
   assert.ok(read('totp.mts').includes('timingSafeEqual(submitted, expected)'));
   assert.ok(read('totp.mts').includes('matches.length === 1'));
+});
+
+
+test('envelope MFA histórico usa contrato TypeScript único e mantém autenticação', () => {
+  const root = '../../experiments/cms-identity/';
+  const read = (path) => readFileSync(new URL(root + path, import.meta.url), 'utf8');
+  assert.ok(!existsSync(new URL(root + 'totp-envelope.mjs', import.meta.url)));
+  for (const name of ['mfa-verifier.mjs', 'mfa-enrollment.mjs', 'mfa-key-reconciliation.mjs', 'concurrency.mjs', 'mfa-enrollment.test.mjs', 'mfa-verifier.test.mjs', 'totp-envelope.test.mjs']) {
+    assert.ok(read(name).includes("from './totp-envelope.mts'"));
+  }
+  assert.ok(readFileSync(new URL('../../experiments/cms-authority/mfa-key-provider.mjs', import.meta.url), 'utf8').includes("from '../cms-identity/totp-envelope.mts'"));
+  const source = read('totp-envelope.mts');
+  assert.ok(source.includes("'aes-256-gcm'"));
+  assert.ok(source.includes("'ntc:totp:v1:'"));
+  assert.ok(source.includes('decipher.final()'));
+  assert.ok(source.includes('partial.fill(0)'));
+  assert.ok(source.includes('final?.fill(0)'));
 });

@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { openTotpSecret, sealTotpSecret } from './totp-envelope.mjs';
+import { openTotpSecret, sealTotpSecret } from './totp-envelope.mts';
 
 const unavailable = () => new Error('Reconciliação MFA indisponível.');
 const maxVersion = 2147483647;

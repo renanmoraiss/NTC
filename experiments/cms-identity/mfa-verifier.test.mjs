@@ -7,7 +7,7 @@ import {
   verifyMfaChallenge,
   verifyMfaChallengeWithProvider,
 } from './mfa-verifier.mjs';
-import { sealTotpSecret } from './totp-envelope.mjs';
+import { sealTotpSecret } from './totp-envelope.mts';
 import { hotp, matchTotpTimeStep } from './totp.mts';
 
 function fixture() {
