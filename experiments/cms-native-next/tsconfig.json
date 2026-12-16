@@ -34,7 +34,9 @@
     "app/**/*.ts",
     "app/**/*.tsx",
     "app/**/*.mts",
-    "native-next-handler.mts"
+    "native-next-handler.mts",
+    "native-adoption-provenance.mts",
+    "native-import-projection.mts"
   ],
   "exclude": [
     "node_modules"

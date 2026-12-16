@@ -111,6 +111,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-native-next/native-dependency-rows.mts',
     '../cms-native-next/native-dependency-expectation.mts',
     '../cms-native-next/native-adoption-provenance-core.mts',
+    '../cms-native-next/native-historical-adapter-contract.mts',
     '../cms-native-next/native-import-sql-reader.mts',
     '../cms-native-next/native-import-projection-core.mts',
     '../cms-identity/native-recovery.mts',
@@ -681,7 +682,7 @@ test('contrato numeric SQL integra typecheck, teste obrigatório e preparação 
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-sql-numeric-contract.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-sql-numeric-contract.mts'"));
-  const provenance = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mjs', import.meta.url), 'utf8');
+  const provenance = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mts', import.meta.url), 'utf8');
   const dependencyRows = readFileSync(new URL('../../experiments/cms-native-next/native-dependency-rows.mts', import.meta.url), 'utf8');
   assert.match(dependencyRows, /import \{ parseSqlPositiveSafeInteger \} from '\.\/native-sql-numeric-contract\.mts'/);
   const provenanceCore = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance-core.mts', import.meta.url), 'utf8');
@@ -800,10 +801,12 @@ test('lotes de dependências históricas usam fronteira SQL tipada e obrigatóri
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-dependency-rows.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-dependency-rows.mts'"));
-  const adapter = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mjs', import.meta.url), 'utf8');
+  const adapter = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mts', import.meta.url), 'utf8');
   assert.ok(adapter.includes('return inspectHistoricalDependencies(client, input, services)'));
   assert.ok(adapter.includes('projectPersistedDocument(collection, doc, definitions)'));
-  assert.ok(adapter.includes('verifyAdoptionImportEvidence({ ...input, definitions })'));
+  assert.ok(adapter.includes('normalizeImportEvidence(verifyAdoptionImportEvidence({ ...input, definitions }))'));
+  assert.ok(adapter.includes('const services: HistoricalEvidenceServices = {'));
+  assert.ok(adapter.includes('client: HistoricalProjectionClient, input: unknown = {}): Promise<DependencyInspection>'));
   const source = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance-core.mts', import.meta.url), 'utf8');
   assert.ok(source.includes('indexDependencyLinks(links, dependencies.length)'));
   assert.ok(source.includes('indexDependencyDocuments(categories, categoryIds)'));
@@ -831,10 +834,10 @@ test('leitura SQL histórica usa contrato tipado e conserva normalização semâ
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-import-sql-reader.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-import-sql-reader.mts'"));
-  const source = readFileSync(new URL('../../experiments/cms-native-next/native-import-projection.mjs', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../../experiments/cms-native-next/native-import-projection.mts', import.meta.url), 'utf8');
   assert.ok(source.includes("import { createHistoricalProjectionReader } from './native-import-projection-core.mts'"));
   assert.ok(source.includes('export const { readImportedEntry, inspectImportedRevisionPair } = createHistoricalProjectionReader('));
-  assert.ok(source.includes("{ blockLimit, runLimit, itemLimit },"));
+  assert.ok(source.includes("readHistoricalProjectionLimits(definitions),"));
   assert.ok(source.includes("(doc) => projectPersistedDocument('entries', doc, definitions)"));
   assert.ok(!source.includes('async function readDocument('));
   const core = readFileSync(new URL('../../experiments/cms-native-next/native-import-projection-core.mts', import.meta.url), 'utf8');
@@ -846,6 +849,17 @@ test('leitura SQL histórica usa contrato tipado e conserva normalização semâ
   assert.ok(core.includes("classification: 'revision-pair-matched', revision: row.id, authorized: false"));
   assert.ok(!core.includes('async function children('));
   assert.ok(prepare.includes("'native-import-projection-core.mts'"));
+  assert.ok(prepare.includes("'native-historical-adapter-contract.mts'"));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-historical-adapter-contract.test.mjs'));
+  const nextTs = JSON.parse(readFileSync(new URL('../../experiments/cms-native-next/tsconfig.json', import.meta.url), 'utf8'));
+  const proof = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance-ci.mjs', import.meta.url), 'utf8');
+  for (const name of ['native-adoption-provenance', 'native-import-projection']) {
+    assert.ok(nextTs.include.includes(name + '.mts'));
+    assert.ok(prepare.includes("'" + name + ".mts'"));
+    assert.ok(!prepare.includes("'" + name + ".mjs'"));
+    assert.ok(!existsSync(new URL('../../experiments/cms-native-next/' + name + '.mjs', import.meta.url)));
+    assert.ok(proof.includes("from './" + name + ".mts'"));
+  }
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-import-projection-core.test.mjs'));
   const reader = readFileSync(new URL('../../experiments/cms-native-next/native-import-sql-reader.mts', import.meta.url), 'utf8');
   assert.ok(reader.includes('const rowBudget = 4096;'));

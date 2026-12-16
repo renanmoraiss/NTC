@@ -34,6 +34,7 @@
     "../cms-native-next/native-dependency-rows.mts",
     "../cms-native-next/native-dependency-expectation.mts",
     "../cms-native-next/native-adoption-provenance-core.mts",
+    "../cms-native-next/native-historical-adapter-contract.mts",
     "../cms-native-next/native-import-sql-reader.mts",
     "../cms-native-next/native-import-projection-core.mts",
     "../cms-identity/native-recovery.mts",
