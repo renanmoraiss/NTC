@@ -1,11 +1,10 @@
 import { validReferenceId } from './native-draft-structure-contract.mts';
 import { parseSqlPositiveSafeInteger } from './native-sql-numeric-contract.mts';
 
-// Minimal read-only SQL capability: row values are untrusted until validated.
-// This structural contract does not claim to type the entire PostgreSQL driver.
-export type ProvenanceReaderClient = {
-  query(sql: string, values?: string[]): Promise<{ rowCount: number | null; rows: unknown[] }>;
-};
+import { hasConsistentReadSnapshot } from './native-consistent-read.mts';
+import type { ConsistentReadClient } from './native-consistent-read.mts';
+
+export type ProvenanceReaderClient = ConsistentReadClient;
 type BlockReason =
   | 'invalid-identity' | 'consistent-read-required' | 'provenance-schema-missing'
   | 'missing-or-ambiguous-evidence' | 'invalid-provenance-row' | 'reverse-provenance-divergence';
@@ -47,13 +46,7 @@ export async function readAdoptionProvenanceRows(
   client: ProvenanceReaderClient, logicalKey: unknown, documentId: unknown,
 ): Promise<ProvenanceReadResult> {
   if (!logicalValid(logicalKey) || !validReferenceId(documentId)) return denied('invalid-identity');
-  const settings = await client.query(
-    "SELECT current_setting('transaction_isolation') AS isolation, current_setting('transaction_read_only') AS read_only",
-  );
-  const setting = settings.rows[0];
-  if (settings.rowCount !== 1 || !isRow(setting) ||
-      (setting.isolation !== 'repeatable read' && setting.isolation !== 'serializable') ||
-      setting.read_only !== 'on') return denied('consistent-read-required');
+  if (!(await hasConsistentReadSnapshot(client))) return denied('consistent-read-required');
   const relation = await client.query("SELECT to_regclass('public.import_provenance') IS NOT NULL AS present");
   const table = relation.rows[0];
   if (!isRow(table) || table.present !== true) return denied('provenance-schema-missing');

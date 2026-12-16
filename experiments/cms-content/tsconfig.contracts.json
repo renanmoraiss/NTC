@@ -22,6 +22,7 @@
     "../cms-identity/native-mfa-boundary.mts",
     "../cms-native-next/native-sql-numeric-contract.mts",
     "../cms-native-next/native-provenance-reader.mts",
-    "../cms-native-next/native-adoption-pin.mts"
+    "../cms-native-next/native-adoption-pin.mts",
+    "../cms-native-next/native-consistent-read.mts"
   ]
 }
