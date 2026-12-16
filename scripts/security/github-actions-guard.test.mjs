@@ -108,7 +108,8 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/mfa-verifier.mts',
     '../cms-identity/mfa-enrollment.mts',
     '../cms-identity/mfa-key-reconciliation.mts',
-    '../cms-authority/authority.mts', '../cms-native-next/native-draft-structure-contract.mts',
+    '../cms-authority/authority.mts',
+    '../cms-authority/mfa-key-provider.mts', '../cms-native-next/native-draft-structure-contract.mts',
     '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
     '../cms-identity/native-access-policy.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
@@ -1674,7 +1675,7 @@ test('envelope MFA histórico usa contrato TypeScript único e mantém autentica
   for (const name of ['mfa-verifier.mts', 'mfa-enrollment.mts', 'mfa-key-reconciliation.mts', 'concurrency.mjs', 'mfa-enrollment.test.mjs', 'mfa-verifier.test.mjs', 'totp-envelope.test.mjs']) {
     assert.ok(read(name).includes("from './totp-envelope.mts'"));
   }
-  assert.ok(readFileSync(new URL('../../experiments/cms-authority/mfa-key-provider.mjs', import.meta.url), 'utf8').includes("from '../cms-identity/totp-envelope.mts'"));
+  assert.ok(readFileSync(new URL('../../experiments/cms-authority/mfa-key-provider.mts', import.meta.url), 'utf8').includes("from '../cms-identity/totp-envelope.mts'"));
   const source = read('totp-envelope.mts');
   assert.ok(source.includes("'aes-256-gcm'"));
   assert.ok(source.includes("'ntc:totp:v1:'"));
@@ -1758,4 +1759,25 @@ test('autoridade MFA histórica usa contrato TypeScript único e mantém capacid
   assert.ok(source.includes('await client.release(discard)'));
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:cms-identity'].includes('experiments/cms-authority/authority.test.mjs'));
+});
+
+
+test('provedor MFA histórico usa contrato TypeScript único e preserva admissão e limpeza', () => {
+  const root = '../../experiments/cms-authority/';
+  const read = (path) => readFileSync(new URL(root + path, import.meta.url), 'utf8');
+  assert.ok(!existsSync(new URL(root + 'mfa-key-provider.mjs', import.meta.url)));
+  for (const name of ['authority-integration.mjs', 'mfa-key-provider.test.mjs', 'mfa-managed-operations.test.mjs', 'mfa-key-provider-contract.test.mjs']) {
+    assert.ok(read(name).includes("from './mfa-key-provider.mts'"));
+  }
+  const source = read('mfa-key-provider.mts');
+  for (const name of ['createAuthorizedMfaSealer', 'createExperimentalMfaKeyProvider', 'createManagedMfaOperations']) assert.ok(source.includes('export function ' + name));
+  assert.ok(source.includes('ordinal <= entry.ordinal'));
+  assert.ok(source.includes('pending.size >= limit'));
+  assert.ok(source.includes('performance.now() >= deadline'));
+  assert.ok(source.includes('controller.abort()'));
+  assert.ok(source.includes('pending.delete(abort)'));
+  assert.ok(source.includes('copy?.fill(0)'));
+  assert.ok(source.includes('dispose(result)'));
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:cms-identity'].includes('experiments/cms-authority/mfa-key-provider-contract.test.mjs'));
 });

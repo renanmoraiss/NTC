@@ -19,7 +19,7 @@ import {
 import {
   createExperimentalMfaKeyProvider,
   createManagedMfaOperations,
-} from './mfa-key-provider.mjs';
+} from './mfa-key-provider.mts';
 
 const identity = 'ntc_cms_identity_poc';
 const metadata = 'ntc_cms_authority_poc';

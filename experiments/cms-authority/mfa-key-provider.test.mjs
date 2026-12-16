@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import {
   createAuthorizedMfaSealer,
   createExperimentalMfaKeyProvider,
-} from './mfa-key-provider.mjs';
+} from './mfa-key-provider.mts';
 
 async function fixture(activate = true) {
   const provider = createExperimentalMfaKeyProvider();

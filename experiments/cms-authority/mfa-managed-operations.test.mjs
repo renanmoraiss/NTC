@@ -5,7 +5,7 @@ import { setImmediate as nextTurn } from 'node:timers/promises';
 import {
   createExperimentalMfaKeyProvider,
   createManagedMfaOperations,
-} from './mfa-key-provider.mjs';
+} from './mfa-key-provider.mts';
 
 function deferred() {
   let resolve;
