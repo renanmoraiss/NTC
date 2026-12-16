@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { createContentCollections } from './content-model.mjs';
 import { validReferenceId } from './native-draft-structure-contract.mts';
 import { projectPersistedDocument } from './cms-migration/persisted-projection.mjs';
+import { hasConsistentReadSnapshot } from './native-consistent-read.mts';
 
 const definitions = createContentCollections();
 const bodyDefinition = definitions.find((item) => item.slug === 'entries').fields.find((field) => field.name === 'body');
@@ -23,12 +24,7 @@ function ordered(rows, max) {
 // No rights, authenticity or adoption authorization follows from this read.
 async function requireConsistentRead(client, id) {
   if (!validReferenceId(id)) throw incompatible();
-  const settings = await client.query(
-    "SELECT current_setting('transaction_isolation') AS isolation, current_setting('transaction_read_only') AS read_only",
-  );
-  if (settings.rowCount !== 1 ||
-      !['repeatable read', 'serializable'].includes(settings.rows[0].isolation) ||
-      settings.rows[0].read_only !== 'on') throw incompatible();
+  if (!(await hasConsistentReadSnapshot(client))) throw incompatible();
 }
 
 export async function readImportedEntry(client, id) {

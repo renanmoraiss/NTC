@@ -3,6 +3,7 @@ import { validEditorialSlug } from './content-model.mjs';
 import { validReferenceId } from './native-draft-structure-contract.mts';
 import { ADOPTION_EVIDENCE_PROFILE as profile, parseAdoptionEvidencePin } from './native-adoption-pin.mts';
 import { readDraftStructure } from './native-draft-structure.mjs';
+import { hasConsistentReadSnapshot } from './native-consistent-read.mts';
 
 const text = (value, max, required = false) =>
   typeof value === 'string' && value === value.trim() && value.length <= max &&
@@ -123,13 +124,7 @@ export async function revalidateAdoptionEvidence(client, pin) {
   const denied = (reason) => ({ classification: 'blocked', reason, authorized: false });
   const expected = parseAdoptionEvidencePin(pin);
   if (!expected) return denied('invalid-pin');
-  const transaction = await client.query(
-    "SELECT current_setting('transaction_isolation') AS isolation, current_setting('transaction_read_only') AS read_only",
-  );
-  if (transaction.rowCount !== 1 ||
-      !['repeatable read', 'serializable'].includes(transaction.rows[0].isolation) ||
-      transaction.rows[0].read_only !== 'on')
-    return denied('consistent-read-required');
+  if (!(await hasConsistentReadSnapshot(client))) return denied('consistent-read-required');
   const current = await inspectAdoptionCandidate(client, expected.id);
   if (current.classification !== 'structural-candidate' || current.evidence?.matches !== true)
     return denied('candidate-blocked');

@@ -93,7 +93,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-access-policy.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
     '../cms-native-next/native-sql-numeric-contract.mts', '../cms-native-next/native-provenance-reader.mts',
-    '../cms-native-next/native-adoption-pin.mts',
+    '../cms-native-next/native-adoption-pin.mts', '../cms-native-next/native-consistent-read.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -645,5 +645,19 @@ test('pin de adoção tipado integra preparação e verificação obrigatória',
   const preflight = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-preflight.mjs', import.meta.url), 'utf8');
   assert.ok(preflight.includes('const expected = parseAdoptionEvidencePin(pin);'));
   assert.ok(preflight.includes("if (!expected) return denied('invalid-pin');"));
-  assert.ok(preflight.indexOf('const expected = parseAdoptionEvidencePin(pin);') < preflight.indexOf('const transaction = await client.query'));
+  assert.ok(preflight.indexOf('const expected = parseAdoptionEvidencePin(pin);') < preflight.indexOf('await hasConsistentReadSnapshot(client)'));
+});
+
+
+test('snapshot consistente usa contrato tipado único nos três leitores históricos', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-consistent-read.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-consistent-read.mts'"));
+  for (const name of ['native-provenance-reader.mts', 'native-adoption-preflight.mjs', 'native-import-projection.mjs']) {
+    const source = readFileSync(new URL('../../experiments/cms-native-next/' + name, import.meta.url), 'utf8');
+    assert.ok(source.includes("import { hasConsistentReadSnapshot } from './native-consistent-read.mts'"));
+    assert.equal(source.split('await hasConsistentReadSnapshot(client)').length, 2);
+    assert.ok(!source.includes("current_setting('transaction_isolation')"));
+  }
 });
