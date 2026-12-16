@@ -1344,3 +1344,23 @@ test('contratos do editor editorial em TypeScript mantêm a validação e o gate
   const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
   assert.ok(foundation.scripts.test.includes('native-next/app/ntc-native-admin/draft-editor-contract.test.mjs'));
 });
+
+
+test('vistas de revisão TSX e resolução tipada preservam prévia privada e escolhas locais', () => {
+  const root = '../../experiments/cms-native-next/app/ntc-native-admin/';
+  const read = name => readFileSync(new URL(root + name, import.meta.url), 'utf8');
+  const editor = read('DraftEditor.jsx');
+  const views = read('DraftRevisionViews.tsx');
+  assert.ok(editor.includes("from './DraftRevisionViews.tsx'"));
+  assert.ok(editor.includes('setFields(resolveConflictFields(current, fields, resolution.selected))'));
+  assert.ok(editor.includes('sameRevision(current, resolution.current)'));
+  for (const name of ['DraftComparison', 'DraftPreview', 'LocalConflict']) {
+    assert.ok(views.includes('export function ' + name + '('));
+    assert.ok(!editor.includes('function ' + name + '('));
+  }
+  for (const rule of ['body: EditableBlock[]', 'block: DraftBlock', 'draft: Draft', 'comparison: Comparison', 'onSelect: (field: ConflictField, checked: boolean) => void', 'Link desativado:', 'arquivo não carregado', 'Prévia privada da revisão salva', 'disabled={frozen || !changed}']) assert.ok(views.includes(rule));
+  assert.ok(!views.includes('dangerouslySetInnerHTML'));
+  assert.ok(read('draft-conflict.mts').includes('if (isFrozenDraft(current)) return next'));
+  const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
+  assert.ok(foundation.scripts.test.includes('native-next/app/ntc-native-admin/draft-conflict.test.mjs'));
+});
