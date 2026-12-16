@@ -2,20 +2,15 @@ import { sql } from '@payloadcms/db-postgres';
 import { createLocalReq, executeAuthStrategies, logoutOperation } from 'payload';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
 import { securityEvent } from './native-security-events.mts';
-import { isNativeSessionToken, readNativeLoginInput } from './native-identity-inputs.mts';
+import { isNativeSessionToken } from './native-identity-inputs.mts';
+import { createNativeSessionService, SessionDenied } from './native-session-service.mts';
+export { SessionDenied } from './native-session-service.mts';
 import { readLockedSession } from './native-mfa-rows.mts';
 import { createNativeSessionQueue, runNativeSessionTransaction } from './native-session-execution.mts';
 
 // Limitar a uma transação de sessão por instância: o contador de falhas nativo
 // usa outra conexão fora da transação. O lock PostgreSQL coordena instâncias.
 const enqueue = createNativeSessionQueue();
-
-export class SessionDenied extends Error {
-  constructor() {
-    super('Sessão recusada.');
-    this.name = 'SessionDenied';
-  }
-}
 
 function requireClosed(payload) {
   const { connectionString } = readProbeEnvironment();
@@ -105,77 +100,71 @@ async function auditSession(execute, action, id) {
 }
 
 // A prova não recebe req, contexto, overrideAccess, papel ou assurance do chamador.
-export async function loginNativeSession(payload, input, audit = false) {
-  const loginInput = readNativeLoginInput(input);
-  if (!loginInput) throw new SessionDenied();
-  const { email, password } = loginInput;
-  return serial(payload, async () => {
-    const result = await inTransaction(payload, async ({ id, execute }) => {
-      const account = await execute(sql`
-        SELECT id, status, _verified FROM public.users WHERE email = ${email}
-      `);
-      const row = account.rows[0];
-      if (!row || row.status !== 'active' || row._verified !== true) throw new SessionDenied();
-      // Não bloquear a linha users: incremento de falhas nativo usa outra conexão.
-      // A linha singleton já exclui alterações administrativas cooperantes.
-      const req = await createLocalReq({ req: { transactionID: id } }, payload);
-      const login = await payload.login({
-        collection: 'users',
-        data: { email, password },
-        overrideAccess: false,
-        req,
-      });
-      if (req.transactionID !== id || typeof login.token !== 'string') throw new SessionDenied();
-      const user = await nativeUser(payload, login.token, id);
-      if (user?.id !== row.id) throw new SessionDenied();
-      if (audit) await auditSession(execute, 'login', user.id);
-      return { token: login.token, id: user.id, sid: user._sid };
-    });
-    // O adapter pode ocultar falhas de commit. Não devolver token não persistido.
-    const user = await nativeUser(payload, result.token);
-    if (!user || user.id !== result.id || user._sid !== result.sid) throw new SessionDenied();
-    if (!(await persistedSession(payload, user))) {
-      throw new SessionDenied();
-    }
-    return { token: result.token };
+function nativeSessionService(payload) {
+  return createNativeSessionService({
+    serial: (work) => serial(payload, work),
+    requireClosed: () => requireClosed(payload),
+    authenticate: (token) => nativeUser(payload, token),
+    persisted: (user) => persistedSession(payload, user),
+    async absent(id, sid) {
+      const query =
+        'SELECT EXISTS (SELECT 1 FROM public.users_sessions ' +
+        'WHERE _parent_id = $1 AND id = $2) AS present';
+      const result = await payload.db.pool.query(query, [id, sid]);
+      return result.rows[0]?.present === false;
+    },
+    transaction: (work) => inTransaction(payload, async ({ id, execute }) =>
+      work({
+        async account(email) {
+          const account = await execute(sql`
+            SELECT id, status, _verified FROM public.users WHERE email = ${email}
+          `);
+          return account.rows[0];
+        },
+        async login(email, password) {
+          // Não bloquear a linha users: incremento de falhas nativo usa outra conexão.
+          const req = await createLocalReq({ req: { transactionID: id } }, payload);
+          const login = await payload.login({
+            collection: 'users',
+            data: { email, password },
+            overrideAccess: false,
+            req,
+          });
+          return req.transactionID === id ? login.token : null;
+        },
+        authenticate: (token) => nativeUser(payload, token, id),
+        async present(authenticated) {
+          const valid = await execute(sql`
+            SELECT EXISTS (SELECT 1 FROM public.users_sessions
+            WHERE _parent_id = ${authenticated.id} AND id = ${authenticated._sid}
+            AND expires_at > clock_timestamp()) AS present
+          `);
+          return valid.rows[0]?.present === true;
+        },
+        async logout(authenticated) {
+          const options = { user: authenticated, req: { transactionID: id } };
+          const req = await createLocalReq(options, payload);
+          const collection = payload.collections.users;
+          const loggedOut = await logoutOperation({ collection, req });
+          return Boolean(loggedOut && req.transactionID === id);
+        },
+        audit: (action, accountId) => auditSession(execute, action, accountId),
+      }),
+    ),
   });
 }
 
+export async function loginNativeSession(payload, input, audit = false) {
+  return nativeSessionService(payload).login(input, audit);
+}
+
 export async function logoutNativeSession(payload, token, audit = false) {
-  return serial(payload, async () => {
-    const user = await inTransaction(payload, async ({ id, execute }) => {
-      const authenticated = await nativeUser(payload, token, id);
-      if (!authenticated) throw new SessionDenied();
-      const valid = await execute(sql`
-        SELECT EXISTS (SELECT 1 FROM public.users_sessions
-        WHERE _parent_id = ${authenticated.id} AND id = ${authenticated._sid}
-        AND expires_at > clock_timestamp()) AS present
-      `);
-      if (valid.rows[0]?.present !== true) throw new SessionDenied();
-      const options = { user: authenticated, req: { transactionID: id } };
-      const req = await createLocalReq(options, payload);
-      const collection = payload.collections.users;
-      const loggedOut = await logoutOperation({ collection, req });
-      if (!loggedOut || req.transactionID !== id) throw new SessionDenied();
-      if (audit) await auditSession(execute, 'logout', authenticated.id);
-      return { id: authenticated.id, sid: authenticated._sid };
-    });
-    // Conferir ausência física mesmo se a conta for suspensa após o commit.
-    const query =
-      'SELECT EXISTS (SELECT 1 FROM public.users_sessions ' +
-      'WHERE _parent_id = $1 AND id = $2) AS present';
-    const result = await payload.db.pool.query(query, [user.id, user.sid]);
-    if (result.rows[0]?.present !== false) throw new SessionDenied();
-    return true;
-  });
+  return nativeSessionService(payload).logout(token, audit);
 }
 
 // Não é autorização para uma mutação: o resultado pode ficar obsoleto depois da leitura.
 export async function inspectNativeSession(payload, token) {
-  requireClosed(payload);
-  const user = await nativeUser(payload, token);
-  if (!user || !(await persistedSession(payload, user))) return null;
-  return { id: user.id, role: user.role, assurance: 'password' };
+  return nativeSessionService(payload).inspect(token);
 }
 
 // Somente chamadas internas confiáveis da prova CI. O callback não é entrada HTTP.

@@ -122,6 +122,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-totp-service.mts',
     '../cms-identity/native-mfa-service-core.mts',
     '../cms-identity/native-account-service.mts',
+    '../cms-identity/native-session-service.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -926,4 +927,21 @@ test('serviço tipado de contas integra adaptador, preparação e gate obrigató
   const core = readFileSync(new URL('../../experiments/cms-identity/native-account-service.mts', import.meta.url), 'utf8');
   assert.ok(core.includes("from './native-security-events.mts'"));
   assert.ok(core.includes("FOR UPDATE"));
+});
+
+
+test('serviço tipado de login/logout integra adaptador e gate obrigatório', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-session-service.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.equal(prepare.split("'native-session-service.mts'").length - 1, 2);
+  const adapter = readFileSync(new URL('../../experiments/cms-identity/native-session-transactions.mjs', import.meta.url), 'utf8');
+  assert.ok(adapter.includes("from './native-session-service.mts'"));
+  assert.ok(adapter.includes('overrideAccess: false'));
+  assert.ok(adapter.includes('req.transactionID === id'));
+  assert.ok(adapter.includes('transaction: (work) => inTransaction(payload'));
+  const core = readFileSync(new URL('../../experiments/cms-identity/native-session-service.mts', import.meta.url), 'utf8');
+  assert.ok(core.includes("from './native-identity-inputs.mts'"));
+  assert.ok(core.includes('await deps.persisted(user)'));
+  assert.ok(core.includes('await deps.absent(user.id, user.sid)'));
 });
