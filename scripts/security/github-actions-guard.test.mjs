@@ -656,7 +656,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.allowJs, false);
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts', 'native-next/native-content-read.mts', 'native-next/native-media-rights.mts', 'native-next/native-private-media.mts', 'native-next/native-draft-history.mts', 'native-next/native-publication-read.mts', 'native-next/native-publication-workflow.mts', 'native-next/native-drafts.mts', 'native-next/native-next-environment.mts', 'native-next/native-admin-session-headers.mts', 'native-next/app/admin-read-contract.mts', 'native-next/native-next-request.mts', 'native-next/native-admin-identity.mts', 'native-next/native-admin-session-core.mts', 'native-next/native-media-upload-authority.mts']);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts', 'native-next/native-content-read.mts', 'native-next/native-media-rights.mts', 'native-next/native-private-media.mts', 'native-next/native-draft-history.mts', 'native-next/native-publication-read.mts', 'native-next/native-publication-workflow.mts', 'native-next/native-drafts.mts', 'native-next/native-next-environment.mts', 'native-next/native-admin-session-headers.mts', 'native-next/app/admin-read-contract.mts', 'native-next/native-next-request.mts', 'native-next/native-admin-identity.mts', 'native-next/native-admin-session-core.mts', 'native-next/native-media-upload-authority.mts', 'native-next/native-admin-presentation-access.mts']);
   assert.deepEqual(config.compilerOptions.types, ['node']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
@@ -1496,4 +1496,25 @@ test('páginas administrativas TSX e projeção de identidade preservam a fronte
   const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
   assert.ok(foundation.scripts.test.includes('native-next/native-admin-identity.test.mjs'));
   assert.ok(foundation.scripts.test.includes('native-next/native-admin-session-core.test.mjs'));
+});
+
+
+test('acesso da apresentação administrativa usa exclusivamente a autoridade nativa tipada', () => {
+  const root = '../../experiments/cms-native-next/';
+  const config = readFileSync(new URL(root + 'native-admin-config.mjs', import.meta.url), 'utf8');
+  const access = readFileSync(new URL(root + 'native-admin-presentation-access.mts', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
+  assert.ok(config.includes('createNativeAdminPresentationAccess(resolveNativeAdminUser)'));
+  assert.ok(config.includes('authenticate: presentationAccess.authenticate'));
+  assert.ok(config.includes('admin: presentationAccess.admin'));
+  assert.ok(config.includes('disableLocalStrategy: { enableFields: true }'));
+  assert.ok(config.includes('removeTokenFromResponses: true'));
+  assert.ok(config.includes('default_transaction_read_only=on'));
+  assert.ok(access.includes('if (!req?.user || !req.headers) return false'));
+  assert.ok(access.includes('user.id === req.user.id'));
+  assert.ok(access.includes("req.user.collection === 'users'"));
+  assert.ok(access.includes('return { user: await resolve(headers) }'));
+  for (const name of ['native-admin-presentation-access.mts', 'native-admin-presentation-access.test.mjs']) assert.ok(prepare.includes("'" + name + "'"));
+  assert.ok(foundation.scripts.test.includes('native-next/native-admin-presentation-access.test.mjs'));
 });

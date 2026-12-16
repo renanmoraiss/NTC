@@ -4,6 +4,7 @@ import { createAdminContentBoundary } from './admin-content-boundary.mjs';
 import { cookiePrefix } from './native-session-cookie.mts';
 import { readNativeNextEnvironment } from './native-next-environment.mts';
 import { resolveNativeAdminUser } from './native-admin-session.mjs';
+import { createNativeAdminPresentationAccess } from './native-admin-presentation-access.mts';
 
 const { connectionString, origin, secret } = readNativeNextEnvironment();
 if (process.env.NTC_CMS_INTEGRATED_FIXTURE !== '1') {
@@ -14,6 +15,7 @@ for (const collection of boundary.collections) {
   collection.admin = { ...collection.admin, hidden: true };
 }
 const users = boundary.collections[0];
+const presentationAccess = createNativeAdminPresentationAccess(resolveNativeAdminUser);
 users.auth = {
   ...users.auth,
   // Manter os campos físicos; impedir fallback JWT de senha nesta apresentação.
@@ -21,7 +23,7 @@ users.auth = {
   strategies: [
     {
       name: 'ntc-native-mfa',
-      authenticate: async ({ headers }) => ({ user: await resolveNativeAdminUser(headers) }),
+      authenticate: presentationAccess.authenticate,
     },
   ],
   removeTokenFromResponses: true,
@@ -29,11 +31,7 @@ users.auth = {
 users.admin = { ...users.admin, hidden: true };
 users.access = {
   ...users.access,
-  admin: async ({ req }) => {
-    if (!req?.user || !req.headers) return false;
-    const user = await resolveNativeAdminUser(req.headers);
-    return !!user && user.id === req.user.id && req.user.collection === 'users';
-  },
+  admin: presentationAccess.admin,
 };
 
 // Mesma coleção users e banco sintético. Esta instância apenas renderiza o painel.
