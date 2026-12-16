@@ -119,6 +119,7 @@ for (const name of [
   'native-content-read-ci.mjs',
   'native-adoption-preflight.mjs',
   'native-adoption-provenance.mjs',
+  'native-sql-numeric-contract.mts',
   'native-adoption-provenance-ci.mjs',
   'native-import-projection.mjs',
   'native-drafts.mjs',
