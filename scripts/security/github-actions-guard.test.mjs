@@ -607,10 +607,13 @@ test('upload privado tem transporte exclusivo e revalidação antes da escrita',
     new URL('../../experiments/cms-native-next/native-media-upload.mjs', import.meta.url),
     'utf8',
   );
-  const branch = handler.indexOf('if (upload) {');
-  const jsonLimit = handler.indexOf('Number(length) > limit');
-  assert.ok(branch > handler.indexOf("headers.get('origin') !== origin"));
+  const transport = readFileSync(new URL('../../experiments/cms-native-next/native-next-request.mts', import.meta.url), 'utf8');
+  const branch = transport.indexOf('if (upload) {');
+  const jsonLimit = transport.indexOf('Number(length) > limit');
+  assert.ok(branch > transport.indexOf("headers.get('origin') !== origin"));
   assert.ok(jsonLimit > branch);
+  assert.ok(handler.indexOf('await prepareNativeNextRequest(request') < handler.indexOf('dispatchPrivateUpload(prepared.request'));
+  assert.ok(handler.indexOf('if (!prepared.ok) return prepared.response') < handler.indexOf('dispatchPrivateUpload(prepared.request'));
   assert.match(upload, /NTC_CMS_INTEGRATED_FIXTURE === '1'/);
   assert.ok(upload.includes('return runPrivateUpload(request,'));
   assert.ok(upload.includes('admitNativeHttp(payload, mfaContext.admissionKey)'));
@@ -648,7 +651,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.allowJs, false);
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts', 'native-next/native-content-read.mts', 'native-next/native-media-rights.mts', 'native-next/native-private-media.mts', 'native-next/native-draft-history.mts', 'native-next/native-publication-read.mts', 'native-next/native-publication-workflow.mts', 'native-next/native-drafts.mts', 'native-next/native-next-environment.mts', 'native-next/native-admin-session-headers.mts', 'native-next/app/admin-read-contract.mts']);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts', 'native-next/native-content-read.mts', 'native-next/native-media-rights.mts', 'native-next/native-private-media.mts', 'native-next/native-draft-history.mts', 'native-next/native-publication-read.mts', 'native-next/native-publication-workflow.mts', 'native-next/native-drafts.mts', 'native-next/native-next-environment.mts', 'native-next/native-admin-session-headers.mts', 'native-next/app/admin-read-contract.mts', 'native-next/native-next-request.mts']);
   assert.deepEqual(config.compilerOptions.types, ['node']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
@@ -1375,4 +1378,29 @@ test('orquestrador editorial TSX mantém sessão, estados tipados e contratos de
   for (const rule of ['useState<Draft | null>(null)', 'useState<EditorStatus>', 'useRef<Suspension | null>', 'const draft: unknown = await response.json()', 'const current: unknown = await response.json()', '!validBinding(confirmedBinding)', '!validWithdrawPlan(draft, slug)', '!validPublishedReceipt(draft, slug)', 'sameRevision(current, resolution.current)', 'pending.current !== controller', 'draftJsonBytes(data) > REQUEST_MAX_BYTES']) assert.ok(editor.includes(rule));
   const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
   assert.ok(foundation.scripts.test.includes('native-next/app/ntc-native-admin/draft-editor-session.test.mjs'));
+});
+
+
+test('transporte Next tipado integra preparação, rota e limites antes de carregar Payload', () => {
+  const root = '../../experiments/cms-native-next/';
+  const read = name => readFileSync(new URL(root + name, import.meta.url), 'utf8');
+  const handler = read('native-next-handler.mjs');
+  const transport = read('native-next-request.mts');
+  const route = read('app/[...slug]/route.ts');
+  assert.ok(!existsSync(new URL(root + 'app/[...slug]/route.js', import.meta.url)));
+  assert.ok(route.includes('function handle(request: Request): Promise<Response>'));
+  for (const method of ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'HEAD', 'OPTIONS']) assert.ok(route.includes('export const ' + method + ' = handle'));
+  assert.ok(handler.includes("from './native-next-request.mts'"));
+  assert.ok(handler.indexOf('if (!prepared.ok) return prepared.response') < handler.indexOf('config ??= buildNativeHttpConfig'));
+  assert.ok(handler.includes('dispatchNativeHttp(prepared.request,'));
+  assert.ok(handler.includes('dispatchPrivateUpload(prepared.request,'));
+  assert.ok(transport.includes("headers.get('origin') !== origin"));
+  assert.ok(transport.includes("headers.has('transfer-encoding')"));
+  assert.ok(transport.includes('size !== Number(length)'));
+  assert.ok(transport.includes('await reader.cancel()'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-next-request.mts'"));
+  assert.ok(prepare.includes("'native-next-request.test.mjs'"));
+  const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
+  assert.ok(foundation.scripts.test.includes('native-next/native-next-request.test.mjs'));
 });

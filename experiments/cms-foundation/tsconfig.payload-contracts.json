@@ -30,6 +30,7 @@
     "native-next/native-drafts.mts",
     "native-next/native-next-environment.mts",
     "native-next/native-admin-session-headers.mts",
-    "native-next/app/admin-read-contract.mts"
+    "native-next/app/admin-read-contract.mts",
+    "native-next/native-next-request.mts"
   ]
 }

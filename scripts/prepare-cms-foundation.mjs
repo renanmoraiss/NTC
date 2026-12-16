@@ -125,6 +125,8 @@ for (const name of [
   'native-next-environment.mts',
   'native-next-environment.test.mjs',
   'native-next-handler.mjs',
+  'native-next-request.mts',
+  'native-next-request.test.mjs',
   'native-admin-session.mjs',
   'native-admin-session-headers.mts',
   'native-admin-session-headers.test.mjs',
