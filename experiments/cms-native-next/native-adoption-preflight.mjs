@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { validEditorialSlug } from './content-model.mjs';
-import { validReferenceId } from './native-draft-structure-contract.mjs';
+import { validReferenceId } from './native-draft-structure-contract.mts';
 import { readDraftStructure } from './native-draft-structure.mjs';
 
 const text = (value, max, required = false) =>

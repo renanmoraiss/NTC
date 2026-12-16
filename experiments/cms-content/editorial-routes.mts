@@ -55,3 +55,30 @@ export function editorialPath(slug: unknown): string {
   }
   return '/' + slug + '/';
 }
+
+export function validContentLink(value: unknown): value is string {
+  if (
+    typeof value !== 'string' ||
+    value.length > 2048 ||
+    /[\s\\]/u.test(value) ||
+    Array.from(value).some((character) => {
+      const code = character.charCodeAt(0);
+      return code < 32 || code === 127;
+    })
+  ) {
+    return false;
+  }
+  if (value.startsWith('/')) {
+    return (
+      /^\/(?:[a-zA-Z0-9_-]+\/)*(?:[a-zA-Z0-9_-]+\/?)?(?:#[a-zA-Z0-9_-]+)?$/.test(value) &&
+      !value.startsWith('//')
+    );
+  }
+  if (!/^https:\/\/[^/]/.test(value)) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password && !!url.hostname;
+  } catch {
+    return false;
+  }
+}

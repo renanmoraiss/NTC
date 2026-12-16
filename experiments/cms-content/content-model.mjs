@@ -1,34 +1,8 @@
 import { createNativeMfaBoundary } from './native-mfa-boundary.mjs';
-import { validContentSlug, validEditorialSlug } from './editorial-routes.mts';
-export { validContentSlug, validEditorialSlug, editorialPath } from './editorial-routes.mts';
+import { validContentSlug, validEditorialSlug, validContentLink } from './editorial-routes.mts';
+export { validContentSlug, validEditorialSlug, editorialPath, validContentLink } from './editorial-routes.mts';
 
 const deny = () => false;
-export function validContentLink(value) {
-  if (
-    typeof value !== 'string' ||
-    value.length > 2048 ||
-    /[\s\\]/u.test(value) ||
-    Array.from(value).some((character) => {
-      const code = character.charCodeAt(0);
-      return code < 32 || code === 127;
-    })
-  ) {
-    return false;
-  }
-  if (value.startsWith('/')) {
-    return (
-      /^\/(?:[a-zA-Z0-9_-]+\/)*(?:[a-zA-Z0-9_-]+\/?)?(?:#[a-zA-Z0-9_-]+)?$/.test(value) &&
-      !value.startsWith('//')
-    );
-  }
-  if (!/^https:\/\/[^/]/.test(value)) return false;
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' && !url.username && !url.password && !!url.hostname;
-  } catch {
-    return false;
-  }
-}
 
 function textField(name, label, required = false, maxLength = 300) {
   return { name, label, type: 'text', required, maxLength };

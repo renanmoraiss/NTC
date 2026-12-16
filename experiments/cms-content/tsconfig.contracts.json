@@ -13,6 +13,7 @@
     "types": []
   },
   "files": [
-    "editorial-routes.mts"
+    "editorial-routes.mts",
+    "../cms-native-next/native-draft-structure-contract.mts"
   ]
 }

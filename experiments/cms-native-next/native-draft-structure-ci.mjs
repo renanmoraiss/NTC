@@ -9,7 +9,7 @@ import {
   DRAFT_MAX_BLOCKS,
   draftJsonBytes,
   validDraftStructure,
-} from './native-draft-structure-contract.mjs';
+} from './native-draft-structure-contract.mts';
 
 const path = '/api/ntc/admin/drafts';
 
