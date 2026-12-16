@@ -8,7 +8,8 @@ const text = (value, max, required = false) =>
   (!required || value.length > 0) && !/[\u0000-\u001f\u007f]/u.test(value);
 
 // Separate profile: publication receipts and historical import fingerprints
-// retain their original meaning. Epoch strings preserve database precision.
+// retain their original meaning. Source dates are opaque varchar values, not
+// timestamps. Preserve them literally; epoch strings apply only to SQL timestamps.
 const profile = 'ntc-adoption-jsonb-v1';
 async function digest(client, id, revision, scalars, structure) {
   const result = await client.query(
@@ -33,8 +34,8 @@ export async function inspectAdoptionCandidate(client, id) {
       jsonb_build_object(
         'owner', e.owner_id, 'slug', e.slug, 'title', e.title, 'kind', e.kind,
         'summary', e.summary, 'status', e._status, 'cover', e.cover_id,
-        'sourceDate', extract(epoch FROM e.source_date)::text,
-        'sourceModified', extract(epoch FROM e.source_modified)::text,
+        'sourceDate', e.source_date,
+        'sourceModified', e.source_modified,
         'publicationDate', extract(epoch FROM e.publication_date)::text,
         'createdAt', extract(epoch FROM e.created_at)::text,
         'updatedAt', extract(epoch FROM e.updated_at)::text
@@ -64,8 +65,8 @@ export async function inspectAdoptionCandidate(client, id) {
         'title', v.version_title, 'kind', v.version_kind,
         'summary', v.version_summary, 'status', v.version__status,
         'cover', v.version_cover_id,
-        'sourceDate', extract(epoch FROM v.version_source_date)::text,
-        'sourceModified', extract(epoch FROM v.version_source_modified)::text,
+        'sourceDate', v.version_source_date,
+        'sourceModified', v.version_source_modified,
         'publicationDate', extract(epoch FROM v.version_publication_date)::text,
         'createdAt', extract(epoch FROM v.version_created_at)::text,
         'updatedAt', extract(epoch FROM v.version_updated_at)::text

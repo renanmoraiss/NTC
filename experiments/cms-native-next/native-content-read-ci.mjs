@@ -82,6 +82,21 @@ export async function proveNativeContent({ request, sessions, authority }) {
     const inspection = await payload.db.pool.connect();
     try {
       await inspection.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      const types = await inspection.query(
+        `SELECT table_name, column_name, data_type FROM information_schema.columns
+        WHERE table_schema = 'public' AND (
+          (table_name = 'entries' AND column_name IN
+            ('source_date', 'source_modified', 'publication_date', 'created_at', 'updated_at'))
+          OR (table_name = '_entries_v' AND column_name IN
+            ('version_source_date', 'version_source_modified', 'version_publication_date',
+             'version_created_at', 'version_updated_at'))
+        )`,
+      );
+      assert.equal(types.rowCount, 10);
+      for (const column of types.rows) {
+        const source = /source_(date|modified)$/.test(column.column_name);
+        assert.equal(column.data_type, source ? 'character varying' : 'timestamp with time zone');
+      }
       const published = await inspectAdoptionCandidate(inspection, own.id);
       assert.equal(published.classification, 'blocked');
       assert.ok(published.reasons.includes('not-draft'));
@@ -153,7 +168,8 @@ export async function proveNativeContent({ request, sessions, authority }) {
       assert.equal(initial.evidence.matches, true);
       assert.equal(initial.evidence.baseDigest, initial.evidence.snapshotDigest);
 
-      // Datas com precisão do PostgreSQL, sem conversão para Date JavaScript.
+      // Datas históricas são texto: preservar grafia, fuso e precisão originais.
+      // Timestamps reais de publicação/criação/alteração usam epoch SQL.
       for (const [baseField, versionField] of [
         ['source_date', 'version_source_date'],
         ['source_modified', 'version_source_modified'],
@@ -181,10 +197,50 @@ export async function proveNativeContent({ request, sessions, authority }) {
         assert.equal(matched.classification, 'blocked');
         assert.equal(matched.authorized, false);
         assert.deepEqual(matched.reasons, ['source-metadata-requires-preservation']);
+        // Mesmo instante se interpretado como data, mas grafia histórica distinta.
+        // Uma conversão para timestamp perderia a diferença e produziria o mesmo hash.
+        const equivalentInstant = '2020-01-01T09:34:56.123456-03:00';
+        assert.equal((await inspection.query(
+          'UPDATE public._entries_v SET ' + versionField + ' = $2 WHERE id = $1',
+          [revision, equivalentInstant],
+        )).rowCount, 1);
+        const literal = await inspectAdoptionCandidate(inspection, evidenceId);
+        assert.equal(literal.classification, 'blocked');
+        assert.equal(literal.evidence.matches, false);
+        assert.equal(literal.evidence.baseDigest, matched.evidence.baseDigest);
+        assert.notEqual(literal.evidence.snapshotDigest, matched.evidence.snapshotDigest);
+        assert.ok(literal.reasons.includes('snapshot-scalar-divergence'));
+        const stored = await inspection.query(
+          'SELECT ' + versionField + ' AS original FROM public._entries_v WHERE id = $1',
+          [revision],
+        );
+        assert.deepEqual(stored.rows, [{ original: equivalentInstant }]);
         await inspection.query('ROLLBACK TO SAVEPOINT adoption_metadata');
         await inspection.query('RELEASE SAVEPOINT adoption_metadata');
         assert.deepEqual(await inspectAdoptionCandidate(inspection, evidenceId), initial);
       }
+
+      // Campo de publicação é timestamp real; preserva precisão do schema e
+      // normaliza apenas a representação do mesmo instante, sem mudar o status.
+      await inspection.query('SAVEPOINT adoption_publication_date');
+      assert.equal((await inspection.query(
+        "UPDATE public.entries SET publication_date = '2020-01-01T12:34:56.123Z' WHERE id = $1",
+        [evidenceId],
+      )).rowCount, 1);
+      const publicationDivergence = await inspectAdoptionCandidate(inspection, evidenceId);
+      assert.equal(publicationDivergence.evidence.matches, false);
+      assert.equal(publicationDivergence.evidence.snapshotDigest, initial.evidence.snapshotDigest);
+      assert.equal((await inspection.query(
+        "UPDATE public._entries_v SET version_publication_date = '2020-01-01T09:34:56.123-03:00' WHERE id = $1",
+        [revision],
+      )).rowCount, 1);
+      const publicationMatched = await inspectAdoptionCandidate(inspection, evidenceId);
+      assert.equal(publicationMatched.evidence.matches, true);
+      assert.equal(publicationMatched.classification, 'blocked');
+      assert.deepEqual(publicationMatched.reasons, ['source-metadata-requires-preservation']);
+      await inspection.query('ROLLBACK TO SAVEPOINT adoption_publication_date');
+      await inspection.query('RELEASE SAVEPOINT adoption_publication_date');
+      assert.deepEqual(await inspectAdoptionCandidate(inspection, evidenceId), initial);
 
       await inspection.query(
         'UPDATE public._entries_v_blocks_heading SET text = $2 WHERE _parent_id = $1',
