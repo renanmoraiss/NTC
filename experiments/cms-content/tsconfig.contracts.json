@@ -23,6 +23,7 @@
     "../cms-identity/invitation-token.mts",
     "../cms-identity/totp.mts",
     "../cms-identity/totp-envelope.mts",
+    "../cms-identity/mfa-verifier.mts",
     "../cms-native-next/native-draft-structure-contract.mts",
     "../cms-identity/native-session-cookie.mts",
     "../cms-identity/native-auth-diagnostics.mts",

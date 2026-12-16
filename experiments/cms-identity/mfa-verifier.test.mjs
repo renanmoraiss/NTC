@@ -6,7 +6,7 @@ import {
   mfaChallengeVerifier,
   verifyMfaChallenge,
   verifyMfaChallengeWithProvider,
-} from './mfa-verifier.mjs';
+} from './mfa-verifier.mts';
 import { sealTotpSecret } from './totp-envelope.mts';
 import { hotp, matchTotpTimeStep } from './totp.mts';
 

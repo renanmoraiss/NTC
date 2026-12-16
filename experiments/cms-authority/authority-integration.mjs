@@ -9,7 +9,7 @@ import { enrollMfa } from '../cms-identity/mfa-enrollment.mjs';
 import {
   createMfaChallengeToken,
   verifyMfaChallengeWithProvider,
-} from '../cms-identity/mfa-verifier.mjs';
+} from '../cms-identity/mfa-verifier.mts';
 import { hotp } from '../cms-identity/totp.mts';
 import {
   createMfaFenceAuthority,
