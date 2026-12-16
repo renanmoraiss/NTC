@@ -92,7 +92,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
     '../cms-identity/native-access-policy.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
-    '../cms-native-next/native-sql-numeric-contract.mts',
+    '../cms-native-next/native-sql-numeric-contract.mts', '../cms-native-next/native-provenance-reader.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -628,5 +628,9 @@ test('contrato numeric SQL integra typecheck, teste obrigatório e preparação 
   assert.ok(prepare.includes("'native-sql-numeric-contract.mts'"));
   const provenance = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mjs', import.meta.url), 'utf8');
   assert.match(provenance, /import \{ parseSqlPositiveSafeInteger \} from '\.\/native-sql-numeric-contract\.mts'/);
-  assert.ok(provenance.includes('validReferenceId(documentId)'));
+  const reader = readFileSync(new URL('../../experiments/cms-native-next/native-provenance-reader.mts', import.meta.url), 'utf8');
+  assert.ok(reader.includes('validReferenceId(documentId)'));
+  assert.ok(provenance.includes("export { readAdoptionProvenanceRows } from './native-provenance-reader.mts'"));
+  assert.ok(prepare.includes("'native-provenance-reader.mts'"));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-provenance-reader.test.mjs'));
 });
