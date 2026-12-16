@@ -27,6 +27,7 @@
     "../cms-native-next/native-adoption-digest.mts",
     "../cms-native-next/native-draft-structure-reader.mts",
     "../cms-native-next/native-adoption-preflight.mts",
-    "../cms-native-next/native-draft-structure-writer.mts"
+    "../cms-native-next/native-draft-structure-writer.mts",
+    "../cms-native-next/native-draft-structure.mts"
   ]
 }

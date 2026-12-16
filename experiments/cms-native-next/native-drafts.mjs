@@ -11,7 +11,7 @@ import {
   referencesAllowed,
   repairBlockedReferences,
   writeDraftStructure,
-} from './native-draft-structure.mjs';
+} from './native-draft-structure.mts';
 
 const validId = (id) => Number.isSafeInteger(id) && id > 0 && id <= 2147483647;
 const fields = (value, keys) => Object.keys(value).sort().join(',') === keys;
