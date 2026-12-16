@@ -8,7 +8,7 @@ import { verifyNativeNavigationBrowser } from './cms-native-navigation-browser.m
 import { proveNativeDrafts } from './native-drafts-ci.mjs';
 import { proveStructuredDrafts } from './native-draft-structure-ci.mjs';
 import { proveAdoptionProvenance } from './native-adoption-provenance-ci.mjs';
-import { inspectAdoptionCandidate, revalidateAdoptionEvidence } from './native-adoption-preflight.mjs';
+import { inspectAdoptionCandidate, revalidateAdoptionEvidence } from './native-adoption-preflight.mts';
 import { writeDraftStructure } from './native-draft-structure.mjs';
 import { provePrivateMedia } from './native-private-media-ci.mjs';
 import { provePrivateUpload } from './native-media-upload-ci.mjs';

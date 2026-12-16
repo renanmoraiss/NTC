@@ -10,7 +10,7 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
-    "types": []
+    "types": ["node"]
   },
   "files": [
     "editorial-routes.mts",
@@ -25,6 +25,7 @@
     "../cms-native-next/native-adoption-pin.mts",
     "../cms-native-next/native-consistent-read.mts",
     "../cms-native-next/native-adoption-digest.mts",
-    "../cms-native-next/native-draft-structure-reader.mts"
+    "../cms-native-next/native-draft-structure-reader.mts",
+    "../cms-native-next/native-adoption-preflight.mts"
   ]
 }

@@ -117,7 +117,7 @@ for (const name of [
   'native-content-setup-ci.mjs',
   'native-content-read.mjs',
   'native-content-read-ci.mjs',
-  'native-adoption-preflight.mjs',
+  'native-adoption-preflight.mts',
   'native-adoption-pin.mts',
   'native-consistent-read.mts',
   'native-adoption-digest.mts',
