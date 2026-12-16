@@ -93,6 +93,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-access-policy.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
     '../cms-native-next/native-sql-numeric-contract.mts', '../cms-native-next/native-provenance-reader.mts',
+    '../cms-native-next/native-adoption-pin.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -633,4 +634,16 @@ test('contrato numeric SQL integra typecheck, teste obrigatório e preparação 
   assert.ok(provenance.includes("export { readAdoptionProvenanceRows } from './native-provenance-reader.mts'"));
   assert.ok(prepare.includes("'native-provenance-reader.mts'"));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-provenance-reader.test.mjs'));
+});
+
+
+test('pin de adoção tipado integra preparação e verificação obrigatória', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-adoption-pin.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-adoption-pin.mts'"));
+  const preflight = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-preflight.mjs', import.meta.url), 'utf8');
+  assert.ok(preflight.includes('const expected = parseAdoptionEvidencePin(pin);'));
+  assert.ok(preflight.includes("if (!expected) return denied('invalid-pin');"));
+  assert.ok(preflight.indexOf('const expected = parseAdoptionEvidencePin(pin);') < preflight.indexOf('const transaction = await client.query'));
 });
