@@ -121,6 +121,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-mfa-session-writes.mts',
     '../cms-identity/native-totp-service.mts',
     '../cms-identity/native-mfa-service-core.mts',
+    '../cms-identity/native-account-service.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -822,8 +823,8 @@ test('entradas tipadas de conta e sessão integram consumidores e gates obrigat�
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-identity-inputs.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-identity-inputs.mts'").length - 1, 2);
-  for (const name of ['native-account-transactions', 'native-session-transactions']) {
-    const consumer = readFileSync(new URL('../../experiments/cms-identity/' + name + '.mjs', import.meta.url), 'utf8');
+  for (const name of ['native-account-service.mts', 'native-session-transactions.mjs']) {
+    const consumer = readFileSync(new URL('../../experiments/cms-identity/' + name, import.meta.url), 'utf8');
     assert.ok(consumer.includes("from './native-identity-inputs.mts'"));
   }
 });
@@ -909,4 +910,20 @@ test('núcleo MFA tipado integra adaptador, preparação e gate obrigatório', (
   for (const dependency of ['native-totp-service', 'native-mfa-rows', 'native-factor-writes', 'native-mfa-session-writes', 'native-access-policy', 'native-security-events']) {
     assert.ok(core.includes("from './" + dependency + ".mts'"));
   }
+});
+
+
+test('serviço tipado de contas integra adaptador, preparação e gate obrigatório', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-account-service.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.equal(prepare.split("'native-account-service.mts'").length - 1, 2);
+  const adapter = readFileSync(new URL('../../experiments/cms-identity/native-account-transactions.mjs', import.meta.url), 'utf8');
+  assert.ok(adapter.includes("from './native-account-service.mts'"));
+  assert.ok(adapter.includes('!isPersistenceFixtureAllowed()'));
+  assert.ok(adapter.includes('db.poolOptions?.connectionString !== connectionString'));
+  assert.ok(adapter.includes('return changeNativeAccountCore(db.pool, input, audit)'));
+  const core = readFileSync(new URL('../../experiments/cms-identity/native-account-service.mts', import.meta.url), 'utf8');
+  assert.ok(core.includes("from './native-security-events.mts'"));
+  assert.ok(core.includes("FOR UPDATE"));
 });
