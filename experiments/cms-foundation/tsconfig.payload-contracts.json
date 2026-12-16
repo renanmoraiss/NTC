@@ -22,6 +22,7 @@
     "native-payload-types.mts",
     "native-account-transactions.mts",
     "native-next/native-content-read.mts",
-    "native-next/native-media-rights.mts"
+    "native-next/native-media-rights.mts",
+    "native-next/native-private-media.mts"
   ]
 }

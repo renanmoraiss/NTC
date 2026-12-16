@@ -639,7 +639,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.allowJs, false);
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts', 'native-next/native-content-read.mts', 'native-next/native-media-rights.mts']);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts', 'native-next/native-content-read.mts', 'native-next/native-media-rights.mts', 'native-next/native-private-media.mts']);
   assert.deepEqual(config.compilerOptions.types, ['node']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
@@ -1045,4 +1045,19 @@ test('direitos de mídia em TypeScript integram preparação, consumidores e tes
   }
   const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
   assert.ok(foundation.scripts.test.includes('native-next/native-media-rights.test.mjs'));
+});
+
+
+test('mídia privada em TypeScript integra preparação, consumidores e testes obrigatórios', () => {
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-private-media.mts'"));
+  assert.ok(prepare.includes("'native-private-media.test.mjs'"));
+  assert.ok(!prepare.includes("'native-private-media.mjs'"));
+  assert.ok(!existsSync(new URL('../../experiments/cms-native-next/native-private-media.mjs', import.meta.url)));
+  for (const name of ['native-media-upload.mjs', 'native-private-media-ci.mjs']) {
+    const consumer = readFileSync(new URL('../../experiments/cms-native-next/' + name, import.meta.url), 'utf8');
+    assert.ok(consumer.includes("from './native-private-media.mts'"));
+  }
+  const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
+  assert.ok(foundation.scripts.test.includes('native-next/native-private-media.test.mjs'));
 });

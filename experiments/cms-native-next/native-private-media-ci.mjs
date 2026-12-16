@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import { createNativeMfaService } from './native-mfa-service.mjs';
 import { readNativeNextMfaContext } from './native-next-environment.mjs';
-import { ingestPrivateMedia, normalizePrivateImage } from './native-private-media.mjs';
+import { ingestPrivateMedia, normalizePrivateImage } from './native-private-media.mts';
 
 const tokenOf = (cookie) => cookie.slice(cookie.indexOf('=') + 1);
 

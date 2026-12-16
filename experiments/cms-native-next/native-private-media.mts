@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import sharp from 'sharp';
-import { permitsNativeAction } from './native-identity-boundary.mts';
+import { permitsNativeAction, type NativeMfaActor } from './native-access-policy.mts';
 import { auditSecurity } from './native-security-events.mts';
 
 const maxBytes = 5 * 1024 * 1024;
@@ -11,7 +11,7 @@ const ownerMaxBytes = 50 * 1024 * 1024;
 const globalMaxItems = 200;
 const globalMaxBytes = 256 * 1024 * 1024;
 const formats = ['jpeg', 'png', 'webp'];
-const text = (value, max) =>
+const text = (value: unknown, max: number): value is string =>
   typeof value === 'string' &&
   value.trim() === value &&
   value.length > 0 &&
@@ -21,7 +21,21 @@ const text = (value, max) =>
     return code < 32 || code === 127;
   });
 
-function dimensionsAllowed(width, height) {
+type NormalizedImage = { bytes: Buffer; width: number; height: number; digest: Buffer };
+export type PrivateMediaClient = {
+  query(sql: string, values: (string | number | Buffer | null)[]): Promise<{ rows: unknown[]; rowCount: number | null }>;
+};
+type MediaFailure = { status: 400 | 409; body: { error: 'invalid_media' | 'conflict' | 'media_quota' } };
+type MediaProjection = { id: number; status: 'published'; rights: 'authorized'; mimeType: 'image/png'; width: number; height: number; size: number; sha256: string };
+const record = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
+const validId = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value > 0 && value <= 2147483647;
+function count(value: unknown): number {
+  const n = typeof value === 'string' && /^[0-9]+$/.test(value) ? Number(value) : value;
+  if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < 0) throw new Error('Capacidade de mídia incompatível.');
+  return n;
+}
+
+function dimensionsAllowed(width: number, height: number): boolean {
   return (
     Number.isSafeInteger(width) &&
     Number.isSafeInteger(height) &&
@@ -33,7 +47,7 @@ function dimensionsAllowed(width, height) {
   );
 }
 
-function allowedSignature(bytes) {
+function allowedSignature(bytes: Buffer): 'png' | 'jpeg' | 'webp' | null {
   if (bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) {
     return 'png';
   }
@@ -49,7 +63,7 @@ function allowedSignature(bytes) {
 
 // Entrada binária interna, sem caminho, URL, extensão ou MIME fornecidos pelo cliente.
 // Usar o decodificador já fixado no lockfile; falhar fechado se indisponível.
-export async function normalizePrivateImage(bytes) {
+export async function normalizePrivateImage(bytes: unknown): Promise<NormalizedImage | null> {
   if (!Buffer.isBuffer(bytes) || bytes.length === 0 || bytes.length > maxBytes) return null;
   const signature = allowedSignature(bytes);
   if (!signature) return null;
@@ -57,10 +71,10 @@ export async function normalizePrivateImage(bytes) {
     const image = sharp(bytes, { limitInputPixels: maxPixels, failOn: 'warning' });
     const metadata = await image.metadata();
     if (
-      !formats.includes(metadata.format) ||
+      typeof metadata.format !== 'string' || !formats.includes(metadata.format) ||
       metadata.format !== signature ||
       (metadata.pages ?? 1) !== 1 ||
-      !dimensionsAllowed(metadata.width, metadata.height)
+      !dimensionsAllowed(metadata.width ?? 0, metadata.height ?? 0)
     ) {
       return null;
     }
@@ -89,11 +103,11 @@ export async function normalizePrivateImage(bytes) {
   }
 }
 
-const failure = (status, error) => ({ status, body: { error } });
+const failure = (status: MediaFailure['status'], error: MediaFailure['body']['error']): MediaFailure => ({ status, body: { error } });
 
-function project(row, image) {
+function project(id: number, image: NormalizedImage): MediaProjection {
   return {
-    id: row.id,
+    id,
     status: 'published',
     rights: 'authorized',
     mimeType: 'image/png',
@@ -106,11 +120,10 @@ function project(row, image) {
 
 // Somente callback da autoridade MFA transacional, que serializa o usuário.
 // Disponível no catálogo após validação; não serve o arquivo na internet.
-export async function ingestPrivateMedia(client, actor, input) {
+export async function ingestPrivateMedia(client: PrivateMediaClient, actor: NativeMfaActor, input: unknown): Promise<false | MediaFailure | { status: 200 | 201; body: MediaProjection }> {
   if (!permitsNativeAction(actor, 'media.ingest')) return false;
   if (
-    !input ||
-    typeof input !== 'object' ||
+    !record(input) ||
     Object.keys(input).sort().join(',') !== 'alt,bytes,title' ||
     !text(input.title, 300) ||
     !text(input.alt, 500)
@@ -128,9 +141,11 @@ export async function ingestPrivateMedia(client, actor, input) {
     FOR UPDATE OF m`,
     [actor.id, image.digest, image.width, image.height, image.bytes.length],
   );
+  if (prior.rowCount !== prior.rows.length) throw new Error('Identidade de mídia incompatível.');
   if (prior.rowCount === 1) {
     const row = prior.rows[0];
     if (
+      !record(row) || !validId(row.id) ||
       row.title !== input.title ||
       row.alt !== input.alt ||
       row.rights !== 'authorized' ||
@@ -141,7 +156,7 @@ export async function ingestPrivateMedia(client, actor, input) {
     ) {
       return failure(409, 'conflict');
     }
-    return { status: 200, body: project(row, image) };
+    return { status: 200, body: project(row.id, image) };
   }
   if (prior.rowCount !== 0) throw new Error('Identidade de mídia incompatível.');
   // A autoridade MFA mantém o lock global do bootstrap até o commit.
@@ -155,11 +170,17 @@ export async function ingestPrivateMedia(client, actor, input) {
     [actor.id],
   );
   const usage = capacity.rows[0];
+  if (capacity.rowCount !== 1 || capacity.rows.length !== 1 || !record(usage)) throw new Error('Capacidade de mídia incompatível.');
+  const ownerItems = count(usage.owner_items);
+  const ownerBytes = count(usage.owner_bytes);
+  const totalItems = count(usage.total_items);
+  const totalBytes = count(usage.total_bytes);
+  if (ownerItems > totalItems || ownerBytes > totalBytes) throw new Error('Capacidade de mídia incompatível.');
   if (
-    usage.owner_items >= ownerMaxItems ||
-    Number(usage.owner_bytes) + image.bytes.length > ownerMaxBytes ||
-    usage.total_items >= globalMaxItems ||
-    Number(usage.total_bytes) + image.bytes.length > globalMaxBytes
+    ownerItems >= ownerMaxItems ||
+    ownerBytes + image.bytes.length > ownerMaxBytes ||
+    totalItems >= globalMaxItems ||
+    totalBytes + image.bytes.length > globalMaxBytes
   ) {
     return failure(409, 'media_quota');
   }
@@ -171,8 +192,8 @@ export async function ingestPrivateMedia(client, actor, input) {
     RETURNING id`,
     [actor.id, input.title, input.alt, filename, image.bytes.length, image.width, image.height],
   );
-  if (created.rowCount !== 1) throw new Error('Registro de mídia não confirmado.');
   const row = created.rows[0];
+  if (created.rowCount !== 1 || created.rows.length !== 1 || !record(row) || !validId(row.id)) throw new Error('Registro de mídia não confirmado.');
   const stored = await client.query(
     `INSERT INTO ntc_security.media_blobs (media_id, owner_id, digest, bytes)
     VALUES ($1, $2, $3, $4)`,
@@ -180,5 +201,5 @@ export async function ingestPrivateMedia(client, actor, input) {
   );
   if (stored.rowCount !== 1) throw new Error('Binário de mídia não confirmado.');
   await auditSecurity(client, 'media.ingest', 'accepted', actor.id, row.id);
-  return { status: 201, body: project(row, image) };
+  return { status: 201, body: project(row.id, image) };
 }
