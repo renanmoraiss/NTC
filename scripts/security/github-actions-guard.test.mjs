@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { validateWorkflowSecurity } from './github-actions-guard.mjs';
 import { loadContentCollections } from '../../experiments/cms-migration/payload-contract-schema.mjs';
 import { buildImportReview } from '../../experiments/cms-migration/import-review.mjs';
-import { editorialAliases, fixedApplicationPaths, validEditorialSlug } from '../../experiments/cms-content/editorial-routes.mjs';
+import { editorialAliases, fixedApplicationPaths, validEditorialSlug } from '../../experiments/cms-content/editorial-routes.mts';
 
 const workflow = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
 
@@ -78,6 +78,14 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
   assert.doesNotMatch(pkg.scripts.check, /format:check|prettier/);
   assert.equal(pkg.scripts['format:check'], 'node scripts/check-format.mjs');
   assert.match(pkg.scripts.check, /npm run lint && npm run typecheck && npm test/);
+  assert.equal(pkg.scripts.typecheck, 'npm run typecheck --workspace web && npm run typecheck:cms --workspace web');
+  const webPkg = JSON.parse(readFileSync(new URL('../../web/package.json', import.meta.url), 'utf8'));
+  assert.equal(webPkg.scripts['typecheck:cms'], 'tsc --project ../experiments/cms-content/tsconfig.contracts.json');
+  const cmsTs = JSON.parse(readFileSync(new URL('../../experiments/cms-content/tsconfig.contracts.json', import.meta.url), 'utf8'));
+  for (const key of ['strict', 'noUncheckedIndexedAccess', 'noEmit', 'erasableSyntaxOnly'])
+    assert.equal(cmsTs.compilerOptions[key], true);
+  assert.equal(cmsTs.compilerOptions.allowJs, false);
+  assert.deepEqual(cmsTs.files, ['editorial-routes.mts']);
   const advisory = [
     '      - name: Prettier (informativo)',
     '        run: npm run format:check',

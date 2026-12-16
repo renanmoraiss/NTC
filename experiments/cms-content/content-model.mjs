@@ -1,6 +1,6 @@
 import { createNativeMfaBoundary } from './native-mfa-boundary.mjs';
-import { validContentSlug, validEditorialSlug } from './editorial-routes.mjs';
-export { validContentSlug, validEditorialSlug, editorialPath } from './editorial-routes.mjs';
+import { validContentSlug, validEditorialSlug } from './editorial-routes.mts';
+export { validContentSlug, validEditorialSlug, editorialPath } from './editorial-routes.mts';
 
 const deny = () => false;
 export function validContentLink(value) {

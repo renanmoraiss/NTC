@@ -11,7 +11,7 @@ import {
 
 const sources = [
   ['../cms-content/content-model.mjs', 'content-model.mjs'],
-  ['../cms-content/editorial-routes.mjs', 'editorial-routes.mjs'],
+  ['../cms-content/editorial-routes.mts', 'editorial-routes.mts'],
   ['../cms-identity/native-mfa-boundary.mjs', 'native-mfa-boundary.mjs'],
   ['../cms-identity/native-identity-boundary.mjs', 'native-identity-boundary.mjs'],
 ];
