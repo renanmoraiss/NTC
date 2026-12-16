@@ -33,6 +33,7 @@
     "../cms-native-next/native-draft-structure.mts",
     "../cms-native-next/native-dependency-rows.mts",
     "../cms-native-next/native-import-sql-reader.mts",
+    "../cms-native-next/native-import-projection-core.mts",
     "../cms-identity/native-recovery.mts",
     "../cms-identity/native-security-events.mts",
     "../cms-identity/native-totp-envelope.mts",

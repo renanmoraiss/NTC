@@ -110,6 +110,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-native-next/native-draft-structure.mts',
     '../cms-native-next/native-dependency-rows.mts',
     '../cms-native-next/native-import-sql-reader.mts',
+    '../cms-native-next/native-import-projection-core.mts',
     '../cms-identity/native-recovery.mts',
     '../cms-identity/native-security-events.mts',
     '../cms-identity/native-totp-envelope.mts',
@@ -707,7 +708,7 @@ test('snapshot consistente usa contrato tipado único nos três leitores histór
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-consistent-read.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-consistent-read.mts'"));
-  for (const name of ['native-provenance-reader.mts', 'native-adoption-preflight.mts', 'native-import-projection.mjs']) {
+  for (const name of ['native-provenance-reader.mts', 'native-adoption-preflight.mts', 'native-import-projection-core.mts']) {
     const source = readFileSync(new URL('../../experiments/cms-native-next/' + name, import.meta.url), 'utf8');
     assert.ok(source.includes("import { hasConsistentReadSnapshot } from './native-consistent-read.mts'"));
     assert.equal(source.split('await hasConsistentReadSnapshot(client)').length, 2);
@@ -810,10 +811,21 @@ test('leitura SQL histórica usa contrato tipado e conserva normalização semâ
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-import-sql-reader.mts'"));
   const source = readFileSync(new URL('../../experiments/cms-native-next/native-import-projection.mjs', import.meta.url), 'utf8');
-  assert.ok(source.includes("import { readHistoricalDocument } from './native-import-sql-reader.mts'"));
-  assert.ok(source.includes('await readHistoricalDocument(client, id, revision, { blockLimit, runLimit, itemLimit })'));
-  assert.ok(source.includes("for (const doc of docs) projectPersistedDocument('entries', doc, definitions);"));
-  assert.ok(!source.includes('async function children('));
+  assert.ok(source.includes("import { createHistoricalProjectionReader } from './native-import-projection-core.mts'"));
+  assert.ok(source.includes('export const { readImportedEntry, inspectImportedRevisionPair } = createHistoricalProjectionReader('));
+  assert.ok(source.includes("{ blockLimit, runLimit, itemLimit },"));
+  assert.ok(source.includes("(doc) => projectPersistedDocument('entries', doc, definitions)"));
+  assert.ok(!source.includes('async function readDocument('));
+  const core = readFileSync(new URL('../../experiments/cms-native-next/native-import-projection-core.mts', import.meta.url), 'utf8');
+  assert.ok(core.includes("import { readHistoricalDocument, type HistoricalDocument, type HistoricalReadLimits } from './native-import-sql-reader.mts'"));
+  assert.ok(core.includes('await readHistoricalDocument(client, id, revision, { blockLimit, runLimit, itemLimit })'));
+  assert.ok(core.includes('for (const doc of docs) project(doc);'));
+  assert.ok(core.includes('isDeepStrictEqual(project(document), project(version))'));
+  assert.ok(core.includes('row.same_timestamps !== true'));
+  assert.ok(core.includes("classification: 'revision-pair-matched', revision: row.id, authorized: false"));
+  assert.ok(!core.includes('async function children('));
+  assert.ok(prepare.includes("'native-import-projection-core.mts'"));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-import-projection-core.test.mjs'));
   const reader = readFileSync(new URL('../../experiments/cms-native-next/native-import-sql-reader.mts', import.meta.url), 'utf8');
   assert.ok(reader.includes('const rowBudget = 4096;'));
 });
