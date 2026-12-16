@@ -118,6 +118,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-mfa-rows.mts',
     '../cms-identity/native-session-execution.mts',
     '../cms-identity/native-factor-writes.mts',
+    '../cms-identity/native-mfa-session-writes.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -859,4 +860,15 @@ test('gravações de fatores tipadas integram consumidores, preparação e gate 
     const consumer = readFileSync(new URL('../../experiments/cms-identity/' + name + '.mjs', import.meta.url), 'utf8');
     assert.ok(consumer.includes("from './native-factor-writes.mts'"));
   }
+});
+
+
+test('persistência tipada de recuperação e sessões integra consumidor, preparação e gate obrigatório', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-mfa-session-writes.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.equal(prepare.split("'native-mfa-session-writes.mts'").length - 1, 2);
+  const consumer = readFileSync(new URL('../../experiments/cms-identity/native-mfa-service.mjs', import.meta.url), 'utf8');
+  assert.ok(consumer.includes("from './native-mfa-session-writes.mts'"));
+  assert.ok(!consumer.includes('async function replaceRecovery('));
 });
