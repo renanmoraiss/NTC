@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { validEditorialSlug } from './content-model.mjs';
 import { validReferenceId } from './native-draft-structure-contract.mts';
+import { ADOPTION_EVIDENCE_PROFILE as profile, parseAdoptionEvidencePin } from './native-adoption-pin.mts';
 import { readDraftStructure } from './native-draft-structure.mjs';
 
 const text = (value, max, required = false) =>
@@ -10,7 +11,6 @@ const text = (value, max, required = false) =>
 // Separate profile: publication receipts and historical import fingerprints
 // retain their original meaning. Source dates are opaque varchar values, not
 // timestamps. Preserve them literally; epoch strings apply only to SQL timestamps.
-const profile = 'ntc-adoption-jsonb-v1';
 async function digest(client, id, revision, scalars, structure) {
   const result = await client.query(
     "SELECT encode(sha256(convert_to(($1::jsonb)::text, 'UTF8')), 'hex') AS digest",
@@ -121,15 +121,8 @@ export async function inspectAdoptionCandidate(client, id) {
 // must revalidate under its own locks in the same transaction as adoption.
 export async function revalidateAdoptionEvidence(client, pin) {
   const denied = (reason) => ({ classification: 'blocked', reason, authorized: false });
-  if (!pin || Object.getPrototypeOf(pin) !== Object.prototype ||
-      Reflect.ownKeys(pin).length !== 4 ||
-      !['id', 'revision', 'profile', 'digest'].every((key) =>
-        Object.hasOwn(Object.getOwnPropertyDescriptor(pin, key) ?? {}, 'value')) ||
-      !validReferenceId(pin.id) || !validReferenceId(pin.revision) ||
-      pin.profile !== profile || typeof pin.digest !== 'string' ||
-      !/^[a-f0-9]{64}$/.test(pin.digest))
-    return denied('invalid-pin');
-  const expected = { ...pin };
+  const expected = parseAdoptionEvidencePin(pin);
+  if (!expected) return denied('invalid-pin');
   const transaction = await client.query(
     "SELECT current_setting('transaction_isolation') AS isolation, current_setting('transaction_read_only') AS read_only",
   );
