@@ -12,8 +12,9 @@ test('configuração TypeScript conserva identidade única, acesso fechado e tem
   const users = boundary.collections[0];
   assert.equal(users.slug, 'users');
   assert.equal(users.endpoints, false);
+  assert.equal(Object.hasOwn(users.auth, 'disableLocalStrategy'), false);
   assert.deepEqual(users.auth, {
-    disableLocalStrategy: false, useAPIKey: false, useSessions: true,
+    useAPIKey: false, useSessions: true,
     verify: true, maxLoginAttempts: 5, lockTime: 900000, tokenExpiration: 28800,
   });
   assert.deepEqual(Object.keys(users.access).sort(), ['admin', 'create', 'delete', 'read', 'readVersions', 'unlock', 'update']);

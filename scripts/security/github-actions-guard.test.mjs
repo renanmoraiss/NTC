@@ -590,3 +590,31 @@ test('fixture de direitos conserva expressão documental completa e ancorada', (
   assert.equal(sql.split(constraint).length, 2);
   assert.equal(sql.split('COMMIT;').length, 2);
 });
+
+test('contratos oficiais do Payload exigem instalação fixada e typecheck em Linux e Windows', () => {
+  const webPkg = JSON.parse(readFileSync(new URL('../../web/package.json', import.meta.url), 'utf8'));
+  assert.equal(webPkg.scripts['typecheck:cms:payload'], 'tsc --project ../.local/cms-foundation/tsconfig.payload-contracts.json');
+  const config = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/tsconfig.payload-contracts.json', import.meta.url), 'utf8'));
+  for (const key of ['strict', 'noUncheckedIndexedAccess', 'noEmit', 'erasableSyntaxOnly', 'allowImportingTsExtensions'])
+    assert.equal(config.compilerOptions[key], true);
+  assert.equal(config.compilerOptions.allowJs, false);
+  assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
+  assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
+  assert.deepEqual(config.files, ['native-payload-types.mts']);
+  const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
+  assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
+  assert.match(proof, /Assert<Assignable<Identity, IdentityInput>>/);
+  assert.match(proof, /Assert<Assignable<Mfa, IdentityInput>>/);
+  assert.match(proof, /Assert<Not<Assignable<InvalidField, CollectionConfig\['fields'\]\[number\]>>>/);
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'tsconfig.payload-contracts.json'"));
+  assert.ok(prepare.includes("'native-payload-types.mts'"));
+  const install = '- run: npm ci --engine-strict --strict-peer-deps --strict-allow-scripts --workspaces=false\n        working-directory: .local/cms-foundation';
+  const check = '- name: Verificar contratos TypeScript com tipos oficiais do Payload\n        run: npm run typecheck:cms:payload --workspace web';
+  for (const [first, last] of [['windows-e2e', 'cms-foundation'], ['cms-foundation', 'postgres-infrastructure']]) {
+    const job = workflow.slice(workflow.indexOf('  ' + first + ':'), workflow.indexOf('  ' + last + ':'));
+    assert.ok(job.includes(install + '\n      ' + check));
+    assert.ok(job.indexOf('node scripts/prepare-cms-foundation.mjs') < job.indexOf(install));
+    assert.equal(job.split(check).length, 2);
+  }
+});

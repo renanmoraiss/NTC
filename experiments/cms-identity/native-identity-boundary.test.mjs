@@ -34,7 +34,8 @@ test('03B: configuração sanitizada tem identidade única e acesso fechado', as
   );
   const users = config.collections.find((item) => item.slug === 'users');
   assert.equal(users.endpoints, false);
-  assert.equal(users.auth.disableLocalStrategy, false);
+  // Payload 3.94.2 enables local auth when this option is absent.
+  assert.equal(users.auth.disableLocalStrategy ?? false, false);
   assert.equal(users.auth.useAPIKey, false);
   assert.equal(users.auth.useSessions, true);
   assert.ok(users.auth.verify);
