@@ -651,7 +651,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.allowJs, false);
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts', 'native-next/native-content-read.mts', 'native-next/native-media-rights.mts', 'native-next/native-private-media.mts', 'native-next/native-draft-history.mts', 'native-next/native-publication-read.mts', 'native-next/native-publication-workflow.mts', 'native-next/native-drafts.mts', 'native-next/native-next-environment.mts', 'native-next/native-admin-session-headers.mts', 'native-next/app/admin-read-contract.mts', 'native-next/native-next-request.mts']);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts', 'native-next/native-content-read.mts', 'native-next/native-media-rights.mts', 'native-next/native-private-media.mts', 'native-next/native-draft-history.mts', 'native-next/native-publication-read.mts', 'native-next/native-publication-workflow.mts', 'native-next/native-drafts.mts', 'native-next/native-next-environment.mts', 'native-next/native-admin-session-headers.mts', 'native-next/app/admin-read-contract.mts', 'native-next/native-next-request.mts', 'native-next/native-admin-identity.mts']);
   assert.deepEqual(config.compilerOptions.types, ['node']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
@@ -1309,7 +1309,7 @@ test('componentes de mídia e dashboard em TSX integram contratos e import map',
   const dashboard = read('app/ntc-native-admin/Dashboard.tsx');
   assert.ok(dashboard.includes("from './MediaRights.tsx'"));
   assert.ok(dashboard.includes("from './PrivateMediaUpload.tsx'"));
-  assert.ok(read('app/ntc-native-admin/importMap.js').includes('/app/ntc-native-admin/Dashboard.tsx#Dashboard'));
+  assert.ok(read('app/ntc-native-admin/importMap.ts').includes('/app/ntc-native-admin/Dashboard.tsx#Dashboard'));
   assert.ok(read('native-admin-config.mjs').includes('/app/ntc-native-admin/Dashboard.tsx#Dashboard'));
   const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
   assert.ok(foundation.scripts.test.includes('native-next/app/ntc-native-admin/media-contract.test.mjs'));
@@ -1403,4 +1403,29 @@ test('transporte Next tipado integra preparação, rota e limites antes de carre
   assert.ok(prepare.includes("'native-next-request.test.mjs'"));
   const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
   assert.ok(foundation.scripts.test.includes('native-next/native-next-request.test.mjs'));
+});
+
+
+test('páginas administrativas TSX e projeção de identidade preservam a fronteira MFA', () => {
+  const root = '../../experiments/cms-native-next/';
+  const read = name => readFileSync(new URL(root + name, import.meta.url), 'utf8');
+  const session = read('native-admin-session.mjs');
+  assert.ok(session.includes("mfa.authorize(token, 'admin.access', undefined, readNativeAdminIdentity)"));
+  assert.ok(session.indexOf('await admitNativeHttp(payload, mfaContext.admissionKey)') < session.indexOf("mfa.authorize(token, 'admin.access'"));
+  const identity = read('native-admin-identity.mts');
+  assert.ok(identity.includes("client.query('SELECT email FROM public.users WHERE id = $1', [id])"));
+  assert.ok(identity.includes('result.rows.length !== 1'));
+  for (const name of ['layout', 'page']) {
+    assert.ok(!existsSync(new URL(root + 'app/ntc-native-admin/' + name + '.jsx', import.meta.url)));
+    const source = read('app/ntc-native-admin/' + name + '.tsx');
+    assert.ok(source.includes("if (!(await resolveNativeAdminUser(await headers()))) redirect('/ntc-admin-preview')"));
+    assert.ok(source.includes("from './importMap.ts'"));
+  }
+  assert.ok(read('app/ntc-native-admin/layout.tsx').includes('children: ReactNode'));
+  assert.ok(read('app/ntc-native-admin/layout.tsx').includes("throw new Error('Operação administrativa indisponível.')"));
+  assert.ok(read('app/ntc-native-admin/page.tsx').includes("Object.keys((await searchParams) ?? {}).length !== 0"));
+  assert.ok(!existsSync(new URL(root + 'app/ntc-native-admin/importMap.js', import.meta.url)));
+  assert.ok(read('app/ntc-native-admin/importMap.ts').includes('/app/ntc-native-admin/Dashboard.tsx#Dashboard'));
+  const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
+  assert.ok(foundation.scripts.test.includes('native-next/native-admin-identity.test.mjs'));
 });
