@@ -28,6 +28,8 @@
     "native-next/native-publication-read.mts",
     "native-next/native-publication-workflow.mts",
     "native-next/native-drafts.mts",
-    "native-next/native-next-environment.mts"
+    "native-next/native-next-environment.mts",
+    "native-next/native-admin-session-headers.mts",
+    "native-next/app/admin-read-contract.mts"
   ]
 }

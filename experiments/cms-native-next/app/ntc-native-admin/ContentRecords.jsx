@@ -2,35 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-const labels = {
-  entries: 'Páginas e notícias',
-  categories: 'Categorias',
-  laboratories: 'Laboratórios',
-  equipment: 'Equipamentos',
-  publications: 'Publicações',
-  projects: 'Projetos',
-  services: 'Serviços e técnicas',
-  people: 'Equipe e pesquisadores',
-  partners: 'Parceiros',
-  media: 'Mídias',
-};
-const states = { draft: 'Rascunho', published: 'Publicado' };
+import { contentLabels as labels, isContentCollection, validResult } from '../admin-read-contract.mts';
 
-function validResult(data, collection, after) {
-  return (
-    data?.collection === collection &&
-    Array.isArray(data.docs) &&
-    data.docs.length <= 20 &&
-    data.docs.every(
-      (doc, index) =>
-        Number.isSafeInteger(doc?.id) &&
-        doc.id > (index === 0 ? after : data.docs[index - 1].id) &&
-        (doc.title === null || (typeof doc.title === 'string' && doc.title.length <= 300)) &&
-        [null, 'draft', 'published'].includes(doc.status),
-    ) &&
-    (data.next === null || (data.docs.length === 20 && data.next === data.docs.at(-1).id))
-  );
-}
+const states = { draft: 'Rascunho', published: 'Publicado' };
 
 export function ContentRecords() {
   const [collection, setCollection] = useState('entries');
@@ -111,8 +85,10 @@ export function ContentRecords() {
           value={collection}
           disabled={status === 'initializing'}
           onChange={(event) => {
+            const value = event.target.value;
+            if (!isContentCollection(value)) return;
             clear();
-            setCollection(event.target.value);
+            setCollection(value);
           }}
         >
           {Object.entries(labels).map(([slug, label]) => (

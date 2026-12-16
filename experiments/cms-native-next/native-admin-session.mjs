@@ -2,12 +2,11 @@ import { cache } from 'react';
 import { getPayload } from 'payload';
 import { buildNativeHttpConfig } from './native-http-boundary.mjs';
 import { createNativeMfaService } from './native-mfa-service.mjs';
-import { readSessionCookie } from './native-session-cookie.mts';
+import { readNativeAdminToken } from './native-admin-session-headers.mts';
 import { admitNativeHttp } from './native-admission.mts';
 import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-next-environment.mts';
 
 const { origin, secret } = readNativeNextEnvironment();
-const host = new URL(origin).host;
 const mfaContext = readNativeNextMfaContext();
 let authorityConfig;
 
@@ -31,24 +30,6 @@ const resolveActor = cache(async (token) => {
 });
 
 export async function resolveNativeAdminUser(headers) {
-  if (
-    headers.get('host') !== host ||
-    (headers.has('origin') && headers.get('origin') !== origin) ||
-    headers.has('forwarded') ||
-    headers.has('authorization') ||
-    headers.has('x-http-method-override') ||
-    headers.has('x-payload-http-method-override') ||
-    headers.get('sec-fetch-site') === 'cross-site'
-  ) {
-    return null;
-  }
-  for (const [name, expected] of [
-    ['x-forwarded-host', host],
-    ['x-forwarded-proto', 'http'],
-    ['x-forwarded-port', '3201'],
-  ]) {
-    if (headers.has(name) && headers.get(name) !== expected) return null;
-  }
-  const token = readSessionCookie(headers.get('cookie'));
+  const token = readNativeAdminToken(headers, origin);
   return token ? resolveActor(token) : null;
 }

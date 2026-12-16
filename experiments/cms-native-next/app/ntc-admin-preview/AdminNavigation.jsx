@@ -2,41 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-const labels = {
-  entries: 'Páginas e notícias',
-  categories: 'Categorias',
-  laboratories: 'Laboratórios',
-  equipment: 'Equipamentos',
-  publications: 'Publicações',
-  projects: 'Projetos',
-  services: 'Serviços e técnicas',
-  people: 'Equipe e pesquisadores',
-  partners: 'Parceiros',
-  media: 'Mídias',
-  users: 'Usuários',
-};
-
-function validNavigation(data) {
-  if (data?.operationsEnabled !== false || !Array.isArray(data.collections)) return false;
-  const items = data.collections;
-  return (
-    items.length >= 1 &&
-    items.length <= Object.keys(labels).length &&
-    new Set(items.map((item) => item?.slug)).size === items.length &&
-    items.every(
-      (item) =>
-        item &&
-        Object.hasOwn(labels, item.slug) &&
-        typeof item.group === 'string' &&
-        item.group.length > 0 &&
-        item.group.length <= 80 &&
-        Array.isArray(item.columns) &&
-        item.columns.length > 0 &&
-        item.columns.length <= 16 &&
-        item.columns.every((column) => typeof column === 'string' && column.length <= 80),
-    )
-  );
-}
+import { navigationLabels as labels, validNavigation } from '../admin-read-contract.mts';
 
 // Somente metadados autorizados. O componente não recebe ou armazena credenciais.
 export function AdminNavigation({ readEnabled = false }) {
