@@ -1,7 +1,7 @@
 import { sql } from '@payloadcms/db-postgres';
 import { createLocalReq, executeAuthStrategies, logoutOperation } from 'payload';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
-import { securityEvent } from './native-security-events.mjs';
+import { securityEvent } from './native-security-events.mts';
 
 // Limitar a uma transação de sessão por instância: o contador de falhas nativo
 // usa outra conexão fora da transação. O lock PostgreSQL coordena instâncias.

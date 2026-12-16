@@ -9,6 +9,9 @@ const tagBytes = 16;
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const keyIdPattern = /^[a-zA-Z0-9_-]{1,32}$/;
 
+export type NativeTotpEnvelopeContext = {
+  key: KeyObject; keyId: string; scope: string; accountId: number; factorId: string;
+};
 export class NativeTotpEnvelopeError extends Error {
   constructor() {
     super('Envelope de fator inválido.');
@@ -16,7 +19,7 @@ export class NativeTotpEnvelopeError extends Error {
   }
 }
 
-function contextBytes({ key, keyId, scope, accountId, factorId }) {
+function contextBytes({ key, keyId, scope, accountId, factorId }: NativeTotpEnvelopeContext): Buffer {
   if (
     !(key instanceof KeyObject) ||
     key.type !== 'secret' ||
@@ -38,8 +41,8 @@ function contextBytes({ key, keyId, scope, accountId, factorId }) {
   return Buffer.from(JSON.stringify(fields), 'utf8');
 }
 
-function decode(value, size) {
-  if (!/^[A-Za-z0-9_-]+$/.test(value)) throw new NativeTotpEnvelopeError();
+function decode(value: unknown, size: number): Buffer {
+  if (typeof value !== 'string' || !/^[A-Za-z0-9_-]+$/.test(value)) throw new NativeTotpEnvelopeError();
   const bytes = Buffer.from(value, 'base64url');
   if (bytes.length !== size || bytes.toString('base64url') !== value) {
     throw new NativeTotpEnvelopeError();
@@ -47,12 +50,12 @@ function decode(value, size) {
   return bytes;
 }
 
-export function generateNativeTotpSeed() {
+export function generateNativeTotpSeed(): Buffer {
   return randomBytes(seedBytes);
 }
 
 // A chave e o contexto são obtidos pelo chamador interno confiável, não por HTTP.
-export function sealNativeTotpSeed(seed, context) {
+export function sealNativeTotpSeed(seed: unknown, context: NativeTotpEnvelopeContext): string {
   try {
     const aad = contextBytes(context);
     if (!Buffer.isBuffer(seed) || seed.length !== seedBytes) throw new NativeTotpEnvelopeError();
@@ -68,9 +71,9 @@ export function sealNativeTotpSeed(seed, context) {
   }
 }
 
-export function openNativeTotpSeed(envelope, context) {
-  let pending;
-  let final;
+export function openNativeTotpSeed(envelope: unknown, context: NativeTotpEnvelopeContext): Buffer {
+  let pending: Buffer | undefined;
+  let final: Buffer | undefined;
   try {
     const aad = contextBytes(context);
     if (typeof envelope !== 'string' || envelope.length > 103) throw new NativeTotpEnvelopeError();

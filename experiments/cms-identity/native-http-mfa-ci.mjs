@@ -4,7 +4,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { generateSync, ScureBase32Plugin } from 'otplib';
 import { changeNativeAccount } from './native-account-transactions.mjs';
 import { createNativeMfaService } from './native-mfa-service.mjs';
-import { recoveryDigest } from './native-recovery.mjs';
+import { recoveryDigest } from './native-recovery.mts';
 import { SessionDenied } from './native-session-transactions.mjs';
 import { matchNativeTotpStep } from './native-totp.mjs';
 import { proveOperationalHttp } from './native-operational-http-ci.mjs';

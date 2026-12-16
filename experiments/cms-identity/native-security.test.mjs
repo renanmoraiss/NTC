@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { createSecretKey, randomBytes } from 'node:crypto';
 import test from 'node:test';
-import { accountScope } from './native-admission.mjs';
-import { auditSecurity, insertSecurityEvent, securityEvent } from './native-security-events.mjs';
+import { accountScope } from './native-admission.mts';
+import { auditSecurity, insertSecurityEvent, securityEvent } from './native-security-events.mts';
 
 test('evento tem somente campos fechados e identificadores internos', () => {
   const event = securityEvent('recover', 'accepted', 1, 2);

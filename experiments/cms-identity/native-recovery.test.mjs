@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 import { createNativeIdentityBoundary } from './native-identity-boundary.mts';
 import { createNativeMfaBoundary } from './native-mfa-boundary.mts';
-import { generateRecoveryBatch, recoveryDigest } from './native-recovery.mjs';
+import { generateRecoveryBatch, recoveryDigest } from './native-recovery.mts';
 
 test('lote de oito códigos de recuperação usa 128 bits e hashes distintos', () => {
   const factorId = randomUUID();

@@ -110,6 +110,10 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-native-next/native-draft-structure.mts',
     '../cms-native-next/native-dependency-rows.mts',
     '../cms-native-next/native-import-sql-reader.mts',
+    '../cms-identity/native-recovery.mts',
+    '../cms-identity/native-security-events.mts',
+    '../cms-identity/native-totp-envelope.mts',
+    '../cms-identity/native-admission.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -791,4 +795,16 @@ test('verificação de sintaxe TypeScript não ignora arquivos nem aceita sintax
   assert.doesNotThrow(() => check('type Id = number; export const id: Id = 1;'));
   assert.throws(() => check('export const id: number = ;'));
   assert.throws(() => check('export enum Invalid { A }'));
+});
+
+
+test('contratos nativos de segurança tipados integram preparação e provas obrigatórias', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-security-contracts.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  for (const name of ['native-recovery', 'native-security-events', 'native-totp-envelope', 'native-admission']) {
+    assert.ok(prepare.includes("'" + name + ".mts'"));
+    assert.ok(!prepare.includes("'" + name + ".mjs'"));
+    assert.ok(!existsSync(new URL('../../experiments/cms-identity/' + name + '.mjs', import.meta.url)));
+  }
 });

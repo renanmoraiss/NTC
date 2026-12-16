@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
-import { accountLimit, accountScope, originLimit } from './native-admission.mjs';
+import { accountLimit, accountScope, originLimit } from './native-admission.mts';
 
 const access = '/api/ntc/access';
 const revoke = '/api/ntc/sessions/revoke-others';

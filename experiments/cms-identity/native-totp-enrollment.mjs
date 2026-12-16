@@ -4,7 +4,7 @@ import {
   generateNativeTotpSeed,
   openNativeTotpSeed,
   sealNativeTotpSeed,
-} from './native-totp-envelope.mjs';
+} from './native-totp-envelope.mts';
 import { matchNativeTotpStep, nativeTotpUri } from './native-totp.mjs';
 
 export async function readFactor(client, id) {

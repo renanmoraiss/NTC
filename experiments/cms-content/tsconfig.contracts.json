@@ -10,7 +10,9 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
   "files": [
     "editorial-routes.mts",
@@ -30,6 +32,10 @@
     "../cms-native-next/native-draft-structure-writer.mts",
     "../cms-native-next/native-draft-structure.mts",
     "../cms-native-next/native-dependency-rows.mts",
-    "../cms-native-next/native-import-sql-reader.mts"
+    "../cms-native-next/native-import-sql-reader.mts",
+    "../cms-identity/native-recovery.mts",
+    "../cms-identity/native-security-events.mts",
+    "../cms-identity/native-totp-envelope.mts",
+    "../cms-identity/native-admission.mts"
   ]
 }
