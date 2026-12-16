@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from 'node:util';
 import { permitsNativeAction } from './native-identity-boundary.mts';
 import { auditSecurity } from './native-security-events.mts';
-import { validDraftCommand, validId, validSlug, text, commandStructure, emptyStructure } from './native-draft-command.mts';
+import { validDraftCommand, validId, text, commandStructure, emptyStructure } from './native-draft-command.mts';
 export { validDraftCommand } from './native-draft-command.mts';
 import { project, readHistory, snapshot, pruneDraftVersions } from './native-draft-history.mts';
-import { classifyPublication, recordPublication, recordWithdrawal } from './native-publication-evidence.mts';
+import { publishDraft, readPublication, withdrawPublication } from './native-publication-workflow.mts';
 import { readComparison, readPublicationHistory, readProvenance } from './native-publication-read.mts';
 import {
   currentDraftStructure,
@@ -48,202 +48,7 @@ const load = `SELECT e.id, e.owner_id, e.slug, e.title, e.kind, e.summary,
       )
     )`;
 
-async function publishDraft(client, actor, row, current, data) {
-  if (
-    !validSlug(row.slug) ||
-    row.review_state !== 'approved' ||
-    row.review_revision !== row.revision ||
-    !validId(row.review_round) ||
-    row.approval_media === null ||
-    !text(row.title, 300, true) ||
-    !text(row.summary ?? '', 600)
-  ) {
-    return failure(409, 'conflict');
-  }
-  const media = await publicationMedia(client, row.owner_id, current);
-  if (media === null || !isDeepStrictEqual(media, row.approval_media)) {
-    return failure(409, 'conflict');
-  }
-  const plan = { id: row.id, revision: row.revision, round: row.review_round, slug: row.slug };
-  if (data.command === 'publish-check') return { status: 200, body: plan };
-  if (data.round !== row.review_round) return failure(409, 'conflict');
-  const changed = await client.query(
-    `UPDATE public.entries SET _status = 'published', publication_date = statement_timestamp(),
-      updated_at = statement_timestamp() WHERE id = $1 AND _status = 'draft'`,
-    [row.id],
-  );
-  const retired = await client.query(
-    'UPDATE public._entries_v SET latest = false WHERE id = $1 AND latest IS TRUE',
-    [row.revision],
-  );
-  if (changed.rowCount !== 1 || retired.rowCount !== 1) {
-    throw new Error('Publicação não confirmada.');
-  }
-  const version = await client.query(
-    `INSERT INTO public._entries_v (
-      parent_id, version_owner_id, version_slug, version_title, version_kind,
-      version_summary, version_updated_at, version_created_at, version_publication_date,
-      version__status, latest
-    ) SELECT id, owner_id, slug, title, kind::text::public.enum__entries_v_version_kind,
-      summary, updated_at, created_at, publication_date, 'published', true
-    FROM public.entries WHERE id = $1 AND _status = 'published' RETURNING id`,
-    [row.id],
-  );
-  const revision = version.rows[0]?.id;
-  if (version.rowCount !== 1 || !validId(revision) || revision <= row.revision) {
-    throw new Error('Versão publicada não confirmada.');
-  }
-  await writeDraftStructure(client, row.id, revision, current);
-  const marked = await client.query(
-    `UPDATE ntc_security.draft_heads SET published_revision = $2
-    WHERE entry_id = $1 AND revision = $3 AND review_round = $4 AND published_revision IS NULL`,
-    [row.id, revision, row.revision, row.review_round],
-  );
-  if (marked.rowCount !== 1) throw new Error('Marcador de publicação não confirmado.');
-  await recordPublication(client, actor, row, revision, current, media);
-  await pruneDraftVersions(client, row.id);
-  await auditSecurity(client, 'content.publish', 'accepted', actor.id, row.id);
-  return { status: 200, body: { ...plan, publishedRevision: revision, status: 'published' } };
-}
-
-// Carregar a publicação mesmo se uma referência estiver indisponível, para permitir retirada.
-async function loadPublication(client, key, bySlug) {
-  const result = await client.query(
-    `SELECT e.id, e.owner_id, e.slug, e.title, e.summary, e.kind,
-      h.revision, h.review_round, h.published_revision,
-      h.approval_media
-    FROM public.entries e JOIN ntc_security.draft_heads h ON h.entry_id = e.id
-    JOIN public._entries_v v ON v.parent_id = e.id AND v.id = h.published_revision
-    JOIN public._entries_v a ON a.parent_id = e.id AND a.id = h.revision
-    WHERE ${bySlug ? 'e.slug' : 'e.id'} = $1 AND e._status = 'published'
-      AND h.review_state = 'approved' AND h.review_revision = h.revision
-      AND v.version__status = 'published' AND v.latest IS TRUE
-      AND a.version__status = 'draft' AND a.latest IS FALSE
-      AND e.owner_id = v.version_owner_id AND e.owner_id = a.version_owner_id
-      AND e.slug = v.version_slug AND e.slug = a.version_slug
-      AND e.title = v.version_title AND e.title = a.version_title
-      AND e.kind::text = v.version_kind::text AND e.kind::text = a.version_kind::text
-      AND e.summary IS NOT DISTINCT FROM v.version_summary
-      AND e.summary IS NOT DISTINCT FROM a.version_summary
-      AND e.updated_at = v.version_updated_at AND e.created_at = v.version_created_at
-      AND e.created_at = a.version_created_at
-      AND e.publication_date = v.version_publication_date AND a.version_publication_date IS NULL
-      AND e.cover_id IS NULL AND e.source_date IS NULL AND e.source_modified IS NULL
-      AND v.version_cover_id IS NULL AND a.version_cover_id IS NULL
-      AND v.version_source_date IS NULL AND a.version_source_date IS NULL
-      AND v.version_source_modified IS NULL AND a.version_source_modified IS NULL
-      AND NOT EXISTS (
-        SELECT 1 FROM public._entries_v other WHERE other.parent_id = e.id
-          AND other.id <> v.id AND (other.latest IS TRUE OR other.id > v.id
-            OR other.version__status IS NULL
-            OR (other.version__status = 'draft' AND other.version_publication_date IS NOT NULL)
-            OR (other.version__status = 'published' AND other.version_publication_date IS NULL)
-            OR other.version_cover_id IS NOT NULL OR other.version_source_date IS NOT NULL
-            OR other.version_source_modified IS NOT NULL)
-      )
-    FOR UPDATE OF e, h, v, a`,
-    [key],
-  );
-  return result.rows[0];
-}
-
-// Recibo administrativo, nunca leitura pública.
-async function readPublication(client, actor, slug) {
-  const row = await loadPublication(client, slug, true);
-  if (!row || !permitsNativeAction(actor, 'draft.read', { ownerId: row.owner_id })) {
-    return failure(404, 'not_found');
-  }
-  const current = await currentDraftStructure(client, row.id, row.published_revision);
-  const approved = await readDraftStructure(client, row.revision, true);
-  if (
-    !isDeepStrictEqual(current, approved) ||
-    !(await referencesAllowed(client, row.owner_id, current))
-  ) {
-    return failure(404, 'not_found');
-  }
-  const media = await publicationMedia(client, row.owner_id, current);
-  if (media === null || !isDeepStrictEqual(media, row.approval_media)) {
-    return failure(404, 'not_found');
-  }
-  const proof = await classifyPublication(client, row, row.published_revision, readDraftStructure);
-  if (proof.classification !== 'verified' ||
-    !isDeepStrictEqual(proof.receipt.dependencies.media, media)) {
-    return failure(404, 'not_found');
-  }
-  return {
-    status: 200,
-    body: {
-      id: row.id,
-      slug: row.slug,
-      revision: row.revision,
-      round: row.review_round,
-      publishedRevision: row.published_revision,
-      status: 'published',
-    },
-  };
-}
-
-// Retirada preserva o snapshot histórico e não depende da disponibilidade das mídias.
-async function withdrawPublication(client, actor, data) {
-  if (!permitsNativeAction(actor, 'content.publish')) return failure(404, 'not_found');
-  const checking = data.command === 'unpublish-check';
-  const row = await loadPublication(client, checking ? data.slug : data.id, checking);
-  if (!row) return failure(404, 'not_found');
-  const current = await currentDraftStructure(client, row.id, row.published_revision);
-  const approved = await readDraftStructure(client, row.revision, true);
-  if (!isDeepStrictEqual(current, approved)) return failure(409, 'conflict');
-  const plan = {
-    id: row.id,
-    slug: row.slug,
-    revision: row.revision,
-    publishedRevision: row.published_revision,
-    round: row.review_round,
-  };
-  if (checking) return { status: 200, body: plan };
-  if (
-    data.revision !== plan.revision ||
-    data.publishedRevision !== plan.publishedRevision ||
-    data.round !== plan.round
-  ) {
-    return failure(409, 'conflict');
-  }
-  const changed = await client.query(
-    `UPDATE public.entries SET _status = 'draft', publication_date = NULL,
-      updated_at = clock_timestamp() WHERE id = $1 AND _status = 'published'`,
-    [row.id],
-  );
-  const retired = await client.query(
-    'UPDATE public._entries_v SET latest = false WHERE id = $1 AND latest IS TRUE',
-    [row.published_revision],
-  );
-  if (changed.rowCount !== 1 || retired.rowCount !== 1) {
-    throw new Error('Retirada não confirmada.');
-  }
-  const revision = await snapshot(client, row.id);
-  if (revision <= row.published_revision) throw new Error('Revisão de retirada incompatível.');
-  await writeDraftStructure(client, row.id, revision, current);
-  const marked = await client.query(
-    `UPDATE ntc_security.draft_heads SET revision = $2, review_revision = NULL,
-      review_state = 'editing', approval_media = NULL, published_revision = NULL
-    WHERE entry_id = $1 AND revision = $3 AND published_revision = $4 AND review_round = $5`,
-    [row.id, revision, row.revision, row.published_revision, row.review_round],
-  );
-  if (marked.rowCount !== 1) throw new Error('Marcador de retirada não confirmado.');
-  await recordWithdrawal(client, actor, row, revision);
-  await pruneDraftVersions(client, row.id);
-  await auditSecurity(client, 'content.unpublish', 'accepted', actor.id, row.id);
-  return {
-    status: 200,
-    body: {
-      id: row.id,
-      slug: row.slug,
-      revision,
-      withdrawnRevision: row.published_revision,
-      round: row.review_round,
-      status: 'draft',
-    },
-  };
-}
+const publicationDependencies = { currentDraftStructure, readDraftStructure, referencesAllowed, publicationMedia, writeDraftStructure };
 
 export async function runDraftCommand(client, actor, data) {
   if (!validDraftCommand(data) || !permitsNativeAction(actor, 'admin.access')) return false;
@@ -274,9 +79,9 @@ export async function runDraftCommand(client, actor, data) {
 
   if (data.command === 'publication-history') return readPublicationHistory(client, actor, data, readDraftStructure);
   if (data.command === 'publication-provenance') return readProvenance(client, actor, data, readDraftStructure);
-  if (data.command === 'publication') return readPublication(client, actor, data.slug);
+  if (data.command === 'publication') return readPublication(client, actor, data.slug, publicationDependencies);
   if (['unpublish-check', 'unpublish'].includes(data.command)) {
-    return withdrawPublication(client, actor, data);
+    return withdrawPublication(client, actor, data, publicationDependencies);
   }
   const bySlug = ['get', 'repair-check', 'publish-check', 'return-check'].includes(data.command);
   const repairing = data.command === 'repair';
@@ -389,7 +194,7 @@ export async function runDraftCommand(client, actor, data) {
     return failure(404, 'not_found');
   }
   if (['publish-check', 'publish'].includes(data.command)) {
-    return publishDraft(client, actor, row, current, data);
+    return publishDraft(client, actor, row, current, data, publicationDependencies);
   }
   if (data.command === 'get' || data.command === 'preview') {
     if (data.command === 'preview' && data.round !== row.review_round) {

@@ -146,6 +146,8 @@ for (const name of [
   'native-draft-history.mts',
   'native-publication-evidence.mts',
   'native-publication-read.mts',
+  'native-publication-workflow.mts',
+  'native-publication-workflow.test.mjs',
   'native-publication-read.test.mjs',
   'native-draft-history.test.mjs',
   'native-draft-structure.mts',

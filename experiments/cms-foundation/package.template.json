@@ -8,7 +8,7 @@
     "npm": ">=11 <12"
   },
   "scripts": {
-    "test": "node --test environment.test.mjs native-account-transactions.test.mjs native-next/native-content-read.test.mjs native-next/native-media-rights.test.mjs native-next/native-private-media.test.mjs native-next/native-draft-history.test.mjs native-next/native-publication-read.test.mjs",
+    "test": "node --test environment.test.mjs native-account-transactions.test.mjs native-next/native-content-read.test.mjs native-next/native-media-rights.test.mjs native-next/native-private-media.test.mjs native-next/native-draft-history.test.mjs native-next/native-publication-read.test.mjs native-next/native-publication-workflow.test.mjs",
     "migrate:create": "payload migrate:create foundation",
     "migrate": "payload migrate",
     "migrate:status": "payload migrate:status",

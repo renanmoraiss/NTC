@@ -648,7 +648,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.allowJs, false);
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts', 'native-next/native-content-read.mts', 'native-next/native-media-rights.mts', 'native-next/native-private-media.mts', 'native-next/native-draft-history.mts', 'native-next/native-publication-read.mts']);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts', 'native-next/native-content-read.mts', 'native-next/native-media-rights.mts', 'native-next/native-private-media.mts', 'native-next/native-draft-history.mts', 'native-next/native-publication-read.mts', 'native-next/native-publication-workflow.mts']);
   assert.deepEqual(config.compilerOptions.types, ['node']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
@@ -1119,8 +1119,9 @@ test('evidência de publicação tipada integra preparação, consumidor e gate 
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-publication-evidence.test.mjs'));
   const draft = readFileSync(new URL('../../experiments/cms-native-next/native-drafts.mjs', import.meta.url), 'utf8');
-  assert.ok(draft.includes("import { classifyPublication, recordPublication, recordWithdrawal } from './native-publication-evidence.mts'"));
-  assert.ok(draft.includes('classifyPublication(client, row, row.published_revision, readDraftStructure)'));
+  const workflow = readFileSync(new URL('../../experiments/cms-native-next/native-publication-workflow.mts', import.meta.url), 'utf8');
+  assert.ok(workflow.includes("import { classifyPublication, recordPublication, recordWithdrawal } from './native-publication-evidence.mts'"));
+  assert.ok(workflow.includes('classifyPublication(client, row, row.published_revision, deps.readDraftStructure)'));
   assert.ok(!draft.includes('async function classifyPublication('));
   const core = readFileSync(new URL('../../experiments/cms-native-next/native-publication-evidence.mts', import.meta.url), 'utf8');
   assert.ok(core.includes('ntc-publication-jsonb-v1'));
@@ -1147,4 +1148,22 @@ test('leitura de proveniência, histórico e comparação em TypeScript integra 
   assert.ok(core.includes('ORDER BY candidate.id DESC LIMIT 6'));
   assert.ok(core.includes('classifyPublication(client, row, id, readStructure)'));
   assert.ok(core.includes('await referencesAllowed(client, row.owner_id, previous)'));
+});
+
+
+test('publicação e retirada em TypeScript integram o consumidor, o typecheck e os testes', () => {
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-publication-workflow.mts'"));
+  assert.ok(prepare.includes("'native-publication-workflow.test.mjs'"));
+  const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
+  assert.ok(foundation.scripts.test.includes('native-next/native-publication-workflow.test.mjs'));
+  const draft = readFileSync(new URL('../../experiments/cms-native-next/native-drafts.mjs', import.meta.url), 'utf8');
+  assert.ok(draft.includes("import { publishDraft, readPublication, withdrawPublication } from './native-publication-workflow.mts'"));
+  assert.ok(draft.includes('const publicationDependencies = { currentDraftStructure, readDraftStructure, referencesAllowed, publicationMedia, writeDraftStructure }'));
+  for (const name of ['publishDraft', 'loadPublication', 'readPublication', 'withdrawPublication']) assert.ok(!draft.includes('async function ' + name + '('));
+  assert.ok(draft.includes('publishDraft(client, actor, row, current, data, publicationDependencies)'));
+  assert.ok(draft.includes('withdrawPublication(client, actor, data, publicationDependencies)'));
+  assert.ok(draft.includes('readPublication(client, actor, data.slug, publicationDependencies)'));
+  const workflow = readFileSync(new URL('../../experiments/cms-native-next/native-publication-workflow.mts', import.meta.url), 'utf8');
+  for (const rule of ['FOR UPDATE OF e, h, v, a', 'await recordPublication(client', 'await recordWithdrawal(client', "await auditSecurity(client, 'content.publish'", "await auditSecurity(client, 'content.unpublish'"]) assert.ok(workflow.includes(rule));
 });
