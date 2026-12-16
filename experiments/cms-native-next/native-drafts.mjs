@@ -489,6 +489,7 @@ async function recordWithdrawal(client, actor, row, revision) {
 
 async function publishDraft(client, actor, row, current, data) {
   if (
+    !validSlug(row.slug) ||
     row.review_state !== 'approved' ||
     row.review_revision !== row.revision ||
     !validId(row.review_round) ||

@@ -14,11 +14,13 @@ export function buildImportReview(catalog, infrastructure, categoryTitles) {
   ];
   const reserved = new Set([
     '1267',
+    '880-2',
     'admin',
     'api',
     'busca',
     'category',
     'contato',
+    'como-solicitar-servicos',
     'em-breve',
     'em-breve-2',
     'em-breve-3',
@@ -26,6 +28,7 @@ export function buildImportReview(catalog, infrastructure, categoryTitles) {
     'em-breve-5',
     'equipe',
     'feed',
+    'gestao-da-qualidade',
     'home',
     'laboratorios',
     'search',

@@ -50,6 +50,9 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       { ...input, owner: sessions.owners.editor },
       { ...input, _status: 'published' },
       { ...input, slug: 'api' },
+      { ...input, slug: '880-2' },
+      { ...input, slug: 'como-solicitar-servicos' },
+      { ...input, slug: 'gestao-da-qualidade' },
       { ...input, slug: 'bad/path' },
       { ...input, title: '' },
       { ...input, kind: 'invalid' },
@@ -448,6 +451,24 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
     assert.equal((await post(sessions.editor, { ...publish, round: 1 })).status, 409);
     assert.equal((await post(sessions.editor, { ...publish, confirmed: false })).status, 400);
     const reviewerToken = sessions.editor.slice(sessions.editor.indexOf('=') + 1);
+    // Uma revisão já aprovada não pode publicar em rota fixa, mesmo se o slug
+    // persistido mudar por uma operação externa. Simulação integralmente revertida.
+    const routeRollback = new Error('rollback occupied route fixture');
+    await assert.rejects(
+      service.authorize(reviewerToken, 'admin.access', undefined, async (client, actor) => {
+        for (const occupied of ['880-2', 'como-solicitar-servicos', 'gestao-da-qualidade']) {
+          const entry = await client.query('UPDATE public.entries SET slug = $2 WHERE id = $1', [id, occupied]);
+          const versions = await client.query('UPDATE public._entries_v SET version_slug = $2 WHERE parent_id = $1', [id, occupied]);
+          assert.equal(entry.rowCount, 1);
+          assert.ok(versions.rowCount > 0);
+          assert.equal((await runDraftCommand(client, actor, publish)).status, 409);
+        }
+        throw routeRollback;
+      }),
+      (error) => error === routeRollback,
+    );
+    assert.deepEqual((await post(sessions.editor, check)).json, plan.json);
+    console.log('OK: rotas fixas e alias recusados na criação e publicação, sem escrita persistida.');
     const failPublication = async (client, actor) => {
       await client.query("SET LOCAL ntc.audit_probe_failure = 'on'");
       return runDraftCommand(client, actor, publish);

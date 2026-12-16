@@ -13,7 +13,7 @@ test('páginas e notícias compartilham identificador de rota sem mudar URL', ()
   assert.equal(editorialPath('quem-somos'), '/quem-somos/');
   assert.equal(editorialPath('a'.repeat(160)), '/' + 'a'.repeat(160) + '/');
   const reserved = ['admin', 'api', 'contato', 'category', 'home', 'tag', 'busca', 'equipe'];
-  for (const value of [...reserved, '1267', 'em-breve', 'laboratorios']) {
+  for (const value of [...reserved, '1267', 'em-breve', 'laboratorios', '880-2', 'como-solicitar-servicos', 'gestao-da-qualidade']) {
     assert.throws(() => editorialPath(value));
   }
 });
