@@ -3,12 +3,18 @@ import { canPerform } from './authorization.mts';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const version = /^[1-9][0-9]{0,18}$/;
 const ownedActions = new Set(['draft.read', 'draft.update', 'draft.submit']);
+type Row = Record<string, unknown>;
+const isRow = (value: unknown): value is Row => value !== null && typeof value === 'object' && !Array.isArray(value);
+type Dependencies = {
+  resolveVerifiedSession?(req: Row): Promise<unknown>;
+  loadDraftOwner?(req: Row, resourceId: string): Promise<unknown>;
+};
 
-function isId(value) {
+function isId(value: unknown): value is string {
   return typeof value === 'string' && uuid.test(value) && value.length === 36;
 }
 
-function isVersion(value) {
+function isVersion(value: unknown): value is string {
   return (
     typeof value === 'string' &&
     version.test(value) &&
@@ -17,8 +23,8 @@ function isVersion(value) {
   );
 }
 
-function future(value, now) {
-  return Number.isSafeInteger(value) && value > now;
+function future(value: unknown, now: number): boolean {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > now;
 }
 
 // A resolução de sessão é uma dependência interna confiável, ainda não implementada.
@@ -26,18 +32,18 @@ function future(value, now) {
 export function createPayloadAuthorization({
   resolveVerifiedSession = async () => null,
   loadDraftOwner = async () => null,
-} = {}) {
-  async function authorize(req, action, resourceId) {
+}: Dependencies = {}) {
+  async function authorize(req: unknown, action: unknown, resourceId?: unknown): Promise<boolean> {
     try {
-      if (!req || typeof req !== 'object' || typeof action !== 'string') return false;
+      if (!isRow(req) || typeof action !== 'string') return false;
 
       const verified = await resolveVerifiedSession(req);
-      const account = verified?.account;
-      const session = verified?.session;
+      if (!isRow(verified) || !isRow(verified.account) || !isRow(verified.session)) return false;
+      const { account, session } = verified;
       const now = Date.now();
       if (
-        !isId(account?.id) ||
-        !isId(session?.id) ||
+        !isId(account.id) ||
+        !isId(session.id) ||
         session.accountId !== account.id ||
         !isVersion(account.securityVersion) ||
         session.securityVersion !== account.securityVersion ||
@@ -80,6 +86,6 @@ export function createPayloadAuthorization({
 
   return {
     authorize,
-    adminAccess: (args) => authorize(args?.req, 'admin.access'),
+    adminAccess: (args: unknown): Promise<boolean> => authorize(isRow(args) ? args.req : undefined, 'admin.access'),
   };
 }

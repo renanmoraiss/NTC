@@ -109,7 +109,8 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/mfa-enrollment.mts',
     '../cms-identity/mfa-key-reconciliation.mts',
     '../cms-authority/authority.mts',
-    '../cms-authority/mfa-key-provider.mts', '../cms-native-next/native-draft-structure-contract.mts',
+    '../cms-authority/mfa-key-provider.mts',
+    '../cms-identity/payload-authorization.mts', '../cms-native-next/native-draft-structure-contract.mts',
     '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
     '../cms-identity/native-access-policy.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
@@ -1654,7 +1655,7 @@ test('contratos de identidade e OTP usam fontes TypeScript únicas', () => {
     assert.ok(!existsSync(new URL(root + name + '.mjs', import.meta.url)));
     assert.ok(read(name + '.test.mjs').includes("from './" + name + ".mts'"));
   }
-  assert.ok(read('payload-authorization.mjs').includes("from './authorization.mts'"));
+  assert.ok(read('payload-authorization.mts').includes("from './authorization.mts'"));
   assert.ok(read('concurrency.mjs').includes("from './invitation-token.mts'"));
   assert.ok(read('concurrency.mjs').includes("from './totp.mts'"));
   assert.ok(read('mfa-verifier.mts').includes("from './totp.mts'"));
@@ -1780,4 +1781,28 @@ test('provedor MFA histórico usa contrato TypeScript único e preserva admissã
   assert.ok(source.includes('dispose(result)'));
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:cms-identity'].includes('experiments/cms-authority/mfa-key-provider-contract.test.mjs'));
+});
+
+
+test('autorização Payload usa contrato TypeScript único e mantém resolução confiável', () => {
+  const root = '../../experiments/cms-identity/';
+  const read = (path) => readFileSync(new URL(root + path, import.meta.url), 'utf8');
+  assert.ok(!existsSync(new URL(root + 'payload-authorization.mjs', import.meta.url)));
+  for (const name of ['payload-closed-boundary.mjs', 'payload-authorization.test.mjs', 'payload-authorization-contract.test.mjs']) {
+    assert.ok(read(name).includes("from './payload-authorization.mts'"));
+  }
+  for (const name of ['import-authorization.mjs', 'owner-assignment-review.mjs']) {
+    assert.ok(readFileSync(new URL('../../experiments/cms-migration/' + name, import.meta.url), 'utf8').includes("from '../cms-identity/payload-authorization.mts'"));
+  }
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'payload-authorization.mts'"));
+  assert.ok(!prepare.includes("'payload-authorization.mjs'"));
+  const source = read('payload-authorization.mts');
+  assert.ok(source.includes('await resolveVerifiedSession(req)'));
+  assert.ok(source.includes('await loadDraftOwner(req, resourceId)'));
+  assert.ok(source.includes('session.revokedAt !== null'));
+  assert.ok(source.includes("session.assurance !== 'mfa'"));
+  assert.ok(source.includes('future(session.idleExpiresAt, checkedAt)'));
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:cms-identity'].includes('experiments/cms-identity/payload-authorization-contract.test.mjs'));
 });

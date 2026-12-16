@@ -1,4 +1,4 @@
-import { createPayloadAuthorization } from './payload-authorization.mjs';
+import { createPayloadAuthorization } from './payload-authorization.mts';
 
 // Configuração experimental fechada; não conectada ao painel 02B.
 // Não admite injeção de estratégia ou ativação por variável de ambiente.

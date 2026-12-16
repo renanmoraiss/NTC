@@ -36,7 +36,7 @@ for (const name of [
 const identity = join(root, 'experiments', 'cms-identity');
 for (const name of [
   'authorization.mts',
-  'payload-authorization.mjs',
+  'payload-authorization.mts',
   'payload-closed-boundary.mjs',
   'payload-framework.test.mjs',
   'native-identity-boundary.mts',

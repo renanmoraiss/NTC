@@ -1,4 +1,4 @@
-import { createPayloadAuthorization } from '../cms-identity/payload-authorization.mjs';
+import { createPayloadAuthorization } from '../cms-identity/payload-authorization.mts';
 import { compileInstitutionalBatch } from './institutional-import.mjs';
 import { fingerprint } from './payload-contract.mjs';
 

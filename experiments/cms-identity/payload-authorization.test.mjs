@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createPayloadAuthorization } from './payload-authorization.mjs';
+import { createPayloadAuthorization } from './payload-authorization.mts';
 import { createClosedPayloadBoundary } from './payload-closed-boundary.mjs';
 
 const accountId = '00000000-0000-4000-8000-000000000001';

@@ -1,4 +1,4 @@
-import { createPayloadAuthorization } from '../cms-identity/payload-authorization.mjs';
+import { createPayloadAuthorization } from '../cms-identity/payload-authorization.mts';
 import { buildImportPreflight } from './import-preflight.mjs';
 import { fingerprint } from './payload-contract.mjs';
 
