@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { validateWorkflowSecurity } from './github-actions-guard.mjs';
+import { loadContentCollections } from '../../experiments/cms-migration/payload-contract-schema.mjs';
+import { buildImportReview } from '../../experiments/cms-migration/import-review.mjs';
 
 const workflow = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
 
@@ -21,6 +23,40 @@ test('módulos nativos do CMS passam na verificação de sintaxe antes da persis
       stdio: 'pipe',
       timeout: 10000,
     });
+  }
+});
+
+test('contrato editorial aceita catálogo vigente e reserva rotas fixas e aliases históricos', async () => {
+  const root = new URL('../../', import.meta.url);
+  const catalog = JSON.parse(readFileSync(new URL('web/src/data/site-content.json', root), 'utf8'));
+  const historical = JSON.parse(readFileSync(new URL('web/tests/fixtures/route-paths.json', root), 'utf8'));
+  const collections = await loadContentCollections();
+  const validate = collections.find((collection) => collection.slug === 'entries')
+    .fields.find((field) => field.name === 'slug').validate;
+  const canonical = new Set(catalog.pages.map((page) => page.localPath));
+  assert.equal(canonical.size, 32);
+  for (const page of catalog.pages) {
+    assert.equal(page.localPath, '/' + page.slug + '/');
+    assert.equal(validate(page.slug), true, page.slug);
+  }
+  const app = new URL('web/src/app/', root);
+  const fixed = readdirSync(app, { withFileTypes: true })
+    .filter((item) => item.isDirectory() && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.name))
+    .filter((item) => ['page.tsx', 'page.ts', 'page.jsx', 'page.js', 'route.ts', 'route.js']
+      .some((file) => existsSync(new URL(item.name + '/' + file, app))))
+    .map((item) => item.name);
+  const aliases = historical.filter((path) => /^\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(path) && !canonical.has(path))
+    .map((path) => path.slice(1, -1));
+  const occupied = [...new Set([...fixed, ...aliases])];
+  for (const slug of ['880-2', 'como-solicitar-servicos', 'gestao-da-qualidade']) assert.ok(occupied.includes(slug));
+  for (const slug of occupied) {
+    assert.notEqual(validate(slug), true, slug);
+    const review = buildImportReview({ pages: [{
+      slug, localPath: '/' + slug + '/', title: 'Fixture', kind: 'page',
+      date: '2026-01-01', modified: '2026-01-01', categorySlugs: [], forms: [],
+    }] }, { labs: [], common: [], software: [] }, {});
+    const entry = review.records.find((record) => record.collection === 'entries');
+    assert.ok(entry.blockers.includes('invalid-editorial-path'), slug);
   }
 });
 

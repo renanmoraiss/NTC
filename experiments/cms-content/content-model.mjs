@@ -3,11 +3,13 @@ import { createNativeMfaBoundary } from './native-mfa-boundary.mjs';
 const deny = () => false;
 const reserved = new Set([
   '1267',
+  '880-2',
   'admin',
   'api',
   'busca',
   'category',
   'contato',
+  'como-solicitar-servicos',
   'em-breve',
   'em-breve-2',
   'em-breve-3',
@@ -15,6 +17,7 @@ const reserved = new Set([
   'em-breve-5',
   'equipe',
   'feed',
+  'gestao-da-qualidade',
   'home',
   'laboratorios',
   'search',
@@ -32,8 +35,12 @@ export function validContentSlug(value) {
   );
 }
 
+export function validEditorialSlug(slug) {
+  return validContentSlug(slug) && !reserved.has(slug);
+}
+
 export function editorialPath(slug) {
-  if (!validContentSlug(slug) || reserved.has(slug)) {
+  if (!validEditorialSlug(slug)) {
     throw new Error('Slug editorial inválido ou reservado.');
   }
   return '/' + slug + '/';
@@ -109,7 +116,7 @@ function slug(editorial = false) {
     index: true,
     access: { create: deny, update: deny },
     validate: (value) =>
-      (validContentSlug(value) && (!editorial || !reserved.has(value))) ||
+      (editorial ? validEditorialSlug(value) : validContentSlug(value)) ||
       'Identificador inválido ou reservado.',
   };
 }
