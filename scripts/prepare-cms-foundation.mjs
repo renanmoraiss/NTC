@@ -142,6 +142,7 @@ for (const name of [
   'native-import-projection.mjs',
   'native-import-sql-reader.mts',
   'native-drafts.mjs',
+  'native-draft-command.mts',
   'native-draft-structure.mts',
   'native-draft-structure-reader.mts',
   'native-draft-structure-writer.mts',

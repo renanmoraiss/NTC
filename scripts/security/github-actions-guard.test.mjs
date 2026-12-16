@@ -128,6 +128,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-session-lock.mts',
     '../cms-identity/native-http-request.mts',
     '../cms-native-next/native-media-upload-core.mts',
+    '../cms-native-next/native-draft-command.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -1079,4 +1080,19 @@ test('núcleo TypeScript de upload integra preparação e gate obrigatório', ()
   assert.ok(core.includes('activeUploads -= 1'));
   assert.ok(core.includes('request.signal.aborted'));
   assert.ok(core.includes('10000'));
+});
+
+
+test('contrato TypeScript de comandos editoriais integra preparação, consumidor e gate obrigatório', () => {
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-draft-command.mts'"));
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-draft-command.test.mjs'));
+  const draft = readFileSync(new URL('../../experiments/cms-native-next/native-drafts.mjs', import.meta.url), 'utf8');
+  assert.ok(draft.includes("export { validDraftCommand } from './native-draft-command.mts'"));
+  assert.ok(!draft.includes('function validDraftCommand('));
+  assert.ok(draft.includes("if (!validDraftCommand(data) || !permitsNativeAction(actor, 'admin.access')) return false;"));
+  const contract = readFileSync(new URL('../../experiments/cms-native-next/native-draft-command.mts', import.meta.url), 'utf8');
+  assert.ok(contract.includes('data: unknown): data is DraftCommand'));
+  assert.ok(contract.includes('validDraftStructure(structure)'));
 });

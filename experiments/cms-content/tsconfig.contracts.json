@@ -50,6 +50,7 @@
     "../cms-foundation/environment.mts",
     "../cms-identity/native-session-lock.mts",
     "../cms-identity/native-http-request.mts",
-    "../cms-native-next/native-media-upload-core.mts"
+    "../cms-native-next/native-media-upload-core.mts",
+    "../cms-native-next/native-draft-command.mts"
   ]
 }

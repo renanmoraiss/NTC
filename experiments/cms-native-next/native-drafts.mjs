@@ -1,8 +1,8 @@
 import { isDeepStrictEqual } from 'node:util';
-import { editorialPath } from './content-model.mjs';
 import { permitsNativeAction } from './native-identity-boundary.mts';
 import { auditSecurity } from './native-security-events.mts';
-import { DRAFT_MAX_BLOCKS, DRAFT_MAX_CATEGORIES, validDraftStructure } from './native-draft-structure-contract.mts';
+import { validDraftCommand, validId, validSlug, text, commandStructure, emptyStructure } from './native-draft-command.mts';
+export { validDraftCommand } from './native-draft-command.mts';
 import {
   currentDraftStructure,
   publicationMedia,
@@ -12,147 +12,6 @@ import {
   repairBlockedReferences,
   writeDraftStructure,
 } from './native-draft-structure.mts';
-
-const validId = (id) => Number.isSafeInteger(id) && id > 0 && id <= 2147483647;
-const fields = (value, keys) => Object.keys(value).sort().join(',') === keys;
-const text = (value, max, required = false) =>
-  typeof value === 'string' &&
-  value === value.trim() &&
-  value.length <= max &&
-  (!required || value.length > 0) &&
-  !Array.from(value).some((character) => {
-    const code = character.charCodeAt(0);
-    return code < 32 || code === 127;
-  });
-
-const emptyStructure = () => ({ body: [], categories: [] });
-
-function commandStructure(data) {
-  if (!Object.hasOwn(data, 'body') && !Object.hasOwn(data, 'categories')) return null;
-  return { body: data.body, categories: data.categories };
-}
-
-function fieldsWithStructure(data, keys) {
-  const structure = commandStructure(data);
-  return structure
-    ? fields(data, 'body,categories,' + keys) && validDraftStructure(structure)
-    : fields(data, keys);
-}
-
-function validSlug(slug) {
-  try {
-    editorialPath(slug);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function validPositions(positions, max) {
-  return (
-    Array.isArray(positions) &&
-    positions.length <= max &&
-    positions.every(
-      (position, index) =>
-        validId(position) && position <= max && (index === 0 || position > positions[index - 1]),
-    )
-  );
-}
-
-export function validDraftCommand(data) {
-  if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
-  // Respondido exclusivamente pela fronteira HTTP, sob autorização e lock de sessão.
-  if (data.command === 'session-check') return fields(data, 'command');
-  const bySlug = ['get', 'repair-check', 'publish-check', 'publication', 'unpublish-check'];
-  if (bySlug.includes(data.command) || data.command === 'return-check') {
-    return fields(data, 'command,slug') && validSlug(data.slug);
-  }
-  if (data.command === 'unpublish') {
-    return (
-      fields(data, 'command,confirmed,id,publishedRevision,revision,round') &&
-      data.confirmed === true &&
-      validId(data.id) &&
-      validId(data.revision) &&
-      validId(data.publishedRevision) &&
-      data.publishedRevision > data.revision &&
-      validId(data.round)
-    );
-  }
-  if (data.command === 'publish' || data.command === 'return') {
-    return (
-      fields(data, 'command,confirmed,id,revision,round') &&
-      data.confirmed === true &&
-      validId(data.id) &&
-      validId(data.revision) &&
-      validId(data.round)
-    );
-  }
-  if (data.command === 'repair') {
-    return (
-      fields(data, 'categoryPositions,command,confirmed,id,positions,revision,round') &&
-      data.confirmed === true &&
-      validId(data.id) &&
-      validId(data.revision) &&
-      (data.round === 0 || validId(data.round)) &&
-      validPositions(data.positions, DRAFT_MAX_BLOCKS) &&
-      validPositions(data.categoryPositions, DRAFT_MAX_CATEGORIES) &&
-      data.positions.length + data.categoryPositions.length > 0
-    );
-  }
-  if (data.command === 'publication-history') {
-    return fields(data, 'before,command,id') && validId(data.id) &&
-      (data.before === 0 || validId(data.before));
-  }
-  if (data.command === 'publication-provenance') {
-    return fields(data, 'command,id,target') && validId(data.id) && validId(data.target);
-  }
-  if (data.command === 'history') {
-    return fields(data, 'command,id,revision') && validId(data.id) && validId(data.revision);
-  }
-  if (data.command === 'media') {
-    return (
-      fields(data, 'after,command,id,revision,round') &&
-      validId(data.id) &&
-      validId(data.revision) &&
-      (data.round === 0 || validId(data.round)) &&
-      (data.after === 0 || validId(data.after))
-    );
-  }
-  if (['preview', 'submit', 'decide'].includes(data.command)) {
-    const deciding = data.command === 'decide';
-    const keys = deciding ? 'command,decision,id,revision,round' : 'command,id,revision,round';
-    return (
-      fields(data, keys) &&
-      validId(data.id) &&
-      validId(data.revision) &&
-      (data.round === 0 || validId(data.round)) &&
-      (!deciding || (validId(data.round) && ['approve', 'reject'].includes(data.decision)))
-    );
-  }
-  if (data.command === 'compare' || data.command === 'restore') {
-    return (
-      fields(data, 'command,id,revision,target') &&
-      validId(data.id) &&
-      validId(data.revision) &&
-      validId(data.target) &&
-      data.target < data.revision
-    );
-  }
-  if (!text(data.title, 300, true) || !text(data.summary, 600)) return false;
-  if (data.command === 'create') {
-    return (
-      fieldsWithStructure(data, 'command,kind,slug,summary,title') &&
-      validSlug(data.slug) &&
-      ['page', 'post'].includes(data.kind)
-    );
-  }
-  return (
-    data.command === 'update' &&
-    fieldsWithStructure(data, 'command,id,revision,summary,title') &&
-    validId(data.id) &&
-    validId(data.revision)
-  );
-}
 
 const failure = (status, error) => ({ status, body: { error } });
 
