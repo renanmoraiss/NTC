@@ -126,6 +126,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-mfa-binding-boundary.mts',
     '../cms-foundation/environment.mts',
     '../cms-identity/native-session-lock.mts',
+    '../cms-identity/native-http-request.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -513,7 +514,9 @@ test('fixture integrada protege a migration histórica e restringe a consulta', 
     new URL('../../experiments/cms-identity/native-http-boundary.mjs', import.meta.url),
     'utf8',
   );
-  assert.match(boundary, /content && !contentReader/);
+  const preflight = readFileSync(new URL('../../experiments/cms-identity/native-http-request.mts', import.meta.url), 'utf8');
+  assert.match(preflight, /content && !contentReader/);
+  assert.match(boundary, /await readNativeHttpRequest\(request,/);
   assert.match(boundary, /mfa\.authorize\(token, 'admin\.access', undefined, \(client, actor\)/);
 });
 
@@ -536,7 +539,9 @@ test('escrita editorial exige fixture integrada, versão e auditoria transaciona
   assert.match(writer, /await auditSecurity\(client, 'draft\.update'/);
   assert.match(writer, /await auditSecurity\(client, 'draft\.restore'/);
   assert.match(writer, /await auditSecurity\(client, 'draft\.submit'/);
-  assert.match(boundary, /draft && !draftWriter/);
+  const preflight = readFileSync(new URL('../../experiments/cms-identity/native-http-request.mts', import.meta.url), 'utf8');
+  assert.match(preflight, /draft && !draftWriter/);
+  assert.match(boundary, /await readNativeHttpRequest\(request,/);
   const draftStart = boundary.indexOf('if (draft) {');
   const draftEnd = boundary.indexOf('const result = content', draftStart);
   assert.ok(draftStart >= 0 && draftEnd > draftStart);
@@ -997,4 +1002,19 @@ test('lock tipado de sessão integra preparação, autenticação e gate obrigat
   assert.ok(core.includes('await authenticate(token)'));
   assert.ok(core.includes('FOR UPDATE OF u, s'));
   assert.ok(core.includes('readLockedSession(session, user.id, user._sid)'));
+});
+
+
+test('validação HTTP tipada antecede admissão e integra gate obrigatório', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-http-request.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.equal(prepare.split("'native-http-request.mts'").length - 1, 2);
+  const boundary = readFileSync(new URL('../../experiments/cms-identity/native-http-boundary.mjs', import.meta.url), 'utf8');
+  assert.ok(boundary.includes("from './native-http-request.mts'"));
+  const validate = boundary.indexOf('await readNativeHttpRequest(request,');
+  const refusal = boundary.indexOf('if (!parsed.ok) return parsed.response;', validate);
+  const load = boundary.indexOf('payload = await getPayload', refusal);
+  const admission = boundary.indexOf('admitted = await admitNativeHttp', load);
+  assert.ok(validate >= 0 && refusal > validate && load > refusal && admission > load);
 });
