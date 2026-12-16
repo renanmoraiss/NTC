@@ -92,6 +92,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
     '../cms-identity/native-access-policy.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
+    '../cms-native-next/native-sql-numeric-contract.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -617,4 +618,15 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
     assert.ok(job.indexOf('node scripts/prepare-cms-foundation.mjs') < job.indexOf(install));
     assert.equal(job.split(check).length, 2);
   }
+});
+
+
+test('contrato numeric SQL integra typecheck, teste obrigatório e preparação da foundation', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-sql-numeric-contract.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-sql-numeric-contract.mts'"));
+  const provenance = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mjs', import.meta.url), 'utf8');
+  assert.match(provenance, /import \{ parseSqlPositiveSafeInteger \} from '\.\/native-sql-numeric-contract\.mts'/);
+  assert.ok(provenance.includes('validReferenceId(documentId)'));
 });

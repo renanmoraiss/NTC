@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { validReferenceId } from './native-draft-structure-contract.mts';
+import { parseSqlPositiveSafeInteger } from './native-sql-numeric-contract.mts';
 import { createContentCollections } from './content-model.mjs';
 import { projectPersistedDocument } from './cms-migration/persisted-projection.mjs';
 import { fingerprint } from './cms-migration/payload-contract.mjs';
@@ -40,12 +41,11 @@ export async function readAdoptionProvenanceRows(client, logicalKey, documentId)
   if (logical.rows.length !== 1 || physical.rows.length !== 1)
     return denied('missing-or-ambiguous-evidence');
   const normalize = (row) => {
-    if (!validReferenceId(row.id) || typeof row.documentId !== 'string' ||
-        !/^[1-9][0-9]{0,9}$/.test(row.documentId) ||
-        !validReferenceId(Number(row.documentId)) || !logicalValid(row.logicalKey) ||
+    const documentId = parseSqlPositiveSafeInteger(row.documentId);
+    if (!validReferenceId(row.id) || !validReferenceId(documentId) || !logicalValid(row.logicalKey) ||
         row.contentCollection !== 'entries' || !hex(row.operationFingerprint) ||
         !hex(row.dataFingerprint)) return null;
-    return { ...row, documentId: Number(row.documentId) };
+    return { ...row, documentId };
   };
   const l = normalize(logical.rows[0]);
   const p = normalize(physical.rows[0]);
@@ -196,9 +196,9 @@ export async function inspectImportedDependencies(client, {
     const actual = { ...observed[record.collection].get(doc.id) };
     if (record.collection === 'media') {
       for (const key of ['filesize', 'width', 'height']) {
-        if (typeof actual[key] !== 'string' || !/^[1-9][0-9]*$/.test(actual[key]) ||
-            !Number.isSafeInteger(Number(actual[key]))) return denied('dependency-document-divergence');
-        actual[key] = Number(actual[key]);
+        const parsed = parseSqlPositiveSafeInteger(actual[key]);
+        if (parsed === null) return denied('dependency-document-divergence');
+        actual[key] = parsed;
       }
       for (const key of ['focalX', 'focalY']) {
         if (actual[key] !== null) {
