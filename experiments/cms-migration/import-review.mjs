@@ -1,10 +1,11 @@
 // Contrato de revisão somente leitura. Nenhum acesso a PostgreSQL ou Payload.
+import { validContentSlug, validEditorialSlug } from '../cms-content/editorial-routes.mjs';
 export function buildImportReview(catalog, infrastructure, categoryTitles) {
   const records = [];
   const issues = [];
   const deferred = [];
   const text = (value, max) => typeof value === 'string' && !!value.trim() && value.length <= max;
-  const slug = (value) => text(value, 160) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+  const slug = validContentSlug;
   const categories = new Set(catalog.pages.flatMap((page) => page.categorySlugs));
   const technical = [
     'analise-termica',
@@ -12,29 +13,6 @@ export function buildImportReview(catalog, infrastructure, categoryTitles) {
     'ensaios-mecanicos',
     'ensaios-nao-destrutivos',
   ];
-  const reserved = new Set([
-    '1267',
-    '880-2',
-    'admin',
-    'api',
-    'busca',
-    'category',
-    'contato',
-    'como-solicitar-servicos',
-    'em-breve',
-    'em-breve-2',
-    'em-breve-3',
-    'em-breve-4',
-    'em-breve-5',
-    'equipe',
-    'feed',
-    'gestao-da-qualidade',
-    'home',
-    'laboratorios',
-    'search',
-    'sitemap',
-    'tag',
-  ]);
   const add = (collection, key, source, data, relations = [], blockers = []) => {
     const reasons = [...blockers];
     if (!slug(key)) reasons.push('invalid-slug');
@@ -64,7 +42,7 @@ export function buildImportReview(catalog, infrastructure, categoryTitles) {
     const source = `catalog/pages/${index}`;
     const blockers = ['editorial-equivalence-review'];
     if (!['page', 'post'].includes(page.kind)) blockers.push('invalid-kind');
-    if (page.localPath !== `/${page.slug}/` || reserved.has(page.slug))
+    if (page.localPath !== `/${page.slug}/` || !validEditorialSlug(page.slug))
       blockers.push('invalid-editorial-path');
     if (!text(page.date, 40) || !text(page.modified, 40)) blockers.push('source-date-review');
     if (page.forms?.length) blockers.push('forms-review');

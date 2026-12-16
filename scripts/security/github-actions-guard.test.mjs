@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { validateWorkflowSecurity } from './github-actions-guard.mjs';
 import { loadContentCollections } from '../../experiments/cms-migration/payload-contract-schema.mjs';
 import { buildImportReview } from '../../experiments/cms-migration/import-review.mjs';
+import { editorialAliases, fixedApplicationPaths, validEditorialSlug } from '../../experiments/cms-content/editorial-routes.mjs';
 
 const workflow = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
 
@@ -47,10 +48,22 @@ test('contrato editorial aceita catálogo vigente e reserva rotas fixas e aliase
     .map((item) => item.name);
   const aliases = historical.filter((path) => /^\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(path) && !canonical.has(path))
     .map((path) => path.slice(1, -1));
-  const occupied = [...new Set([...fixed, ...aliases])];
+  const namespaces = readdirSync(app, { withFileTypes: true })
+    .filter((item) => item.isDirectory() && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.name))
+    .map((item) => item.name);
+  const occupied = [...new Set([...fixed, ...aliases, ...namespaces, 'images'])];
+  assert.deepEqual(
+    fixedApplicationPaths.filter((path) => path !== '/').map((path) => path.slice(1, -1)).sort(),
+    fixed.filter((slug) => !Object.hasOwn(editorialAliases, slug)).sort(),
+  );
+  for (const [slug, target] of Object.entries(editorialAliases)) {
+    assert.ok(historical.includes('/' + slug + '/'));
+    assert.ok(target === '/' || canonical.has(target));
+  }
   for (const slug of ['880-2', 'como-solicitar-servicos', 'gestao-da-qualidade']) assert.ok(occupied.includes(slug));
   for (const slug of occupied) {
     assert.notEqual(validate(slug), true, slug);
+    assert.equal(validEditorialSlug(slug), false, slug);
     const review = buildImportReview({ pages: [{
       slug, localPath: '/' + slug + '/', title: 'Fixture', kind: 'page',
       date: '2026-01-01', modified: '2026-01-01', categorySlugs: [], forms: [],

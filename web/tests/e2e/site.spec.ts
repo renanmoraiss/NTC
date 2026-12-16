@@ -298,6 +298,12 @@ test('todos os 82 caminhos da aplicação respondem corretamente sem sistemas ex
   expect(new Set(siteRoutePaths).size).toBe(siteRoutePaths.length);
 
   for (const originalPath of siteRoutePaths) {
+    const expectedPath = expectedRoutePath(originalPath);
+    if (expectedPath !== originalPath) {
+      const redirect = await request.get(originalPath, { maxRedirects: 0 });
+      expect(redirect.status(), originalPath).toBe(originalPath === '/880-2/' ? 307 : 308);
+      expect(redirect.headers().location, originalPath).toBe(expectedPath);
+    }
     const response = await request.get(originalPath);
     const finalUrl = new URL(response.url());
     expect(response.status(), originalPath).toBe(200);
