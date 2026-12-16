@@ -33,7 +33,8 @@
     ".next/dev/types/**/*.ts",
     "app/**/*.ts",
     "app/**/*.tsx",
-    "app/**/*.mts"
+    "app/**/*.mts",
+    "native-next-handler.mts"
   ],
   "exclude": [
     "node_modules"

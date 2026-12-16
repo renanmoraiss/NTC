@@ -600,7 +600,7 @@ test('auditoria editorial é conferida uma única vez no banco integrado, antes 
 
 test('upload privado tem transporte exclusivo e revalidação antes da escrita', () => {
   const handler = readFileSync(
-    new URL('../../experiments/cms-native-next/native-next-handler.mjs', import.meta.url),
+    new URL('../../experiments/cms-native-next/native-next-handler.mts', import.meta.url),
     'utf8',
   );
   const upload = readFileSync(
@@ -1038,7 +1038,7 @@ test('leitor de conteúdo TypeScript integra preparação, consumidor e testes o
   assert.ok(prepare.includes("'native-content-read.test.mjs'"));
   assert.ok(!prepare.includes("'native-content-read.mjs'"));
   assert.ok(!existsSync(new URL('../../experiments/cms-native-next/native-content-read.mjs', import.meta.url)));
-  const handler = readFileSync(new URL('../../experiments/cms-native-next/native-next-handler.mjs', import.meta.url), 'utf8');
+  const handler = readFileSync(new URL('../../experiments/cms-native-next/native-next-handler.mts', import.meta.url), 'utf8');
   assert.ok(handler.includes("from './native-content-read.mts'"));
   const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
   assert.ok(foundation.scripts.test.includes('native-next/native-content-read.test.mjs'));
@@ -1051,7 +1051,7 @@ test('direitos de mídia em TypeScript integram preparação, consumidores e tes
   assert.ok(prepare.includes("'native-media-rights.test.mjs'"));
   assert.ok(!prepare.includes("'native-media-rights.mjs'"));
   assert.ok(!existsSync(new URL('../../experiments/cms-native-next/native-media-rights.mjs', import.meta.url)));
-  for (const name of ['native-next-handler.mjs', 'native-media-rights-ci.mjs']) {
+  for (const name of ['native-next-handler.mts', 'native-media-rights-ci.mjs']) {
     const consumer = readFileSync(new URL('../../experiments/cms-native-next/' + name, import.meta.url), 'utf8');
     assert.ok(consumer.includes("from './native-media-rights.mts'"));
   }
@@ -1178,7 +1178,7 @@ test('serviço editorial integral em TypeScript substitui JavaScript e integra g
   assert.ok(prepare.includes("'native-drafts.test.mjs'"));
   assert.ok(!prepare.includes("'native-drafts.mjs'"));
   assert.ok(!existsSync(new URL('../../experiments/cms-native-next/native-drafts.mjs', import.meta.url)));
-  for (const name of ['native-next-handler.mjs', 'native-drafts-ci.mjs', 'native-media-rights-ci.mjs', 'native-draft-structure-ci.mjs']) {
+  for (const name of ['native-next-handler.mts', 'native-drafts-ci.mjs', 'native-media-rights-ci.mjs', 'native-draft-structure-ci.mjs']) {
     const consumer = readFileSync(new URL('../../experiments/cms-native-next/' + name, import.meta.url), 'utf8');
     assert.ok(consumer.includes("from './native-drafts.mts'"));
   }
@@ -1198,7 +1198,7 @@ test('ambiente Next em TypeScript integra preparação, consumidores e gate obri
   assert.ok(prepare.includes("'native-next-environment.test.mjs'"));
   assert.ok(!prepare.includes("'native-next-environment.mjs'"));
   assert.ok(!existsSync(new URL('../../experiments/cms-native-next/native-next-environment.mjs', import.meta.url)));
-  for (const name of ['next.config.mjs', 'native-admin-session.mjs', 'app/ntc-admin-preview/page.tsx', 'native-admin-config.mjs', 'native-next-handler.mjs', 'native-next-ci.mjs', 'native-private-media-ci.mjs', 'native-drafts-ci.mjs', 'native-media-rights-ci.mjs', 'native-content-read-ci.mjs', 'native-draft-structure-ci.mjs']) {
+  for (const name of ['next.config.mjs', 'native-admin-session.mjs', 'app/ntc-admin-preview/page.tsx', 'native-admin-config.mjs', 'native-next-handler.mts', 'native-next-ci.mjs', 'native-private-media-ci.mjs', 'native-drafts-ci.mjs', 'native-media-rights-ci.mjs', 'native-content-read-ci.mjs', 'native-draft-structure-ci.mjs']) {
     const consumer = readFileSync(new URL('../../experiments/cms-native-next/' + name, import.meta.url), 'utf8');
     assert.ok(consumer.includes('native-next-environment.mts'));
     assert.ok(!consumer.includes('native-next-environment.mjs'));
@@ -1384,11 +1384,17 @@ test('orquestrador editorial TSX mantém sessão, estados tipados e contratos de
 test('transporte Next tipado integra preparação, rota e limites antes de carregar Payload', () => {
   const root = '../../experiments/cms-native-next/';
   const read = name => readFileSync(new URL(root + name, import.meta.url), 'utf8');
-  const handler = read('native-next-handler.mjs');
+  const handler = read('native-next-handler.mts');
+  assert.ok(!existsSync(new URL(root + 'native-next-handler.mjs', import.meta.url)));
+  assert.ok(handler.includes('nativeNextHandler(request: Request): Promise<Response>'));
+  assert.ok(handler.includes('let config: ReturnType<typeof buildNativeHttpConfig> | undefined'));
   const transport = read('native-next-request.mts');
   const route = read('app/[...slug]/route.ts');
   assert.ok(!existsSync(new URL(root + 'app/[...slug]/route.js', import.meta.url)));
   assert.ok(route.includes('function handle(request: Request): Promise<Response>'));
+  assert.ok(route.includes("from '../../native-next-handler.mts'"));
+  const nextConfig = JSON.parse(read('tsconfig.json'));
+  assert.ok(nextConfig.include.includes('native-next-handler.mts'));
   for (const method of ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'HEAD', 'OPTIONS']) assert.ok(route.includes('export const ' + method + ' = handle'));
   assert.ok(handler.includes("from './native-next-request.mts'"));
   assert.ok(handler.indexOf('if (!prepared.ok) return prepared.response') < handler.indexOf('config ??= buildNativeHttpConfig'));

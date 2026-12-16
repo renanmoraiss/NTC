@@ -26,9 +26,9 @@ const mediaRights =
     ? { validate: validMediaRights, run: runMediaRights }
     : undefined;
 const mfaContext = readNativeNextMfaContext();
-let config;
+let config: ReturnType<typeof buildNativeHttpConfig> | undefined;
 
-export async function nativeNextHandler(request) {
+export async function nativeNextHandler(request: Request): Promise<Response> {
   const prepared = await prepareNativeNextRequest(request, {
     origin, isNativeHttpPath, privateUploadPath,
     draftMaxBytes: draftWriter?.maxBodyBytes,

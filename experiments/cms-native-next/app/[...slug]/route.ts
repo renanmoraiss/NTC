@@ -1,4 +1,4 @@
-import { nativeNextHandler } from '../../native-next-handler.mjs';
+import { nativeNextHandler } from '../../native-next-handler.mts';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
