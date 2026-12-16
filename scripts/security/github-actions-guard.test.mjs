@@ -110,6 +110,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-native-next/native-draft-structure.mts',
     '../cms-native-next/native-dependency-rows.mts',
     '../cms-native-next/native-dependency-expectation.mts',
+    '../cms-native-next/native-adoption-provenance-core.mts',
     '../cms-native-next/native-import-sql-reader.mts',
     '../cms-native-next/native-import-projection-core.mts',
     '../cms-identity/native-recovery.mts',
@@ -683,7 +684,9 @@ test('contrato numeric SQL integra typecheck, teste obrigatório e preparação 
   const provenance = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mjs', import.meta.url), 'utf8');
   const dependencyRows = readFileSync(new URL('../../experiments/cms-native-next/native-dependency-rows.mts', import.meta.url), 'utf8');
   assert.match(dependencyRows, /import \{ parseSqlPositiveSafeInteger \} from '\.\/native-sql-numeric-contract\.mts'/);
-  assert.ok(provenance.includes("from './native-dependency-rows.mts'"));
+  const provenanceCore = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance-core.mts', import.meta.url), 'utf8');
+  assert.ok(provenanceCore.includes("from './native-dependency-rows.mts'"));
+  assert.ok(provenance.includes("from './native-adoption-provenance-core.mts'"));
   const reader = readFileSync(new URL('../../experiments/cms-native-next/native-provenance-reader.mts', import.meta.url), 'utf8');
   assert.ok(reader.includes('validReferenceId(documentId)'));
   assert.ok(provenance.includes("export { readAdoptionProvenanceRows } from './native-provenance-reader.mts'"));
@@ -797,16 +800,23 @@ test('lotes de dependências históricas usam fronteira SQL tipada e obrigatóri
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-dependency-rows.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-dependency-rows.mts'"));
-  const source = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mjs', import.meta.url), 'utf8');
+  const adapter = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mjs', import.meta.url), 'utf8');
+  assert.ok(adapter.includes('return inspectHistoricalDependencies(client, input, services)'));
+  assert.ok(adapter.includes('projectPersistedDocument(collection, doc, definitions)'));
+  assert.ok(adapter.includes('verifyAdoptionImportEvidence({ ...input, definitions })'));
+  const source = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance-core.mts', import.meta.url), 'utf8');
   assert.ok(source.includes('indexDependencyLinks(links, dependencies.length)'));
   assert.ok(source.includes('indexDependencyDocuments(categories, categoryIds)'));
   assert.ok(source.includes('indexDependencyDocuments(media, mediaIds)'));
   assert.ok(source.includes('normalizeDependencyMedia(row)'));
   assert.ok(source.includes("from './native-dependency-expectation.mts'"));
-  assert.ok(source.includes("prepareDependencyExpectation(input, (doc) => projectPersistedDocument('entries', doc, definitions))"));
+  assert.ok(source.includes("prepareDependencyExpectation(input, (doc) => project('entries', doc))"));
   assert.ok(source.indexOf("if (expectation.classification === 'blocked')") < source.indexOf('await readAdoptionProvenanceRows(client'));
   assert.ok(source.includes('[logicalKeys, physicalKeys, dependencies.length + 1]'));
   assert.ok(prepare.includes("'native-dependency-expectation.mts'"));
+  assert.ok(prepare.includes("'native-adoption-provenance-core.mts'"));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-adoption-provenance-core.test.mjs'));
+  assert.ok(source.includes("classification: 'dependency-evidence-matched', revision: pair.revision, authorized: false"));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-dependency-expectation.test.mjs'));
   const expectation = readFileSync(new URL('../../experiments/cms-native-next/native-dependency-expectation.mts', import.meta.url), 'utf8');
   assert.ok(expectation.includes('used.size !== map.size'));

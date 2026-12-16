@@ -145,6 +145,7 @@ for (const name of [
   'native-consistent-read.mts',
   'native-adoption-digest.mts',
   'native-adoption-provenance.mjs',
+  'native-adoption-provenance-core.mts',
   'native-sql-numeric-contract.mts',
   'native-dependency-rows.mts',
   'native-dependency-expectation.mts',
