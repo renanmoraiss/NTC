@@ -12,7 +12,7 @@ import { hotp } from './totp.mts';
 import {
   createExperimentalRecoveryAuthority,
   reconcileMfaKeys,
-} from './mfa-key-reconciliation.mjs';
+} from './mfa-key-reconciliation.mts';
 
 const database = 'ntc_cms_identity_poc';
 const transport = concurrencyTransport(process.argv.slice(2), process.env, process.platform);

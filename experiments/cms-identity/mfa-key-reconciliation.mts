@@ -1,23 +1,39 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { openTotpSecret, sealTotpSecret } from './totp-envelope.mts';
+import { openTotpSecret, sealTotpSecret, type TotpEnvelope } from './totp-envelope.mts';
 
 const unavailable = () => new Error('Reconciliação MFA indisponível.');
 const maxVersion = 2147483647;
 const maxUses = 1048576;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+type Row = Record<string, unknown>;
+const isRow = (value: unknown): value is Row => value !== null && typeof value === 'object' && !Array.isArray(value);
+type Evidence = Readonly<{ version: number; keyId: string }>;
+type Plan = Evidence & Readonly<{ floor: number }>;
+type Binding = Readonly<{ accountId: string; factorId: string; keyVersion: number; keyId: string }>;
+type Material = { keyId: string; key: Buffer; uses: number };
+type Attempt = { token: symbol; candidate: Plan | null };
+type QueryResult = { rows?: unknown[]; command?: string };
+type Client = { query(sql: string, values?: string[]): Promise<QueryResult>; release(discard: boolean): void | Promise<void> };
+type Connect = () => Promise<Client>;
+type RecoveryAuthority<Token> = {
+  claim(): Token | Promise<Token>;
+  stage(token: Token, inventory: unknown[]): unknown | Promise<unknown>;
+  activate(token: Token, evidence: Evidence): void | Promise<void>;
+};
 
 // Simulador efêmero, independente do snapshot SQL. Não é KMS ou armazenamento durável.
 export function createExperimentalRecoveryAuthority() {
-  const history = new Map();
+  const history = new Map<number, Material>();
   let highWater = 0;
-  let active = null;
-  let attempt = null;
+  let active: number | null = null;
+  let attempt: Attempt | null = null;
 
-  function requireAttempt(token) {
+  function requireAttempt(token: unknown): Attempt {
     if (!attempt || attempt.token !== token || active !== null) throw unavailable();
+    return attempt;
   }
 
-  function material(binding) {
+  function material(binding: Binding): Material {
     const record = history.get(binding?.keyVersion);
     if (!record || record.keyId !== binding.keyId) throw unavailable();
     return record;
@@ -28,29 +44,29 @@ export function createExperimentalRecoveryAuthority() {
       active = null;
       attempt = null;
     },
-    claim() {
+    claim(): symbol {
       if (active !== null || attempt !== null) throw unavailable();
       const token = Symbol('recovery');
       attempt = { token, candidate: null };
       return token;
     },
-    stage(token, inventory) {
-      requireAttempt(token);
-      if (attempt.candidate || !Array.isArray(inventory) || highWater >= maxVersion) {
+    stage(token: unknown, inventory: unknown): Plan {
+      const current = requireAttempt(token);
+      if (current.candidate || !Array.isArray(inventory) || highWater >= maxVersion) {
         throw unavailable();
       }
-      const seen = new Set();
+      const seen = new Set<number>();
       let localMax = 0;
       let localActive = 0;
       for (const row of inventory) {
         if (
-          !row ||
+          !isRow(row) || typeof row.version !== 'number' ||
           !Number.isInteger(row.version) ||
           row.version < 1 ||
           seen.has(row.version) ||
           typeof row.keyId !== 'string' ||
           !uuid.test(row.keyId) ||
-          !['active', 'decrypt_only'].includes(row.state) ||
+          (row.state !== 'active' && row.state !== 'decrypt_only') ||
           history.get(row.version)?.keyId !== row.keyId
         ) {
           throw unavailable();
@@ -71,13 +87,12 @@ export function createExperimentalRecoveryAuthority() {
       history.set(version, { keyId, key, uses: 0 });
       highWater = version;
       const candidate = Object.freeze({ floor, version, keyId });
-      attempt.candidate = candidate;
+      current.candidate = candidate;
       return candidate;
     },
-    activate(token, evidence) {
-      requireAttempt(token);
-      const candidate = attempt.candidate;
-      if (!candidate || evidence?.version !== candidate.version) throw unavailable();
+    activate(token: unknown, evidence: unknown) {
+      const candidate = requireAttempt(token).candidate;
+      if (!candidate || !isRow(evidence) || evidence.version !== candidate.version) throw unavailable();
       if (evidence.keyId !== candidate.keyId) throw unavailable();
       active = candidate.version;
       attempt = null;
@@ -85,7 +100,7 @@ export function createExperimentalRecoveryAuthority() {
     status() {
       return Object.freeze({ highWater, active, pending: attempt !== null });
     },
-    seal(binding, secret) {
+    seal(binding: Binding, secret: unknown): TotpEnvelope & Pick<Binding, 'keyId' | 'keyVersion'> {
       const record = material(binding);
       if (active !== binding.keyVersion || record.uses >= maxUses) throw unavailable();
       // Contador independente; a falha de cifragem não recupera orçamento.
@@ -96,14 +111,14 @@ export function createExperimentalRecoveryAuthority() {
         keyVersion: binding.keyVersion,
       };
     },
-    open(binding, envelope) {
+    open(binding: Binding, envelope: unknown): Buffer {
       return openTotpSecret(envelope, material(binding).key, binding);
     },
   });
 }
 
-async function transaction(connect, execute) {
-  let client;
+async function transaction<T>(connect: Connect, execute: (client: Client) => Promise<T>): Promise<T> {
+  let client: Client | undefined;
   let discard = true;
   try {
     client = await connect();
@@ -137,14 +152,14 @@ async function transaction(connect, execute) {
   }
 }
 
-function one(result) {
-  if (result?.rows?.length !== 1 || !result.rows[0]) throw unavailable();
+function one(result: QueryResult): Row {
+  if (!Array.isArray(result?.rows) || result.rows.length !== 1 || !isRow(result.rows[0])) throw unavailable();
   return result.rows[0];
 }
 
 // O operador já isolou todas as instâncias e acionou fence fora do banco.
 // Nenhum retry automático. Uma tentativa incerta exige reconciliação humana.
-export async function reconcileMfaKeys({ authority, connect }) {
+export async function reconcileMfaKeys<Token>({ authority, connect }: { authority: RecoveryAuthority<Token>; connect: Connect }): Promise<Evidence> {
   try {
     const token = await authority.claim();
     const snapshot = await transaction(connect, async (client) => {
@@ -157,19 +172,22 @@ export async function reconcileMfaKeys({ authority, connect }) {
       const inventory = await client.query(
         'SELECT version, key_id AS "keyId", state FROM ntc_identity.mfa_key_versions ORDER BY version',
       );
+      if (!Array.isArray(inventory?.rows)) throw unavailable();
       return { epoch, inventory: inventory.rows };
     });
-    const plan = await authority.stage(token, snapshot.inventory);
+    const proposed = await authority.stage(token, snapshot.inventory);
     if (
-      !Number.isInteger(plan.floor) ||
-      plan.floor < 0 ||
-      plan.version !== plan.floor + 1 ||
-      plan.version > maxVersion ||
-      typeof plan.keyId !== 'string' ||
-      !uuid.test(plan.keyId)
+      !isRow(proposed) || typeof proposed.floor !== 'number' ||
+      !Number.isInteger(proposed.floor) ||
+      proposed.floor < 0 ||
+      proposed.version !== proposed.floor + 1 ||
+      proposed.version > maxVersion ||
+      typeof proposed.keyId !== 'string' ||
+      !uuid.test(proposed.keyId)
     ) {
       throw unavailable();
     }
+    const plan: Plan = Object.freeze({ floor: proposed.floor, version: proposed.version, keyId: proposed.keyId });
     await transaction(connect, async (client) => {
       const result = await client.query(
         'SELECT ntc_identity.complete_mfa_key_recovery($1, $2, $3) AS version',
@@ -184,7 +202,7 @@ export async function reconcileMfaKeys({ authority, connect }) {
       );
       const row = one(result);
       if (row.version !== plan.version || row.keyId !== plan.keyId) throw unavailable();
-      return row;
+      return Object.freeze({ version: plan.version, keyId: plan.keyId });
     });
     await authority.activate(token, evidence);
     return Object.freeze({ version: plan.version, keyId: plan.keyId });

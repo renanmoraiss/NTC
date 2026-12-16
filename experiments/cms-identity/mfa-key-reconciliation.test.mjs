@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import {
   createExperimentalRecoveryAuthority,
   reconcileMfaKeys,
-} from './mfa-key-reconciliation.mjs';
+} from './mfa-key-reconciliation.mts';
 
 function issue(authority, inventory = []) {
   const token = authority.claim();
@@ -133,4 +133,57 @@ test('nova barreira invalida tentativa antiga e não recupera versão abandonada
   const next = issue(authority, [row(old)]);
   assert.equal(next.version, 3);
   assert.notEqual(next.keyId, abandoned.keyId);
+});
+
+test('respostas de inventário e epoch inválidas impedem preparação de chave', async () => {
+  for (const [marker, result] of [
+    ['ORDER BY version', {}],
+    ['ORDER BY version', { rows: 'invalid' }],
+    ['begin_mfa_key_recovery', { rows: [null] }],
+    ['begin_mfa_key_recovery', { rows: [{ epoch: '0' }] }],
+    ['begin_mfa_key_recovery', { rows: [{ epoch: '9223372036854775808' }] }],
+  ]) {
+    const f = fixture();
+    const connect = f.connect;
+    f.connect = async () => {
+      const client = await connect();
+      return { ...client, async query(sql, values) {
+        const original = await client.query(sql, values);
+        return sql.includes(marker) ? result : original;
+      } };
+    };
+    await assert.rejects(reconcileMfaKeys(f));
+    assert.deepEqual(f.authority.status(), { highWater: 2, active: null, pending: true });
+    assert.equal(f.events.at(-1), '1:ROLLBACK');
+  }
+});
+
+test('plano externo inválido não conclui recuperação nem ativa chave', async () => {
+  for (const plan of [null, {}, { floor: '2', version: 3, keyId: randomUUID() }, { floor: 2, version: 4, keyId: randomUUID() }, { floor: 2147483647, version: 2147483648, keyId: randomUUID() }]) {
+    const f = fixture();
+    let activates = 0;
+    const authority = { claim: () => 'external-token', stage: () => plan, activate: () => { activates++; } };
+    await assert.rejects(reconcileMfaKeys({ authority, connect: f.connect }));
+    assert.equal(activates, 0);
+    assert.ok(!f.events.some(event => event.startsWith('2:')));
+  }
+});
+
+test('plano externo é copiado antes da segunda transação e evidência é imutável', async () => {
+  const f = fixture();
+  const originalKeyId = randomUUID();
+  const proposal = { floor: 2, version: 3, keyId: originalKeyId };
+  const activated = [];
+  const authority = { claim: async () => 'external-token', stage: async () => proposal, activate: async (token, evidence) => {
+    assert.equal(token, 'external-token');
+    assert.ok(Object.isFrozen(evidence));
+    activated.push(evidence);
+  } };
+  const connect = async () => {
+    if (f.events.includes('1:COMMIT')) Object.assign(proposal, { floor: 7, version: 8, keyId: randomUUID() });
+    return f.connect();
+  };
+  const expected = { version: 3, keyId: originalKeyId };
+  assert.deepEqual(await reconcileMfaKeys({ authority, connect }), expected);
+  assert.deepEqual(activated, [expected]);
 });

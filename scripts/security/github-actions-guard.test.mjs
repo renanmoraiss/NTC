@@ -106,7 +106,8 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/totp.mts',
     '../cms-identity/totp-envelope.mts',
     '../cms-identity/mfa-verifier.mts',
-    '../cms-identity/mfa-enrollment.mts', '../cms-native-next/native-draft-structure-contract.mts',
+    '../cms-identity/mfa-enrollment.mts',
+    '../cms-identity/mfa-key-reconciliation.mts', '../cms-native-next/native-draft-structure-contract.mts',
     '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
     '../cms-identity/native-access-policy.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
@@ -1669,7 +1670,7 @@ test('envelope MFA histórico usa contrato TypeScript único e mantém autentica
   const root = '../../experiments/cms-identity/';
   const read = (path) => readFileSync(new URL(root + path, import.meta.url), 'utf8');
   assert.ok(!existsSync(new URL(root + 'totp-envelope.mjs', import.meta.url)));
-  for (const name of ['mfa-verifier.mts', 'mfa-enrollment.mts', 'mfa-key-reconciliation.mjs', 'concurrency.mjs', 'mfa-enrollment.test.mjs', 'mfa-verifier.test.mjs', 'totp-envelope.test.mjs']) {
+  for (const name of ['mfa-verifier.mts', 'mfa-enrollment.mts', 'mfa-key-reconciliation.mts', 'concurrency.mjs', 'mfa-enrollment.test.mjs', 'mfa-verifier.test.mjs', 'totp-envelope.test.mjs']) {
     assert.ok(read(name).includes("from './totp-envelope.mts'"));
   }
   assert.ok(readFileSync(new URL('../../experiments/cms-authority/mfa-key-provider.mjs', import.meta.url), 'utf8').includes("from '../cms-identity/totp-envelope.mts'"));
@@ -1719,4 +1720,23 @@ test('inscrição MFA histórica usa contrato TypeScript e preserva a reserva an
   assert.ok(source.includes('key.fill(0)'));
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:cms-identity'].includes('experiments/cms-identity/mfa-enrollment.test.mjs'));
+});
+
+
+test('reconciliação MFA usa contrato TypeScript único e plano validado imutável', () => {
+  const root = '../../experiments/cms-identity/';
+  const read = (path) => readFileSync(new URL(root + path, import.meta.url), 'utf8');
+  assert.ok(!existsSync(new URL(root + 'mfa-key-reconciliation.mjs', import.meta.url)));
+  for (const name of ['concurrency.mjs', 'mfa-key-reconciliation.test.mjs']) {
+    assert.ok(read(name).includes("from './mfa-key-reconciliation.mts'"));
+  }
+  assert.ok(readFileSync(new URL('../../experiments/cms-authority/authority-integration.mjs', import.meta.url), 'utf8').includes("from '../cms-identity/mfa-key-reconciliation.mts'"));
+  const source = read('mfa-key-reconciliation.mts');
+  assert.ok(source.includes('begin_mfa_key_recovery'));
+  assert.ok(source.includes('complete_mfa_key_recovery'));
+  assert.ok(source.includes("committed?.command !== 'COMMIT'"));
+  assert.ok(source.includes('const plan: Plan = Object.freeze'));
+  assert.ok(source.includes('await authority.activate(token, evidence)'));
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:cms-identity'].includes('experiments/cms-identity/mfa-key-reconciliation.test.mjs'));
 });

@@ -4,7 +4,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { concurrencyTransport } from '../cms-identity/concurrency-transport.mjs';
-import { reconcileMfaKeys } from '../cms-identity/mfa-key-reconciliation.mjs';
+import { reconcileMfaKeys } from '../cms-identity/mfa-key-reconciliation.mts';
 import { enrollMfa } from '../cms-identity/mfa-enrollment.mts';
 import {
   createMfaChallengeToken,
