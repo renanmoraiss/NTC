@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { test } from 'node:test';
-import { createLocalMfaSealer, enrollMfa } from './mfa-enrollment.mjs';
+import { createLocalMfaSealer, enrollMfa } from './mfa-enrollment.mts';
 import { openTotpSecret } from './totp-envelope.mts';
 
 function fixture() {
@@ -135,4 +135,53 @@ test('contexto inválido não reserva nem consulta provedor', async () => {
   await assert.rejects(enrollMfa(f.dependencies, { ...f.context, securityVersion: 0n }, f.secret));
   await assert.rejects(enrollMfa(f.dependencies, f.context, Buffer.alloc(19)));
   assert.deepEqual(f.events, []);
+});
+
+test('reserva malformada ou ambígua não alcança o provedor', async () => {
+  for (const rows of [[], [null], [{}, {}], ...[0, '1', 2147483648].map(key_version => [{ key_version, key_id: randomUUID(), ordinal: '1' }]), ...['0', '01', '1048577', 1].map(ordinal => [{ key_version: 1, key_id: randomUUID(), ordinal }])]) {
+    const f = fixture();
+    const connect = f.dependencies.connect;
+    f.dependencies.connect = async () => {
+      const client = await connect();
+      return { ...client, async query(sql, args) {
+        const result = await client.query(sql, args);
+        return sql.includes('reserve_mfa_enrollment') ? { rows } : result;
+      } };
+    };
+    await assert.rejects(enrollMfa(f.dependencies, f.context, f.secret));
+    assert.ok(!f.events.includes('provider'));
+    assert.deepEqual(f.releases, [true]);
+  }
+});
+
+test('envelope do provedor exige identidade, versão e buffers válidos', async () => {
+  for (const patch of [null, { keyId: randomUUID() }, { keyVersion: '1' }, { ciphertext: Buffer.alloc(19) }, { authTag: Buffer.alloc(15) }]) {
+    const f = fixture();
+    const seal = f.dependencies.seal;
+    f.dependencies.seal = async (binding, input) => {
+      const envelope = await seal(binding, input);
+      return patch === null ? null : { ...envelope, ...patch };
+    };
+    await assert.rejects(enrollMfa(f.dependencies, f.context, f.secret));
+    assert.equal(f.published(), undefined);
+    assert.deepEqual(f.providerInput(), Buffer.alloc(20));
+    assert.deepEqual(f.releases, [false]);
+  }
+});
+
+test('identidade de publicação divergente causa rollback sem repetir a cifragem', async () => {
+  const f = fixture();
+  const connect = f.dependencies.connect;
+  f.dependencies.connect = async () => {
+    const client = await connect();
+    return { ...client, async query(sql, args) {
+      const result = await client.query(sql, args);
+      return sql.includes('publish_mfa_enrollment') ? { rows: [{ id: randomUUID() }] } : result;
+    } };
+  };
+  await assert.rejects(enrollMfa(f.dependencies, f.context, f.secret));
+  assert.equal(f.events.filter(event => event === 'provider').length, 1);
+  assert.equal(f.events.at(-1), '2:ROLLBACK');
+  assert.deepEqual(f.releases, [false, true]);
+  assert.deepEqual(f.providerInput(), Buffer.alloc(20));
 });

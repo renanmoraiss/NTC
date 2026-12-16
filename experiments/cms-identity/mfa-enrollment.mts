@@ -1,20 +1,27 @@
 import { randomUUID } from 'node:crypto';
-import { sealTotpSecret } from './totp-envelope.mts';
+import { sealTotpSecret, type TotpEnvelope } from './totp-envelope.mts';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const unavailable = () => new Error('Inscrição MFA indisponível.');
-const isUuid = (value) => typeof value === 'string' && uuid.test(value);
-const validBuffer = (value, size) => Buffer.isBuffer(value) && value.length === size;
+type Row = Record<string, unknown>;
+const isRow = (value: unknown): value is Row => value !== null && typeof value === 'object' && !Array.isArray(value);
+const isUuid = (value: unknown): value is string => typeof value === 'string' && uuid.test(value);
+const validBuffer = (value: unknown, size: number): value is Buffer => Buffer.isBuffer(value) && value.length === size;
+type Binding = Readonly<{ accountId: string; factorId: string; keyVersion: number; keyId: string }>;
+type KeyedEnvelope = TotpEnvelope & Pick<Binding, 'keyId' | 'keyVersion'>;
+type QueryResult = { rows?: unknown[]; command?: string };
+type Client = { query(sql: string, values?: (string | Buffer)[]): Promise<QueryResult>; release(discard: boolean): void | Promise<void> };
+type Connect = () => Promise<Client>;
 
-function one(result) {
-  if (result?.rows?.length !== 1 || !result.rows[0]) throw unavailable();
+function one(result: QueryResult): Row {
+  if (!Array.isArray(result?.rows) || result.rows.length !== 1 || !isRow(result.rows[0])) throw unavailable();
   return result.rows[0];
 }
 
 // Conexão exclusiva, sem transação anterior. O adaptador deve usar a resposta
 // real do protocolo e descartar a conexão quando release(true) for chamado.
-async function transaction(connect, execute) {
-  let client;
+async function transaction<T>(connect: Connect, execute: (client: Client) => Promise<T>): Promise<T> {
+  let client: Client | undefined;
   let discard = true;
   try {
     client = await connect();
@@ -50,14 +57,15 @@ async function transaction(connect, execute) {
 
 // Adaptador experimental local. resolveKey transfere uma cópia exclusiva de
 // material, vinculada a um identificador imutável. Não é KMS nem key store.
-export function createLocalMfaSealer(resolveKey) {
-  return async (binding, secret) => {
-    let key;
+export function createLocalMfaSealer(resolveKey: (keyId: string, version: number) => unknown | Promise<unknown>) {
+  return async (binding: Binding, secret: unknown): Promise<KeyedEnvelope> => {
+    let key: unknown;
     try {
       const material = await resolveKey(binding.keyId, binding.keyVersion);
-      key = material?.key;
+      if (!isRow(material)) throw unavailable();
+      key = material.key;
       if (
-        material?.keyId !== binding.keyId ||
+        material.keyId !== binding.keyId ||
         material.keyVersion !== binding.keyVersion ||
         !validBuffer(key, 32)
       ) {
@@ -78,10 +86,9 @@ export function createLocalMfaSealer(resolveKey) {
 
 // Contexto vem do serviço autorizado, nunca diretamente de HTTP.
 // O provedor confiável deve cifrar uma vez, sem retries, e não reter o segredo.
-export async function enrollMfa({ connect, seal }, context, secret) {
+export async function enrollMfa({ connect, seal }: { connect: Connect; seal(binding: Binding, secret: Buffer): Promise<unknown> }, context: unknown, secret: unknown): Promise<string> {
   if (
-    !isUuid(context?.accountId) ||
-    !isUuid(context?.factorId) ||
+    !isRow(context) || !isUuid(context.accountId) || !isUuid(context.factorId) ||
     typeof context.securityVersion !== 'bigint' ||
     context.securityVersion < 1n ||
     context.securityVersion > 9223372036854775807n ||
@@ -100,7 +107,7 @@ export async function enrollMfa({ connect, seal }, context, secret) {
       );
       const row = one(result);
       if (
-        !Number.isInteger(row.key_version) ||
+        typeof row.key_version !== 'number' || !Number.isInteger(row.key_version) ||
         row.key_version < 1 ||
         row.key_version > 2147483647 ||
         !isUuid(row.key_id) ||
@@ -115,7 +122,7 @@ export async function enrollMfa({ connect, seal }, context, secret) {
     const envelope = await seal(binding, copy);
     copy.fill(0);
     if (
-      envelope?.keyId !== binding.keyId ||
+      !isRow(envelope) || envelope.keyId !== binding.keyId ||
       envelope.keyVersion !== binding.keyVersion ||
       !validBuffer(envelope.nonce, 12) ||
       !validBuffer(envelope.ciphertext, 20) ||

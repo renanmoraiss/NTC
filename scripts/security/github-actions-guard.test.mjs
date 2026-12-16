@@ -105,7 +105,8 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/invitation-token.mts',
     '../cms-identity/totp.mts',
     '../cms-identity/totp-envelope.mts',
-    '../cms-identity/mfa-verifier.mts', '../cms-native-next/native-draft-structure-contract.mts',
+    '../cms-identity/mfa-verifier.mts',
+    '../cms-identity/mfa-enrollment.mts', '../cms-native-next/native-draft-structure-contract.mts',
     '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
     '../cms-identity/native-access-policy.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
@@ -1668,7 +1669,7 @@ test('envelope MFA histórico usa contrato TypeScript único e mantém autentica
   const root = '../../experiments/cms-identity/';
   const read = (path) => readFileSync(new URL(root + path, import.meta.url), 'utf8');
   assert.ok(!existsSync(new URL(root + 'totp-envelope.mjs', import.meta.url)));
-  for (const name of ['mfa-verifier.mts', 'mfa-enrollment.mjs', 'mfa-key-reconciliation.mjs', 'concurrency.mjs', 'mfa-enrollment.test.mjs', 'mfa-verifier.test.mjs', 'totp-envelope.test.mjs']) {
+  for (const name of ['mfa-verifier.mts', 'mfa-enrollment.mts', 'mfa-key-reconciliation.mjs', 'concurrency.mjs', 'mfa-enrollment.test.mjs', 'mfa-verifier.test.mjs', 'totp-envelope.test.mjs']) {
     assert.ok(read(name).includes("from './totp-envelope.mts'"));
   }
   assert.ok(readFileSync(new URL('../../experiments/cms-authority/mfa-key-provider.mjs', import.meta.url), 'utf8').includes("from '../cms-identity/totp-envelope.mts'"));
@@ -1698,4 +1699,24 @@ test('verificador MFA histórico usa contrato TypeScript único e valida envelop
   assert.ok(source.includes('verifier.fill(0)'));
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:cms-identity'].includes('experiments/cms-identity/mfa-verifier-contract.test.mjs'));
+});
+
+
+test('inscrição MFA histórica usa contrato TypeScript e preserva a reserva antes da cifragem', () => {
+  const root = '../../experiments/cms-identity/';
+  const read = (path) => readFileSync(new URL(root + path, import.meta.url), 'utf8');
+  assert.ok(!existsSync(new URL(root + 'mfa-enrollment.mjs', import.meta.url)));
+  for (const name of ['concurrency.mjs', 'mfa-enrollment.test.mjs']) {
+    assert.ok(read(name).includes("from './mfa-enrollment.mts'"));
+  }
+  assert.ok(readFileSync(new URL('../../experiments/cms-authority/authority-integration.mjs', import.meta.url), 'utf8').includes("from '../cms-identity/mfa-enrollment.mts'"));
+  const source = read('mfa-enrollment.mts');
+  assert.ok(source.includes('reserve_mfa_enrollment'));
+  assert.ok(source.includes('publish_mfa_enrollment'));
+  assert.ok(source.includes("result?.command !== 'COMMIT'"));
+  assert.ok(source.includes('const envelope = await seal(binding, copy)'));
+  assert.ok(source.includes('copy.fill(0)'));
+  assert.ok(source.includes('key.fill(0)'));
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:cms-identity'].includes('experiments/cms-identity/mfa-enrollment.test.mjs'));
 });

@@ -7,7 +7,7 @@ import { createInvitationToken } from './invitation-token.mts';
 import { concurrencyTransport } from './concurrency-transport.mjs';
 import { createMfaChallengeToken, verifyMfaChallenge } from './mfa-verifier.mts';
 import { openTotpSecret, sealTotpSecret } from './totp-envelope.mts';
-import { createLocalMfaSealer, enrollMfa } from './mfa-enrollment.mjs';
+import { createLocalMfaSealer, enrollMfa } from './mfa-enrollment.mts';
 import { hotp } from './totp.mts';
 import {
   createExperimentalRecoveryAuthority,
