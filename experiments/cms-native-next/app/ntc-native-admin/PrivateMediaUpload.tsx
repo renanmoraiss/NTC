@@ -1,28 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-
-const maxBytes = 5 * 1024 * 1024;
-
-function validReceipt(data) {
-  return (
-    Number.isSafeInteger(data?.id) &&
-    data.id > 0 &&
-    data.status === 'published' &&
-    data.rights === 'authorized' &&
-    data.mimeType === 'image/png' &&
-    Number.isSafeInteger(data.size) &&
-    data.size > 0 &&
-    data.size <= maxBytes &&
-    /^[a-f0-9]{64}$/.test(data.sha256)
-  );
-}
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { maxBytes, validReceipt, type MediaReceipt, type UploadStatus } from './media-contract.mts';
 
 export function PrivateMediaUpload() {
-  const form = useRef(null);
-  const pending = useRef(null);
-  const [status, setStatus] = useState('initializing');
-  const [receipt, setReceipt] = useState(null);
+  const form = useRef<HTMLFormElement | null>(null);
+  const pending = useRef<AbortController | null>(null);
+  const [status, setStatus] = useState<UploadStatus>('initializing');
+  const [receipt, setReceipt] = useState<MediaReceipt | null>(null);
   const clear = useCallback(() => {
     pending.current?.abort();
     pending.current = null;
@@ -46,14 +31,16 @@ export function PrivateMediaUpload() {
     };
   }, [clear]);
 
-  async function submit(event) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending.current) return;
     setReceipt(null);
     const data = new FormData(event.currentTarget);
     const file = data.get('image');
-    const title = data.get('title')?.trim();
-    const alt = data.get('alt')?.trim();
+    const titleField = data.get('title');
+    const altField = data.get('alt');
+    const title = typeof titleField === 'string' ? titleField.trim() : '';
+    const alt = typeof altField === 'string' ? altField.trim() : '';
     if (!(file instanceof File) || file.size === 0 || file.size > maxBytes || !title || !alt) {
       setStatus('invalid');
       return;
@@ -89,7 +76,7 @@ export function PrivateMediaUpload() {
         return;
       }
       if (![200, 201].includes(response.status)) throw new Error('upload_denied');
-      const result = await response.json();
+      const result: unknown = await response.json();
       if (pending.current !== controller) return;
       if (!validReceipt(result)) throw new Error('upload_invalid');
       setReceipt(result);

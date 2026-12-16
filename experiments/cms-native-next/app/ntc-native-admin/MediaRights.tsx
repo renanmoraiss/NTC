@@ -1,28 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-
-function validRecord(data, id) {
-  return (
-    data?.id === id &&
-    typeof data.title === 'string' &&
-    typeof data.alt === 'string' &&
-    typeof data.sha256 === 'string' &&
-    /^[a-f0-9]{64}$/.test(data.sha256) &&
-    ['authorized', 'restricted'].includes(data.rights) &&
-    Number.isSafeInteger(data.round) &&
-    data.round >= 0 &&
-    data.round <= 2147483647 &&
-    typeof data.decisionAllowed === 'boolean'
-  );
-}
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { validRecord, matchesDecision, type MediaRightsRecord, type MediaRightsCommand, type RightsStatus } from './media-contract.mts';
 
 export function MediaRights() {
   const [id, setId] = useState('');
-  const [record, setRecord] = useState(null);
+  const [record, setRecord] = useState<MediaRightsRecord | null>(null);
   const [confirmed, setConfirmed] = useState(false);
-  const [status, setStatus] = useState('initializing');
-  const pending = useRef(null);
+  const [status, setStatus] = useState<RightsStatus>('initializing');
+  const pending = useRef<AbortController | null>(null);
   const clear = useCallback(() => {
     pending.current?.abort();
     pending.current = null;
@@ -47,7 +33,7 @@ export function MediaRights() {
     };
   }, [clear]);
 
-  async function submit(data) {
+  async function submit(data: MediaRightsCommand) {
     if (pending.current) return;
     const controller = new AbortController();
     pending.current = controller;
@@ -66,15 +52,10 @@ export function MediaRights() {
       });
       if (pending.current !== controller) return;
       if (response.status !== 200) throw new Error('rights_denied');
-      const result = await response.json();
+      const result: unknown = await response.json();
       if (pending.current !== controller) return;
       if (!validRecord(result, data.id)) throw new Error('rights_invalid');
-      if (
-        data.command === 'decide' &&
-        (result.round !== data.round + 1 ||
-          result.sha256 !== data.sha256 ||
-          result.rights !== (data.decision === 'authorize' ? 'authorized' : 'restricted'))
-      ) {
+      if (!matchesDecision(result, data)) {
         throw new Error('decision_invalid');
       }
       setRecord(result);
@@ -89,7 +70,7 @@ export function MediaRights() {
     }
   }
 
-  function inspect(event) {
+  function inspect(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const target = Number(id);
     if (!/^[1-9][0-9]*$/.test(id) || !Number.isSafeInteger(target) || target > 2147483647) {
@@ -100,7 +81,7 @@ export function MediaRights() {
     void submit({ command: 'get', id: target });
   }
 
-  function decide(event) {
+  function decide(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!record?.decisionAllowed || !confirmed) {
       return;

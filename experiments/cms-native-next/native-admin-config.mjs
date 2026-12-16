@@ -61,7 +61,7 @@ const config = buildConfig({
         Icon: '/app/ntc-native-admin/branding/Brand.jsx#Icon',
       },
       views: {
-        dashboard: { Component: '/app/ntc-native-admin/Dashboard.jsx#Dashboard' },
+        dashboard: { Component: '/app/ntc-native-admin/Dashboard.tsx#Dashboard' },
       },
     },
   },

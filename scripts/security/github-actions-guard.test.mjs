@@ -1280,7 +1280,34 @@ test('componentes administrativos TSX substituem JSX e preservam validação e c
   assert.ok(records.includes('if (!isContentCollection(value)) return'));
   assert.ok(read('app/ntc-admin-preview/layout.tsx').includes('children: ReactNode'));
   assert.ok(read('app/ntc-admin-preview/page.tsx').includes("from './AdminNavigation.tsx'"));
-  const dashboard = read('app/ntc-native-admin/Dashboard.jsx');
+  const dashboard = read('app/ntc-native-admin/Dashboard.tsx');
   assert.ok(dashboard.includes("from '../ntc-admin-preview/AdminNavigation.tsx'"));
   assert.ok(dashboard.includes("from './ContentRecords.tsx'"));
+});
+
+
+test('componentes de mídia e dashboard em TSX integram contratos e import map', () => {
+  const root = '../../experiments/cms-native-next/';
+  const read = name => readFileSync(new URL(root + name, import.meta.url), 'utf8');
+  for (const name of ['MediaRights', 'PrivateMediaUpload', 'Dashboard']) {
+    assert.ok(existsSync(new URL(root + 'app/ntc-native-admin/' + name + '.tsx', import.meta.url)));
+    assert.ok(!existsSync(new URL(root + 'app/ntc-native-admin/' + name + '.jsx', import.meta.url)));
+  }
+  const rights = read('app/ntc-native-admin/MediaRights.tsx');
+  const upload = read('app/ntc-native-admin/PrivateMediaUpload.tsx');
+  for (const source of [rights, upload]) {
+    for (const rule of ['FormEvent<HTMLFormElement>', 'useRef<AbortController | null>(null)', 'const result: unknown = await response.json()', 'pending.current?.abort()', 'pending.current !== controller', "credentials: 'same-origin'", "cache: 'no-store'", "redirect: 'error'", "document.visibilityState === 'hidden'"]) assert.ok(source.includes(rule));
+  }
+  assert.ok(rights.includes('!matchesDecision(result, data)'));
+  assert.ok(rights.includes('!record?.decisionAllowed || !confirmed'));
+  assert.ok(upload.includes("typeof titleField === 'string'"));
+  assert.ok(upload.includes('!validReceipt(result)'));
+  assert.ok(upload.includes("file.size > maxBytes"));
+  const dashboard = read('app/ntc-native-admin/Dashboard.tsx');
+  assert.ok(dashboard.includes("from './MediaRights.tsx'"));
+  assert.ok(dashboard.includes("from './PrivateMediaUpload.tsx'"));
+  assert.ok(read('app/ntc-native-admin/importMap.js').includes('/app/ntc-native-admin/Dashboard.tsx#Dashboard'));
+  assert.ok(read('native-admin-config.mjs').includes('/app/ntc-native-admin/Dashboard.tsx#Dashboard'));
+  const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
+  assert.ok(foundation.scripts.test.includes('native-next/app/ntc-native-admin/media-contract.test.mjs'));
 });
