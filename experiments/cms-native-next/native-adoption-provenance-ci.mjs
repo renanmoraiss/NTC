@@ -3,7 +3,7 @@ import { createContentCollections } from './content-model.mjs';
 import { fingerprint } from './cms-migration/payload-contract.mjs';
 import { projectPersistedDocument } from './cms-migration/persisted-projection.mjs';
 import { verifyAdoptionImportEvidence } from './cms-migration/adoption-import-evidence.mjs';
-import { readAdoptionProvenanceRows } from './native-adoption-provenance.mjs';
+import { readAdoptionProvenanceRows, inspectImportedDependencies } from './native-adoption-provenance.mjs';
 import { readImportedEntry, inspectImportedRevisionPair } from './native-import-projection.mjs';
 
 // Real SQL, disposable integrated database only. No institutional records.
@@ -15,6 +15,7 @@ export async function proveAdoptionProvenance(pool, owner) {
   let revisionId;
   let mediaId;
   const categoryIds = [];
+  const dependencyProvenanceIds = [];
   const definitions = createContentCollections();
   const record = {
     id: 'entries:synthetic-adoption-provenance-ci', collection: 'entries',
@@ -61,8 +62,9 @@ export async function proveAdoptionProvenance(pool, owner) {
       categoryIds.push(category.rows[0].id);
     }
     const media = await client.query(
-      `INSERT INTO public.media (owner_id, title, alt, rights, _status)
-       VALUES ($1, 'Imagem sintética', 'Imagem sintética', 'unverified', 'draft') RETURNING id`, [owner],
+      `INSERT INTO public.media (owner_id, title, alt, rights, _status, filename, mime_type, filesize, width, height)
+       VALUES ($1, 'Imagem sintética', 'Imagem sintética', 'unverified', 'draft',
+        'native-projection-fixture.png', 'image/png', 128, 8, 8) RETURNING id`, [owner],
     );
     mediaId = media.rows[0].id;
     await client.query(
@@ -281,6 +283,68 @@ export async function proveAdoptionProvenance(pool, owner) {
     await client.query('COMMIT');
     console.log('OK: equivalência histórica de base e versão, divergência unilateral recusada, sem marcador.');
 
+    const dependencies = [
+      ...categoryIds.map((id, index) => {
+        const suffix = ['a', 'b'][index];
+        return { collection: 'categories', key: 'categories:projection-' + suffix, id,
+          fields: { slug: 'native-projection-category-' + suffix, title: 'Categoria ' + suffix },
+          lookup: { field: 'slug', value: 'native-projection-category-' + suffix } };
+      }),
+      { collection: 'media', key: 'media:projection-fixture', id: mediaId,
+        fields: { title: 'Imagem sintética', alt: 'Imagem sintética', rights: 'unverified' },
+        lookup: { field: 'filename', value: 'native-projection-fixture.png' } },
+    ].map(({ collection, key, id, fields, lookup }) => ({
+      reviewedRecord: { id: key, collection, lookup, fields, bindings: [], body: null,
+        media: null, sourceFingerprint: fingerprint(key + ':source'), candidateFingerprint: fingerprint(key + ':candidate') },
+      expectedDocument: { id, owner, ...fields, _status: 'draft',
+        ...(collection === 'media' ? { filename: lookup.value, mimeType: 'image/png', filesize: 128, width: 8, height: 8 } : {}) },
+    }));
+    await client.query('BEGIN');
+    for (const { reviewedRecord: dependency, expectedDocument: doc } of dependencies) {
+      const result = await client.query(
+        `INSERT INTO public.import_provenance
+        (logical_key, physical_key, content_collection, document_id, operation_fingerprint, data_fingerprint)
+        VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+        [dependency.id, dependency.collection + ':' + doc.id, dependency.collection, doc.id,
+          fingerprint({ domain: 'ntc-native-migration-v1', record: dependency, ownerId: owner }),
+          fingerprint(projectPersistedDocument(dependency.collection, doc, definitions).projectedData)],
+      );
+      assert.equal(result.rowCount, 1);
+      dependencyProvenanceIds.push(result.rows[0].id);
+    }
+    await client.query('COMMIT');
+    const input = { reviewedRecord: record, expectedDocument, dependencies };
+    const dependencyMatch = { classification: 'dependency-evidence-matched', revision: revisionId, authorized: false };
+    const inspect = async (expected = input) => {
+      await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      const result = await inspectImportedDependencies(client, expected);
+      await client.query('COMMIT');
+      return result;
+    };
+    assert.deepEqual(await inspect(), dependencyMatch);
+    assert.deepEqual(await inspect({ ...input, dependencies: dependencies.slice(0, 2) }), denied('invalid-dependency-expectation'));
+    const swapped = structuredClone(input);
+    swapped.reviewedRecord.bindings[0].targets.reverse();
+    assert.deepEqual(await inspect(swapped), denied('resolved-document-divergence'));
+    for (const [sql, undo, id, reason] of [
+      ["UPDATE public.categories SET title = 'Outra categoria' WHERE id = $1",
+        "UPDATE public.categories SET title = 'Categoria a' WHERE id = $1", categoryIds[0], 'dependency-document-divergence'],
+      ["UPDATE public.media SET alt = 'Outro alt' WHERE id = $1",
+        "UPDATE public.media SET alt = 'Imagem sintética' WHERE id = $1", mediaId, 'dependency-document-divergence'],
+      ["UPDATE public.import_provenance SET document_id = 1.5 WHERE id = $1",
+        "UPDATE public.import_provenance SET document_id = $2 WHERE id = $1", dependencyProvenanceIds[0], 'dependency-provenance-divergence'],
+    ]) {
+      assert.equal((await client.query(sql, [id])).rowCount, 1);
+      assert.deepEqual(await inspect(), denied(reason));
+      assert.equal((await client.query(undo, reason === 'dependency-provenance-divergence' ? [id, categoryIds[0]] : [id])).rowCount, 1);
+      assert.deepEqual(await inspect(), dependencyMatch);
+    }
+    await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+    assert.equal((await client.query('SELECT entry_id FROM ntc_security.draft_heads WHERE entry_id = $1',
+      [entryId])).rowCount, 0);
+    await client.query('COMMIT');
+    console.log('OK: dependências históricas resolvidas, proprietário ativo, vínculos reversos e fingerprints conferidos; sem autorização de adoção ou mídia.');
+
     // Malformed numeric and mismatched identities must never be rounded or accepted.
     for (const [value, reason] of [
       ['1.5', 'invalid-provenance-row'],
@@ -300,6 +364,7 @@ export async function proveAdoptionProvenance(pool, owner) {
     try {
       await client.query('ROLLBACK');
       await client.query('BEGIN');
+      if (dependencyProvenanceIds.length) await client.query('DELETE FROM public.import_provenance WHERE id = ANY($1::integer[])', [dependencyProvenanceIds]);
       if (provenanceId) await client.query('DELETE FROM public.import_provenance WHERE id = $1 AND logical_key = $2',
         [provenanceId, record.id]);
       if (revisionId) {
