@@ -4,10 +4,11 @@ import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment
 import { securityEvent } from './native-security-events.mts';
 import { isNativeSessionToken, readNativeLoginInput } from './native-identity-inputs.mts';
 import { readLockedSession } from './native-mfa-rows.mts';
+import { createNativeSessionQueue, runNativeSessionTransaction } from './native-session-execution.mts';
 
 // Limitar a uma transação de sessão por instância: o contador de falhas nativo
 // usa outra conexão fora da transação. O lock PostgreSQL coordena instâncias.
-const queues = new WeakMap();
+const enqueue = createNativeSessionQueue();
 
 export class SessionDenied extends Error {
   constructor() {
@@ -37,15 +38,7 @@ function requireClosed(payload) {
 
 async function serial(payload, work) {
   requireClosed(payload);
-  const previous = queues.get(payload) ?? Promise.resolve();
-  const current = previous.then(work);
-  const tail = current.catch(() => {});
-  queues.set(payload, tail);
-  try {
-    return await current;
-  } finally {
-    if (queues.get(payload) === tail) queues.delete(payload);
-  }
+  return enqueue(payload, work);
 }
 
 async function inTransaction(payload, work) {
@@ -188,14 +181,8 @@ export async function inspectNativeSession(payload, token) {
 // Somente chamadas internas confiáveis da prova CI. O callback não é entrada HTTP.
 // O cliente pg confirma o commit; a fila reserva conexão para o JWT nativo.
 export async function withNativeSessionLock(payload, token, work) {
-  return serial(payload, async () => {
-    const client = await payload.db.pool.connect();
-    let commitStarted = false;
-    let discard = false;
-    try {
-      await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
-      await client.query("SET LOCAL lock_timeout = '5s'");
-      await client.query("SET LOCAL statement_timeout = '10s'");
+  return serial(payload, () =>
+    runNativeSessionTransaction(payload.db.pool, async (client) => {
       const identity = await client.query(
         "SELECT current_database() = 'ntc_cms_poc' AND current_user = 'ntc_cms_poc' AS allowed",
       );
@@ -217,24 +204,7 @@ export async function withNativeSessionLock(payload, token, work) {
       const session = await client.query(query, [user.id, user._sid]);
       const locked = readLockedSession(session, user.id, user._sid);
       if (!locked) throw new SessionDenied();
-      const result = await work(client, locked);
-      commitStarted = true;
-      await client.query('COMMIT');
-      return result;
-    } catch (error) {
-      if (commitStarted) {
-        discard = true;
-        throw new Error('Resultado do commit de fator não confirmado.');
-      }
-      try {
-        await client.query('ROLLBACK');
-      } catch {
-        discard = true;
-        throw new Error('Rollback de fator não confirmado.');
-      }
-      throw error;
-    } finally {
-      client.release(discard);
-    }
-  });
+      return work(client, locked);
+    }),
+  );
 }

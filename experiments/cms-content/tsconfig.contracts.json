@@ -38,6 +38,7 @@
     "../cms-identity/native-totp-envelope.mts",
     "../cms-identity/native-admission.mts",
     "../cms-identity/native-identity-inputs.mts",
-    "../cms-identity/native-mfa-rows.mts"
+    "../cms-identity/native-mfa-rows.mts",
+    "../cms-identity/native-session-execution.mts"
   ]
 }

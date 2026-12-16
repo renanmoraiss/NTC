@@ -116,6 +116,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-admission.mts',
     '../cms-identity/native-identity-inputs.mts',
     '../cms-identity/native-mfa-rows.mts',
+    '../cms-identity/native-session-execution.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -833,4 +834,16 @@ test('leitores SQL de identidade tipados integram a preparação e o gate obriga
     const consumer = readFileSync(new URL('../../experiments/cms-identity/' + name + '.mjs', import.meta.url), 'utf8');
     assert.ok(consumer.includes("from './native-mfa-rows.mts'"));
   }
+});
+
+
+test('execução tipada de sessão integra preparação, consumidor e gate obrigatório', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-session-execution.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.equal(prepare.split("'native-session-execution.mts'").length - 1, 2);
+  const consumer = readFileSync(new URL('../../experiments/cms-identity/native-session-transactions.mjs', import.meta.url), 'utf8');
+  assert.ok(consumer.includes("from './native-session-execution.mts'"));
+  assert.ok(consumer.includes('requireClosed(payload);\n  return enqueue(payload, work);'));
+  assert.ok(consumer.includes('runNativeSessionTransaction(payload.db.pool, async (client) =>'));
 });
