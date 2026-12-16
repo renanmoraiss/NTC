@@ -96,6 +96,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-native-next/native-adoption-pin.mts', '../cms-native-next/native-consistent-read.mts',
     '../cms-native-next/native-adoption-digest.mts',
     '../cms-native-next/native-draft-structure-reader.mts',
+    '../cms-native-next/native-adoption-preflight.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -644,7 +645,7 @@ test('pin de adoção tipado integra preparação e verificação obrigatória',
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-adoption-pin.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-adoption-pin.mts'"));
-  const preflight = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-preflight.mjs', import.meta.url), 'utf8');
+  const preflight = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-preflight.mts', import.meta.url), 'utf8');
   assert.ok(preflight.includes('const expected = parseAdoptionEvidencePin(pin);'));
   assert.ok(preflight.includes("if (!expected) return denied('invalid-pin');"));
   assert.ok(preflight.indexOf('const expected = parseAdoptionEvidencePin(pin);') < preflight.indexOf('await hasConsistentReadSnapshot(client)'));
@@ -656,7 +657,7 @@ test('snapshot consistente usa contrato tipado único nos três leitores histór
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-consistent-read.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-consistent-read.mts'"));
-  for (const name of ['native-provenance-reader.mts', 'native-adoption-preflight.mjs', 'native-import-projection.mjs']) {
+  for (const name of ['native-provenance-reader.mts', 'native-adoption-preflight.mts', 'native-import-projection.mjs']) {
     const source = readFileSync(new URL('../../experiments/cms-native-next/' + name, import.meta.url), 'utf8');
     assert.ok(source.includes("import { hasConsistentReadSnapshot } from './native-consistent-read.mts'"));
     assert.equal(source.split('await hasConsistentReadSnapshot(client)').length, 2);
@@ -670,7 +671,7 @@ test('digest de adoção usa implementação tipada única e mantém a prova obr
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-adoption-digest.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-adoption-digest.mts'"));
-  const preflight = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-preflight.mjs', import.meta.url), 'utf8');
+  const preflight = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-preflight.mts', import.meta.url), 'utf8');
   assert.ok(preflight.includes("import { compareAdoptionDigests } from './native-adoption-digest.mts'"));
   assert.ok(preflight.includes('evidence = await compareAdoptionDigests(client, id, version.id,'));
   assert.ok(!preflight.includes('sha256(convert_to'));
@@ -688,4 +689,19 @@ test('leitura editorial SQL usa contrato TypeScript único e mantém a prova obr
   assert.ok(!source.includes('function readDraftStructure('));
   const reader = readFileSync(new URL('../../experiments/cms-native-next/native-draft-structure-reader.mts', import.meta.url), 'utf8');
   assert.ok(reader.includes('if (!validDraftStructure(structure)) throw incompatible();'));
+});
+
+
+test('diagnóstico de adoção convertido usa contratos tipados e prova obrigatória', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-adoption-preflight.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-adoption-preflight.mts'"));
+  assert.ok(!prepare.includes("'native-adoption-preflight.mjs'"));
+  const source = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-preflight.mts', import.meta.url), 'utf8');
+  assert.ok(source.includes("import { readDraftStructure } from './native-draft-structure-reader.mts'"));
+  const proof = readFileSync(new URL('../../experiments/cms-native-next/native-content-read-ci.mjs', import.meta.url), 'utf8');
+  assert.ok(proof.includes("from './native-adoption-preflight.mts'"));
+  const cmsTs = JSON.parse(readFileSync(new URL('../../experiments/cms-content/tsconfig.contracts.json', import.meta.url), 'utf8'));
+  assert.deepEqual(cmsTs.compilerOptions.types, ['node']);
 });

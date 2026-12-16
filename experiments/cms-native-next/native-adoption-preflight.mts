@@ -1,19 +1,39 @@
 import { isDeepStrictEqual } from 'node:util';
-import { validEditorialSlug } from './content-model.mjs';
+import { validEditorialSlug } from '../cms-content/editorial-routes.mts';
 import { validReferenceId } from './native-draft-structure-contract.mts';
 import { parseAdoptionEvidencePin } from './native-adoption-pin.mts';
 import { compareAdoptionDigests } from './native-adoption-digest.mts';
-import { readDraftStructure } from './native-draft-structure.mjs';
+import { readDraftStructure } from './native-draft-structure-reader.mts';
+import type { AdoptionDigestEvidence } from './native-adoption-digest.mts';
 import { hasConsistentReadSnapshot } from './native-consistent-read.mts';
 
-const text = (value, max, required = false) =>
+export type AdoptionPreflightClient = {
+  query(sql: string, values?: (string | number)[]): Promise<{ rowCount: number | null; rows: unknown[] }>;
+};
+type InspectionReason = 'entry-missing' | 'existing-editorial-head' | 'not-draft' | 'owner-invalid' |
+  'scalar-contract' | 'source-metadata-requires-preservation' | 'multiple-versions-require-review' |
+  'snapshot-missing' | 'snapshot-state' | 'snapshot-scalar-divergence' | 'snapshot-structure-divergence' |
+  'snapshot-evidence-divergence' | 'dependencies-require-review' | 'structure-contract';
+export type AdoptionInspection = {
+  id: number; revision: number | null;
+  classification: 'not-found' | 'managed' | 'blocked' | 'structural-candidate';
+  reasons: InspectionReason[]; evidence: AdoptionDigestEvidence | null; authorized: false;
+};
+type RevalidationReason = 'invalid-pin' | 'consistent-read-required' | 'candidate-blocked' | 'stale-evidence';
+export type AdoptionRevalidation =
+  | { classification: 'blocked'; reason: RevalidationReason; authorized: false }
+  | { classification: 'matched'; reason: null; authorized: false };
+const isRow = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const text = (value: unknown, max: number, required = false) =>
   typeof value === 'string' && value === value.trim() && value.length <= max &&
   (!required || value.length > 0) && !/[\u0000-\u001f\u007f]/u.test(value);
 
 // Internal diagnostic, not authorization. Caller supplies a consistent database
 // snapshot (REPEATABLE READ READ ONLY for inventory). No HTTP entry point,
 // no adoption, no repair, no ownership changes, no publishing or SQL writes.
-export async function inspectAdoptionCandidate(client, id) {
+export async function inspectAdoptionCandidate(client: AdoptionPreflightClient, id: unknown): Promise<AdoptionInspection> {
   if (!validReferenceId(id)) throw new Error('Identificador de inspeção inválido.');
   const entry = await client.query(
     `SELECT e.id, e.owner_id, e.slug, e.title, e.kind, e.summary,
@@ -32,15 +52,17 @@ export async function inspectAdoptionCandidate(client, id) {
       WHERE e.id = $1`, [id],
   );
   const row = entry.rows[0];
-  const result = (classification, reasons, revision = null, evidence = null) => ({
+  const result = (classification: AdoptionInspection['classification'], reasons: InspectionReason[],
+    revision: number | null = null, evidence: AdoptionDigestEvidence | null = null): AdoptionInspection => ({
     id, revision, classification, reasons, evidence, authorized: false,
   });
-  if (!row) return result('not-found', ['entry-missing']);
+  if (entry.rows.length === 0) return result('not-found', ['entry-missing']);
+  if (entry.rows.length !== 1 || !isRow(row)) return result('blocked', ['scalar-contract']);
   if (row.managed !== null) return result('managed', ['existing-editorial-head']);
-  const reasons = [];
+  const reasons: InspectionReason[] = [];
   if (row._status !== 'draft') reasons.push('not-draft');
   if (!validReferenceId(row.owner_id)) reasons.push('owner-invalid');
-  if (!validEditorialSlug(row.slug) || !['page', 'post'].includes(row.kind) ||
+  if (!validEditorialSlug(row.slug) || (row.kind !== 'page' && row.kind !== 'post') ||
       !text(row.title, 300, true) || !text(row.summary ?? '', 600))
     reasons.push('scalar-contract');
   if (row.cover_id !== null || row.source_date !== null || row.source_modified !== null ||
@@ -80,9 +102,13 @@ export async function inspectAdoptionCandidate(client, id) {
     return result('blocked', reasons);
   }
   const version = versions.rows[0];
+  if (!isRow(version) || !validReferenceId(version.id)) {
+    reasons.push('snapshot-state');
+    return result('blocked', reasons);
+  }
   if (version.latest !== true || version.version__status !== 'draft') reasons.push('snapshot-state');
-  if (!version.same_scalars) reasons.push('snapshot-scalar-divergence');
-  let evidence = null;
+  if (version.same_scalars !== true) reasons.push('snapshot-scalar-divergence');
+  let evidence: AdoptionDigestEvidence | null = null;
   try {
     const base = await readDraftStructure(client, id);
     const snapshot = await readDraftStructure(client, version.id, true);
@@ -96,7 +122,7 @@ export async function inspectAdoptionCandidate(client, id) {
     if (base.categories.length || base.body.some((block) => block.blockType === 'image'))
       reasons.push('dependencies-require-review');
   } catch (error) {
-    if (error?.message !== 'Estrutura editorial incompatível.') throw error;
+    if (!isRow(error) || error.message !== 'Estrutura editorial incompatível.') throw error;
     reasons.push('structure-contract');
   }
   return result(reasons.length ? 'blocked' : 'structural-candidate', reasons, version.id, evidence);
@@ -106,8 +132,8 @@ export async function inspectAdoptionCandidate(client, id) {
 // document, revision and digest profile, and cannot grant any mutation.
 // This diagnostic uses a consistent read-only transaction; a future writer
 // must revalidate under its own locks in the same transaction as adoption.
-export async function revalidateAdoptionEvidence(client, pin) {
-  const denied = (reason) => ({ classification: 'blocked', reason, authorized: false });
+export async function revalidateAdoptionEvidence(client: AdoptionPreflightClient, pin: unknown): Promise<AdoptionRevalidation> {
+  const denied = (reason: RevalidationReason): AdoptionRevalidation => ({ classification: 'blocked', reason, authorized: false });
   const expected = parseAdoptionEvidencePin(pin);
   if (!expected) return denied('invalid-pin');
   if (!(await hasConsistentReadSnapshot(client))) return denied('consistent-read-required');
