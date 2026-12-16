@@ -120,6 +120,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-factor-writes.mts',
     '../cms-identity/native-mfa-session-writes.mts',
     '../cms-identity/native-totp-service.mts',
+    '../cms-identity/native-mfa-service-core.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -833,8 +834,8 @@ test('leitores SQL de identidade tipados integram a preparação e o gate obriga
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-mfa-rows.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-mfa-rows.mts'").length - 1, 2);
-  for (const name of ['native-totp-enrollment', 'native-mfa-service', 'native-session-transactions']) {
-    const consumer = readFileSync(new URL('../../experiments/cms-identity/' + name + '.mjs', import.meta.url), 'utf8');
+  for (const name of ['native-totp-enrollment.mjs', 'native-mfa-service-core.mts', 'native-session-transactions.mjs']) {
+    const consumer = readFileSync(new URL('../../experiments/cms-identity/' + name, import.meta.url), 'utf8');
     assert.ok(consumer.includes("from './native-mfa-rows.mts'"));
   }
 });
@@ -857,8 +858,8 @@ test('gravações de fatores tipadas integram consumidores, preparação e gate 
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-factor-writes.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-factor-writes.mts'").length - 1, 2);
-  for (const name of ['native-totp-enrollment', 'native-mfa-service']) {
-    const consumer = readFileSync(new URL('../../experiments/cms-identity/' + name + '.mjs', import.meta.url), 'utf8');
+  for (const name of ['native-totp-enrollment.mjs', 'native-mfa-service-core.mts']) {
+    const consumer = readFileSync(new URL('../../experiments/cms-identity/' + name, import.meta.url), 'utf8');
     assert.ok(consumer.includes("from './native-factor-writes.mts'"));
   }
 });
@@ -869,7 +870,7 @@ test('persistência tipada de recuperação e sessões integra consumidor, prepa
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-mfa-session-writes.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-mfa-session-writes.mts'").length - 1, 2);
-  const consumer = readFileSync(new URL('../../experiments/cms-identity/native-mfa-service.mjs', import.meta.url), 'utf8');
+  const consumer = readFileSync(new URL('../../experiments/cms-identity/native-mfa-service-core.mts', import.meta.url), 'utf8');
   assert.ok(consumer.includes("from './native-mfa-session-writes.mts'"));
   assert.ok(!consumer.includes('async function replaceRecovery('));
 });
@@ -887,6 +888,25 @@ test('orquestração TOTP tipada integra adaptador, preparação e gate obrigat�
   assert.ok(!adapter.includes('async function prove('));
   const core = readFileSync(new URL('../../experiments/cms-identity/native-totp-service.mts', import.meta.url), 'utf8');
   for (const dependency of ['native-mfa-rows', 'native-factor-writes', 'native-totp-envelope']) {
+    assert.ok(core.includes("from './" + dependency + ".mts'"));
+  }
+});
+
+
+test('núcleo MFA tipado integra adaptador, preparação e gate obrigatório', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-mfa-service-core.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.equal(prepare.split("'native-mfa-service-core.mts'").length - 1, 2);
+  const adapter = readFileSync(new URL('../../experiments/cms-identity/native-mfa-service.mjs', import.meta.url), 'utf8');
+  assert.ok(adapter.includes("from './native-mfa-service-core.mts'"));
+  assert.ok(adapter.includes('withNativeSessionLock(payload, token, work)'));
+  assert.ok(adapter.includes('{ matchNativeTotpStep, nativeTotpUri }'));
+  assert.ok(adapter.includes('getFieldsToSign({ collectionConfig, email, user, sid })'));
+  assert.ok(adapter.includes('jwtSign({ fieldsToSign, secret: payload.secret, tokenExpiration })'));
+  assert.ok(!adapter.includes('async function authorize('));
+  const core = readFileSync(new URL('../../experiments/cms-identity/native-mfa-service-core.mts', import.meta.url), 'utf8');
+  for (const dependency of ['native-totp-service', 'native-mfa-rows', 'native-factor-writes', 'native-mfa-session-writes', 'native-access-policy', 'native-security-events']) {
     assert.ok(core.includes("from './" + dependency + ".mts'"));
   }
 });
