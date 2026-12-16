@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { stripTypeScriptTypes } from 'node:module';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
@@ -22,10 +23,18 @@ test('módulos nativos do CMS passam na verificação de sintaxe antes da persis
   assert.ok(modules.includes('native-draft-structure-contract.mts'));
   assert.ok(!modules.includes('native-draft-structure-contract.mjs'));
   for (const name of modules) {
-    execFileSync(process.execPath, ['--check', fileURLToPath(new URL(name, directory))], {
-      stdio: 'pipe',
-      timeout: 10000,
-    });
+    const file = fileURLToPath(new URL(name, directory));
+    // Node's --check path can parse .mts as ordinary JS. Strip types explicitly
+    // (without transformation), then still check the resulting ESM syntax.
+    // The separate mandatory tsc gate checks the original TypeScript.
+    if (name.endsWith('.mts')) {
+      const source = stripTypeScriptTypes(readFileSync(file, 'utf8'), { mode: 'strip' });
+      execFileSync(process.execPath, ['--input-type=module', '--check'], {
+        input: source, stdio: 'pipe', timeout: 10000,
+      });
+    } else {
+      execFileSync(process.execPath, ['--check', file], { stdio: 'pipe', timeout: 10000 });
+    }
   }
 });
 
@@ -100,6 +109,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-native-next/native-draft-structure-writer.mts',
     '../cms-native-next/native-draft-structure.mts',
     '../cms-native-next/native-dependency-rows.mts',
+    '../cms-native-next/native-import-sql-reader.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -756,4 +766,29 @@ test('lotes de dependências históricas usam fronteira SQL tipada e obrigatóri
   assert.ok(source.includes('indexDependencyDocuments(media, mediaIds)'));
   assert.ok(source.includes('normalizeDependencyMedia(row)'));
   assert.ok(!source.includes('Number(actual[key])'));
+});
+
+
+test('leitura SQL histórica usa contrato tipado e conserva normalização semântica obrigatória', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-import-sql-reader.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-import-sql-reader.mts'"));
+  const source = readFileSync(new URL('../../experiments/cms-native-next/native-import-projection.mjs', import.meta.url), 'utf8');
+  assert.ok(source.includes("import { readHistoricalDocument } from './native-import-sql-reader.mts'"));
+  assert.ok(source.includes('await readHistoricalDocument(client, id, revision, { blockLimit, runLimit, itemLimit })'));
+  assert.ok(source.includes("for (const doc of docs) projectPersistedDocument('entries', doc, definitions);"));
+  assert.ok(!source.includes('async function children('));
+  const reader = readFileSync(new URL('../../experiments/cms-native-next/native-import-sql-reader.mts', import.meta.url), 'utf8');
+  assert.ok(reader.includes('const rowBudget = 4096;'));
+});
+
+
+test('verificação de sintaxe TypeScript não ignora arquivos nem aceita sintaxe inválida', () => {
+  const check = (source) => execFileSync(process.execPath, ['--input-type=module', '--check'], {
+    input: stripTypeScriptTypes(source, { mode: 'strip' }), stdio: 'pipe', timeout: 10000,
+  });
+  assert.doesNotThrow(() => check('type Id = number; export const id: Id = 1;'));
+  assert.throws(() => check('export const id: number = ;'));
+  assert.throws(() => check('export enum Invalid { A }'));
 });
