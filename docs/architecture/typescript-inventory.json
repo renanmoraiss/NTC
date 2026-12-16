@@ -1,0 +1,2117 @@
+{
+  "schemaVersion": 1,
+  "baselineCommit": "0d1f27ae0b9b06ccb08be0d363f1173efa6fb70f",
+  "scope": "Git tree recursive, tracked blobs with extensions .js/.jsx/.mjs/.cjs/.ts/.tsx/.mts/.cts; excludes untracked generated output, dependencies and non-code formats; path counts, not LOC",
+  "total": 346,
+  "typescript": 108,
+  "javascript": 238,
+  "counts": {
+    "integrated-app-convert": 48,
+    "integrated-proof-convert": 32,
+    "legacy-admin-review": 14,
+    "generated-map-review": 2,
+    "tool-config-review": 3,
+    "historical-security-review": 27,
+    "foundation-proof-review": 4,
+    "typescript-migration": 7,
+    "migration-tool-review": 78,
+    "shared-migration-contract-convert": 7,
+    "automation-review": 15,
+    "automation-proof-review": 8,
+    "typescript-existing": 101
+  },
+  "dispositions": {
+    "typescript-migration": "Migration TypeScript versionada: preservar histórico, não reescrever.",
+    "typescript-existing": "TypeScript existente: verificar cobertura e configuração no marco TS02.",
+    "generated-map-review": "Import map candidato a gerado: confirmar origem/reprodução antes de exceção; se mantido manualmente, converter.",
+    "tool-config-review": "Configuração de ferramenta: exceção candidata somente se compatibilidade exigir; confirmar individualmente.",
+    "automation-proof-review": "Prova/automação de CI: avaliar conversão ou exceção técnica; não reduzir cobertura.",
+    "automation-review": "Automação independente: exceção candidata a manter se justificada; não conter lógica de aplicação.",
+    "integrated-proof-convert": "Prova ativa do CMS integrado: migrar junto ao domínio, preservando execução e evidência.",
+    "integrated-app-convert": "Código candidato da aplicação integrada: converter se mantido no runtime definitivo, ou remover com cobertura equivalente.",
+    "shared-migration-contract-convert": "Contrato de migração compartilhado na fixture integrada: converter se mantido, sem duplicar lógica nem alterar fingerprints.",
+    "migration-tool-review": "Ferramenta/prova de migração: revisar dependências reais; migrar lógica reutilizada e preservar evidência histórica.",
+    "foundation-proof-review": "Configuração/prova da fundação histórica: preservar até substituição comprovada; revisar usos ativos.",
+    "historical-security-review": "Experimento de identidade/autoridade anterior: revisar consumidores e cobertura ativa antes de arquivar; não é exceção automática.",
+    "legacy-admin-review": "Painel anterior: revisar usos, não converter runtime descartado nem remover cobertura antes de substituição.",
+    "unclassified-review": "Revisão obrigatória: não constitui exceção."
+  },
+  "entries": [
+    {
+      "path": "experiments/cms-admin/admin-content-boundary.mjs",
+      "domain": "experiments/cms-admin",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-admin/admin-content-ci.mjs",
+      "domain": "experiments/cms-admin",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-admin/app/(payload)/admin/[[...segments]]/not-found.jsx",
+      "domain": "experiments/cms-admin",
+      "extension": "jsx",
+      "disposition": "legacy-admin-review"
+    },
+    {
+      "path": "experiments/cms-admin/app/(payload)/admin/[[...segments]]/page.jsx",
+      "domain": "experiments/cms-admin",
+      "extension": "jsx",
+      "disposition": "legacy-admin-review"
+    },
+    {
+      "path": "experiments/cms-admin/app/(payload)/admin/importMap.js",
+      "domain": "experiments/cms-admin",
+      "extension": "js",
+      "disposition": "generated-map-review"
+    },
+    {
+      "path": "experiments/cms-admin/app/(payload)/api/[...slug]/route.js",
+      "domain": "experiments/cms-admin",
+      "extension": "js",
+      "disposition": "legacy-admin-review"
+    },
+    {
+      "path": "experiments/cms-admin/app/(payload)/branding/Brand.jsx",
+      "domain": "experiments/cms-admin",
+      "extension": "jsx",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-admin/app/(payload)/layout.jsx",
+      "domain": "experiments/cms-admin",
+      "extension": "jsx",
+      "disposition": "legacy-admin-review"
+    },
+    {
+      "path": "experiments/cms-admin/ci-auth-smoke.mjs",
+      "domain": "experiments/cms-admin",
+      "extension": "mjs",
+      "disposition": "legacy-admin-review"
+    },
+    {
+      "path": "experiments/cms-admin/ci-seed.mjs",
+      "domain": "experiments/cms-admin",
+      "extension": "mjs",
+      "disposition": "legacy-admin-review"
+    },
+    {
+      "path": "experiments/cms-admin/collection-presentation.mjs",
+      "domain": "experiments/cms-admin",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-admin/collection-presentation.test.mjs",
+      "domain": "experiments/cms-admin",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-admin/cookie-attributes.mjs",
+      "domain": "experiments/cms-admin",
+      "extension": "mjs",
+      "disposition": "legacy-admin-review"
+    },
+    {
+      "path": "experiments/cms-admin/environment.mjs",
+      "domain": "experiments/cms-admin",
+      "extension": "mjs",
+      "disposition": "legacy-admin-review"
+    },
+    {
+      "path": "experiments/cms-admin/environment.test.mjs",
+      "domain": "experiments/cms-admin",
+      "extension": "mjs",
+      "disposition": "legacy-admin-review"
+    },
+    {
+      "path": "experiments/cms-admin/http-smoke.mjs",
+      "domain": "experiments/cms-admin",
+      "extension": "mjs",
+      "disposition": "legacy-admin-review"
+    },
+    {
+      "path": "experiments/cms-admin/next.config.mjs",
+      "domain": "experiments/cms-admin",
+      "extension": "mjs",
+      "disposition": "tool-config-review"
+    },
+    {
+      "path": "experiments/cms-admin/payload-cli.mjs",
+      "domain": "experiments/cms-admin",
+      "extension": "mjs",
+      "disposition": "legacy-admin-review"
+    },
+    {
+      "path": "experiments/cms-admin/payload.config.js",
+      "domain": "experiments/cms-admin",
+      "extension": "js",
+      "disposition": "legacy-admin-review"
+    },
+    {
+      "path": "experiments/cms-admin/proxy.js",
+      "domain": "experiments/cms-admin",
+      "extension": "js",
+      "disposition": "legacy-admin-review"
+    },
+    {
+      "path": "experiments/cms-admin/start-admin.mjs",
+      "domain": "experiments/cms-admin",
+      "extension": "mjs",
+      "disposition": "legacy-admin-review"
+    },
+    {
+      "path": "experiments/cms-authority/authority-integration.mjs",
+      "domain": "experiments/cms-authority",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-authority/authority.mjs",
+      "domain": "experiments/cms-authority",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-authority/authority.test.mjs",
+      "domain": "experiments/cms-authority",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-authority/mfa-key-provider.mjs",
+      "domain": "experiments/cms-authority",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-authority/mfa-key-provider.test.mjs",
+      "domain": "experiments/cms-authority",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-authority/mfa-managed-operations.test.mjs",
+      "domain": "experiments/cms-authority",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-content/content-model-ci.mjs",
+      "domain": "experiments/cms-content",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-content/content-model.mjs",
+      "domain": "experiments/cms-content",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-content/content-model.test.mjs",
+      "domain": "experiments/cms-content",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-content/editorial-routes.mjs",
+      "domain": "experiments/cms-content",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-foundation/ci-persistence.mjs",
+      "domain": "experiments/cms-foundation",
+      "extension": "mjs",
+      "disposition": "foundation-proof-review"
+    },
+    {
+      "path": "experiments/cms-foundation/environment.mjs",
+      "domain": "experiments/cms-foundation",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-foundation/environment.test.mjs",
+      "domain": "experiments/cms-foundation",
+      "extension": "mjs",
+      "disposition": "foundation-proof-review"
+    },
+    {
+      "path": "experiments/cms-foundation/migrations/20261203_215050_foundation.ts",
+      "domain": "experiments/cms-foundation",
+      "extension": "ts",
+      "disposition": "typescript-migration"
+    },
+    {
+      "path": "experiments/cms-foundation/migrations/index.ts",
+      "domain": "experiments/cms-foundation",
+      "extension": "ts",
+      "disposition": "typescript-migration"
+    },
+    {
+      "path": "experiments/cms-foundation/payload.config.js",
+      "domain": "experiments/cms-foundation",
+      "extension": "js",
+      "disposition": "foundation-proof-review"
+    },
+    {
+      "path": "experiments/cms-foundation/smoke.mjs",
+      "domain": "experiments/cms-foundation",
+      "extension": "mjs",
+      "disposition": "foundation-proof-review"
+    },
+    {
+      "path": "experiments/cms-identity/authorization.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/authorization.test.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/concurrency-transport.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/concurrency-transport.test.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/concurrency.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/invitation-token.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/invitation-token.test.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/mfa-enrollment.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/mfa-enrollment.test.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/mfa-key-reconciliation.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/mfa-key-reconciliation.test.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/mfa-verifier.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/mfa-verifier.test.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/native-account-ci.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-account-transactions.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-admission.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-auth-ci.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-auth-diagnostics.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-backup-ci.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-bootstrap-ci.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-bootstrap.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-http-boundary.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-http-ci.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-http-mfa-ci.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-http-session-ci.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-identity-boundary.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-identity-boundary.test.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-mfa-binding-boundary.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-mfa-binding-boundary.test.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-mfa-binding-ci.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-mfa-boundary.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-mfa-service.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-operational-http-ci.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-recovery.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-recovery.test.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-security-events.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-security.test.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-session-ci.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-session-cookie.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-session-cookie.test.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-session-transactions.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-totp-ci.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-totp-enrollment.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-totp-envelope.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-totp-envelope.test.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-totp.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-identity/native-totp.test.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-identity/payload-authorization.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/payload-authorization.test.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/payload-closed-boundary.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/payload-framework.test.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/totp-envelope.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/totp-envelope.test.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/totp.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-identity/totp.test.mjs",
+      "domain": "experiments/cms-identity",
+      "extension": "mjs",
+      "disposition": "historical-security-review"
+    },
+    {
+      "path": "experiments/cms-migration/adopt-reviewed-migration.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/adopt-reviewed-provenance.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/adoption-import-evidence.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "shared-migration-contract-convert"
+    },
+    {
+      "path": "experiments/cms-migration/adoption-import-evidence.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/draft-compatibility-cli.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/draft-compatibility.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/draft-compatibility.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/effective-pages-cli.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/effective-pages-sources.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/effective-pages.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/effective-pages.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/effective-posts-cli.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/effective-posts.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/effective-posts.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/identity-plan-cli.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/identity-plan.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "shared-migration-contract-convert"
+    },
+    {
+      "path": "experiments/cms-migration/identity-plan.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/import-authorization.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/import-authorization.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/import-batch-proof.config.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/import-media-proof.config.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/import-preflight.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/import-preflight.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/import-proof.config.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/import-provenance-proof.config.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/import-review-cli.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/import-review.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "shared-migration-contract-convert"
+    },
+    {
+      "path": "experiments/cms-migration/import-review.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/institutional-import.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "shared-migration-contract-convert"
+    },
+    {
+      "path": "experiments/cms-migration/institutional-import.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/institutional-reconciliation-cli.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/institutional-reconciliation.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/institutional-reconciliation.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/local-review.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/media-decode-cli.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/media-integrity-cli.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/media-integrity.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/media-integrity.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/media-references.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/media-storage-proof.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/media-storage-proof.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/migrations/20261213_021805_content_import.ts",
+      "domain": "experiments/cms-migration",
+      "extension": "ts",
+      "disposition": "typescript-migration"
+    },
+    {
+      "path": "experiments/cms-migration/migrations/index.ts",
+      "domain": "experiments/cms-migration",
+      "extension": "ts",
+      "disposition": "typescript-migration"
+    },
+    {
+      "path": "experiments/cms-migration/native-import.integration.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/native-import.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/owner-assignment-review.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/owner-assignment-review.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/payload-contract-cli.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/payload-contract-schema.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/payload-contract.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "shared-migration-contract-convert"
+    },
+    {
+      "path": "experiments/cms-migration/payload-contract.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/persisted-projection.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "shared-migration-contract-convert"
+    },
+    {
+      "path": "experiments/cms-migration/persisted-projection.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/persistent-identities.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/persistent-identities.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/prepare-batch-proof.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/prepare-import-proof.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/prepare-media-proof.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/prepare-provenance-proof.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/provenance-migrations/20261213_021805_content_import.ts",
+      "domain": "experiments/cms-migration",
+      "extension": "ts",
+      "disposition": "typescript-migration"
+    },
+    {
+      "path": "experiments/cms-migration/provenance-migrations/20261213_063506_import_provenance.ts",
+      "domain": "experiments/cms-migration",
+      "extension": "ts",
+      "disposition": "typescript-migration"
+    },
+    {
+      "path": "experiments/cms-migration/provenance-migrations/index.ts",
+      "domain": "experiments/cms-migration",
+      "extension": "ts",
+      "disposition": "typescript-migration"
+    },
+    {
+      "path": "experiments/cms-migration/provenance-proof.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "shared-migration-contract-convert"
+    },
+    {
+      "path": "experiments/cms-migration/provenance-proof.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/reconciliation-cli.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/reconciliation.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/reconciliation.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/relation-resolution.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/relation-resolution.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/review-decision-ledger-fixture.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/route-reconciliation.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/route-reconciliation.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/semantic-transformation-cli.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/semantic-transformation.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/semantic-transformation.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/source-resolution.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/source-resolution.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/specialized-pages-cli.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/specialized-pages-sources.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/specialized-pages.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/specialized-pages.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/synthetic-batch-fake.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/synthetic-batch-proof.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/synthetic-batch.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/synthetic-batch.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/synthetic-import-proof.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/synthetic-import.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/synthetic-import.test.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/synthetic-media-proof.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-migration/synthetic-provenance-proof.mjs",
+      "domain": "experiments/cms-migration",
+      "extension": "mjs",
+      "disposition": "migration-tool-review"
+    },
+    {
+      "path": "experiments/cms-native-next/app/[...slug]/route.js",
+      "domain": "experiments/cms-native-next",
+      "extension": "js",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/app/ntc-admin-preview/AdminNavigation.jsx",
+      "domain": "experiments/cms-native-next",
+      "extension": "jsx",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/app/ntc-admin-preview/layout.jsx",
+      "domain": "experiments/cms-native-next",
+      "extension": "jsx",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/app/ntc-admin-preview/page.jsx",
+      "domain": "experiments/cms-native-next",
+      "extension": "jsx",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/app/ntc-native-admin/ContentRecords.jsx",
+      "domain": "experiments/cms-native-next",
+      "extension": "jsx",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/app/ntc-native-admin/Dashboard.jsx",
+      "domain": "experiments/cms-native-next",
+      "extension": "jsx",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/app/ntc-native-admin/DraftBlocks.jsx",
+      "domain": "experiments/cms-native-next",
+      "extension": "jsx",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/app/ntc-native-admin/DraftEditor.jsx",
+      "domain": "experiments/cms-native-next",
+      "extension": "jsx",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/app/ntc-native-admin/MediaRights.jsx",
+      "domain": "experiments/cms-native-next",
+      "extension": "jsx",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/app/ntc-native-admin/PrivateMediaUpload.jsx",
+      "domain": "experiments/cms-native-next",
+      "extension": "jsx",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/app/ntc-native-admin/importMap.js",
+      "domain": "experiments/cms-native-next",
+      "extension": "js",
+      "disposition": "generated-map-review"
+    },
+    {
+      "path": "experiments/cms-native-next/app/ntc-native-admin/layout.jsx",
+      "domain": "experiments/cms-native-next",
+      "extension": "jsx",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/app/ntc-native-admin/page.jsx",
+      "domain": "experiments/cms-native-next",
+      "extension": "jsx",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-admin-config.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-admin-session.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-adoption-preflight.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-adoption-provenance-ci.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-adoption-provenance.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-content-read-ci.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-content-read.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-content-setup-ci.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-draft-structure-ci.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-draft-structure-contract.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-draft-structure.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-drafts-ci.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-drafts.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-import-projection.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-media-rights-ci.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-media-rights.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-media-upload-ci.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-media-upload.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-next-ci.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-next-environment.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-next-environment.test.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-next-handler.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-private-media-ci.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-proof-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/native-private-media.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "integrated-app-convert"
+    },
+    {
+      "path": "experiments/cms-native-next/next.config.mjs",
+      "domain": "experiments/cms-native-next",
+      "extension": "mjs",
+      "disposition": "tool-config-review"
+    },
+    {
+      "path": "scripts/audit-dependencies.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-review"
+    },
+    {
+      "path": "scripts/check-coverage-2026.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-review"
+    },
+    {
+      "path": "scripts/check-format.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-review"
+    },
+    {
+      "path": "scripts/check-format.test.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-proof-review"
+    },
+    {
+      "path": "scripts/check-local-content.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-review"
+    },
+    {
+      "path": "scripts/check-secrets.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-review"
+    },
+    {
+      "path": "scripts/check-site-independence.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-review"
+    },
+    {
+      "path": "scripts/ci/cms-admin-browser.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-proof-review"
+    },
+    {
+      "path": "scripts/ci/cms-native-navigation-browser.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-proof-review"
+    },
+    {
+      "path": "scripts/ci/mandatory-quality-gate.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-review"
+    },
+    {
+      "path": "scripts/ci/mandatory-quality-gate.test.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-proof-review"
+    },
+    {
+      "path": "scripts/ci/postgres-evidence.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-review"
+    },
+    {
+      "path": "scripts/ci/postgres-evidence.test.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-proof-review"
+    },
+    {
+      "path": "scripts/ci/verify-postgres-evidence.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-review"
+    },
+    {
+      "path": "scripts/ci/verify-postgres-evidence.test.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-proof-review"
+    },
+    {
+      "path": "scripts/clear-stale-next-dev-types.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-review"
+    },
+    {
+      "path": "scripts/format-diagnostics.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-review"
+    },
+    {
+      "path": "scripts/prepare-cms-admin.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-review"
+    },
+    {
+      "path": "scripts/prepare-cms-foundation.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-review"
+    },
+    {
+      "path": "scripts/security/audit-policy.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-review"
+    },
+    {
+      "path": "scripts/security/audit-policy.test.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-proof-review"
+    },
+    {
+      "path": "scripts/security/github-actions-guard.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-review"
+    },
+    {
+      "path": "scripts/security/github-actions-guard.test.mjs",
+      "domain": "scripts",
+      "extension": "mjs",
+      "disposition": "automation-proof-review"
+    },
+    {
+      "path": "web/eslint.config.mjs",
+      "domain": "web",
+      "extension": "mjs",
+      "disposition": "tool-config-review"
+    },
+    {
+      "path": "web/next.config.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/playwright.config.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/880-2/page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/[slug]/[month]/[day]/page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/[slug]/page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/[slug]/page/[number]/page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/author/[slug]/page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/busca/page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/category/[slug]/page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/como-solicitar-servicos/page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/contato/page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/dt_gallery_category/[slug]/page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/dt_logos/[slug]/page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/dt_logos_category/[slug]/page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/dt_team/[slug]/page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/dt_team_category/[slug]/page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/equipe/[slug]/page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/error.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/gestao-da-qualidade/page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/laboratorios/[slug]/page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/layout.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/not-found.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/robots.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/app/sitemap.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/about-page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/archive-listing.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/contact-icon.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/contact-request-form.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/curated-page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/current-team-profile.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/draft-form.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/editorial-intro.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/institutional-page.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/laboratory-content.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/legacy-record.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/material-characterization-content.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/reading-motion.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/records-directory.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/report-infrastructure.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/research-development-content.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/service-request-form.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/site-footer.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/site-header.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/social-links.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/team-brand-icon.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/team-portrait.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/technical-visual.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/whatsapp-link.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/components/yearly-archive-listing.tsx",
+      "domain": "web",
+      "extension": "tsx",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/data/local-content.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/archive.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/contact-form-profile.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/contact-links.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/current-team.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/editorial-pages.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/email-draft.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/institutional-content.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/laboratory-pages.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/laboratory-presentation.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/legacy-taxonomies.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/material-characterization.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/navigation.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/post-article.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/publication-policy.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/publications.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/records.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/report-infrastructure.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/report-media.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/research-development.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/search.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/service-request.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/sitemap-paths.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/team-history.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/lib/technical-visuals.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/src/proxy.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/e2e/privacy.spec.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/e2e/site.spec.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/e2e/visual-interactions.spec.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/integration/archive-years.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/integration/current-team.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/integration/editorial-2026.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/integration/image-privacy.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/integration/independent-content.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/integration/institutional-voice.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/integration/laboratory-pages.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/integration/local-content.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/integration/material-characterization.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/integration/post-article.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/integration/preservation.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/integration/publications.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/integration/report-infrastructure.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/integration/research-development.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/integration/site-integration.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/integration/sitemap.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/unit/contact-form.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/unit/publication-policy.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/unit/search.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/unit/service-request.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/tests/unit/whatsapp.test.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    },
+    {
+      "path": "web/vitest.config.ts",
+      "domain": "web",
+      "extension": "ts",
+      "disposition": "typescript-existing"
+    }
+  ]
+}
