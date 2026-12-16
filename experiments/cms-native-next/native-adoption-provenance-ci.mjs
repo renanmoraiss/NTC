@@ -4,6 +4,7 @@ import { fingerprint } from './cms-migration/payload-contract.mjs';
 import { projectPersistedDocument } from './cms-migration/persisted-projection.mjs';
 import { verifyAdoptionImportEvidence } from './cms-migration/adoption-import-evidence.mjs';
 import { readAdoptionProvenanceRows } from './native-adoption-provenance.mjs';
+import { readImportedEntry } from './native-import-projection.mjs';
 
 // Real SQL, disposable integrated database only. No institutional records.
 export async function proveAdoptionProvenance(pool, owner) {
@@ -11,12 +12,29 @@ export async function proveAdoptionProvenance(pool, owner) {
   const client = await pool.connect();
   let entryId;
   let provenanceId;
+  let mediaId;
+  const categoryIds = [];
   const definitions = createContentCollections();
   const record = {
     id: 'entries:synthetic-adoption-provenance-ci', collection: 'entries',
     lookup: { field: 'slug', value: 'native-import-origin-ci' },
     fields: { slug: 'native-import-origin-ci', title: 'Origem sintética', kind: 'post', sourceDate: '2020-01-01' },
-    bindings: [], body: null, media: null,
+    bindings: [
+      { field: 'categories', many: true, targets: ['categories:projection-b', 'categories:projection-a'] },
+      { field: 'cover', many: false, targets: ['media:projection-fixture'] },
+    ],
+    body: [
+      { fields: { blockType: 'paragraph', blockName: 'Texto original', runs: [
+        { text: 'Texto histórico ', format: 'strong', href: null },
+        { text: 'Link', format: 'plain', href: '/quem-somos/' },
+      ] }, mediaTarget: null },
+      { fields: { blockType: 'heading', text: 'Seção', level: 'h2' }, mediaTarget: null },
+      { fields: { blockType: 'list', style: 'ordered', items: [
+        { runs: [{ text: 'Primeiro', format: 'plain', href: '' }] },
+        { runs: [{ text: 'Segundo', format: 'emphasis', href: null }] },
+      ] }, mediaTarget: null },
+      { fields: { blockType: 'image', alt: 'Imagem histórica', caption: null }, mediaTarget: 'media:projection-fixture' },
+    ], media: null,
     sourceFingerprint: fingerprint('source-ci'), candidateFingerprint: fingerprint('candidate-ci'),
   };
   const denied = (reason) => ({ classification: 'blocked', reason, authorized: false });
@@ -33,7 +51,74 @@ export async function proveAdoptionProvenance(pool, owner) {
     );
     assert.equal(entry.rowCount, 1);
     entryId = entry.rows[0].id;
-    const expectedDocument = { id: entryId, owner, ...record.fields, _status: 'draft' };
+    for (const suffix of ['a', 'b']) {
+      const category = await client.query(
+        `INSERT INTO public.categories (owner_id, slug, title, _status)
+         VALUES ($1, $2, $3, 'draft') RETURNING id`,
+        [owner, 'native-projection-category-' + suffix, 'Categoria ' + suffix],
+      );
+      categoryIds.push(category.rows[0].id);
+    }
+    const media = await client.query(
+      `INSERT INTO public.media (owner_id, title, alt, rights, _status)
+       VALUES ($1, 'Imagem sintética', 'Imagem sintética', 'unverified', 'draft') RETURNING id`, [owner],
+    );
+    mediaId = media.rows[0].id;
+    await client.query(
+      "UPDATE public.entries SET cover_id = $2, source_modified = '2020-01-02T01:02:03-03:00' WHERE id = $1",
+      [entryId, mediaId],
+    );
+    record.fields.sourceModified = '2020-01-02T01:02:03-03:00';
+    const categories = [...categoryIds].reverse();
+    const body = record.body.map(({ fields, mediaTarget }) => ({
+      ...structuredClone(fields), ...(mediaTarget ? { media: mediaId } : {}),
+    }));
+    const expectedDocument = { id: entryId, owner, ...record.fields, _status: 'draft',
+      categories, cover: mediaId, body };
+    for (const [index, category] of categories.entries())
+      await client.query(
+        `INSERT INTO public.entries_rels ("order", parent_id, path, categories_id)
+         VALUES ($1, $2, 'categories', $3)`, [index + 1, entryId, category],
+      );
+    const prefix = 'projection-ci-' + entryId;
+    const paragraph = prefix + '-p';
+    const heading = prefix + '-h';
+    const list = prefix + '-l';
+    const image = prefix + '-i';
+    await client.query(
+      `INSERT INTO public.entries_blocks_paragraph (_order, _parent_id, _path, id, block_name)
+       VALUES (1, $1, 'body', $2, $3)`, [entryId, paragraph, body[0].blockName],
+    );
+    for (const [index, run] of body[0].runs.entries())
+      await client.query(
+        `INSERT INTO public.entries_blocks_paragraph_runs (_order, _parent_id, id, text, format, href)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [index + 1, paragraph, paragraph + '-' + index, run.text, run.format, run.href],
+      );
+    await client.query(
+      `INSERT INTO public.entries_blocks_heading (_order, _parent_id, _path, id, text, level)
+       VALUES (2, $1, 'body', $2, $3, $4)`, [entryId, heading, body[1].text, body[1].level],
+    );
+    await client.query(
+      `INSERT INTO public.entries_blocks_list (_order, _parent_id, _path, id, style)
+       VALUES (3, $1, 'body', $2, $3)`, [entryId, list, body[2].style],
+    );
+    for (const [index, item] of body[2].items.entries()) {
+      const itemId = list + '-' + index;
+      await client.query(
+        'INSERT INTO public.entries_blocks_list_items (_order, _parent_id, id) VALUES ($1, $2, $3)',
+        [index + 1, list, itemId],
+      );
+      const run = item.runs[0];
+      await client.query(
+        `INSERT INTO public.entries_blocks_list_items_runs (_order, _parent_id, id, text, format, href)
+         VALUES (1, $1, $2, $3, $4, $5)`, [itemId, itemId + '-run', run.text, run.format, run.href],
+      );
+    }
+    await client.query(
+      `INSERT INTO public.entries_blocks_image (_order, _parent_id, _path, id, media_id, alt, caption)
+       VALUES (4, $1, 'body', $2, $3, $4, $5)`, [entryId, image, mediaId, body[3].alt, body[3].caption],
+    );
     const dataFingerprint = fingerprint(projectPersistedDocument('entries', expectedDocument, definitions).projectedData);
     const operationFingerprint = fingerprint({
       domain: 'ntc-native-migration-v1', record, ownerId: owner,
@@ -56,32 +141,53 @@ export async function proveAdoptionProvenance(pool, owner) {
     assert.equal(rows.authorized, false);
     assert.deepEqual(rows.logicalRows, rows.physicalRows);
     assert.equal(rows.logicalRows[0].documentId, entryId);
-    // This fixture is deliberately scalar-only. Observe the actual document
-    // in the same snapshot, with no conversion of sourceDate. Full structural
-    // import projection is a separate integration requirement.
-    const observed = await client.query(
-      `SELECT id, owner_id AS owner, slug, title, kind::text AS kind,
-       source_date AS "sourceDate", _status::text AS "_status"
-       FROM public.entries WHERE id = $1
-       AND summary IS NULL AND source_modified IS NULL AND cover_id IS NULL AND publication_date IS NULL
-       AND NOT EXISTS (SELECT 1 FROM public.entries_rels WHERE parent_id = $1)
-       AND NOT EXISTS (SELECT 1 FROM public.entries_blocks_paragraph WHERE _parent_id = $1)
-       AND NOT EXISTS (SELECT 1 FROM public.entries_blocks_heading WHERE _parent_id = $1)
-       AND NOT EXISTS (SELECT 1 FROM public.entries_blocks_list WHERE _parent_id = $1)
-       AND NOT EXISTS (SELECT 1 FROM public.entries_blocks_image WHERE _parent_id = $1)`,
-      [entryId],
-    );
-    assert.equal(observed.rowCount, 1);
-    assert.deepEqual(verifyAdoptionImportEvidence({
-      reviewedRecord: record, expectedDocument, documents: observed.rows,
+    const observed = await readImportedEntry(client, entryId);
+    assert.equal(observed.length, 1);
+    assert.deepEqual(projectPersistedDocument('entries', observed[0], definitions),
+      projectPersistedDocument('entries', expectedDocument, definitions));
+    assert.equal(observed[0].body[0].runs[0].href, null);
+    assert.equal(observed[0].body[2].items[0].runs[0].href, '');
+    assert.equal(observed[0].body[0].blockName, 'Texto original');
+    assert.equal(observed[0].body[3].caption, null);
+    const verify = (documents) => verifyAdoptionImportEvidence({
+      reviewedRecord: record, expectedDocument, documents,
       logicalRows: rows.logicalRows, physicalRows: rows.physicalRows, definitions,
-    }), { classification: 'import-evidence-matched', reason: null, authorized: false });
+    });
+    assert.deepEqual(verify(observed),
+      { classification: 'import-evidence-matched', reason: null, authorized: false });
     assert.deepEqual(await readAdoptionProvenanceRows(client, 'entries:absent-fixture', entryId),
       denied('missing-or-ambiguous-evidence'));
     assert.deepEqual(await readAdoptionProvenanceRows(client, record.id, entryId + 1),
       denied('missing-or-ambiguous-evidence'));
     assert.equal((await client.query('SELECT entry_id FROM ntc_security.draft_heads WHERE entry_id = $1',
       [entryId])).rowCount, 0);
+    await client.query('COMMIT');
+
+    // A different literal href or label must change historical evidence,
+    // even if the editor would normalize the optional field.
+    for (const [sql, params, undo, undoParams] of [
+      ["UPDATE public.entries_blocks_paragraph_runs SET href = '' WHERE _parent_id = $1 AND _order = 1",
+        [paragraph], "UPDATE public.entries_blocks_paragraph_runs SET href = NULL WHERE _parent_id = $1 AND _order = 1", [paragraph]],
+      ["UPDATE public.entries_blocks_paragraph SET block_name = 'Alterado' WHERE id = $1",
+        [paragraph], "UPDATE public.entries_blocks_paragraph SET block_name = 'Texto original' WHERE id = $1", [paragraph]],
+      ["UPDATE public.entries_blocks_image SET caption = '' WHERE id = $1",
+        [image], "UPDATE public.entries_blocks_image SET caption = NULL WHERE id = $1", [image]],
+    ]) {
+      assert.equal((await client.query(sql, params)).rowCount, 1);
+      await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      assert.deepEqual(verify(await readImportedEntry(client, entryId)), denied('conflict-divergent'));
+      await client.query('COMMIT');
+      assert.equal((await client.query(undo, undoParams)).rowCount, 1);
+    }
+    // Duplicate order across block tables must be rejected, never silently sorted.
+    assert.equal((await client.query('UPDATE public.entries_blocks_heading SET _order = 1 WHERE id = $1', [heading])).rowCount, 1);
+    await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+    await assert.rejects(readImportedEntry(client, entryId), /Projeção histórica incompatível/);
+    await client.query('COMMIT');
+    assert.equal((await client.query('UPDATE public.entries_blocks_heading SET _order = 2 WHERE id = $1', [heading])).rowCount, 1);
+    await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+    assert.deepEqual(verify(await readImportedEntry(client, entryId)),
+      { classification: 'import-evidence-matched', reason: null, authorized: false });
     await client.query('COMMIT');
 
     // Malformed numeric and mismatched identities must never be rounded or accepted.
@@ -98,7 +204,7 @@ export async function proveAdoptionProvenance(pool, owner) {
       assert.deepEqual(await readAdoptionProvenanceRows(client, record.id, entryId), denied(reason));
       await client.query('COMMIT');
     }
-    console.log('OK: proveniência histórica em SQL real, dupla identidade, projeção escalar e recusa de numeric inválido, sem adoção.');
+    console.log('OK: proveniência histórica em SQL real, quatro tipos de bloco, relações ordenadas, nulidade literal, divergências e numeric inválido, sem adoção.');
   } finally {
     try {
       await client.query('ROLLBACK');
@@ -107,6 +213,8 @@ export async function proveAdoptionProvenance(pool, owner) {
         [provenanceId, record.id]);
       if (entryId) await client.query('DELETE FROM public.entries WHERE id = $1 AND slug = $2',
         [entryId, record.fields.slug]);
+      if (mediaId) await client.query('DELETE FROM public.media WHERE id = $1', [mediaId]);
+      if (categoryIds.length) await client.query('DELETE FROM public.categories WHERE id = ANY($1::integer[])', [categoryIds]);
       await client.query('COMMIT');
     } finally {
       client.release();

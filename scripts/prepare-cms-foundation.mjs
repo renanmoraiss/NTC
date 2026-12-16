@@ -114,6 +114,7 @@ for (const name of [
   'native-adoption-preflight.mjs',
   'native-adoption-provenance.mjs',
   'native-adoption-provenance-ci.mjs',
+  'native-import-projection.mjs',
   'native-drafts.mjs',
   'native-draft-structure.mjs',
   'native-draft-structure-contract.mjs',
