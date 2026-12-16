@@ -16,7 +16,9 @@ test('mede as 32 projeções reais com relações simuladas, sem promover ou tru
     entry.withSelectedMedia.blocks === entry.projectedBlocks + entry.selectedMedia &&
     entry.withSelectedMedia.structureBytes >= entry.bodyOnly.structureBytes &&
     entry.withSelectedMedia.categories === entry.bodyOnly.categories));
-  assert.ok(report.summary.rejectedBodyOnly >= 6);
+  assert.equal(report.summary.rejectedBodyOnly, 0);
+  assert.equal(report.summary.rejectedStructure, 0);
+  assert.equal(report.summary.rejectedRequest, 0);
   assert.deepEqual(await loadDraftCompatibilityReport(), report);
   t.diagnostic(JSON.stringify(report.summary));
   for (const entry of report.entries.filter((item) => !item.withSelectedMedia.validStructure || !item.withSelectedMedia.fitsRequest))
@@ -26,7 +28,7 @@ test('mede as 32 projeções reais com relações simuladas, sem promover ou tru
 test('mede UTF-8 real, conserva excesso e registra mídia ausente', async () => {
   const entry = { slug: 'fixture', title: 'Medição', kind: 'page', categorySlugs: ['categoria'] };
   const block = { data: { blockType: 'paragraph', runs: [{ text: 'é'.repeat(600), format: 'plain' }] } };
-  const projection = { slug: entry.slug, blocks: Array.from({ length: 13 }, () => block),
+  const projection = { slug: entry.slug, blocks: Array.from({ length: 15 }, () => block),
     media: [{ src: '/images/fixture.png', alt: 'Imagem', caption: null }], issues: [], references: [] };
   const catalog = { pages: [entry] };
   const pages = { pages: [projection], readyForImport: false };
@@ -35,14 +37,14 @@ test('mede UTF-8 real, conserva excesso e registra mídia ausente', async () => 
   const contract = await loadDraftStructureContract();
   const report = measureDraftCompatibility(catalog, pages, posts, [], contract);
   const measured = report.entries[0];
-  assert.equal(measured.bodyOnly.blocks, 13);
-  assert.equal(measured.withSelectedMedia.blocks, 14);
+  assert.equal(measured.bodyOnly.blocks, 15);
+  assert.equal(measured.withSelectedMedia.blocks, 16);
   assert.equal(measured.withSelectedMedia.categories, 1);
   assert.equal(measured.withSelectedMedia.validStructure, false);
   assert.equal(measured.withSelectedMedia.fitsRequest, false);
   assert.deepEqual(measured.unresolvedMedia, ['/images/fixture.png']);
   assert.equal(measured.bodyOnly.maxRunChars, 600);
-  assert.ok(measured.bodyOnly.structureBytes > 13 * 1200);
+  assert.ok(measured.bodyOnly.structureBytes > 15 * 1200);
   assert.equal(JSON.stringify({ catalog, pages, posts }), before);
   assert.throws(() => measureDraftCompatibility(catalog, { ...pages, readyForImport: true }, posts, [], contract), /não autorizada/);
   assert.throws(() => measureDraftCompatibility(catalog, { ...pages, pages: [] }, posts, [], contract), /Projeção ausente/);

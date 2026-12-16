@@ -551,7 +551,7 @@ test('upload privado tem transporte exclusivo e revalidação antes da escrita',
     'utf8',
   );
   const branch = handler.indexOf('if (upload) {');
-  const jsonLimit = handler.indexOf('Number(length) > 4096');
+  const jsonLimit = handler.indexOf('Number(length) > limit');
   assert.ok(branch > handler.indexOf("headers.get('origin') !== origin"));
   assert.ok(jsonLimit > branch);
   assert.match(upload, /NTC_CMS_INTEGRATED_FIXTURE !== '1'/);

@@ -1,6 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef } from 'react';
+import { DRAFT_MAX_BLOCKS } from '../../native-draft-structure-contract.mjs';
 
 const formats = [
   ['plain', 'Normal'],
@@ -123,7 +124,7 @@ export function DraftBlocks({ body, onChange }) {
   return (
     <div ref={root} className="ntc-draft-runs">
       <h3>Conteúdo estruturado</h3>
-      <p>Adicione até 12 blocos. Imagens devem existir no catálogo autorizado do responsável.</p>
+      <p>Adicione até {DRAFT_MAX_BLOCKS} blocos. Imagens devem existir no catálogo autorizado do responsável.</p>
       {body.map((block, index) => {
         const change = (fields) => onChange(replaceAt(body, index, { ...block, ...fields }));
         return (
@@ -277,7 +278,7 @@ export function DraftBlocks({ body, onChange }) {
           <button
             key={type}
             type="button"
-            disabled={body.length >= 12}
+            disabled={body.length >= DRAFT_MAX_BLOCKS}
             onClick={() => changeOrder([...body, newBlock(type)], body.length)}
           >
             Adicionar {label.toLowerCase()}

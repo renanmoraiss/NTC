@@ -6,12 +6,11 @@ import { reviewEffectivePosts } from './effective-posts.mjs';
 import { loadDraftStructureContract } from './payload-contract-schema.mjs';
 
 const maxId = 2147483647;
-const requestLimit = 4096;
 const bySlug = (records) => new Map(records.map((record) => [record.slug, record]));
 const max = (items) => Math.max(0, ...items);
 
 export function measureDraftCompatibility(catalog, pages, posts, manifest, contract) {
-  const { validDraftStructure, draftJsonBytes, DRAFT_STRUCTURE_MAX_BYTES } = contract;
+  const { validDraftStructure, draftJsonBytes, DRAFT_STRUCTURE_MAX_BYTES, DRAFT_REQUEST_MAX_BYTES: requestLimit } = contract;
   if (pages.readyForImport !== false || posts.readyForImport !== false)
     throw new Error('Projeção de medição deve permanecer não autorizada.');
   const pageMap = bySlug(pages.pages);

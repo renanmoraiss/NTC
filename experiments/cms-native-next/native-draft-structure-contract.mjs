@@ -1,6 +1,9 @@
 import { validContentLink } from './content-model.mjs';
 
-export const DRAFT_STRUCTURE_MAX_BYTES = 3000;
+export const DRAFT_STRUCTURE_MAX_BYTES = 8192;
+export const DRAFT_REQUEST_MAX_BYTES = 16384;
+export const DRAFT_MAX_BLOCKS = 48;
+export const DRAFT_MAX_CATEGORIES = 12;
 export const draftJsonBytes = (value) => new TextEncoder().encode(JSON.stringify(value)).length;
 
 export const validReferenceId = (id) => Number.isSafeInteger(id) && id > 0 && id <= 2147483647;
@@ -58,15 +61,15 @@ function validBlock(block) {
   }
 }
 
-// Limites mais restritos que o modelo geral: a fronteira HTTP conserva 4096 bytes.
+// Limites candidatos dimensionados pelas 32 projeções efetivas; autenticação não usa este orçamento.
 export function validDraftStructure(value) {
   return (
     exact(value, 'body,categories') &&
     Array.isArray(value.body) &&
-    value.body.length <= 12 &&
+    value.body.length <= DRAFT_MAX_BLOCKS &&
     value.body.every(validBlock) &&
     Array.isArray(value.categories) &&
-    value.categories.length <= 12 &&
+    value.categories.length <= DRAFT_MAX_CATEGORIES &&
     value.categories.every(validReferenceId) &&
     new Set(value.categories).size === value.categories.length &&
     draftJsonBytes(value) <= DRAFT_STRUCTURE_MAX_BYTES

@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import { validDraftStructure } from './native-draft-structure-contract.mjs';
+import { DRAFT_MAX_BLOCKS, DRAFT_MAX_CATEGORIES, validDraftStructure } from './native-draft-structure-contract.mjs';
 
 const types = ['paragraph', 'heading', 'list', 'image'];
 const prefix = (version) => (version ? '_entries_v' : 'entries');
@@ -8,7 +8,7 @@ const fieldPath = (version, field) => (version ? 'version.' + field : field);
 const incompatible = () => new Error('Estrutura editorial incompatível.');
 
 // Apenas sufixos constantes internos; nunca receber nomes SQL do transporte.
-async function rows(client, version, suffix, parent, limit = 13) {
+async function rows(client, version, suffix, parent, limit = DRAFT_MAX_BLOCKS + 1) {
   const result = await client.query(
     `SELECT * FROM public.${prefix(version)}_${suffix}
     WHERE _parent_id = $1 ORDER BY _order LIMIT $2`,
@@ -37,6 +37,7 @@ export async function readDraftStructure(client, parent, version = false) {
   const blocks = [];
   for (const type of types) {
     const result = await rows(client, version, 'blocks_' + type, parent);
+    if (blocks.length + result.length > DRAFT_MAX_BLOCKS) throw incompatible();
     for (const row of result) {
       if (row._path !== fieldPath(version, 'body') || row.block_name !== null) {
         throw incompatible();
@@ -78,15 +79,15 @@ export async function readDraftStructure(client, parent, version = false) {
   blocks.sort((a, b) => a._order - b._order);
   const relations = await client.query(
     `SELECT "order" AS _order, path, categories_id FROM public.${prefix(version)}_rels
-    WHERE parent_id = $1 ORDER BY "order" LIMIT 13`,
-    [parent],
+    WHERE parent_id = $1 ORDER BY "order" LIMIT $2`,
+    [parent, DRAFT_MAX_CATEGORIES + 1],
   );
   if (relations.rows.some((row) => row.path !== fieldPath(version, 'categories'))) {
     throw incompatible();
   }
   const structure = {
-    body: ordered(blocks, 12).map(({ block }) => block),
-    categories: ordered(relations.rows, 12).map(({ categories_id }) => categories_id),
+    body: ordered(blocks, DRAFT_MAX_BLOCKS).map(({ block }) => block),
+    categories: ordered(relations.rows, DRAFT_MAX_CATEGORIES).map(({ categories_id }) => categories_id),
   };
   if (!validDraftStructure(structure)) throw incompatible();
   return structure;
