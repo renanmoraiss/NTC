@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { navigationLabels as labels, validNavigation } from '../admin-read-contract.mts';
+import { navigationLabels as labels, validNavigation, type NavigationItem, type ReadStatus } from '../admin-read-contract.mts';
 
 // Somente metadados autorizados. O componente não recebe ou armazena credenciais.
-export function AdminNavigation({ readEnabled = false }) {
-  const [items, setItems] = useState([]);
-  const [status, setStatus] = useState('initializing');
-  const pending = useRef(null);
+type AdminNavigationProps = { readEnabled?: boolean };
+
+export function AdminNavigation({ readEnabled = false }: AdminNavigationProps) {
+  const [items, setItems] = useState<NavigationItem[]>([]);
+  const [status, setStatus] = useState<ReadStatus>('initializing');
+  const pending = useRef<AbortController | null>(null);
 
   useEffect(() => {
     setStatus('idle');
@@ -48,7 +50,7 @@ export function AdminNavigation({ readEnabled = false }) {
         signal: controller.signal,
       });
       if (!response.ok) throw new Error('navigation_denied');
-      const data = await response.json();
+      const data: unknown = await response.json();
       if (!validNavigation(data)) throw new Error('navigation_invalid');
       if (pending.current !== controller) return;
       setItems(data.collections);

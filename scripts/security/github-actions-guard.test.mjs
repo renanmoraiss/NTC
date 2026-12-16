@@ -1195,7 +1195,7 @@ test('ambiente Next em TypeScript integra preparação, consumidores e gate obri
   assert.ok(prepare.includes("'native-next-environment.test.mjs'"));
   assert.ok(!prepare.includes("'native-next-environment.mjs'"));
   assert.ok(!existsSync(new URL('../../experiments/cms-native-next/native-next-environment.mjs', import.meta.url)));
-  for (const name of ['next.config.mjs', 'native-admin-session.mjs', 'app/ntc-admin-preview/page.jsx', 'native-admin-config.mjs', 'native-next-handler.mjs', 'native-next-ci.mjs', 'native-private-media-ci.mjs', 'native-drafts-ci.mjs', 'native-media-rights-ci.mjs', 'native-content-read-ci.mjs', 'native-draft-structure-ci.mjs']) {
+  for (const name of ['next.config.mjs', 'native-admin-session.mjs', 'app/ntc-admin-preview/page.tsx', 'native-admin-config.mjs', 'native-next-handler.mjs', 'native-next-ci.mjs', 'native-private-media-ci.mjs', 'native-drafts-ci.mjs', 'native-media-rights-ci.mjs', 'native-content-read-ci.mjs', 'native-draft-structure-ci.mjs']) {
     const consumer = readFileSync(new URL('../../experiments/cms-native-next/' + name, import.meta.url), 'utf8');
     assert.ok(consumer.includes('native-next-environment.mts'));
     assert.ok(!consumer.includes('native-next-environment.mjs'));
@@ -1216,8 +1216,8 @@ test('contratos TypeScript de interface e sessão administrativa integram consum
   const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
   for (const name of ['native-admin-session-headers.test.mjs', 'native-admin-ui-contract.test.mjs']) assert.ok(foundation.scripts.test.includes('native-next/' + name));
   const root = '../../experiments/cms-native-next/';
-  const nav = readFileSync(new URL(root + 'app/ntc-admin-preview/AdminNavigation.jsx', import.meta.url), 'utf8');
-  const records = readFileSync(new URL(root + 'app/ntc-native-admin/ContentRecords.jsx', import.meta.url), 'utf8');
+  const nav = readFileSync(new URL(root + 'app/ntc-admin-preview/AdminNavigation.tsx', import.meta.url), 'utf8');
+  const records = readFileSync(new URL(root + 'app/ntc-native-admin/ContentRecords.tsx', import.meta.url), 'utf8');
   const session = readFileSync(new URL(root + 'native-admin-session.mjs', import.meta.url), 'utf8');
   assert.ok(nav.includes("from '../admin-read-contract.mts'"));
   assert.ok(nav.includes('!validNavigation(data)'));
@@ -1257,4 +1257,30 @@ test('infraestrutura TSX do Next usa dependências fixadas e verificação antes
   const check = ci.indexOf('node node_modules/typescript/bin/tsc --project native-next/tsconfig.json');
   assert.ok(check >= 0 && check < ci.indexOf('node node_modules/next/dist/bin/next dev native-next'));
   assert.ok(!ci.includes('! -e native-next/tsconfig.json'));
+});
+
+
+test('componentes administrativos TSX substituem JSX e preservam validação e cancelamento', () => {
+  const root = '../../experiments/cms-native-next/';
+  const read = name => readFileSync(new URL(root + name, import.meta.url), 'utf8');
+  for (const name of ['app/ntc-admin-preview/AdminNavigation', 'app/ntc-native-admin/ContentRecords', 'app/ntc-admin-preview/layout', 'app/ntc-admin-preview/page']) {
+    assert.ok(existsSync(new URL(root + name + '.tsx', import.meta.url)));
+    assert.ok(!existsSync(new URL(root + name + '.jsx', import.meta.url)));
+  }
+  const nav = read('app/ntc-admin-preview/AdminNavigation.tsx');
+  const records = read('app/ntc-native-admin/ContentRecords.tsx');
+  for (const source of [nav, records]) {
+    for (const rule of ['useRef<AbortController | null>(null)', 'const data: unknown = await response.json()', 'pending.current?.abort()', 'pending.current !== controller', "credentials: 'same-origin'", "cache: 'no-store'", "redirect: 'error'", "document.visibilityState === 'hidden'"]) assert.ok(source.includes(rule));
+  }
+  assert.ok(nav.includes('useState<NavigationItem[]>([])'));
+  assert.ok(nav.includes('!validNavigation(data)'));
+  assert.ok(records.includes('useState<ContentDocument[]>([])'));
+  assert.ok(records.includes('useState<number | null>(null)'));
+  assert.ok(records.includes('!validResult(data, collection, cursor)'));
+  assert.ok(records.includes('if (!isContentCollection(value)) return'));
+  assert.ok(read('app/ntc-admin-preview/layout.tsx').includes('children: ReactNode'));
+  assert.ok(read('app/ntc-admin-preview/page.tsx').includes("from './AdminNavigation.tsx'"));
+  const dashboard = read('app/ntc-native-admin/Dashboard.jsx');
+  assert.ok(dashboard.includes("from '../ntc-admin-preview/AdminNavigation.tsx'"));
+  assert.ok(dashboard.includes("from './ContentRecords.tsx'"));
 });

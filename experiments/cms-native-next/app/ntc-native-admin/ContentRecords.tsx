@@ -2,17 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { contentLabels as labels, isContentCollection, validResult } from '../admin-read-contract.mts';
+import { contentLabels as labels, isContentCollection, validResult, type ContentCollection, type ContentDocument, type ReadStatus } from '../admin-read-contract.mts';
 
 const states = { draft: 'Rascunho', published: 'Publicado' };
 
 export function ContentRecords() {
-  const [collection, setCollection] = useState('entries');
-  const [docs, setDocs] = useState([]);
-  const [next, setNext] = useState(null);
+  const [collection, setCollection] = useState<ContentCollection>('entries');
+  const [docs, setDocs] = useState<ContentDocument[]>([]);
+  const [next, setNext] = useState<number | null>(null);
   const [after, setAfter] = useState(0);
-  const [status, setStatus] = useState('initializing');
-  const pending = useRef(null);
+  const [status, setStatus] = useState<ReadStatus>('initializing');
+  const pending = useRef<AbortController | null>(null);
 
   const clear = useCallback(() => {
     pending.current?.abort();
@@ -56,7 +56,7 @@ export function ContentRecords() {
         signal: controller.signal,
       });
       if (!response.ok) throw new Error('content_denied');
-      const data = await response.json();
+      const data: unknown = await response.json();
       if (!validResult(data, collection, cursor)) throw new Error('content_invalid');
       if (pending.current !== controller) return;
       setDocs(data.docs);
@@ -129,7 +129,7 @@ export function ContentRecords() {
                 <tr key={doc.id} data-ntc-record={doc.id}>
                   <td>{doc.id}</td>
                   <td>{doc.title || 'Sem título'}</td>
-                  <td>{states[doc.status] ?? 'Não definida'}</td>
+                  <td>{doc.status === null ? 'Não definida' : states[doc.status]}</td>
                 </tr>
               ))}
             </tbody>

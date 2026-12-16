@@ -1,5 +1,5 @@
-import { AdminNavigation } from '../ntc-admin-preview/AdminNavigation.jsx';
-import { ContentRecords } from './ContentRecords.jsx';
+import { AdminNavigation } from '../ntc-admin-preview/AdminNavigation.tsx';
+import { ContentRecords } from './ContentRecords.tsx';
 import { DraftEditor } from './DraftEditor.jsx';
 import { PrivateMediaUpload } from './PrivateMediaUpload.jsx';
 import { MediaRights } from './MediaRights.jsx';
