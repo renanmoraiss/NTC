@@ -8,7 +8,7 @@ import {
   verifyMfaChallengeWithProvider,
 } from './mfa-verifier.mjs';
 import { sealTotpSecret } from './totp-envelope.mjs';
-import { hotp, matchTotpTimeStep } from './totp.mjs';
+import { hotp, matchTotpTimeStep } from './totp.mts';
 
 function fixture() {
   const context = {

@@ -10,7 +10,7 @@ import {
   createMfaChallengeToken,
   verifyMfaChallengeWithProvider,
 } from '../cms-identity/mfa-verifier.mjs';
-import { hotp } from '../cms-identity/totp.mjs';
+import { hotp } from '../cms-identity/totp.mts';
 import {
   createMfaFenceAuthority,
   createMfaRecoveryAuthority,

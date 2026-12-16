@@ -22,7 +22,7 @@ Os papéis iniciais são administrador (`administrator`), editor (`editor`) e au
 | Ler, editar e submeter rascunho                | Todos         | Todos  | Próprios |
 | Decidir revisão e publicar                     | Sim           | Sim    | Não      |
 
-A matriz é uma proposta inicial para revisão do mantenedor. O módulo puro `authorization.mjs` verifica capacidades, não executa operações. A autorização de um rascunho exige autoria válida mesmo para administradores. Capacidade editorial não implica aprovação de uma transição: estado do conteúdo, revisão, conflitos e publicação serão definidos na fase editorial. Criação deve atribuir autoria no servidor; alteração de autoria não é permitida por essa matriz.
+A matriz é uma proposta inicial para revisão do mantenedor. O módulo puro `authorization.mts` verifica capacidades, não executa operações. A autorização de um rascunho exige autoria válida mesmo para administradores. Capacidade editorial não implica aprovação de uma transição: estado do conteúdo, revisão, conflitos e publicação serão definidos na fase editorial. Criação deve atribuir autoria no servidor; alteração de autoria não é permitida por essa matriz.
 
 Nenhuma capacidade autoriza leitura de hashes, segredos MFA, tokens, códigos de recuperação ou alteração direta de campos de segurança. Ações desconhecidas, papéis inválidos, contas não ativas e ausência de MFA são negados. Acesso público ao conteúdo publicado e fluxos de recuperação e autenticação pré-MFA ficam fora deste contrato.
 

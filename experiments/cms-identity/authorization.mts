@@ -1,8 +1,9 @@
 // Contrato de capacidades; não é um autenticador nem um middleware HTTP.
 // O chamador futuro deve construir o ator e o recurso a partir de dados confiáveis.
 const roles = new Set(['administrator', 'editor', 'author']);
+type Policy = 'all' | 'administrator' | 'editor' | 'owned-or-editor';
 
-const permissions = new Map([
+const permissions = new Map<string, Policy>([
   ['admin.access', 'all'],
   ['account.invite', 'administrator'],
   ['account.change-role', 'administrator'],
@@ -17,14 +18,19 @@ const permissions = new Map([
   ['content.publish', 'editor'],
 ]);
 
-function isIdentifier(value) {
+function isIdentifier(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0 && value.trim() === value;
 }
 
-export function canPerform(actor, action, resource) {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+export function canPerform(actor: unknown, action: unknown, resource?: unknown): boolean {
   if (
-    !actor ||
+    !isRecord(actor) ||
     !isIdentifier(actor.id) ||
+    typeof actor.role !== 'string' ||
     !roles.has(actor.role) ||
     actor.status !== 'active' ||
     actor.assurance !== 'mfa' ||
@@ -48,7 +54,7 @@ export function canPerform(actor, action, resource) {
   }
 
   if (policy === 'owned-or-editor') {
-    if (!resource || !isIdentifier(resource.ownerId)) {
+    if (!isRecord(resource) || !isIdentifier(resource.ownerId)) {
       return false;
     }
 

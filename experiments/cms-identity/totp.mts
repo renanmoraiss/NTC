@@ -8,7 +8,7 @@ const keyLengths = new Map([
   ['sha512', 64],
 ]);
 
-function requireSecret(secret, algorithm) {
+function requireSecret(secret: unknown, algorithm: string): asserts secret is Buffer {
   if (
     !keyLengths.has(algorithm) ||
     !Buffer.isBuffer(secret) ||
@@ -19,11 +19,11 @@ function requireSecret(secret, algorithm) {
 }
 
 // Perfil fixo do CMS: 160 bits, Base32 canônico, sem padding.
-export function createTotpSecret() {
+export function createTotpSecret(): Buffer {
   return randomBytes(20);
 }
 
-export function encodeTotpSecret(secret) {
+export function encodeTotpSecret(secret: unknown): string {
   requireSecret(secret, 'sha1');
   let bits = 0;
   let value = 0;
@@ -33,14 +33,14 @@ export function encodeTotpSecret(secret) {
     bits += 8;
     while (bits >= 5) {
       bits -= 5;
-      result += alphabet[(value >>> bits) & 31];
+      result += alphabet.charAt((value >>> bits) & 31);
     }
     value &= (1 << bits) - 1;
   }
   return result;
 }
 
-export function decodeTotpSecret(encoded) {
+export function decodeTotpSecret(encoded: unknown): Buffer {
   if (typeof encoded !== 'string' || encoded.length !== 32 || !/^[A-Z2-7]{32}$/.test(encoded)) {
     throw new Error('Formato de segredo TOTP inválido.');
   }
@@ -61,7 +61,7 @@ export function decodeTotpSecret(encoded) {
 }
 
 // Primitiva para vetores RFC; algoritmo e dígitos são parâmetros internos, nunca do cliente.
-export function hotp(secret, counter, algorithm = 'sha1', digits = 6) {
+export function hotp(secret: unknown, counter: unknown, algorithm = 'sha1', digits = 6): string {
   requireSecret(secret, algorithm);
   if (typeof counter !== 'bigint' || counter < 0n || counter > maxCounter) {
     throw new Error('Contador OTP inválido.');
@@ -71,25 +71,25 @@ export function hotp(secret, counter, algorithm = 'sha1', digits = 6) {
   const message = Buffer.alloc(8);
   message.writeBigUInt64BE(counter);
   const digest = createHmac(algorithm, secret).update(message).digest();
-  const offset = digest[digest.length - 1] & 15;
+  const offset = digest.readUInt8(digest.length - 1) & 15;
   const truncated = digest.readUInt32BE(offset) & 0x7fffffff;
   return String(truncated % 10 ** digits).padStart(digits, '0');
 }
 
-export function totpTimeStep(nowMs) {
-  if (!Number.isSafeInteger(nowMs) || nowMs < 0) throw new Error('Tempo TOTP inválido.');
+export function totpTimeStep(nowMs: unknown): bigint {
+  if (typeof nowMs !== 'number' || !Number.isSafeInteger(nowMs) || nowMs < 0) throw new Error('Tempo TOTP inválido.');
   return BigInt(nowMs) / 30000n;
 }
 
 // Não autentica nem consome o código. Somente identifica um contador único.
 // nowMs é obtido do relógio confiável do servidor, nunca do cliente.
-export function matchTotpTimeStep(secret, code, nowMs) {
+export function matchTotpTimeStep(secret: unknown, code: unknown, nowMs: unknown): bigint | null {
   requireSecret(secret, 'sha1');
   const current = totpTimeStep(nowMs);
   if (typeof code !== 'string' || code.length !== 6 || !/^[0-9]{6}$/.test(code)) return null;
 
   const submitted = Buffer.from(code, 'ascii');
-  const matches = [];
+  const matches: bigint[] = [];
   for (const offset of [-1n, 0n, 1n]) {
     const counter = current + offset;
     if (counter < 0n) continue;
@@ -97,5 +97,5 @@ export function matchTotpTimeStep(secret, code, nowMs) {
     if (timingSafeEqual(submitted, expected)) matches.push(counter);
   }
   // Não escolher arbitrariamente quando o mesmo código coincide em dois períodos.
-  return matches.length === 1 ? matches[0] : null;
+  return matches.length === 1 ? (matches[0] ?? null) : null;
 }

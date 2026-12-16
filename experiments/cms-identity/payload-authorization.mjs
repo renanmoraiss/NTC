@@ -1,4 +1,4 @@
-import { canPerform } from './authorization.mjs';
+import { canPerform } from './authorization.mts';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const version = /^[1-9][0-9]{0,18}$/;

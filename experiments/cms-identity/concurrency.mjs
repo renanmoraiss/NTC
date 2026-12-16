@@ -3,12 +3,12 @@ import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
-import { createInvitationToken } from './invitation-token.mjs';
+import { createInvitationToken } from './invitation-token.mts';
 import { concurrencyTransport } from './concurrency-transport.mjs';
 import { createMfaChallengeToken, verifyMfaChallenge } from './mfa-verifier.mjs';
 import { openTotpSecret, sealTotpSecret } from './totp-envelope.mjs';
 import { createLocalMfaSealer, enrollMfa } from './mfa-enrollment.mjs';
-import { hotp } from './totp.mjs';
+import { hotp } from './totp.mts';
 import {
   createExperimentalRecoveryAuthority,
   reconcileMfaKeys,

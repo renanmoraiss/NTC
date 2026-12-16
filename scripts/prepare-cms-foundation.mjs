@@ -35,7 +35,7 @@ for (const name of [
 // Reproduz também a fronteira fechada usando a instalação fixada do framework.
 const identity = join(root, 'experiments', 'cms-identity');
 for (const name of [
-  'authorization.mjs',
+  'authorization.mts',
   'payload-authorization.mjs',
   'payload-closed-boundary.mjs',
   'payload-framework.test.mjs',

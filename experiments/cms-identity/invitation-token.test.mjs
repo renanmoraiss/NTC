@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createInvitationToken, invitationVerifier } from './invitation-token.mjs';
+import { createInvitationToken, invitationVerifier } from './invitation-token.mts';
 
 test('gera 32 bytes aleatórios e verificador SHA-256 hexadecimal', () => {
   const { token, verifier } = createInvitationToken();

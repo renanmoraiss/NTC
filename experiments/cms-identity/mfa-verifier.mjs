@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { openTotpSecret } from './totp-envelope.mjs';
-import { matchTotpTimeStep } from './totp.mjs';
+import { matchTotpTimeStep } from './totp.mts';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const unavailable = () => new Error('Verificação MFA indisponível.');

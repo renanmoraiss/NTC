@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { canPerform } from './authorization.mjs';
+import { canPerform } from './authorization.mts';
 
 const roles = ['administrator', 'editor', 'author'];
 const actor = { id: 'user-1', status: 'active', assurance: 'mfa' };
@@ -71,3 +71,13 @@ for (const role of roles) {
     });
   }
 }
+
+test('nega estruturas de ator e recurso que não sejam registros', () => {
+  const admin = { ...actor, role: 'administrator' };
+  for (const invalid of [Object.assign([], admin), Object.assign(() => {}, admin)]) {
+    assert.equal(canPerform(invalid, 'admin.access'), false);
+  }
+  for (const invalid of [Object.assign([], own), Object.assign(() => {}, own)]) {
+    assert.equal(canPerform(admin, 'draft.read', invalid), false);
+  }
+});

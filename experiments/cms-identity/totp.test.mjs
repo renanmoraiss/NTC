@@ -7,7 +7,7 @@ import {
   hotp,
   matchTotpTimeStep,
   totpTimeStep,
-} from './totp.mjs';
+} from './totp.mts';
 
 // Vetores públicos de teste das RFCs, jamais credenciais reais.
 const fixture = Buffer.from('12345678901234567890', 'ascii');
