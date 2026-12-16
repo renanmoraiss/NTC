@@ -1,6 +1,6 @@
 const databaseName = 'ntc_cms_poc';
 
-export function isLocalPersistenceAllowed(env = process.env) {
+export function isLocalPersistenceAllowed(env: NodeJS.ProcessEnv = process.env): boolean {
   return (
     env.NTC_CMS_PERSISTENCE_LOCAL === '1' &&
     env.NTC_CMS_POC === '1' &&
@@ -20,7 +20,7 @@ export function isLocalPersistenceAllowed(env = process.env) {
   );
 }
 
-export function isPersistenceFixtureAllowed(env = process.env) {
+export function isPersistenceFixtureAllowed(env: NodeJS.ProcessEnv = process.env): boolean {
   return (
     isLocalPersistenceAllowed(env) ||
     (!env.NTC_CMS_PERSISTENCE_LOCAL &&
@@ -37,7 +37,7 @@ export function isPersistenceFixtureAllowed(env = process.env) {
   );
 }
 
-export function readProbeEnvironment(env = process.env) {
+export function readProbeEnvironment(env: NodeJS.ProcessEnv = process.env): { connectionString: string } {
   if (env.NTC_CMS_PERSISTENCE_LOCAL && !isLocalPersistenceAllowed(env)) {
     throw new Error('Ambiente de persistência Docker local não autorizado.');
   }
@@ -46,9 +46,9 @@ export function readProbeEnvironment(env = process.env) {
     throw new Error('Prova de conceito não autorizada: defina NTC_CMS_POC=1.');
   }
 
-  let url;
+  let url: URL;
   try {
-    url = new URL(env.NTC_CMS_POC_DATABASE_URL);
+    url = new URL(env.NTC_CMS_POC_DATABASE_URL ?? '');
   } catch {
     throw new Error('URL PostgreSQL ausente ou inválida.');
   }

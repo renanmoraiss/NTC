@@ -234,7 +234,7 @@ test('primitivas internas compartilham autorização local e CI sem abrir banco'
   const program = `
     import assert from 'node:assert/strict';
     import { bootstrapNativeAdministrator } from './native-bootstrap.mjs';
-    import { changeNativeAccount, AccountChangeDenied } from './native-account-transactions.mjs';
+    import { changeNativeAccount, AccountChangeDenied } from './native-account-transactions.mts';
     import { inspectNativeSession } from './native-session-transactions.mjs';
     const noDatabase = () => { throw new Error('DB_ACCESS_FORBIDDEN'); };
     const payload = {

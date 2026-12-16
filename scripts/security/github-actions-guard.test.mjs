@@ -124,6 +124,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-account-service.mts',
     '../cms-identity/native-session-service.mts',
     '../cms-identity/native-mfa-binding-boundary.mts',
+    '../cms-foundation/environment.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -632,7 +633,8 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.allowJs, false);
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts']);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts']);
+  assert.deepEqual(config.compilerOptions.types, ['node']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
   assert.match(proof, /Assert<Assignable<Identity, IdentityInput>>/);
@@ -920,7 +922,7 @@ test('serviço tipado de contas integra adaptador, preparação e gate obrigató
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-account-service.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-account-service.mts'").length - 1, 2);
-  const adapter = readFileSync(new URL('../../experiments/cms-identity/native-account-transactions.mjs', import.meta.url), 'utf8');
+  const adapter = readFileSync(new URL('../../experiments/cms-identity/native-account-transactions.mts', import.meta.url), 'utf8');
   assert.ok(adapter.includes("from './native-account-service.mts'"));
   assert.ok(adapter.includes('!isPersistenceFixtureAllowed()'));
   assert.ok(adapter.includes('db.poolOptions?.connectionString !== connectionString'));
@@ -959,4 +961,22 @@ test('prova de vínculo MFA usa fronteira TypeScript e integra os gates existent
     const consumer = readFileSync(new URL('../../experiments/cms-identity/' + name, import.meta.url), 'utf8');
     assert.ok(consumer.includes("from './native-mfa-binding-boundary.mts'"));
   }
+});
+
+
+test('foundation e adaptador de contas usam TypeScript sem manter cópias JS', () => {
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.equal(prepare.split("'environment.mts'").length - 1, 2);
+  assert.equal(prepare.split("'native-account-transactions.mts'").length - 1, 2);
+  assert.ok(prepare.includes("'native-account-transactions.test.mjs'"));
+  assert.ok(!prepare.includes("'environment.mjs'"));
+  assert.ok(!prepare.includes("'native-account-transactions.mjs'"));
+  assert.ok(!existsSync(new URL('../../experiments/cms-foundation/environment.mjs', import.meta.url)));
+  assert.ok(!existsSync(new URL('../../experiments/cms-identity/native-account-transactions.mjs', import.meta.url)));
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-foundation/environment.test.mjs'));
+  const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
+  assert.ok(foundation.scripts.test.includes('native-account-transactions.test.mjs'));
+  const adapter = readFileSync(new URL('../../experiments/cms-identity/native-account-transactions.mts', import.meta.url), 'utf8');
+  assert.ok(adapter.includes("from './environment.mts'"));
 });

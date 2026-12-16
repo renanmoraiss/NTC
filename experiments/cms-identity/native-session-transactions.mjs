@@ -1,6 +1,6 @@
 import { sql } from '@payloadcms/db-postgres';
 import { createLocalReq, executeAuthStrategies, logoutOperation } from 'payload';
-import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
+import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mts';
 import { securityEvent } from './native-security-events.mts';
 import { isNativeSessionToken } from './native-identity-inputs.mts';
 import { createNativeSessionService, SessionDenied } from './native-session-service.mts';

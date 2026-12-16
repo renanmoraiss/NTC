@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { getPayload } from 'payload';
-import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
+import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mts';
 
 const [stage] = process.argv.slice(2);
 const label = process.env.NTC_CMS_PERSISTENCE_LABEL;

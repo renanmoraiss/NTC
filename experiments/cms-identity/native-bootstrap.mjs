@@ -1,6 +1,6 @@
 import { sql } from '@payloadcms/db-postgres';
 import { createLocalReq } from 'payload';
-import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
+import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mts';
 
 // Fronteira interna experimental, sem rota ou chamada a partir de dados HTTP.
 export class BootstrapClosed extends Error {

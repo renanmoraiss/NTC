@@ -21,7 +21,7 @@ for (const name of ['package-lock.json', 'migrations/index.ts']) {
 
 mkdirSync(target, { recursive: true });
 for (const name of [
-  'environment.mjs',
+  'environment.mts',
   'environment.test.mjs',
   'payload.config.js',
   'smoke.mjs',
@@ -54,7 +54,8 @@ for (const name of [
   'native-http-session-ci.mjs',
   'native-session-cookie.mts',
   'native-session-cookie.test.mjs',
-  'native-account-transactions.mjs',
+  'native-account-transactions.mts',
+  'native-account-transactions.test.mjs',
   'native-identity-inputs.mts',
   'native-mfa-rows.mts',
   'native-session-execution.mts',
@@ -156,7 +157,7 @@ for (const name of [
   copyFileSync(join(nativeNext, name), join(nativeNextTarget, name));
 }
 for (const name of [
-  'environment.mjs',
+  'environment.mts',
   'native-identity-boundary.mts',
   'native-access-policy.mts',
   'native-auth-diagnostics.mts',
@@ -167,7 +168,7 @@ for (const name of [
   'native-bootstrap.mjs',
   'native-http-boundary.mjs',
   'native-session-transactions.mjs',
-  'native-account-transactions.mjs',
+  'native-account-transactions.mts',
   'native-identity-inputs.mts',
   'native-mfa-rows.mts',
   'native-session-execution.mts',

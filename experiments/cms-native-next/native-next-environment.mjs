@@ -3,7 +3,7 @@ import {
   isLocalPersistenceAllowed,
   isPersistenceFixtureAllowed,
   readProbeEnvironment,
-} from './environment.mjs';
+} from './environment.mts';
 
 export const nativeNextOrigin = 'http://127.0.0.1:3201';
 

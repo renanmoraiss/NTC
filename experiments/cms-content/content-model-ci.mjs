@@ -8,7 +8,7 @@ import {
   isLocalPersistenceAllowed,
   isPersistenceFixtureAllowed,
   readProbeEnvironment,
-} from './environment.mjs';
+} from './environment.mts';
 import { describeNativeFailure } from './native-auth-diagnostics.mts';
 
 const database = 'ntc_cms_model_poc';

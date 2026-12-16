@@ -8,7 +8,7 @@
     "npm": ">=11 <12"
   },
   "scripts": {
-    "test": "node --test environment.test.mjs",
+    "test": "node --test environment.test.mjs native-account-transactions.test.mjs",
     "migrate:create": "payload migrate:create foundation",
     "migrate": "payload migrate",
     "migrate:status": "payload migrate:status",
