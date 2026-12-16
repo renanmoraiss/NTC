@@ -2,6 +2,7 @@ import { sql } from '@payloadcms/db-postgres';
 import { createLocalReq, executeAuthStrategies, logoutOperation } from 'payload';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
 import { securityEvent } from './native-security-events.mts';
+import { isNativeSessionToken, readNativeLoginInput } from './native-identity-inputs.mts';
 
 // Limitar a uma transação de sessão por instância: o contador de falhas nativo
 // usa outra conexão fora da transação. O lock PostgreSQL coordena instâncias.
@@ -74,13 +75,7 @@ async function inTransaction(payload, work) {
 }
 
 async function nativeUser(payload, token, transactionID) {
-  if (
-    typeof token !== 'string' ||
-    token.length > 8192 ||
-    !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)
-  ) {
-    return null;
-  }
+  if (!isNativeSessionToken(token)) return null;
   const headers = new Headers({ Authorization: 'Bearer ' + token, DisableAutologin: 'true' });
   const req = await createLocalReq({ req: { transactionID, headers } }, payload);
   const { user } = await executeAuthStrategies({ payload, headers, req, canSetHeaders: false });
@@ -117,18 +112,9 @@ async function auditSession(execute, action, id) {
 
 // A prova não recebe req, contexto, overrideAccess, papel ou assurance do chamador.
 export async function loginNativeSession(payload, input, audit = false) {
-  if (
-    !input ||
-    Object.keys(input).sort().join(',') !== 'email,password' ||
-    typeof input.email !== 'string' ||
-    typeof input.password !== 'string' ||
-    input.email.length > 254 ||
-    input.password.length > 256
-  ) {
-    throw new SessionDenied();
-  }
-  const email = input.email.trim().toLowerCase();
-  const password = input.password;
+  const loginInput = readNativeLoginInput(input);
+  if (!loginInput) throw new SessionDenied();
+  const { email, password } = loginInput;
   return serial(payload, async () => {
     const result = await inTransaction(payload, async ({ id, execute }) => {
       const account = await execute(sql`

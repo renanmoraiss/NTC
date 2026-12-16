@@ -1,9 +1,7 @@
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
 import { auditSecurity } from './native-security-events.mts';
 
-const roles = new Set(['administrator', 'editor', 'author']);
-const states = new Set(['active', 'suspended']);
-const validId = (id) => Number.isSafeInteger(id) && id > 0 && id <= 2147483647;
+import { readNativeAccountChange } from './native-identity-inputs.mts';
 
 export class AccountChangeDenied extends Error {
   constructor() {
@@ -34,19 +32,9 @@ export async function changeNativeAccount(payload, input, audit = false) {
     throw new Error('Alteração experimental não autorizada.');
   }
 
-  if (
-    !input ||
-    Object.keys(input).sort().join(',') !== 'actorId,field,targetId,value' ||
-    !validId(input.actorId) ||
-    !validId(input.targetId) ||
-    !(
-      (input.field === 'role' && roles.has(input.value)) ||
-      (input.field === 'status' && states.has(input.value))
-    )
-  ) {
-    throw new AccountChangeDenied();
-  }
-  const { actorId, targetId, field, value } = input;
+  const change = readNativeAccountChange(input);
+  if (!change) throw new AccountChangeDenied();
+  const { actorId, targetId, field, value } = change;
   const client = await db.pool.connect();
   let commitStarted = false;
   let discard = false;

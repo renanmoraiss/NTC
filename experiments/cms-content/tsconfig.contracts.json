@@ -36,6 +36,7 @@
     "../cms-identity/native-recovery.mts",
     "../cms-identity/native-security-events.mts",
     "../cms-identity/native-totp-envelope.mts",
-    "../cms-identity/native-admission.mts"
+    "../cms-identity/native-admission.mts",
+    "../cms-identity/native-identity-inputs.mts"
   ]
 }
