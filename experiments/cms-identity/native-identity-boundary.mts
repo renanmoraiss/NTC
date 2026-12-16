@@ -32,7 +32,7 @@ export type NativeIdentityBoundary = {
     endpoints: false;
     admin: { useAsTitle: 'email' };
     auth: {
-      disableLocalStrategy: false;
+      // Omission keeps the local strategy enabled in Payload 3.94.2.
       useAPIKey: false;
       useSessions: true;
       verify: true;
@@ -69,7 +69,7 @@ export function createNativeIdentityBoundary(): NativeIdentityBoundary {
         endpoints: false,
         admin: { useAsTitle: 'email' },
         auth: {
-          disableLocalStrategy: false,
+          // Payload enables the local strategy when this option is omitted.
           useAPIKey: false,
           useSessions: true,
           verify: true,

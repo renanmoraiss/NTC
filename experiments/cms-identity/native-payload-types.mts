@@ -9,11 +9,22 @@ type IsAny<T> = 0 extends (1 & T) ? true : false;
 type IsNever<T> = [T] extends [never] ? true : false;
 type Not<T extends boolean> = T extends true ? false : true;
 type Assignable<Source, Target> = [Source] extends [Target] ? true : false;
+// Keep compiler diagnostics specific to the incompatible property, in addition
+// to the boolean proofs below.
+type RequireAssignable<Target, Source extends Target> = Source;
 
 type ConfigInput = Parameters<typeof buildConfig>[0];
 type IdentityInput = Pick<ConfigInput, 'admin' | 'graphQL' | 'collections'>;
 type Identity = ReturnType<typeof createNativeIdentityBoundary>;
 type Mfa = ReturnType<typeof createNativeMfaBoundary>;
+type OfficialAuth = Extract<NonNullable<CollectionConfig['auth']>, object>;
+export type PayloadAssignmentDiagnostics = [
+  RequireAssignable<OfficialAuth, Identity['collections'][number]['auth']>,
+  RequireAssignable<CollectionConfig, Identity['collections'][number]>,
+  RequireAssignable<CollectionConfig, Mfa['collections'][number]>,
+  RequireAssignable<IdentityInput, Identity>,
+  RequireAssignable<IdentityInput, Mfa>,
+];
 
 // The returned configurations themselves must be assignable to the official
 // input; no casts, stubs, augmented declarations or intermediate adapters.
@@ -38,6 +49,7 @@ export type PayloadIdentityProof = [
 type InvalidField = { name: 'fixture'; type: 'ntc-invalid-field-type' };
 type InvalidCollection = Omit<Identity['collections'][number], 'fields'> & { fields: InvalidField[] };
 export type PayloadNegativeProof = [
+  Assert<Not<Assignable<{ disableLocalStrategy: false }, OfficialAuth>>>,
   Assert<Not<Assignable<InvalidField, CollectionConfig['fields'][number]>>>,
   Assert<Not<Assignable<InvalidCollection, CollectionConfig>>>,
   Assert<Not<Assignable<{ admin: { disable: 'yes' } }, Pick<ConfigInput, 'admin'>>>>,
