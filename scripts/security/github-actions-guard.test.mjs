@@ -127,6 +127,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-foundation/environment.mts',
     '../cms-identity/native-session-lock.mts',
     '../cms-identity/native-http-request.mts',
+    '../cms-native-next/native-media-upload-core.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -608,13 +609,19 @@ test('upload privado tem transporte exclusivo e revalidação antes da escrita',
   const jsonLimit = handler.indexOf('Number(length) > limit');
   assert.ok(branch > handler.indexOf("headers.get('origin') !== origin"));
   assert.ok(jsonLimit > branch);
-  assert.match(upload, /NTC_CMS_INTEGRATED_FIXTURE !== '1'/);
-  assert.match(upload, /application\/octet-stream/);
-  assert.match(upload, /activeUploads >= 2/);
-  const admission = upload.indexOf('admitted = await admitNativeHttp');
-  const preflight = upload.indexOf("await mfa.authorize(token, 'media.ingest')");
-  const body = upload.indexOf('await readBoundedBody(request');
-  const commit = upload.indexOf("mfa.authorize(token, 'media.ingest', undefined");
+  assert.match(upload, /NTC_CMS_INTEGRATED_FIXTURE === '1'/);
+  assert.ok(upload.includes('return runPrivateUpload(request,'));
+  assert.ok(upload.includes('admitNativeHttp(payload, mfaContext.admissionKey)'));
+  assert.ok(upload.includes("check: (token) => mfa.authorize(token, 'media.ingest')"));
+  assert.ok(upload.includes("store: (token, input) => mfa.authorize(token, 'media.ingest', undefined"));
+  assert.ok(upload.includes('ingestPrivateMedia(client, actor, input)'));
+  const core = readFileSync(new URL('../../experiments/cms-native-next/native-media-upload-core.mts', import.meta.url), 'utf8');
+  assert.match(core, /application\/octet-stream/);
+  assert.match(core, /activeUploads >= 2/);
+  const admission = core.indexOf('admitted = await deps.admit');
+  const preflight = core.indexOf('await authority.check(token)');
+  const body = core.indexOf('await readBoundedBody(request');
+  const commit = core.indexOf('await authority.store(token');
   assert.ok(admission >= 0 && preflight > admission && body > preflight && commit > body);
 });
 
@@ -1060,4 +1067,16 @@ test('mídia privada em TypeScript integra preparação, consumidores e testes o
   }
   const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
   assert.ok(foundation.scripts.test.includes('native-next/native-private-media.test.mjs'));
+});
+
+
+test('núcleo TypeScript de upload integra preparação e gate obrigatório', () => {
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-media-upload-core.mts'"));
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-media-upload-core.test.mjs'));
+  const core = readFileSync(new URL('../../experiments/cms-native-next/native-media-upload-core.mts', import.meta.url), 'utf8');
+  assert.ok(core.includes('activeUploads -= 1'));
+  assert.ok(core.includes('request.signal.aborted'));
+  assert.ok(core.includes('10000'));
 });
