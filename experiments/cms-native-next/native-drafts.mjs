@@ -4,6 +4,7 @@ import { auditSecurity } from './native-security-events.mts';
 import { validDraftCommand, validId, validSlug, text, commandStructure, emptyStructure } from './native-draft-command.mts';
 export { validDraftCommand } from './native-draft-command.mts';
 import { project, readHistory, snapshot, pruneDraftVersions } from './native-draft-history.mts';
+import { classifyPublication, evidenceVersion, recordPublication, recordWithdrawal } from './native-publication-evidence.mts';
 import {
   currentDraftStructure,
   publicationMedia,
@@ -56,7 +57,7 @@ async function readComparison(client, row, current, target, actor) {
     !text(version.title, 300, true)) return failure(404, 'not_found');
   // Fora da janela, somente publicação efetivamente comprovada pode ser recuperada.
   if (!recent && version.status !== 'published') return failure(404, 'not_found');
-  const proof = await classifyPublication(client, row, target);
+  const proof = await classifyPublication(client, row, target, readDraftStructure);
   if ((version.status === 'published' || proof.classification !== 'not_found') &&
     proof.classification !== 'verified') {
     return failure(404, 'not_found');
@@ -80,96 +81,6 @@ async function readComparison(client, row, current, target, actor) {
       ),
     },
   };
-}
-
-// Perfil versionado: representação jsonb textual UTF-8 do PostgreSQL, não JSON arbitrário do cliente.
-// Não inclui timestamps mutáveis nem a identidade da versão; estes são colunas do recibo.
-function publicationEvidence(row, current, media) {
-  return {
-    content: {
-      owner: row.owner_id,
-      slug: row.slug,
-      kind: row.kind,
-      title: row.title,
-      summary: row.summary ?? '',
-      body: current.body,
-      categories: current.categories,
-    },
-    dependencies: { categories: current.categories, media },
-  };
-}
-
-// Verificação de evidência histórica; não confunde proveniência com disponibilidade atual.
-async function evidenceVersion(client, id, revision) {
-  const result = await client.query(
-    `SELECT id, version_owner_id AS owner_id, version_slug AS slug,
-      version_kind AS kind, version_title AS title, version_summary AS summary,
-      version__status AS status, version_publication_date AS published_at, latest,
-      version_cover_id AS cover, version_source_date AS source_date,
-      version_source_modified AS source_modified
-    FROM public._entries_v WHERE parent_id = $1 AND id = $2 FOR SHARE`,
-    [id, revision],
-  );
-  return result.rows[0];
-}
-
-async function classifyPublication(client, row, target) {
-  const version = await evidenceVersion(client, row.id, target);
-  const result = await client.query(
-    `SELECT r.round, r.approved_revision, r.published_revision, r.digest_profile,
-      encode(r.content_digest, 'hex') AS digest, r.dependencies,
-      w.reopened_revision
-    FROM ntc_security.publication_receipts r
-    LEFT JOIN ntc_security.publication_withdrawals w
-      ON w.entry_id = r.entry_id AND w.round = r.round AND w.published_revision = r.published_revision
-    WHERE r.entry_id = $1 AND r.published_revision = $2`,
-    [row.id, target],
-  );
-  const receipt = result.rows[0];
-  if (!receipt) return { classification: version?.status === 'published' ? 'indeterminate' : 'not_found' };
-  if (!version) return { classification: 'indeterminate' };
-  if (version.status !== 'published') return { classification: 'inconsistent' };
-  const active = row.published_revision === target;
-  const inconsistent = { classification: 'inconsistent' };
-  if (
-    receipt.digest_profile !== 'ntc-publication-jsonb-v1' ||
-    (active
-      ? receipt.round !== row.review_round || receipt.approved_revision !== row.revision ||
-        receipt.reopened_revision !== null || version.latest !== true
-      : !validId(receipt.reopened_revision) || version.latest !== false)
-  ) return inconsistent;
-  const approved = await evidenceVersion(client, row.id, receipt.approved_revision);
-  if (!approved) return { classification: 'indeterminate' };
-  if (approved.status !== 'draft' || approved.published_at !== null ||
-    approved.latest !== false || !version.published_at) return inconsistent;
-  const media = receipt.dependencies?.media;
-  if (!Array.isArray(media) || media.some((item, index) =>
-    !validId(item?.id) || !/^[a-f0-9]{64}$/.test(item.sha256 ?? '') ||
-    (index > 0 && media[index - 1].id >= item.id))) return inconsistent;
-  for (const snapshot of [version, approved]) {
-    if (snapshot.owner_id !== row.owner_id || snapshot.slug !== version.slug ||
-      snapshot.kind !== version.kind || snapshot.cover !== null ||
-      snapshot.source_date !== null || snapshot.source_modified !== null ||
-      !text(snapshot.title, 300, true) || !text(snapshot.summary ?? '', 600)) return inconsistent;
-    let structure;
-    try {
-      structure = await readDraftStructure(client, snapshot.id, true);
-    } catch (error) {
-      if (error.message === 'Estrutura editorial incompatível.') return inconsistent;
-      throw error;
-    }
-    const ids = [...new Set(structure.body.filter((block) => block.blockType === 'image')
-      .map((block) => block.media))].sort((a, b) => a - b);
-    if (!isDeepStrictEqual(ids, media.map((item) => item.id))) return inconsistent;
-    const evidence = publicationEvidence(snapshot, structure, media);
-    if (!isDeepStrictEqual(evidence.dependencies, receipt.dependencies)) return inconsistent;
-    const digest = await client.query(
-      "SELECT encode(sha256(convert_to(($1::jsonb)::text, 'UTF8')), 'hex') AS digest",
-      [JSON.stringify(evidence.content)],
-    );
-    if (digest.rows[0].digest !== receipt.digest) return inconsistent;
-  }
-  return { classification: 'verified', receipt };
 }
 
 // Cursor descendente por ID da versão: zero inicia uma consulta; próximos IDs são estritamente menores.
@@ -198,7 +109,7 @@ async function readPublicationHistory(client, actor, data) {
   );
   const docs = [];
   for (const { id } of candidates.rows.slice(0, 5)) {
-    const proof = await classifyPublication(client, row, id);
+    const proof = await classifyPublication(client, row, id, readDraftStructure);
     docs.push({
       publishedRevision: id,
       classification: proof.classification === 'not_found' ? 'indeterminate' : proof.classification,
@@ -223,33 +134,9 @@ async function readProvenance(client, actor, data) {
   if (!row || !permitsNativeAction(actor, 'draft.read', { ownerId: row.owner_id })) {
     return failure(404, 'not_found');
   }
-  const { classification } = await classifyPublication(client, row, data.target);
+  const { classification } = await classifyPublication(client, row, data.target, readDraftStructure);
   if (classification === 'not_found') return failure(404, 'not_found');
   return { status: 200, body: { id: row.id, publishedRevision: data.target, classification } };
-}
-
-async function recordPublication(client, actor, row, revision, current, media) {
-  const { content, dependencies } = publicationEvidence(row, current, media);
-  const inserted = await client.query(
-    `INSERT INTO ntc_security.publication_receipts
-      (entry_id, round, approved_revision, published_revision, publisher_id, content_digest, dependencies)
-    VALUES ($1, $2, $3, $4, $5, sha256(convert_to(($6::jsonb)::text, 'UTF8')), $7::jsonb)`,
-    [row.id, row.review_round, row.revision, revision, actor.id, JSON.stringify(content), JSON.stringify(dependencies)],
-  );
-  if (inserted.rowCount !== 1) throw new Error('Recibo de publicação não confirmado.');
-}
-
-async function recordWithdrawal(client, actor, row, revision) {
-  const inserted = await client.query(
-    `INSERT INTO ntc_security.publication_withdrawals
-      (entry_id, round, published_revision, reopened_revision, actor_id)
-    SELECT entry_id, round, published_revision, $4, $5
-    FROM ntc_security.publication_receipts
-    WHERE entry_id = $1 AND round = $2 AND published_revision = $3`,
-    [row.id, row.review_round, row.published_revision, revision, actor.id],
-  );
-  // Legado sem recibo não ganha evidência retroativa; a retirada segura continua possível.
-  if (inserted.rowCount > 1) throw new Error('Recibo de retirada incompatível.');
 }
 
 async function publishDraft(client, actor, row, current, data) {
@@ -369,7 +256,7 @@ async function readPublication(client, actor, slug) {
   if (media === null || !isDeepStrictEqual(media, row.approval_media)) {
     return failure(404, 'not_found');
   }
-  const proof = await classifyPublication(client, row, row.published_revision);
+  const proof = await classifyPublication(client, row, row.published_revision, readDraftStructure);
   if (proof.classification !== 'verified' ||
     !isDeepStrictEqual(proof.receipt.dependencies.media, media)) {
     return failure(404, 'not_found');

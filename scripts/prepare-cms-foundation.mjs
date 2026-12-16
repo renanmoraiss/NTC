@@ -144,6 +144,7 @@ for (const name of [
   'native-drafts.mjs',
   'native-draft-command.mts',
   'native-draft-history.mts',
+  'native-publication-evidence.mts',
   'native-draft-history.test.mjs',
   'native-draft-structure.mts',
   'native-draft-structure-reader.mts',

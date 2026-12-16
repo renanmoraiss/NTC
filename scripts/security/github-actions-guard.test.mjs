@@ -129,6 +129,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-http-request.mts',
     '../cms-native-next/native-media-upload-core.mts',
     '../cms-native-next/native-draft-command.mts',
+    '../cms-native-next/native-publication-evidence.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -1109,4 +1110,21 @@ test('histórico editorial tipado preserva versão ativa e evidências de public
   for (const name of ['project', 'reviewInfo', 'readHistory', 'snapshot', 'pruneDraftVersions']) assert.ok(!draft.includes('function ' + name + '('));
   const core = readFileSync(new URL('../../experiments/cms-native-next/native-draft-history.mts', import.meta.url), 'utf8');
   for (const rule of ['LIMIT 10 FOR SHARE', 'OFFSET 10', 'h.revision, h.review_revision, h.published_revision', 'r.approved_revision, r.published_revision', 'w.reopened_revision']) assert.ok(core.includes(rule));
+});
+
+
+test('evidência de publicação tipada integra preparação, consumidor e gate obrigatório', () => {
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-publication-evidence.mts'"));
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-publication-evidence.test.mjs'));
+  const draft = readFileSync(new URL('../../experiments/cms-native-next/native-drafts.mjs', import.meta.url), 'utf8');
+  assert.ok(draft.includes("import { classifyPublication, evidenceVersion, recordPublication, recordWithdrawal } from './native-publication-evidence.mts'"));
+  assert.ok(draft.includes('classifyPublication(client, row, row.published_revision, readDraftStructure)'));
+  assert.ok(!draft.includes('async function classifyPublication('));
+  const core = readFileSync(new URL('../../experiments/cms-native-next/native-publication-evidence.mts', import.meta.url), 'utf8');
+  assert.ok(core.includes('ntc-publication-jsonb-v1'));
+  assert.ok(core.includes('ntc_security.publication_receipts'));
+  assert.ok(core.includes('ntc_security.publication_withdrawals'));
+  assert.ok(core.includes('sha256(convert_to(($1::jsonb)::text'));
 });
