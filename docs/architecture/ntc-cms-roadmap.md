@@ -26,6 +26,10 @@ Diretriz confirmada pelo mantenedor em 16/12/2026: TypeScript é a linguagem def
 
 SQL, YAML, JSON, CSS, scripts auxiliares justificados, arquivos gerados e referências históricas imutáveis não exigem conversão artificial. Não reescrever migrations ou evidências antigas para satisfazer contagem de extensões. Nenhuma flexibilização de teste, segurança ou governança para atingir a meta. O marco não autoriza deploy/DNS. A conversão começa em PR próprio; este registro não afirma que TS01–TS04 foram executados.
 
+### Antecipação controlada da preparação TS01/TS02
+
+A preparação da padronização pode avançar em paralelo a R04–R06, sem declarar as remediações encerradas. O [inventário inicial TS01](typescript-transition-inventory.md) e seu manifesto por caminho registram a base exata e a classificação candidata. Conversão de cada domínio em PR próprio, após estabilização funcional; TS04 e resolução dos bloqueantes continuam obrigatórios antes da fase 08.
+
 ## Entregas incrementais
 
 1. Preparação para produção: base do site, segurança, SEO e regressões. Base existente; autorização de lançamento permanece pendente.

@@ -1,0 +1,75 @@
+# TS01 — inventário inicial e estratégia de padronização
+
+## Base verificável
+
+Commit `0d1f27ae0b9b06ccb08be0d363f1173efa6fb70f` (PR #173), árvore `21dfa18945a5e968d3761324a1f642f8fd5452c2`, CI 49735080192: seis jobs aprovados, sete artefatos disponíveis. Logs foundation 153210123240 confirmam equivalência da versão, dependências históricas e 39 blocos multibyte. Os artefatos foram conferidos por metadados, não extraídos individualmente.
+
+Inventário de todos os blobs versionados com extensões JS/TS na árvore recursiva não truncada. São **346 arquivos, 108 TypeScript e 238 JavaScript**, não linhas de código, nem medida de progresso de conversão. O arquivo [typescript-inventory.json](typescript-inventory.json) contém um registro por caminho, classificação candidata e totais reproduzíveis. Não inclui .local, node_modules, arquivos gerados não versionados, SQL, YAML, JSON ou CSS.
+
+| Domínio | TS/TSX | JS/JSX/MJS | Total |
+| --- | ---: | ---: | ---: |
+| `experiments/cms-admin` | 0 | 21 | 21 |
+| `experiments/cms-authority` | 0 | 6 | 6 |
+| `experiments/cms-content` | 0 | 4 | 4 |
+| `experiments/cms-foundation` | 2 | 5 | 7 |
+| `experiments/cms-identity` | 0 | 55 | 55 |
+| `experiments/cms-migration` | 5 | 85 | 90 |
+| `experiments/cms-native-next` | 0 | 38 | 38 |
+| `scripts` | 0 | 23 | 23 |
+| `web` | 101 | 1 | 102 |
+| **Total** | **108** | **238** | **346** |
+
+## Classificação inicial por destino
+
+| Categoria | Arquivos | Tratamento |
+| --- | ---: | --- |
+| `automation-proof-review` | 8 | Prova/automação de CI: avaliar conversão ou exceção técnica; não reduzir cobertura. |
+| `automation-review` | 15 | Automação independente: exceção candidata a manter se justificada; não conter lógica de aplicação. |
+| `foundation-proof-review` | 4 | Configuração/prova da fundação histórica: preservar até substituição comprovada; revisar usos ativos. |
+| `generated-map-review` | 2 | Import map candidato a gerado: confirmar origem/reprodução antes de exceção; se mantido manualmente, converter. |
+| `historical-security-review` | 27 | Experimento de identidade/autoridade anterior: revisar consumidores e cobertura ativa antes de arquivar; não é exceção automática. |
+| `integrated-app-convert` | 48 | Código candidato da aplicação integrada: converter se mantido no runtime definitivo, ou remover com cobertura equivalente. |
+| `integrated-proof-convert` | 32 | Prova ativa do CMS integrado: migrar junto ao domínio, preservando execução e evidência. |
+| `legacy-admin-review` | 14 | Painel anterior: revisar usos, não converter runtime descartado nem remover cobertura antes de substituição. |
+| `migration-tool-review` | 78 | Ferramenta/prova de migração: revisar dependências reais; migrar lógica reutilizada e preservar evidência histórica. |
+| `shared-migration-contract-convert` | 7 | Contrato de migração compartilhado na fixture integrada: converter se mantido, sem duplicar lógica nem alterar fingerprints. |
+| `tool-config-review` | 3 | Configuração de ferramenta: exceção candidata somente se compatibilidade exigir; confirmar individualmente. |
+| `typescript-existing` | 101 | TypeScript existente: verificar cobertura e configuração no marco TS02. |
+| `typescript-migration` | 7 | Migration TypeScript versionada: preservar histórico, não reescrever. |
+
+A classificação é conservadora por caminho e função aparente; a cópia em preparação não prova execução em produção. `integrated-app-convert` inclui módulos candidatos ainda exclusivamente de fixture, não afirma que cada um será mantido. Nenhum item em revisão é exceção aprovada. A verificação de dependências e de alcance real por importador deve preceder sua conversão ou retirada.
+
+Para reproduzir o conjunto de caminhos da base em PowerShell:
+```powershell
+git ls-tree -r --name-only 0d1f27ae0b9b06ccb08be0d363f1173efa6fb70f | Where-Object { $_ -cmatch '\.(js|jsx|mjs|cjs|ts|tsx|mts|cts)$' }
+```
+Ou no WSL:
+```bash
+git ls-tree -r --name-only 0d1f27ae0b9b06ccb08be0d363f1173efa6fb70f | grep -E '\.(js|jsx|mjs|cjs|ts|tsx|mts|cts)$'
+```
+Comparar a lista ordenada ao manifesto, sem recontar os arquivos materializados em .local. Atualizar a base e o inventário por domínio no começo de TS02 e a cada conversão.
+
+## Diagnóstico de configuração
+
+- `web/tsconfig.json`: ES2022, strict, noUncheckedIndexedAccess, noEmit, allowJs false, module esnext/moduleResolution bundler, JSX react-jsx. `web/package.json`: TypeScript 5.9.3, Next 16.4.6, React 19.3.1; typecheck com limpeza de tipos de desenvolvimento, next typegen e tsc --noEmit.
+- `experiments/cms-foundation/tsconfig.json`: ES2022, NodeNext, allowJs true, skipLibCheck true; não exige strict nem noEmit. Configuração histórica das migrations, não alterar retroativamente.
+- `experiments/cms-foundation/package.template.json`: Payload 3.94.2, Next 16.4.6, React 19.3.1, Node >=24.22.3 <25. TypeScript e tipos de pg não estão declarados como dependências diretas desse template; não depender de resolução transitiva. Conferir lockfiles e declarações antes de alterar dependências.
+- `scripts/prepare-cms-foundation.mjs`: copia arquivos de identidade, conteúdo, administração e migração para a fixture .local/cms-foundation/native-next, incluindo dois níveis relativos cms-migration/cms-content. Esse layout é preparação de CI, não localização definitiva de código. `scripts/prepare-cms-admin.mjs` mantém outra preparação para cobertura anterior.
+- `native-next/next.config.mjs`: usa withPayload e raiz Turbopack na preparação; preservar fronteiras e headers. O script de persistência exige ausência de tsconfig local na raiz Next experimental antes do boot; TS02 deve modificar esse guard explicitamente com prova substituta, não contorná-lo.
+- O site público já tem gate de tipos; a mesma afirmação não vale para todo o CMS. Não há migração de linguagem neste PR.
+
+## Estratégia proposta para TS02–TS04
+
+Separar configuração Next/React (bundler, noEmit) da configuração Node de serviços e testes (NodeNext ou solução equivalente demonstrada). Base comum strict, noUncheckedIndexedAccess, noEmit em verificações, entradas externas unknown, sem any/supressões indiscriminadas. Validar importação ESM, extensões explícitas, testes Node, Next typegen, Payload CLI/migrations, SQL e execução Windows/WSL. Não presumir que o strip de tipos do Node resolve aliases ou TSX. Escolher uma estratégia de execução suportada pelas versões fixadas, com dependências diretas e lockfiles revisados; comprovar numa fatia mínima antes de ampliar.
+
+Ordem proposta:
+1. TS02A — configuração comum, toolchain e prova de um contrato puro (sem alterar contrato HTTP, digest ou schema), gate de tipos para o escopo convertido em ambos os sistemas.
+2. TS02B — tipos de domínio e Payload, SQL com mapeamento/validação de linhas, identidades e resultados discriminados. Contratos compartilhados por import real, não por cópia.
+3. TS03A — rotas/contratos de conteúdo e serviços de domínio; TS03B — identidade/sessão/MFA/RBAC, sem mudar comportamento; TS03C — persistência editorial e mídia; TS03D — painel TSX, APIs e testes ativos. Agrupar arquivos por coesão e comprovar regressão. Conversões de módulos instáveis só após remediação correspondente.
+4. TS04 — comparação com inventário atualizado, lista fechada de exceções por caminho e justificativa, nenhuma implementação ativa duplicada, build e typecheck estritos, seis jobs e sete artefatos, revisão independente.
+
+As exceções definitivas ainda não foram aprovadas. SQL/YAML/CSS/JSON não são código JS a converter. Configuração, automação e referências históricas só ficam fora do escopo quando o vínculo com a aplicação definitiva e os testes forem demonstrados. Não retirar teste, relaxar gate, alterar migrations históricas ou misturar alteração funcional com renomeação. Se houver incerteza de compatibilidade, manter código atual até prova substituta. Não abrir fase 08 antes de TS04 e dos bloqueantes R01–R06 reavaliados.
+
+## Estado
+
+TS01 iniciada: inventário completo da árvore versionada e classificação inicial por caminho. Pendentes revisão de alcance/importações, definição final de exceções e homologação TS02 da toolchain. Preparação pode ocorrer em paralelo às remediações; a conversão efetiva de cada domínio respeita a estabilização funcional. Não há deploy, DNS, mudança de aplicação, dependência ou schema nesta entrega.
