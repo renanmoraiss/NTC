@@ -24,13 +24,14 @@
     "check:coverage": "node scripts/check-coverage-2026.mjs",
     "test:cms-foundation": "node --test experiments/cms-foundation/environment.test.mjs",
     "test:audit-policy": "node --test scripts/security/audit-policy.test.mjs",
-    "test:workflow-security": "node --test scripts/check-format.test.mjs scripts/security/github-actions-guard.test.mjs scripts/ci/postgres-evidence.test.mjs scripts/ci/verify-postgres-evidence.test.mjs scripts/ci/mandatory-quality-gate.test.mjs && node scripts/security/github-actions-guard.mjs",
+    "test:workflow-security": "node --test scripts/check-format.test.mjs scripts/security/github-actions-guard.test.mjs scripts/ci/postgres-evidence.test.mjs scripts/ci/verify-postgres-evidence.test.mjs scripts/ci/mandatory-quality-gate.test.mjs experiments/cms-migration/draft-compatibility.test.mjs && node scripts/security/github-actions-guard.mjs",
     "audit:policy": "node scripts/audit-dependencies.mjs",
     "check:content": "node scripts/check-local-content.mjs",
     "check:independence": "node scripts/check-site-independence.mjs",
     "test:cms-admin": "node --test experiments/cms-admin/environment.test.mjs experiments/cms-admin/collection-presentation.test.mjs",
     "test:cms-admin:http": "node --test experiments/cms-admin/http-smoke.mjs",
-    "test:cms-identity": "node --test experiments/cms-identity/authorization.test.mjs experiments/cms-identity/invitation-token.test.mjs experiments/cms-identity/payload-authorization.test.mjs experiments/cms-identity/totp.test.mjs experiments/cms-identity/totp-envelope.test.mjs experiments/cms-identity/mfa-verifier.test.mjs experiments/cms-identity/mfa-enrollment.test.mjs experiments/cms-identity/mfa-key-reconciliation.test.mjs experiments/cms-identity/concurrency-transport.test.mjs experiments/cms-authority/authority.test.mjs experiments/cms-authority/mfa-key-provider.test.mjs experiments/cms-authority/mfa-managed-operations.test.mjs"
+    "test:cms-identity": "node --test experiments/cms-identity/authorization.test.mjs experiments/cms-identity/invitation-token.test.mjs experiments/cms-identity/payload-authorization.test.mjs experiments/cms-identity/totp.test.mjs experiments/cms-identity/totp-envelope.test.mjs experiments/cms-identity/mfa-verifier.test.mjs experiments/cms-identity/mfa-enrollment.test.mjs experiments/cms-identity/mfa-key-reconciliation.test.mjs experiments/cms-identity/concurrency-transport.test.mjs experiments/cms-authority/authority.test.mjs experiments/cms-authority/mfa-key-provider.test.mjs experiments/cms-authority/mfa-managed-operations.test.mjs",
+    "review:cms-draft-compatibility": "node experiments/cms-migration/draft-compatibility-cli.mjs"
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {
