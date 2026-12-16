@@ -504,7 +504,7 @@ test('fixture integrada protege a migration histórica e restringe a consulta', 
     /history_sql -c "SELECT count\(\*\) = 1 AND bool_and\(name = '20261203_215050_foundation'/,
   );
   const reader = readFileSync(
-    new URL('../../experiments/cms-native-next/native-content-read.mjs', import.meta.url),
+    new URL('../../experiments/cms-native-next/native-content-read.mts', import.meta.url),
     'utf8',
   );
   assert.match(reader, /tables\.has\(data\.collection\)/);
@@ -639,7 +639,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.allowJs, false);
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts']);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts', 'native-next/native-content-read.mts']);
   assert.deepEqual(config.compilerOptions.types, ['node']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
@@ -1017,4 +1017,17 @@ test('validação HTTP tipada antecede admissão e integra gate obrigatório', (
   const load = boundary.indexOf('payload = await getPayload', refusal);
   const admission = boundary.indexOf('admitted = await admitNativeHttp', load);
   assert.ok(validate >= 0 && refusal > validate && load > refusal && admission > load);
+});
+
+
+test('leitor de conteúdo TypeScript integra preparação, consumidor e testes obrigatórios', () => {
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-content-read.mts'"));
+  assert.ok(prepare.includes("'native-content-read.test.mjs'"));
+  assert.ok(!prepare.includes("'native-content-read.mjs'"));
+  assert.ok(!existsSync(new URL('../../experiments/cms-native-next/native-content-read.mjs', import.meta.url)));
+  const handler = readFileSync(new URL('../../experiments/cms-native-next/native-next-handler.mjs', import.meta.url), 'utf8');
+  assert.ok(handler.includes("from './native-content-read.mts'"));
+  const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
+  assert.ok(foundation.scripts.test.includes('native-next/native-content-read.test.mjs'));
 });
