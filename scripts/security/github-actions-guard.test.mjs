@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { validateWorkflowSecurity } from './github-actions-guard.mjs';
 
@@ -7,6 +9,19 @@ const workflow = readFileSync(new URL('../../.github/workflows/ci.yml', import.m
 
 test('aceita somente actions revisadas, token de leitura e checkout sem credenciais', () => {
   assert.deepEqual(validateWorkflowSecurity(workflow), []);
+});
+
+test('módulos nativos do CMS passam na verificação de sintaxe antes da persistência', () => {
+  const directory = new URL('../../experiments/cms-native-next/', import.meta.url);
+  const modules = readdirSync(directory).filter((name) => name.endsWith('.mjs')).sort();
+  assert.ok(modules.includes('native-media-rights-ci.mjs'));
+  assert.ok(modules.includes('native-drafts-ci.mjs'));
+  for (const name of modules) {
+    execFileSync(process.execPath, ['--check', fileURLToPath(new URL(name, directory))], {
+      stdio: 'pipe',
+      timeout: 10000,
+    });
+  }
 });
 
 test('Prettier é informativo e não integra o check obrigatório', () => {

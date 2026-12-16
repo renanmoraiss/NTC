@@ -274,8 +274,9 @@ async function readComparison(client, row, current, target, actor) {
     !text(version.title, 300, true)) return failure(404, 'not_found');
   // Fora da janela, somente publicação efetivamente comprovada pode ser recuperada.
   if (!recent && version.status !== 'published') return failure(404, 'not_found');
-  if (version.status === 'published' &&
-    (await classifyPublication(client, row, target)).classification !== 'verified') {
+  const proof = await classifyPublication(client, row, target);
+  if ((version.status === 'published' || proof.classification !== 'not_found') &&
+    proof.classification !== 'verified') {
     return failure(404, 'not_found');
   }
   const summary = version.summary ?? '';
@@ -349,7 +350,6 @@ async function evidenceVersion(client, id, revision) {
 
 async function classifyPublication(client, row, target) {
   const version = await evidenceVersion(client, row.id, target);
-  if (!version || version.status !== 'published') return { classification: 'not_found' };
   const result = await client.query(
     `SELECT r.round, r.approved_revision, r.published_revision, r.digest_profile,
       encode(r.content_digest, 'hex') AS digest, r.dependencies,
@@ -361,7 +361,9 @@ async function classifyPublication(client, row, target) {
     [row.id, target],
   );
   const receipt = result.rows[0];
-  if (!receipt) return { classification: 'indeterminate' };
+  if (!receipt) return { classification: version?.status === 'published' ? 'indeterminate' : 'not_found' };
+  if (!version) return { classification: 'indeterminate' };
+  if (version.status !== 'published') return { classification: 'inconsistent' };
   const active = row.published_revision === target;
   const inconsistent = { classification: 'inconsistent' };
   if (
