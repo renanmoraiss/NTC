@@ -1326,3 +1326,21 @@ test('editor de blocos TSX mantém os limites e o contrato de edição local', (
   const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
   assert.ok(foundation.scripts.test.includes('native-next/app/ntc-native-admin/draft-block-fields.test.mjs'));
 });
+
+
+test('contratos do editor editorial em TypeScript mantêm a validação e o gate obrigatório', () => {
+  const root = '../../experiments/cms-native-next/app/ntc-native-admin/';
+  const read = name => readFileSync(new URL(root + name, import.meta.url), 'utf8');
+  const editor = read('DraftEditor.jsx');
+  const contract = read('draft-editor-contract.mts');
+  assert.ok(editor.includes("from './draft-editor-contract.mts'"));
+  for (const name of ['parseCategories', 'writeRequest', 'validReview', 'validDraft', 'validPublication', 'validRepairPlan', 'validPublicationHistory', 'validHistory', 'validComparison', 'validMediaPage', 'sameContent', 'fieldsFromDraft', 'sameRevision']) {
+    assert.ok(!editor.includes('function ' + name + '('));
+    assert.ok(contract.includes('export function ' + name + '('));
+  }
+  for (const rule of ['!validDraft(current)', '!validPublicationHistory(draft, publicationId, target)', '!validHistory(draft, loaded)', '!validComparison(draft, loaded, target)', '!validMediaPage(draft, loaded, target)', 'sameRevision(current, snapshot.draft)', 'validDraftStructure(structure)', 'draftJsonBytes(data) > REQUEST_MAX_BYTES']) assert.ok(editor.includes(rule));
+  assert.ok(contract.includes("exact(data, 'docs,id,next')"));
+  assert.ok(contract.includes('validDraftStructure({ body: data.body, categories: data.categories })'));
+  const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
+  assert.ok(foundation.scripts.test.includes('native-next/app/ntc-native-admin/draft-editor-contract.test.mjs'));
+});
