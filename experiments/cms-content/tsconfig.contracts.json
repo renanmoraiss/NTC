@@ -24,6 +24,7 @@
     "../cms-native-next/native-provenance-reader.mts",
     "../cms-native-next/native-adoption-pin.mts",
     "../cms-native-next/native-consistent-read.mts",
-    "../cms-native-next/native-adoption-digest.mts"
+    "../cms-native-next/native-adoption-digest.mts",
+    "../cms-native-next/native-draft-structure-reader.mts"
   ]
 }

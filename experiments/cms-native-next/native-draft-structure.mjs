@@ -1,97 +1,12 @@
 import { randomBytes } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import { DRAFT_MAX_BLOCKS, DRAFT_MAX_CATEGORIES, validDraftStructure } from './native-draft-structure-contract.mts';
+import { validDraftStructure } from './native-draft-structure-contract.mts';
+import { readDraftStructure } from './native-draft-structure-reader.mts';
+export { readDraftStructure } from './native-draft-structure-reader.mts';
 
 const types = ['paragraph', 'heading', 'list', 'image'];
-const prefix = (version) => (version ? '_entries_v' : 'entries');
 const fieldPath = (version, field) => (version ? 'version.' + field : field);
 const incompatible = () => new Error('Estrutura editorial incompatível.');
-
-// Apenas sufixos constantes internos; nunca receber nomes SQL do transporte.
-async function rows(client, version, suffix, parent, limit = DRAFT_MAX_BLOCKS + 1) {
-  const result = await client.query(
-    `SELECT * FROM public.${prefix(version)}_${suffix}
-    WHERE _parent_id = $1 ORDER BY _order LIMIT $2`,
-    [parent, limit],
-  );
-  return result.rows;
-}
-
-function ordered(items, max) {
-  if (items.length > max || items.some((item, index) => item._order !== index + 1)) {
-    throw incompatible();
-  }
-  return items;
-}
-
-async function readRuns(client, version, suffix, parent) {
-  const result = await rows(client, version, suffix, parent, 9);
-  return ordered(result, 8).map(({ text, format, href }) => ({
-    text,
-    format,
-    href: href ?? '',
-  }));
-}
-
-export async function readDraftStructure(client, parent, version = false) {
-  const blocks = [];
-  for (const type of types) {
-    const result = await rows(client, version, 'blocks_' + type, parent);
-    if (blocks.length + result.length > DRAFT_MAX_BLOCKS) throw incompatible();
-    for (const row of result) {
-      if (row._path !== fieldPath(version, 'body') || row.block_name !== null) {
-        throw incompatible();
-      }
-      let block;
-      switch (type) {
-        case 'paragraph':
-          block = {
-            blockType: type,
-            runs: await readRuns(client, version, 'blocks_paragraph_runs', row.id),
-          };
-          break;
-        case 'heading':
-          block = { blockType: type, text: row.text, level: row.level };
-          break;
-        case 'list': {
-          const items = await rows(client, version, 'blocks_list_items', row.id, 9);
-          const projected = [];
-          for (const item of ordered(items, 8)) {
-            projected.push({
-              runs: await readRuns(client, version, 'blocks_list_items_runs', item.id),
-            });
-          }
-          block = { blockType: type, style: row.style, items: projected };
-          break;
-        }
-        case 'image':
-          block = {
-            blockType: type,
-            media: row.media_id,
-            alt: row.alt,
-            caption: row.caption ?? '',
-          };
-          break;
-      }
-      blocks.push({ _order: row._order, block });
-    }
-  }
-  blocks.sort((a, b) => a._order - b._order);
-  const relations = await client.query(
-    `SELECT "order" AS _order, path, categories_id FROM public.${prefix(version)}_rels
-    WHERE parent_id = $1 ORDER BY "order" LIMIT $2`,
-    [parent, DRAFT_MAX_CATEGORIES + 1],
-  );
-  if (relations.rows.some((row) => row.path !== fieldPath(version, 'categories'))) {
-    throw incompatible();
-  }
-  const structure = {
-    body: ordered(blocks, DRAFT_MAX_BLOCKS).map(({ block }) => block),
-    categories: ordered(relations.rows, DRAFT_MAX_CATEGORIES).map(({ categories_id }) => categories_id),
-  };
-  if (!validDraftStructure(structure)) throw incompatible();
-  return structure;
-}
 
 const eligibleImage = `owner_id = $2 AND _status = 'published' AND rights = 'authorized'
   AND mime_type IN ('image/jpeg', 'image/png', 'image/webp')
