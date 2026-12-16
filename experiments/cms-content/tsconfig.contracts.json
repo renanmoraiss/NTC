@@ -20,6 +20,7 @@
     "../cms-identity/native-access-policy.mts",
     "../cms-identity/native-identity-boundary.mts",
     "../cms-identity/native-mfa-boundary.mts",
-    "../cms-native-next/native-sql-numeric-contract.mts"
+    "../cms-native-next/native-sql-numeric-contract.mts",
+    "../cms-native-next/native-provenance-reader.mts"
   ]
 }
