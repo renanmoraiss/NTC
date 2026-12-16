@@ -97,6 +97,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-native-next/native-adoption-digest.mts',
     '../cms-native-next/native-draft-structure-reader.mts',
     '../cms-native-next/native-adoption-preflight.mts',
+    '../cms-native-next/native-draft-structure-writer.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -684,7 +685,8 @@ test('leitura editorial SQL usa contrato TypeScript único e mantém a prova obr
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-draft-structure-reader.mts'"));
   const source = readFileSync(new URL('../../experiments/cms-native-next/native-draft-structure.mjs', import.meta.url), 'utf8');
-  assert.ok(source.includes("import { readDraftStructure } from './native-draft-structure-reader.mts'"));
+  const writer = readFileSync(new URL('../../experiments/cms-native-next/native-draft-structure-writer.mts', import.meta.url), 'utf8');
+  assert.ok(writer.includes("import { readDraftStructure } from './native-draft-structure-reader.mts'"));
   assert.ok(source.includes("export { readDraftStructure } from './native-draft-structure-reader.mts'"));
   assert.ok(!source.includes('function readDraftStructure('));
   const reader = readFileSync(new URL('../../experiments/cms-native-next/native-draft-structure-reader.mts', import.meta.url), 'utf8');
@@ -704,4 +706,19 @@ test('diagnóstico de adoção convertido usa contratos tipados e prova obrigat�
   assert.ok(proof.includes("from './native-adoption-preflight.mts'"));
   const cmsTs = JSON.parse(readFileSync(new URL('../../experiments/cms-content/tsconfig.contracts.json', import.meta.url), 'utf8'));
   assert.deepEqual(cmsTs.compilerOptions.types, ['node']);
+});
+
+
+test('gravação editorial SQL usa implementação tipada única e mantém releitura obrigatória', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-draft-structure-writer.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-draft-structure-writer.mts'"));
+  const source = readFileSync(new URL('../../experiments/cms-native-next/native-draft-structure.mjs', import.meta.url), 'utf8');
+  assert.ok(source.includes("export { writeDraftStructure, currentDraftStructure } from './native-draft-structure-writer.mts'"));
+  assert.ok(!source.includes('function writeDraftStructure('));
+  assert.ok(!source.includes('function currentDraftStructure('));
+  const writer = readFileSync(new URL('../../experiments/cms-native-next/native-draft-structure-writer.mts', import.meta.url), 'utf8');
+  assert.ok(writer.includes('!validReferenceId(id) || !validReferenceId(revision) || !validDraftStructure(structure)'));
+  assert.ok(writer.includes('if (!isDeepStrictEqual(base, structure) || !isDeepStrictEqual(version, structure)) throw incompatible();'));
 });
