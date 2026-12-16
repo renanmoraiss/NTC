@@ -15,13 +15,14 @@ type SecurityField = {
   saveToJWT: false;
   access: ClosedFieldAccess;
 };
+// Keep each field variant discriminated, as required by Payload's Field union.
+// This changes only the static shape, not the accepted names or runtime values.
 type SessionField = {
   name: 'mfa_factor' | 'mfa_seen' | 'binding_probe';
-  type: 'text' | 'date';
   hidden: true;
   saveToJWT: false;
   access: ClosedFieldAccess & { read: Deny };
-};
+} & ({ type: 'text' } | { type: 'date' });
 type SessionFields = { name: 'sessions'; type: 'array'; fields: SessionField[] };
 export type NativeIdentityBoundary = {
   admin: { disable: true; user: 'users' };
