@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { validateWorkflowSecurity } from './github-actions-guard.mjs';
 import { loadContentCollections } from '../../experiments/cms-migration/payload-contract-schema.mjs';
 import { buildImportReview } from '../../experiments/cms-migration/import-review.mjs';
+import { editorialAliases, fixedApplicationPaths, validEditorialSlug } from '../../experiments/cms-content/editorial-routes.mjs';
 
 const workflow = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
 
@@ -47,10 +48,22 @@ test('contrato editorial aceita catálogo vigente e reserva rotas fixas e aliase
     .map((item) => item.name);
   const aliases = historical.filter((path) => /^\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(path) && !canonical.has(path))
     .map((path) => path.slice(1, -1));
-  const occupied = [...new Set([...fixed, ...aliases])];
+  const namespaces = readdirSync(app, { withFileTypes: true })
+    .filter((item) => item.isDirectory() && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.name))
+    .map((item) => item.name);
+  const occupied = [...new Set([...fixed, ...aliases, ...namespaces, 'images'])];
+  assert.deepEqual(
+    fixedApplicationPaths.filter((path) => path !== '/').map((path) => path.slice(1, -1)).sort(),
+    fixed.filter((slug) => !Object.hasOwn(editorialAliases, slug)).sort(),
+  );
+  for (const [slug, target] of Object.entries(editorialAliases)) {
+    assert.ok(historical.includes('/' + slug + '/'));
+    assert.ok(target === '/' || canonical.has(target));
+  }
   for (const slug of ['880-2', 'como-solicitar-servicos', 'gestao-da-qualidade']) assert.ok(occupied.includes(slug));
   for (const slug of occupied) {
     assert.notEqual(validate(slug), true, slug);
+    assert.equal(validEditorialSlug(slug), false, slug);
     const review = buildImportReview({ pages: [{
       slug, localPath: '/' + slug + '/', title: 'Fixture', kind: 'page',
       date: '2026-01-01', modified: '2026-01-01', categorySlugs: [], forms: [],
@@ -77,6 +90,24 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
   assert.equal(workflow.match(/^      - run: npm run check$/gm)?.length, 2);
   assert.ok(workflow.indexOf(advisory) > workflow.indexOf('      - run: npm run test:e2e'));
   assert.ok(workflow.indexOf(advisory) < workflow.indexOf('  windows-e2e:'));
+});
+
+test('instalação Chromium Linux isola fontes APT sem dispensar instalação ou assinaturas', () => {
+  const script = readFileSync(new URL('../ci/install-chromium-linux.sh', import.meta.url), 'utf8');
+  assert.equal(workflow.match(/^      - run: bash (?:\.\.\/)?scripts\/ci\/install-chromium-linux\.sh$/gm)?.length, 3);
+  assert.doesNotMatch(workflow, /playwright install --with-deps/);
+  assert.match(workflow, /^      - run: npx playwright install chromium$/m);
+  assert.match(script, /set -euo pipefail/);
+  assert.match(script, /GITHUB_ACTIONS/);
+  assert.match(script, /RUNNER_OS/);
+  assert.match(script, /\/etc\/apt\/sources\.list\.d\/ubuntu\.sources/);
+  assert.match(script, /Dir::Etc::sourcelist/);
+  assert.match(script, /Dir::Etc::sourceparts/);
+  assert.match(script, /apt-config shell/);
+  assert.match(script, /trap cleanup EXIT/);
+  assert.match(script, /sudo -n rm -f -- "\$apt_override" \|\| status=1/);
+  assert.match(script, /^npx playwright install --with-deps chromium$/m);
+  assert.doesNotMatch(script, /AllowInsecureRepositories|AllowUnauthenticated|allow-unauthenticated|trusted=yes|Verify-Peer|\bapt-key\b/);
 });
 
 test('todos os jobs Linux usam a mesma versão LTS explícita do Ubuntu', () => {
@@ -321,7 +352,7 @@ test('painel HTTP usa job hospedado, instalação estrita e evidência obrigató
   assert.match(job, /runs-on: ubuntu-24\.04/);
   assert.match(job, /node scripts\/prepare-cms-admin.mjs/);
   assert.match(job, /- run: npm ci\n/);
-  assert.match(job, /- run: npx playwright install --with-deps chromium/);
+  assert.match(job, /- run: bash scripts\/ci\/install-chromium-linux\.sh/);
   assert.match(job, /--strict-allow-scripts --workspaces=false/);
   assert.match(job, /npm audit --audit-level=info/);
   assert.match(job, /NTC_CMS_ADMIN_HTTP_CI=0 bash scripts\/ci\/cms-admin-http.sh/);
@@ -386,7 +417,7 @@ test('prova Next de navegação usa Chromium fixado sem alterar o gate', () => {
     workflow.indexOf('  postgres-infrastructure:'),
   );
   assert.match(cms, /- run: npm ci\n/);
-  assert.match(cms, /- run: npx playwright install --with-deps chromium/);
+  assert.match(cms, /- run: bash scripts\/ci\/install-chromium-linux\.sh/);
   const proof = readFileSync(
     new URL('../../experiments/cms-native-next/native-next-ci.mjs', import.meta.url),
     'utf8',

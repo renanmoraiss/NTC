@@ -1,51 +1,8 @@
 import { createNativeMfaBoundary } from './native-mfa-boundary.mjs';
+import { validContentSlug, validEditorialSlug } from './editorial-routes.mjs';
+export { validContentSlug, validEditorialSlug, editorialPath } from './editorial-routes.mjs';
 
 const deny = () => false;
-const reserved = new Set([
-  '1267',
-  '880-2',
-  'admin',
-  'api',
-  'busca',
-  'category',
-  'contato',
-  'como-solicitar-servicos',
-  'em-breve',
-  'em-breve-2',
-  'em-breve-3',
-  'em-breve-4',
-  'em-breve-5',
-  'equipe',
-  'feed',
-  'gestao-da-qualidade',
-  'home',
-  'laboratorios',
-  'search',
-  'sitemap',
-  'tag',
-]);
-const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
-export function validContentSlug(value) {
-  return (
-    typeof value === 'string' &&
-    value.length <= 160 &&
-    value.trim() === value &&
-    slugPattern.test(value)
-  );
-}
-
-export function validEditorialSlug(slug) {
-  return validContentSlug(slug) && !reserved.has(slug);
-}
-
-export function editorialPath(slug) {
-  if (!validEditorialSlug(slug)) {
-    throw new Error('Slug editorial inválido ou reservado.');
-  }
-  return '/' + slug + '/';
-}
-
 export function validContentLink(value) {
   if (
     typeof value !== 'string' ||

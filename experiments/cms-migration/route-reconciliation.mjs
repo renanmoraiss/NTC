@@ -1,17 +1,10 @@
 // Reconciliação de referências; não é verificação HTTP nem autorização de publicação.
+import { editorialAliases, fixedApplicationPaths, validEditorialSlug } from '../cms-content/editorial-routes.mjs';
 export function reconcileRoutes(catalog, infrastructure, legacyPaths, taxonomy) {
   const issues = [];
   const routes = new Map();
   const canonical = new Set();
   const historical = new Set();
-  const removed = new Set([
-    '1267',
-    'em-breve',
-    'em-breve-2',
-    'em-breve-3',
-    'em-breve-4',
-    'em-breve-5',
-  ]);
   const categories = new Set(['compositos', 'eventos', 'cursos', 'ultimas-noticias']);
   const valid = (path) => typeof path === 'string' && /^\/(?:[a-z0-9_-]+\/)*$/.test(path);
   const add = (path, kind, target = path) => {
@@ -26,7 +19,7 @@ export function reconcileRoutes(catalog, infrastructure, legacyPaths, taxonomy) 
     routes.set(path, { path, kind, target });
   };
   for (const page of catalog.pages) {
-    if (page.localPath !== `/${page.slug}/` || removed.has(page.slug)) {
+    if (page.localPath !== `/${page.slug}/` || !validEditorialSlug(page.slug)) {
       issues.push({ code: 'invalid-editorial-path', path: page.localPath });
       continue;
     }
@@ -45,9 +38,8 @@ export function reconcileRoutes(catalog, infrastructure, legacyPaths, taxonomy) 
     historical.add(path);
     if (canonical.has(path)) continue;
     const [kind, slug, ...rest] = path.split('/').filter(Boolean);
-    if (path === '/' || path === '/contato/') add(path, 'application');
-    else if (path === '/880-2/') add(path, 'redirect', '/');
-    else if (removed.has(kind) && !slug) add(path, 'redirect', '/cursos/');
+    if (fixedApplicationPaths.includes(path)) add(path, 'application');
+    else if (!slug && Object.hasOwn(editorialAliases, kind)) add(path, 'redirect', editorialAliases[kind]);
     else if (
       rest.length === 0 &&
       slug &&
@@ -69,8 +61,8 @@ export function reconcileRoutes(catalog, infrastructure, legacyPaths, taxonomy) 
       if (!historical.has(path)) issues.push({ code: 'taxonomy-outside-fixture', path });
     }
   }
-  for (const path of ['/busca/', '/como-solicitar-servicos/', '/gestao-da-qualidade/']) {
-    add(path, 'application');
+  for (const path of fixedApplicationPaths) {
+    if (!routes.has(path)) add(path, 'application');
   }
   for (const lab of infrastructure.labs) add(`/laboratorios/${lab.slug}/`, 'physical-laboratory');
   for (const slug of ['ntc-adm', 'ntc-admin', 'ntc-engenharia']) add(`/author/${slug}/`, 'archive');
