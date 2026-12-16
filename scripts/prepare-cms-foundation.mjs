@@ -120,6 +120,7 @@ for (const name of [
   'native-adoption-preflight.mjs',
   'native-adoption-pin.mts',
   'native-consistent-read.mts',
+  'native-adoption-digest.mts',
   'native-adoption-provenance.mjs',
   'native-sql-numeric-contract.mts',
   'native-provenance-reader.mts',

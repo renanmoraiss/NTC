@@ -94,6 +94,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
     '../cms-native-next/native-sql-numeric-contract.mts', '../cms-native-next/native-provenance-reader.mts',
     '../cms-native-next/native-adoption-pin.mts', '../cms-native-next/native-consistent-read.mts',
+    '../cms-native-next/native-adoption-digest.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -660,4 +661,16 @@ test('snapshot consistente usa contrato tipado único nos três leitores histór
     assert.equal(source.split('await hasConsistentReadSnapshot(client)').length, 2);
     assert.ok(!source.includes("current_setting('transaction_isolation')"));
   }
+});
+
+
+test('digest de adoção usa implementação tipada única e mantém a prova obrigatória', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-adoption-digest.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-adoption-digest.mts'"));
+  const preflight = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-preflight.mjs', import.meta.url), 'utf8');
+  assert.ok(preflight.includes("import { compareAdoptionDigests } from './native-adoption-digest.mts'"));
+  assert.ok(preflight.includes('evidence = await compareAdoptionDigests(client, id, version.id,'));
+  assert.ok(!preflight.includes('sha256(convert_to'));
 });
