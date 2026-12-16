@@ -1,5 +1,5 @@
 // Contrato de revisão somente leitura. Nenhum acesso a PostgreSQL ou Payload.
-import { validContentSlug, validEditorialSlug } from '../cms-content/editorial-routes.mjs';
+import { validContentSlug, validEditorialSlug } from '../cms-content/editorial-routes.mts';
 export function buildImportReview(catalog, infrastructure, categoryTitles) {
   const records = [];
   const issues = [];

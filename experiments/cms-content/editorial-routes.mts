@@ -36,7 +36,7 @@ const reserved = new Set([
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export function validContentSlug(value) {
+export function validContentSlug(value: unknown): value is string {
   return (
     typeof value === 'string' &&
     value.length <= 160 &&
@@ -45,11 +45,11 @@ export function validContentSlug(value) {
   );
 }
 
-export function validEditorialSlug(slug) {
+export function validEditorialSlug(slug: unknown): slug is string {
   return validContentSlug(slug) && !reserved.has(slug);
 }
 
-export function editorialPath(slug) {
+export function editorialPath(slug: unknown): string {
   if (!validEditorialSlug(slug)) {
     throw new Error('Slug editorial inválido ou reservado.');
   }

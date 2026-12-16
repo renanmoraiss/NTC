@@ -1,5 +1,5 @@
 // Reconciliação de referências; não é verificação HTTP nem autorização de publicação.
-import { editorialAliases, fixedApplicationPaths, validEditorialSlug } from '../cms-content/editorial-routes.mjs';
+import { editorialAliases, fixedApplicationPaths, validEditorialSlug } from '../cms-content/editorial-routes.mts';
 export function reconcileRoutes(catalog, infrastructure, legacyPaths, taxonomy) {
   const issues = [];
   const routes = new Map();

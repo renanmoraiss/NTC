@@ -10,7 +10,8 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "node ../scripts/clear-stale-next-dev-types.mjs && next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "typecheck:cms": "tsc --project ../experiments/cms-content/tsconfig.contracts.json"
   },
   "dependencies": {
     "next": "16.4.6",
