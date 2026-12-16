@@ -501,6 +501,8 @@ mark 'OK: ingestão privada auditada; binários descartados por FK.'
 [[ "$(admin_sql -c 'SELECT count(*) FROM ntc_security.publication_receipts')" == 4 ]]
 [[ "$(admin_sql -c 'SELECT count(*) FROM ntc_security.publication_withdrawals')" == 3 ]]
 [[ "$(admin_sql -c "SELECT NOT has_table_privilege('ntc_cms_poc','ntc_security.publication_receipts','UPDATE,DELETE,TRUNCATE') AND NOT has_table_privilege('ntc_cms_poc','ntc_security.publication_withdrawals','UPDATE,DELETE,TRUNCATE')")" == t ]]
+[[ "$(admin_sql -c "SELECT count(*) = 1 AND bool_and(tgdeferrable AND tginitdeferred AND tgenabled = 'O') FROM pg_trigger WHERE tgrelid = 'public._entries_v'::regclass AND tgname = 'ntc_protected_version_delete'")" == t ]]
+mark 'OK: barreira diferida de retenção permanece ativa após as provas.'
 mark 'OK: recibos por ciclo sobrevivem à limpeza dos documentos sintéticos.'
 mark 'OK: auditoria editorial persistida e marcadores de rascunho descartados.'
 admin_sql -c 'DROP SCHEMA ntc_security CASCADE' >/dev/null 2>&1

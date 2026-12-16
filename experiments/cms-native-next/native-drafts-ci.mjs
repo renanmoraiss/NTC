@@ -687,6 +687,44 @@ export async function proveNativeDrafts({ payload, authority, request, sessions 
       );
       assert.deepEqual((await post(sessions.author, provenance(published.publishedRevision))).json, firstProof);
     }
+    stage = 'barreira SQL de exclusão de versões protegidas';
+    const deletionClient = await payload.db.pool.connect();
+    try {
+      for (const target of [...protectedIds, revised.json.revision]) {
+        await deletionClient.query('BEGIN');
+        try {
+          const deleted = await deletionClient.query(
+            'DELETE FROM public._entries_v WHERE parent_id = $1 AND id = $2', [id, target],
+          );
+          assert.equal(deleted.rowCount, 1);
+          await assert.rejects(deletionClient.query('COMMIT'), {
+            code: '23514', constraint: 'ntc_protected_version_delete',
+          });
+        } finally {
+          await deletionClient.query('ROLLBACK');
+        }
+        const preservedVersion = await deletionClient.query(
+          'SELECT id FROM public._entries_v WHERE parent_id = $1 AND id = $2', [id, target],
+        );
+        assert.deepEqual(preservedVersion.rows, [{ id: target }]);
+      }
+      await deletionClient.query('BEGIN');
+      try {
+        // O banco não impede a exclusão de versão de trabalho sem vínculo protegido.
+        const unprotected = await deletionClient.query(
+          'DELETE FROM public._entries_v WHERE parent_id = $1 AND id = $2', [id, recentIds[1]],
+        );
+        assert.equal(unprotected.rowCount, 1);
+        await deletionClient.query('SET CONSTRAINTS public.ntc_protected_version_delete IMMEDIATE');
+      } finally {
+        await deletionClient.query('ROLLBACK');
+      }
+    } finally {
+      deletionClient.release();
+    }
+    assert.deepEqual((await post(sessions.author, get)).json, revised.json);
+    assert.deepEqual((await post(sessions.author, provenance(published.publishedRevision))).json, firstProof);
+    console.log('OK: PostgreSQL recusa commit de exclusão de quatro revisões protegidas e permite poda não vinculada.');
     const recentHistory = await post(sessions.author, { command: 'history', id, revision: revised.json.revision });
     assert.equal(recentHistory.status, 200);
     assert.deepEqual(recentHistory.json.versions.map((item) => item.revision), recentIds.slice(-10).reverse());
