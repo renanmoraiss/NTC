@@ -18,6 +18,7 @@ export async function verifyNativeNavigationBrowser({
   editor,
   author,
   content,
+  withPublicationHistoryFixture,
 }) {
   const review = process.env.NTC_CMS_NAVIGATION_REVIEW === '1';
   if (
@@ -876,6 +877,41 @@ export async function verifyNativeNavigationBrowser({
       return result.json();
     };
     const beforeFailure = await readRecovery();
+    stage = 'paginação real e estados negativos do histórico no Chromium';
+    assert.equal(typeof withPublicationHistoryFixture, 'function');
+    await titleField.fill('Edição local durante consulta histórica');
+    const nextPublicationPage = page.getByRole('button', { name: 'Próxima página de publicações', exact: true });
+    const firstPublicationPage = page.getByRole('button', { name: 'Primeira página de publicações', exact: true });
+    await withPublicationHistoryFixture(publishedBody.id, publishedBody.publishedRevision, async (ids, diverge) => {
+      const first = await historyQuery(historyButton, 200);
+      const expected = ids.map((publishedRevision) => ({ publishedRevision, classification: 'indeterminate', current: false }));
+      assert.deepEqual(await first.json(), { id: publishedBody.id, docs: expected.slice(0, 5), next: ids[4] });
+      await publicationHistory.waitFor();
+      const rows = publicationHistory.locator('tbody tr');
+      assert.equal(await rows.count(), 5);
+      assert.equal(await publicationHistory.getByText('Indeterminada', { exact: true }).count(), 5);
+      assert.equal(await publicationHistory.getByRole('button', { name: /Comparar publicação/ }).count(), 0);
+      assert.equal(await nextPublicationPage.isDisabled(), false);
+      const second = await historyQuery(nextPublicationPage, 200);
+      assert.deepEqual(second.request().postDataJSON(), { command: 'publication-history', id: publishedBody.id, before: ids[4] });
+      assert.deepEqual(await second.json(), { id: publishedBody.id, docs: [
+        expected[5], { publishedRevision: publishedBody.publishedRevision, classification: 'verified', current: false },
+      ], next: null });
+      await publicationHistory.getByText('Verificada', { exact: true }).waitFor();
+      assert.equal(await rows.count(), 2);
+      assert.equal(await nextPublicationPage.isDisabled(), true);
+      assert.equal(await publicationHistory.getByRole('button', { name: /Comparar publicação/ }).count(), 1);
+      await diverge();
+      await historyQuery(firstPublicationPage, 200);
+      await publicationHistory.getByText('Indeterminada', { exact: true }).first().waitFor();
+      await historyQuery(nextPublicationPage, 200);
+      await publicationHistory.getByText('Inconsistente', { exact: true }).waitFor();
+      assert.equal(await publicationHistory.getByRole('button', { name: /Comparar publicação/ }).count(), 0);
+      assert.equal(await page.getByRole('button', { name: 'Restaurar como nova revisão' }).count(), 0);
+      assert.equal(await titleField.inputValue(), 'Edição local durante consulta histórica');
+    });
+    assert.deepEqual(await readRecovery(), beforeFailure);
+    console.log('OK: duas páginas reais no Chromium, cursor, versões órfãs e divergência sem ação de restauração.');
     stage = 'histórico retirado, comparação sem escrita e ocultação';
     await titleField.fill('Edição local durante consulta histórica');
     const historical = await historyQuery(historyButton, 200);
