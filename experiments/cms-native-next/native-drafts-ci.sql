@@ -70,6 +70,35 @@ CREATE TABLE ntc_security.publication_withdrawals (
 REVOKE ALL ON ntc_security.publication_receipts, ntc_security.publication_withdrawals FROM PUBLIC;
 GRANT SELECT, INSERT ON ntc_security.publication_receipts, ntc_security.publication_withdrawals TO ntc_cms_poc;
 
+-- Barreira complementar à poda da aplicação. Diferida para permitir o descarte
+-- transacional do documento sintético inteiro; não autoriza exclusão institucional.
+CREATE FUNCTION ntc_security.guard_protected_version_delete() RETURNS trigger
+LANGUAGE plpgsql SET search_path = pg_catalog AS $guard$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.entries WHERE id = OLD.parent_id)
+    AND (
+      EXISTS (SELECT 1 FROM ntc_security.draft_heads h
+        WHERE h.entry_id = OLD.parent_id
+          AND OLD.id IN (h.revision, h.review_revision, h.published_revision))
+      OR EXISTS (SELECT 1 FROM ntc_security.publication_receipts r
+        WHERE r.entry_id = OLD.parent_id
+          AND OLD.id IN (r.approved_revision, r.published_revision))
+      OR EXISTS (SELECT 1 FROM ntc_security.publication_withdrawals w
+        WHERE w.entry_id = OLD.parent_id AND OLD.id = w.reopened_revision)
+    )
+  THEN
+    RAISE EXCEPTION 'Exclusão de revisão editorial protegida.'
+      USING ERRCODE = '23514', CONSTRAINT = 'ntc_protected_version_delete';
+  END IF;
+  RETURN NULL;
+END
+$guard$;
+REVOKE ALL ON FUNCTION ntc_security.guard_protected_version_delete() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION ntc_security.guard_protected_version_delete() TO ntc_cms_poc;
+CREATE CONSTRAINT TRIGGER ntc_protected_version_delete
+AFTER DELETE ON public._entries_v DEFERRABLE INITIALLY DEFERRED
+FOR EACH ROW EXECUTE FUNCTION ntc_security.guard_protected_version_delete();
+
 -- Armazenamento privado, sem caminhos de arquivo nem acesso genérico do Payload.
 -- A FK composta vincula o binário ao mesmo proprietário do registro nativo.
 ALTER TABLE public.media ADD CONSTRAINT ntc_media_owner_key UNIQUE (id, owner_id);
