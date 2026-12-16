@@ -91,6 +91,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     'editorial-routes.mts', '../cms-native-next/native-draft-structure-contract.mts',
     '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
     '../cms-identity/native-access-policy.mts',
+    '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',

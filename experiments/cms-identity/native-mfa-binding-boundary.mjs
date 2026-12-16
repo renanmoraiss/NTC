@@ -1,4 +1,4 @@
-import { createNativeIdentityBoundary } from './native-identity-boundary.mjs';
+import { createNativeIdentityBoundary } from './native-identity-boundary.mts';
 
 const deny = () => false;
 

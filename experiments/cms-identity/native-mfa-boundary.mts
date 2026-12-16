@@ -1,8 +1,8 @@
-import { createNativeIdentityBoundary } from './native-identity-boundary.mjs';
+import { createNativeIdentityBoundary, type NativeIdentityBoundary } from './native-identity-boundary.mts';
 
-const deny = () => false;
+const deny = (): false => false;
 
-export function createNativeMfaBoundary() {
+export function createNativeMfaBoundary(): NativeIdentityBoundary {
   const boundary = createNativeIdentityBoundary();
   boundary.collections[0].fields.push({
     name: 'sessions',

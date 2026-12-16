@@ -1,4 +1,4 @@
-import { permitsNativeAction } from './native-identity-boundary.mjs';
+import { permitsNativeAction } from './native-identity-boundary.mts';
 
 // Identificadores SQL fixos: nunca interpolar uma tabela ou campo fornecido pelo cliente.
 const tables = new Map([

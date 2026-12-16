@@ -11,7 +11,7 @@ import {
 } from 'payload';
 import { describeNativeFailure } from './native-auth-diagnostics.mts';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
-import { createNativeIdentityBoundary, permitsNativeAction } from './native-identity-boundary.mjs';
+import { createNativeIdentityBoundary, permitsNativeAction } from './native-identity-boundary.mts';
 
 if (process.argv.length !== 2 || !isPersistenceFixtureAllowed()) {
   throw new Error('Autenticação sintética exclusiva do CI hospedado.');

@@ -197,3 +197,7 @@ TS02A.2 integrada em 72dcb499f870231797cc09696bc4e8b6ce317c4a, CI 49753046823, s
 ## TS02A.4 — política de acesso nativa
 
 TS02A.3 integrada em 4aee43b87dbbdaeb7038ed5fce31684173e3952b, CI 49755865288, seis jobs e sete artefatos disponíveis; logs confirmam typecheck, 102 E2E por sistema e prova HTTP de 39 blocos. Extrair política pura RBAC para TypeScript sem duplicação, preservando ações, papéis, proprietário e exigência de MFA ativo. A configuração Payload reexporta a função, sem mudar acesso fechado ou schema. Testes obrigatórios de matriz/identidade e imutabilidade dos papéis. R04–R06 continuam dependentes de remediação e TS04 é obrigatório. Artefatos conferidos por metadados; CI candidato pendente.
+
+## TS02A.5 — configuração nativa de identidade e MFA tipada
+
+TS02A.4 integrada em 1b5103e06e74bd42ec80e174e82978dee0dd0bda, CI 49758664156, seis jobs e sete artefatos; logs confirmam matriz RBAC, typecheck e 102 E2E por sistema. Converter configuração fechada de identidade e MFA com tipos estruturais estritos, sem duplicar regras e mantendo provas de compatibilidade reais. Tipos oficiais Payload e rehomologação dos procedimentos locais históricos ainda pendentes. R04–R06 e TS04 permanecem obrigatórios. Artefatos conferidos por metadados; CI candidato pendente.

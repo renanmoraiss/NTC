@@ -4,7 +4,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig, getPayload } from 'payload';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
-import { createNativeIdentityBoundary } from './native-identity-boundary.mjs';
+import { createNativeIdentityBoundary } from './native-identity-boundary.mts';
 import { changeNativeAccount } from './native-account-transactions.mjs';
 import {
   inspectNativeSession,

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { nativeRoles, nativeStates, isNativeRole, permitsNativeAction } from './native-access-policy.mts';
-import { createNativeIdentityBoundary, permitsNativeAction as boundaryPolicy } from './native-identity-boundary.mjs';
+import { createNativeIdentityBoundary, permitsNativeAction as boundaryPolicy } from './native-identity-boundary.mts';
 
 const actor = (role, id = 1) => ({ id, role, status: 'active', assurance: 'mfa' });
 const matrix = [

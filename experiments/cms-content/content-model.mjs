@@ -1,4 +1,4 @@
-import { createNativeMfaBoundary } from './native-mfa-boundary.mjs';
+import { createNativeMfaBoundary } from './native-mfa-boundary.mts';
 import { validContentSlug, validEditorialSlug, validContentLink } from './editorial-routes.mts';
 export { validContentSlug, validEditorialSlug, editorialPath, validContentLink } from './editorial-routes.mts';
 
