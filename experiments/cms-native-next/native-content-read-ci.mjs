@@ -8,6 +8,7 @@ import { verifyNativeNavigationBrowser } from './cms-native-navigation-browser.m
 import { proveNativeDrafts } from './native-drafts-ci.mjs';
 import { proveStructuredDrafts } from './native-draft-structure-ci.mjs';
 import { inspectAdoptionCandidate } from './native-adoption-preflight.mjs';
+import { writeDraftStructure } from './native-draft-structure.mjs';
 import { provePrivateMedia } from './native-private-media-ci.mjs';
 import { provePrivateUpload } from './native-media-upload-ci.mjs';
 import { proveMediaRights } from './native-media-rights-ci.mjs';
@@ -81,6 +82,21 @@ export async function proveNativeContent({ request, sessions, authority }) {
     const inspection = await payload.db.pool.connect();
     try {
       await inspection.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      const types = await inspection.query(
+        `SELECT table_name, column_name, data_type FROM information_schema.columns
+        WHERE table_schema = 'public' AND (
+          (table_name = 'entries' AND column_name IN
+            ('source_date', 'source_modified', 'publication_date', 'created_at', 'updated_at'))
+          OR (table_name = '_entries_v' AND column_name IN
+            ('version_source_date', 'version_source_modified', 'version_publication_date',
+             'version_created_at', 'version_updated_at'))
+        )`,
+      );
+      assert.equal(types.rowCount, 10);
+      for (const column of types.rows) {
+        const source = /source_(date|modified)$/.test(column.column_name);
+        assert.equal(column.data_type, source ? 'character varying' : 'timestamp with time zone');
+      }
       const published = await inspectAdoptionCandidate(inspection, own.id);
       assert.equal(published.classification, 'blocked');
       assert.ok(published.reasons.includes('not-draft'));
@@ -118,6 +134,131 @@ export async function proveNativeContent({ request, sessions, authority }) {
       assert.deepEqual(await inspectAdoptionCandidate(inspection, draft.id), candidate);
       await inspection.query('COMMIT');
       console.log('OK: inspeção de adoção em SQL somente leitura, metadados bloqueados e nenhum marcador criado.');
+
+      // Fixture isolada em rollback: construir um par exato e provar a
+      // classificação positiva, os hashes e a sensibilidade aos metadados.
+      await inspection.query('BEGIN');
+      const seeded = await inspection.query(
+        `INSERT INTO public.entries (owner_id, slug, title, kind, summary, _status)
+        VALUES ($1, 'native-adoption-digest-ci', 'Origem sintética', 'page', '', 'draft')
+        RETURNING id`, [owners.author],
+      );
+      assert.equal(seeded.rowCount, 1);
+      const evidenceId = seeded.rows[0].id;
+      const snapshot = await inspection.query(
+        `INSERT INTO public._entries_v (
+          parent_id, version_owner_id, version_slug, version_title, version_kind,
+          version_summary, version_created_at, version_updated_at, version__status, latest
+        ) SELECT id, owner_id, slug, title, kind::text::public.enum__entries_v_version_kind,
+          summary, created_at, updated_at, 'draft', true FROM public.entries
+          WHERE id = $1 RETURNING id`, [evidenceId],
+      );
+      assert.equal(snapshot.rowCount, 1);
+      const revision = snapshot.rows[0].id;
+      await writeDraftStructure(inspection, evidenceId, revision, {
+        body: [{ blockType: 'heading', text: 'Origem íntegra', level: 'h2' }],
+        categories: [],
+      });
+      const initial = await inspectAdoptionCandidate(inspection, evidenceId);
+      assert.equal(initial.classification, 'structural-candidate');
+      assert.equal(initial.authorized, false);
+      assert.equal(initial.revision, revision);
+      assert.equal(initial.evidence.profile, 'ntc-adoption-jsonb-v1');
+      assert.match(initial.evidence.baseDigest, /^[a-f0-9]{64}$/);
+      assert.equal(initial.evidence.matches, true);
+      assert.equal(initial.evidence.baseDigest, initial.evidence.snapshotDigest);
+
+      // Datas históricas são texto: preservar grafia, fuso e precisão originais.
+      // Timestamps reais de publicação/criação/alteração usam epoch SQL.
+      for (const [baseField, versionField] of [
+        ['source_date', 'version_source_date'],
+        ['source_modified', 'version_source_modified'],
+      ]) {
+        await inspection.query('SAVEPOINT adoption_metadata');
+        const timestamp = '2020-01-01T12:34:56.123456Z';
+        assert.equal((await inspection.query(
+          'UPDATE public.entries SET ' + baseField + ' = $2 WHERE id = $1',
+          [evidenceId, timestamp],
+        )).rowCount, 1);
+        const divergent = await inspectAdoptionCandidate(inspection, evidenceId);
+        assert.equal(divergent.classification, 'blocked');
+        assert.equal(divergent.evidence.matches, false);
+        assert.notEqual(divergent.evidence.baseDigest, initial.evidence.baseDigest);
+        assert.equal(divergent.evidence.snapshotDigest, initial.evidence.snapshotDigest);
+        assert.ok(divergent.reasons.includes('source-metadata-requires-preservation'));
+        assert.ok(divergent.reasons.includes('snapshot-scalar-divergence'));
+        assert.equal((await inspection.query(
+          'UPDATE public._entries_v SET ' + versionField + ' = $2 WHERE id = $1',
+          [revision, timestamp],
+        )).rowCount, 1);
+        const matched = await inspectAdoptionCandidate(inspection, evidenceId);
+        assert.equal(matched.evidence.matches, true);
+        assert.equal(matched.evidence.baseDigest, divergent.evidence.baseDigest);
+        assert.equal(matched.classification, 'blocked');
+        assert.equal(matched.authorized, false);
+        assert.deepEqual(matched.reasons, ['source-metadata-requires-preservation']);
+        // Mesmo instante se interpretado como data, mas grafia histórica distinta.
+        // Uma conversão para timestamp perderia a diferença e produziria o mesmo hash.
+        const equivalentInstant = '2020-01-01T09:34:56.123456-03:00';
+        assert.equal((await inspection.query(
+          'UPDATE public._entries_v SET ' + versionField + ' = $2 WHERE id = $1',
+          [revision, equivalentInstant],
+        )).rowCount, 1);
+        const literal = await inspectAdoptionCandidate(inspection, evidenceId);
+        assert.equal(literal.classification, 'blocked');
+        assert.equal(literal.evidence.matches, false);
+        assert.equal(literal.evidence.baseDigest, matched.evidence.baseDigest);
+        assert.notEqual(literal.evidence.snapshotDigest, matched.evidence.snapshotDigest);
+        assert.ok(literal.reasons.includes('snapshot-scalar-divergence'));
+        const stored = await inspection.query(
+          'SELECT ' + versionField + ' AS original FROM public._entries_v WHERE id = $1',
+          [revision],
+        );
+        assert.deepEqual(stored.rows, [{ original: equivalentInstant }]);
+        await inspection.query('ROLLBACK TO SAVEPOINT adoption_metadata');
+        await inspection.query('RELEASE SAVEPOINT adoption_metadata');
+        assert.deepEqual(await inspectAdoptionCandidate(inspection, evidenceId), initial);
+      }
+
+      // Campo de publicação é timestamp real; preserva precisão do schema e
+      // normaliza apenas a representação do mesmo instante, sem mudar o status.
+      await inspection.query('SAVEPOINT adoption_publication_date');
+      assert.equal((await inspection.query(
+        "UPDATE public.entries SET publication_date = '2020-01-01T12:34:56.123Z' WHERE id = $1",
+        [evidenceId],
+      )).rowCount, 1);
+      const publicationDivergence = await inspectAdoptionCandidate(inspection, evidenceId);
+      assert.equal(publicationDivergence.evidence.matches, false);
+      assert.equal(publicationDivergence.evidence.snapshotDigest, initial.evidence.snapshotDigest);
+      assert.equal((await inspection.query(
+        "UPDATE public._entries_v SET version_publication_date = '2020-01-01T09:34:56.123-03:00' WHERE id = $1",
+        [revision],
+      )).rowCount, 1);
+      const publicationMatched = await inspectAdoptionCandidate(inspection, evidenceId);
+      assert.equal(publicationMatched.evidence.matches, true);
+      assert.equal(publicationMatched.classification, 'blocked');
+      assert.deepEqual(publicationMatched.reasons, ['source-metadata-requires-preservation']);
+      await inspection.query('ROLLBACK TO SAVEPOINT adoption_publication_date');
+      await inspection.query('RELEASE SAVEPOINT adoption_publication_date');
+      assert.deepEqual(await inspectAdoptionCandidate(inspection, evidenceId), initial);
+
+      await inspection.query(
+        'UPDATE public._entries_v_blocks_heading SET text = $2 WHERE _parent_id = $1',
+        [revision, 'Origem divergente'],
+      );
+      const structural = await inspectAdoptionCandidate(inspection, evidenceId);
+      assert.equal(structural.classification, 'blocked');
+      assert.ok(structural.reasons.includes('snapshot-structure-divergence'));
+      assert.equal(structural.evidence.matches, false);
+      assert.equal(structural.evidence.baseDigest, initial.evidence.baseDigest);
+      assert.notEqual(structural.evidence.snapshotDigest, initial.evidence.snapshotDigest);
+      assert.equal((await inspection.query(
+        'SELECT entry_id FROM ntc_security.draft_heads WHERE entry_id = $1',
+        [evidenceId],
+      )).rowCount, 0);
+      await inspection.query('ROLLBACK');
+      assert.equal((await inspectAdoptionCandidate(inspection, evidenceId)).classification, 'not-found');
+      console.log('OK: perfil de evidência de adoção, datas de origem, divergência estrutural e rollback sem marcador.');
     } finally {
       await inspection.query('ROLLBACK');
       inspection.release();
