@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cookiePrefix, readSessionCookie } from './native-session-cookie.mjs';
+import { cookiePrefix, readSessionCookie } from './native-session-cookie.mts';
 
 const name = cookiePrefix + '-token';
 const token = 'abc.DEF_123.xyz-456';
@@ -29,3 +29,12 @@ for (const [label, header] of [
     assert.equal(readSessionCookie(header), null);
   });
 }
+
+test('recusa valores não textuais sem coerção e mantém o limite exato', () => {
+  for (const header of [undefined, 123, true, {}, [], new String(cookie)])
+    assert.equal(readSessionCookie(header), null);
+  const exact = cookie + '; other=' + 'x'.repeat(8192 - cookie.length - '; other='.length);
+  assert.equal(exact.length, 8192);
+  assert.equal(readSessionCookie(exact), token);
+  assert.equal(readSessionCookie(exact + 'x'), null);
+});

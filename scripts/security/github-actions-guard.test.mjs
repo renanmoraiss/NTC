@@ -87,7 +87,10 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
   for (const key of ['strict', 'noUncheckedIndexedAccess', 'noEmit', 'erasableSyntaxOnly'])
     assert.equal(cmsTs.compilerOptions[key], true);
   assert.equal(cmsTs.compilerOptions.allowJs, false);
-  assert.deepEqual(cmsTs.files, ['editorial-routes.mts', '../cms-native-next/native-draft-structure-contract.mts']);
+  assert.deepEqual(cmsTs.files, [
+    'editorial-routes.mts', '../cms-native-next/native-draft-structure-contract.mts',
+    '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
+  ]);
   const advisory = [
     '      - name: Prettier (informativo)',
     '        run: npm run format:check',

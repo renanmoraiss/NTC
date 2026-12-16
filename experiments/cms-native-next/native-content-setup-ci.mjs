@@ -8,7 +8,7 @@ import { createNativeIdentityBoundary } from './native-identity-boundary.mjs';
 import { createContentCollections } from './content-model.mjs';
 import { createProvenanceCollection } from './cms-migration/provenance-proof.mjs';
 import { bootstrapNativeAdministrator } from './native-bootstrap.mjs';
-import { describeNativeFailure } from './native-auth-diagnostics.mjs';
+import { describeNativeFailure } from './native-auth-diagnostics.mts';
 
 const mode = process.argv[2];
 if (

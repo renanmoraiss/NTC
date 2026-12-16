@@ -14,7 +14,7 @@ import {
   SessionDenied,
 } from './native-session-transactions.mjs';
 import { createNativeTotpService } from './native-totp-enrollment.mjs';
-import { describeNativeFailure } from './native-auth-diagnostics.mjs';
+import { describeNativeFailure } from './native-auth-diagnostics.mts';
 
 if (process.argv.length !== 2 || !isPersistenceFixtureAllowed()) {
   throw new Error('Prova TOTP exclusiva do CI hospedado.');

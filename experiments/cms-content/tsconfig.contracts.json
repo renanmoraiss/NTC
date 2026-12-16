@@ -14,6 +14,8 @@
   },
   "files": [
     "editorial-routes.mts",
-    "../cms-native-next/native-draft-structure-contract.mts"
+    "../cms-native-next/native-draft-structure-contract.mts",
+    "../cms-identity/native-session-cookie.mts",
+    "../cms-identity/native-auth-diagnostics.mts"
   ]
 }

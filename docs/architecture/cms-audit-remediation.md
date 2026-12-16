@@ -189,3 +189,7 @@ TS01 integrada em 6b1902242e82b50a172be91414afea73b523b5cd, CI 49737968346, seis
 ## TS02A.2 — tipagem da estrutura editorial
 
 TS02A.1 integrada em dccac1e653972e5ede50e666cb06227495d84424, CI 49740573973, seis jobs e sete artefatos disponíveis; logs comprovam typecheck e 102 E2E Linux/Windows. Segunda fatia converte contrato de blocos, estrutura e referências para TypeScript, compartilha validação de links no contrato de URLs e preserva limites. Testes de entradas inválidas, quatro blocos e UTF-8. F09/F10/F11/F12/F33 e R05/R06 continuam condicionados a provas específicas; nenhuma autorização de adoção. Artefatos conferidos por metadados; CI candidato pendente.
+
+## TS02A.3 — contratos de identidade: cookie e diagnóstico
+
+TS02A.2 integrada em 72dcb499f870231797cc09696bc4e8b6ce317c4a, CI 49753046823, seis jobs e sete artefatos; logs confirmam typecheck, 102 E2E por sistema e prova HTTP de 39 blocos. Converter dois módulos puros de sessão e diagnóstico com tipos estritos e provas adicionais, sem mudar autenticação ou autorização. F09/F10/F11/F12/F33 e R05/R06 permanecem abertos; TS04 obrigatório. Artefatos conferidos por metadados; CI candidato pendente.

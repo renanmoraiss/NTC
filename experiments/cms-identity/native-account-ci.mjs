@@ -6,7 +6,7 @@ import { buildConfig, executeAuthStrategies, getPayload } from 'payload';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
 import { createNativeIdentityBoundary } from './native-identity-boundary.mjs';
 import { AccountChangeDenied, changeNativeAccount } from './native-account-transactions.mjs';
-import { describeNativeFailure } from './native-auth-diagnostics.mjs';
+import { describeNativeFailure } from './native-auth-diagnostics.mts';
 
 if (process.argv.length !== 2 || !isPersistenceFixtureAllowed()) {
   throw new Error('Prova de contas exclusiva do CI hospedado.');

@@ -12,7 +12,7 @@ import {
   logoutNativeSession,
   SessionDenied,
 } from './native-session-transactions.mjs';
-import { describeNativeFailure } from './native-auth-diagnostics.mjs';
+import { describeNativeFailure } from './native-auth-diagnostics.mts';
 
 if (process.argv.length !== 2 || !isPersistenceFixtureAllowed()) {
   throw new Error('Prova de sessões exclusiva do CI hospedado.');
