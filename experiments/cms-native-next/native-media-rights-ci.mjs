@@ -3,7 +3,7 @@ import sharp from 'sharp';
 import { createNativeMfaService } from './native-mfa-service.mjs';
 import { readNativeNextMfaContext } from './native-next-environment.mjs';
 import { runMediaRights } from './native-media-rights.mts';
-import { runDraftCommand } from './native-drafts.mjs';
+import { runDraftCommand } from './native-drafts.mts';
 
 const path = '/api/ntc/admin/media/rights';
 const drafts = '/api/ntc/admin/drafts';

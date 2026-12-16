@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createNativeMfaService } from './native-mfa-service.mjs';
 import { readNativeNextMfaContext } from './native-next-environment.mjs';
-import { runDraftCommand } from './native-drafts.mjs';
+import { runDraftCommand } from './native-drafts.mts';
 
 const path = '/api/ntc/admin/drafts';
 

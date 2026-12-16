@@ -7,7 +7,7 @@ type Round = Revision & { round: number };
 type ConfirmedRound = Round & { confirmed: true };
 type OptionalStructure = DraftStructure | { body?: never; categories?: never };
 type EditorialText = { title: string; summary: string };
-export type DraftCommand =
+type DraftCommandShape =
   | { command: 'session-check' }
   | { command: 'get' | 'repair-check' | 'publish-check' | 'publication' | 'unpublish-check' | 'return-check'; slug: string }
   | (ConfirmedRound & { command: 'unpublish'; publishedRevision: number })
@@ -22,6 +22,10 @@ export type DraftCommand =
   | (Revision & { command: 'compare' | 'restore'; target: number })
   | (EditorialText & OptionalStructure & { command: 'create'; kind: 'page' | 'post'; slug: string })
   | (EditorialText & OptionalStructure & Revision & { command: 'update' });
+
+type SplitCommand<T> = T extends { command: infer C extends string }
+  ? C extends string ? Omit<T, 'command'> & { command: C } : never : never;
+export type DraftCommand = SplitCommand<DraftCommandShape>;
 
 type RecordData = Record<string, unknown>;
 const record = (value: unknown): value is RecordData => value !== null && typeof value === 'object' && !Array.isArray(value);
