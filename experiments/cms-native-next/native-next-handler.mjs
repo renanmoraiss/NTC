@@ -7,6 +7,7 @@ import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-ne
 
 import { readNativeContent, validContentRead } from './native-content-read.mjs';
 import { runDraftCommand, validDraftCommand } from './native-drafts.mjs';
+import { DRAFT_REQUEST_MAX_BYTES } from './native-draft-structure-contract.mjs';
 import { dispatchPrivateUpload, privateUploadPath } from './native-media-upload.mjs';
 import { runMediaRights, validMediaRights } from './native-media-rights.mjs';
 
@@ -17,7 +18,7 @@ const contentReader =
     : undefined;
 const draftWriter =
   process.env.NTC_CMS_INTEGRATED_FIXTURE === '1'
-    ? { validate: validDraftCommand, run: runDraftCommand }
+    ? { validate: validDraftCommand, run: runDraftCommand, maxBodyBytes: DRAFT_REQUEST_MAX_BYTES }
     : undefined;
 const mediaRights =
   process.env.NTC_CMS_INTEGRATED_FIXTURE === '1'
@@ -80,8 +81,9 @@ export async function nativeNextHandler(request) {
   if (headers.get('content-type') !== 'application/json') {
     return reject(415, 'unsupported_media_type');
   }
+  const limit = url.pathname === '/api/ntc/admin/drafts' && draftWriter ? DRAFT_REQUEST_MAX_BYTES : 4096;
   const length = headers.get('content-length') ?? '';
-  if (!/^\d{1,4}$/.test(length) || Number(length) > 4096 || headers.has('transfer-encoding')) {
+  if (!/^\d{1,5}$/.test(length) || Number(length) > limit || headers.has('transfer-encoding')) {
     return reject(413, 'too_large');
   }
   const reader = request.body?.getReader();
@@ -93,7 +95,7 @@ export async function nativeNextHandler(request) {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > 4096) {
+      if (size > limit) {
         await reader.cancel();
         return reject(413, 'too_large');
       }

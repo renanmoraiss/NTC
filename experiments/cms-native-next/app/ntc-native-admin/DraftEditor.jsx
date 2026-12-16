@@ -4,6 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import {
   DRAFT_STRUCTURE_MAX_BYTES,
+  DRAFT_REQUEST_MAX_BYTES as REQUEST_MAX_BYTES,
+  DRAFT_MAX_BLOCKS,
+  DRAFT_MAX_CATEGORIES,
   draftJsonBytes,
   validDraftStructure,
 } from '../../native-draft-structure-contract.mjs';
@@ -26,8 +29,6 @@ function writeRequest(fields, loaded) {
     : { command: 'create', slug, kind, title, summary, ...structure };
   return { data, structure };
 }
-
-const REQUEST_MAX_BYTES = 4096;
 
 function validReview(data) {
   return (
@@ -67,19 +68,19 @@ function validPublication(data, slug) {
 
 function validRepairPlan(data) {
   const validId = (value) => Number.isSafeInteger(value) && value > 0 && value <= 2147483647;
-  const validPositions = (positions) =>
+  const validPositions = (positions, max) =>
     Array.isArray(positions) &&
-    positions.length <= 12 &&
+    positions.length <= max &&
     positions.every(
       (position, index) =>
-        validId(position) && position <= 12 && (index === 0 || position > positions[index - 1]),
+        validId(position) && position <= max && (index === 0 || position > positions[index - 1]),
     );
   return (
     validId(data?.id) &&
     validId(data.revision) &&
     (data.round === 0 || validId(data.round)) &&
-    validPositions(data.positions) &&
-    validPositions(data.categoryPositions) &&
+    validPositions(data.positions, DRAFT_MAX_BLOCKS) &&
+    validPositions(data.categoryPositions, DRAFT_MAX_CATEGORIES) &&
     data.positions.length + data.categoryPositions.length > 0
   );
 }
@@ -991,7 +992,7 @@ export function DraftEditor() {
   const canRestore = clean && confirmed && !busy && !inReview;
   const canSubmit = saved && submitConfirmed && !busy && !inReview;
   function insertMedia(item) {
-    if (busy || inReview || fields.body.length >= 12 || !mediaPage?.docs.includes(item)) return;
+    if (busy || inReview || fields.body.length >= DRAFT_MAX_BLOCKS || !mediaPage?.docs.includes(item)) return;
     const block = { blockType: 'image', media: item.id, alt: item.alt, caption: '' };
     setFields((previous) => ({ ...previous, body: [...previous.body, block] }));
     setConfirmed(false);
@@ -1439,7 +1440,7 @@ export function DraftEditor() {
                   <td>
                     <button
                       type="button"
-                      disabled={busy || fields.body.length >= 12}
+                      disabled={busy || fields.body.length >= DRAFT_MAX_BLOCKS}
                       onClick={() => insertMedia(item)}
                     >
                       Usar imagem {item.id}
@@ -1560,7 +1561,7 @@ export function DraftEditor() {
         {status === 'conflict' &&
           'Conflito de identificador ou revisão. Abra novamente antes de editar.'}
         {status === 'invalid' &&
-          'Confira campos, referências autorizadas e os limites de 3000 bytes por estrutura e 4096 por solicitação.'}
+          `Confira campos, referências autorizadas e os limites de ${DRAFT_STRUCTURE_MAX_BYTES} bytes por estrutura e ${REQUEST_MAX_BYTES} por solicitação.`}
         {status === 'denied' &&
           'Operação não confirmada. Confira a sessão e consulte o rascunho antes de repetir.'}
       </p>

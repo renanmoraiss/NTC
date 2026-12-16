@@ -3,6 +3,7 @@ import { createInterface } from 'node:readline/promises';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 import { isLocalPersistenceAllowed } from './environment.mjs';
+import { DRAFT_STRUCTURE_MAX_BYTES, DRAFT_REQUEST_MAX_BYTES } from './native-draft-structure-contract.mjs';
 
 const origin = 'http://127.0.0.1:3201';
 const preview = origin + '/ntc-admin-preview';
@@ -206,19 +207,20 @@ export async function verifyNativeNavigationBrowser({
       'Parágrafo visual',
     );
     stage = 'limites coerentes da estrutura e da solicitação';
-    for (let index = 3; index <= 7; index += 1) {
+    for (let index = 3; index <= 17; index += 1) {
       await page.getByRole('button', { name: 'Adicionar parágrafo', exact: true }).press('Enter');
       await page.getByLabel('Texto do bloco ' + index + ' — trecho 1').fill('a'.repeat(540));
+      if (index === 13) assert.equal(await page.getByRole('button', { name: 'Criar rascunho', exact: true }).isEnabled(), true);
     }
     const structureBudget = page.locator('[data-ntc-draft-structure-budget]');
     const structureSize = Number(await structureBudget.getAttribute('data-ntc-draft-structure-budget'));
     const requestSize = Number(
       await page.locator('[data-ntc-draft-budget]').getAttribute('data-ntc-draft-budget'),
     );
-    assert.ok(structureSize > 3000 && requestSize < 4096);
+    assert.ok(structureSize > DRAFT_STRUCTURE_MAX_BYTES && requestSize < DRAFT_REQUEST_MAX_BYTES);
     assert.ok((await structureBudget.textContent()).includes('Reduza os blocos ou categorias'));
     assert.equal(await page.getByRole('button', { name: 'Criar rascunho', exact: true }).isDisabled(), true);
-    for (let index = 6; index >= 2; index -= 1) {
+    for (let index = 16; index >= 2; index -= 1) {
       await block(index).getByRole('button', { name: 'Remover bloco', exact: true }).click();
     }
     assert.equal(await page.getByRole('button', { name: 'Criar rascunho', exact: true }).isEnabled(), true);

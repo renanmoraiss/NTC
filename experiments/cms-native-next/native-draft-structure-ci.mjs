@@ -5,6 +5,8 @@ import { readNativeNextMfaContext } from './native-next-environment.mjs';
 import { runDraftCommand } from './native-drafts.mjs';
 import {
   DRAFT_STRUCTURE_MAX_BYTES,
+  DRAFT_REQUEST_MAX_BYTES,
+  DRAFT_MAX_BLOCKS,
   draftJsonBytes,
   validDraftStructure,
 } from './native-draft-structure-contract.mjs';
@@ -78,13 +80,16 @@ export async function proveStructuredDrafts({
       runs: [{ text, format: 'plain', href: '' }],
     });
     const oversized = {
-      body: Array.from({ length: 5 }, () => paragraph('a'.repeat(540))),
+      body: Array.from({ length: 15 }, () => paragraph('a'.repeat(540))),
       categories: [],
     };
     assert.ok(draftJsonBytes(oversized) > DRAFT_STRUCTURE_MAX_BYTES);
-    assert.ok(draftJsonBytes({ ...input, ...oversized }) < 4096);
+    assert.ok(draftJsonBytes({ ...input, ...oversized }) < DRAFT_REQUEST_MAX_BYTES);
     assert.equal(validDraftStructure(oversized), false);
     assert.equal((await post(sessions.author, { ...input, ...oversized })).status, 400);
+    assert.equal((await post(sessions.author, { ...input, body: Array.from({ length: DRAFT_MAX_BLOCKS + 1 }, () => paragraph('a')) })).status, 400);
+    assert.equal((await post(sessions.author, { ...input, summary: 'a'.repeat(DRAFT_REQUEST_MAX_BYTES) })).status, 413);
+    assert.equal((await post(sessions.author, { command: 'get', slug: 'a'.repeat(4097) })).status, 413);
     const multibyte = { body: [paragraph('é'.repeat(540))], categories: [] };
     assert.equal(draftJsonBytes(multibyte), Buffer.byteLength(JSON.stringify(multibyte), 'utf8'));
     assert.equal(validDraftStructure(multibyte), true);
@@ -213,9 +218,14 @@ export async function proveStructuredDrafts({
       revision: original.revision,
       title: original.title,
       summary: original.summary,
-      body: [structure.body[1], structure.body[0]],
+      body: [structure.body[1], structure.body[0],
+        ...Array.from({ length: 37 }, (_, index) => paragraph('é'.repeat(65) + String(index)))],
       categories: [],
     };
+    assert.equal(update.body.length, 39);
+    assert.ok(draftJsonBytes(structureOf(update)) > 6230);
+    assert.ok(draftJsonBytes(update) > 4096 && draftJsonBytes(update) < DRAFT_REQUEST_MAX_BYTES);
+    assert.equal(validDraftStructure(structureOf(update)), true);
     stage = 'rollback da alteração estruturada';
     const service = createNativeMfaService(authority, readNativeNextMfaContext());
     const token = sessions.author.slice(sessions.author.indexOf('=') + 1);
@@ -235,6 +245,8 @@ export async function proveStructuredDrafts({
     assert.deepEqual(concurrent.map(({ status }) => status).sort(), [200, 409]);
     const revised = concurrent.find(({ status }) => status === 200).json;
     assert.deepEqual(structureOf(revised), structureOf(update));
+    assert.deepEqual((await post(sessions.author, get)).json, revised);
+    console.log('OK: atualização HTTP de 39 blocos multibyte, releitura integral e concorrência.');
     const legacy = {
       command: 'update',
       id,

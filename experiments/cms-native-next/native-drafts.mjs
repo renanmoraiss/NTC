@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { editorialPath } from './content-model.mjs';
 import { permitsNativeAction } from './native-identity-boundary.mjs';
 import { auditSecurity } from './native-security-events.mjs';
-import { validDraftStructure } from './native-draft-structure-contract.mjs';
+import { DRAFT_MAX_BLOCKS, DRAFT_MAX_CATEGORIES, validDraftStructure } from './native-draft-structure-contract.mjs';
 import {
   currentDraftStructure,
   publicationMedia,
@@ -48,13 +48,13 @@ function validSlug(slug) {
   }
 }
 
-function validPositions(positions) {
+function validPositions(positions, max) {
   return (
     Array.isArray(positions) &&
-    positions.length <= 12 &&
+    positions.length <= max &&
     positions.every(
       (position, index) =>
-        validId(position) && position <= 12 && (index === 0 || position > positions[index - 1]),
+        validId(position) && position <= max && (index === 0 || position > positions[index - 1]),
     )
   );
 }
@@ -94,8 +94,8 @@ export function validDraftCommand(data) {
       validId(data.id) &&
       validId(data.revision) &&
       (data.round === 0 || validId(data.round)) &&
-      validPositions(data.positions) &&
-      validPositions(data.categoryPositions) &&
+      validPositions(data.positions, DRAFT_MAX_BLOCKS) &&
+      validPositions(data.categoryPositions, DRAFT_MAX_CATEGORIES) &&
       data.positions.length + data.categoryPositions.length > 0
     );
   }

@@ -161,23 +161,27 @@ export async function dispatchNativeHttp(
     return response(415, { error: 'unsupported_media_type' });
   }
 
+  const path = url.pathname;
+  const draft = path === '/api/ntc/admin/drafts';
+  const limit = draft && draftWriter ? draftWriter.maxBodyBytes ?? maxBody : maxBody;
   let text;
   let data;
   try {
     text = await request.text();
-    if (Buffer.byteLength(text) > maxBody) return response(413, { error: 'too_large' });
+    const bytes = Buffer.byteLength(text);
+    if (bytes > limit) return response(413, { error: 'too_large' });
     data = JSON.parse(text);
+    if (bytes > maxBody && (!draft || !['create', 'update'].includes(data?.command)))
+      return response(413, { error: 'too_large' });
   } catch {
     return response(400, { error: 'invalid_request' });
   }
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     return response(400, { error: 'invalid_request' });
   }
-  const path = url.pathname;
   const login = path === '/api/users/login';
   const content = path === '/api/ntc/admin/content';
   if (content && !contentReader) return response(404, { error: 'not_found' });
-  const draft = path === '/api/ntc/admin/drafts';
   if (draft && !draftWriter) return response(404, { error: 'not_found' });
   const rights = path === '/api/ntc/admin/media/rights';
   if (rights && !mediaRights) return response(404, { error: 'not_found' });
