@@ -616,6 +616,7 @@ test('upload privado tem transporte exclusivo e revalidação antes da escrita',
   assert.ok(handler.indexOf('if (!prepared.ok) return prepared.response') < handler.indexOf('dispatchPrivateUpload(prepared.request'));
   assert.match(upload, /NTC_CMS_INTEGRATED_FIXTURE === '1'/);
   assert.ok(upload.includes('return runPrivateUpload(request,'));
+  assert.ok(upload.includes('return createNativeUploadAuthority({'));
   assert.ok(upload.includes('admitNativeHttp(payload, mfaContext.admissionKey)'));
   assert.ok(upload.includes("check: (token) => mfa.authorize(token, 'media.ingest')"));
   assert.ok(upload.includes("store: (token, input) => mfa.authorize(token, 'media.ingest', undefined"));
@@ -651,7 +652,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.allowJs, false);
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts', 'native-next/native-content-read.mts', 'native-next/native-media-rights.mts', 'native-next/native-private-media.mts', 'native-next/native-draft-history.mts', 'native-next/native-publication-read.mts', 'native-next/native-publication-workflow.mts', 'native-next/native-drafts.mts', 'native-next/native-next-environment.mts', 'native-next/native-admin-session-headers.mts', 'native-next/app/admin-read-contract.mts', 'native-next/native-next-request.mts', 'native-next/native-admin-identity.mts', 'native-next/native-admin-session-core.mts']);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts', 'native-next/native-content-read.mts', 'native-next/native-media-rights.mts', 'native-next/native-private-media.mts', 'native-next/native-draft-history.mts', 'native-next/native-publication-read.mts', 'native-next/native-publication-workflow.mts', 'native-next/native-drafts.mts', 'native-next/native-next-environment.mts', 'native-next/native-admin-session-headers.mts', 'native-next/app/admin-read-contract.mts', 'native-next/native-next-request.mts', 'native-next/native-admin-identity.mts', 'native-next/native-admin-session-core.mts', 'native-next/native-media-upload-authority.mts']);
   assert.deepEqual(config.compilerOptions.types, ['node']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
@@ -1078,8 +1079,13 @@ test('mídia privada em TypeScript integra preparação, consumidores e testes o
 test('núcleo TypeScript de upload integra preparação e gate obrigatório', () => {
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-media-upload-core.mts'"));
+  assert.ok(prepare.includes("'native-media-upload-authority.mts'"));
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-media-upload-core.test.mjs'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-media-upload-authority.test.mjs'));
+  const authority = readFileSync(new URL('../../experiments/cms-native-next/native-media-upload-authority.mts', import.meta.url), 'utf8');
+  assert.ok(authority.includes('(await authority.check(token)) === true'));
+  assert.ok(authority.includes("throw new Error('Resultado de mídia incompatível.')"));
   const core = readFileSync(new URL('../../experiments/cms-native-next/native-media-upload-core.mts', import.meta.url), 'utf8');
   assert.ok(core.includes('activeUploads -= 1'));
   assert.ok(core.includes('request.signal.aborted'));

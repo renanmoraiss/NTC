@@ -1,13 +1,9 @@
+import type { UploadAuthority } from './native-media-upload-authority.mts';
+
 export const privateUploadPath = '/api/ntc/admin/media/upload';
 const maxBytes = 5 * 1024 * 1024;
 let activeUploads = 0;
 
-type UploadInput = { title: string; alt: string; bytes: Buffer };
-type UploadResult = { status: number; body: unknown };
-type UploadAuthority = {
-  check(token: string): Promise<boolean>;
-  store(token: string, input: UploadInput): Promise<false | UploadResult>;
-};
 export type UploadDependencies<P extends object> = {
   enabled: boolean;
   load(): Promise<P>;

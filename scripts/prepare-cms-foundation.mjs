@@ -170,6 +170,7 @@ for (const name of [
   'native-private-media.test.mjs',
   'native-media-upload.mjs',
   'native-media-upload-core.mts',
+  'native-media-upload-authority.mts',
   'native-media-upload-ci.mjs',
   'native-media-rights.mts',
   'native-media-rights.test.mjs',

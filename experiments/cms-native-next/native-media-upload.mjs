@@ -7,6 +7,7 @@ import { auditSecurity } from './native-security-events.mts';
 import { ingestPrivateMedia } from './native-private-media.mts';
 
 import { runPrivateUpload } from './native-media-upload-core.mts';
+import { createNativeUploadAuthority } from './native-media-upload-authority.mts';
 export { privateUploadPath } from './native-media-upload-core.mts';
 
 // Adaptador interno: dependências fixas, não controladas pelo transporte.
@@ -19,12 +20,12 @@ export async function dispatchPrivateUpload(request, { config, cacheKey, mfaCont
     SessionDenied,
     authority(payload) {
       const mfa = createNativeMfaService(payload, mfaContext);
-      return {
+      return createNativeUploadAuthority({
         check: (token) => mfa.authorize(token, 'media.ingest'),
         store: (token, input) => mfa.authorize(token, 'media.ingest', undefined, (client, actor) =>
           ingestPrivateMedia(client, actor, input),
         ),
-      };
+      });
     },
     audit: (payload, action, outcome) => auditSecurity(payload.db.pool, action, outcome),
   });
