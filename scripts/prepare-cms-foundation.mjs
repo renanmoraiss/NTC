@@ -127,7 +127,7 @@ for (const name of [
   'native-adoption-provenance-ci.mjs',
   'native-import-projection.mjs',
   'native-drafts.mjs',
-  'native-draft-structure.mjs',
+  'native-draft-structure.mts',
   'native-draft-structure-reader.mts',
   'native-draft-structure-writer.mts',
   'native-draft-structure-contract.mts',

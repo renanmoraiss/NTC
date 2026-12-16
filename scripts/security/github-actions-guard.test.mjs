@@ -98,6 +98,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-native-next/native-draft-structure-reader.mts',
     '../cms-native-next/native-adoption-preflight.mts',
     '../cms-native-next/native-draft-structure-writer.mts',
+    '../cms-native-next/native-draft-structure.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -684,7 +685,7 @@ test('leitura editorial SQL usa contrato TypeScript único e mantém a prova obr
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-draft-structure-reader.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-draft-structure-reader.mts'"));
-  const source = readFileSync(new URL('../../experiments/cms-native-next/native-draft-structure.mjs', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../../experiments/cms-native-next/native-draft-structure.mts', import.meta.url), 'utf8');
   const writer = readFileSync(new URL('../../experiments/cms-native-next/native-draft-structure-writer.mts', import.meta.url), 'utf8');
   assert.ok(writer.includes("import { readDraftStructure } from './native-draft-structure-reader.mts'"));
   assert.ok(source.includes("export { readDraftStructure } from './native-draft-structure-reader.mts'"));
@@ -714,11 +715,28 @@ test('gravação editorial SQL usa implementação tipada única e mantém relei
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-draft-structure-writer.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-draft-structure-writer.mts'"));
-  const source = readFileSync(new URL('../../experiments/cms-native-next/native-draft-structure.mjs', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../../experiments/cms-native-next/native-draft-structure.mts', import.meta.url), 'utf8');
   assert.ok(source.includes("export { writeDraftStructure, currentDraftStructure } from './native-draft-structure-writer.mts'"));
   assert.ok(!source.includes('function writeDraftStructure('));
   assert.ok(!source.includes('function currentDraftStructure('));
   const writer = readFileSync(new URL('../../experiments/cms-native-next/native-draft-structure-writer.mts', import.meta.url), 'utf8');
   assert.ok(writer.includes('!validReferenceId(id) || !validReferenceId(revision) || !validDraftStructure(structure)'));
   assert.ok(writer.includes('if (!isDeepStrictEqual(base, structure) || !isDeepStrictEqual(version, structure)) throw incompatible();'));
+});
+
+
+test('referências editoriais tipadas preservam integração e verificação obrigatória', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-draft-structure.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-draft-structure.mts'"));
+  assert.ok(!prepare.includes("'native-draft-structure.mjs'"));
+  for (const name of ['native-drafts.mjs', 'native-content-read-ci.mjs']) {
+    const consumer = readFileSync(new URL('../../experiments/cms-native-next/' + name, import.meta.url), 'utf8');
+    assert.ok(consumer.includes("from './native-draft-structure.mts'"));
+  }
+  const source = readFileSync(new URL('../../experiments/cms-native-next/native-draft-structure.mts', import.meta.url), 'utf8');
+  assert.ok(source.includes('if (!exactIds(result, categories)) return false;'));
+  assert.ok(source.includes('if (!exactIds(result, media)) return false;'));
+  assert.ok(source.includes('if (!exactIds(result, ids)) return null;'));
 });

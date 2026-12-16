@@ -9,7 +9,7 @@ import { proveNativeDrafts } from './native-drafts-ci.mjs';
 import { proveStructuredDrafts } from './native-draft-structure-ci.mjs';
 import { proveAdoptionProvenance } from './native-adoption-provenance-ci.mjs';
 import { inspectAdoptionCandidate, revalidateAdoptionEvidence } from './native-adoption-preflight.mts';
-import { writeDraftStructure } from './native-draft-structure.mjs';
+import { writeDraftStructure } from './native-draft-structure.mts';
 import { provePrivateMedia } from './native-private-media-ci.mjs';
 import { provePrivateUpload } from './native-media-upload-ci.mjs';
 import { proveMediaRights } from './native-media-rights-ci.mjs';
