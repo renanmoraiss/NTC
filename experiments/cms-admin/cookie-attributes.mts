@@ -1,5 +1,5 @@
 // Payload 3.94.2 serializa o atributo booleano como HttpOnly=true.
-export function hasHttpOnlyAttribute(cookie) {
+export function hasHttpOnlyAttribute(cookie: unknown): boolean {
   if (typeof cookie !== 'string') return false;
   return cookie
     .split(';')

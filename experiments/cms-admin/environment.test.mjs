@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hasHttpOnlyAttribute } from './cookie-attributes.mjs';
+import { hasHttpOnlyAttribute } from './cookie-attributes.mts';
 import {
   adminOrigin,
   isAdminFixtureEnvironmentAllowed,
   isLocalAdminRequest,
   readAdminEnvironment,
-} from './environment.mjs';
+} from './environment.mts';
 
 const valid = {
   NTC_CMS_ADMIN_POC: '1',

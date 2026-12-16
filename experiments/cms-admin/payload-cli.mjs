@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { readAdminEnvironment } from './environment.mjs';
+import { readAdminEnvironment } from './environment.mts';
 
 readAdminEnvironment();
 

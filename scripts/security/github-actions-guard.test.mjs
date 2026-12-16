@@ -97,7 +97,9 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     assert.equal(cmsTs.compilerOptions[key], true);
   assert.equal(cmsTs.compilerOptions.allowJs, false);
   assert.deepEqual(cmsTs.files, [
-    'editorial-routes.mts', '../cms-native-next/native-draft-structure-contract.mts',
+    'editorial-routes.mts',
+    '../cms-admin/environment.mts',
+    '../cms-admin/cookie-attributes.mts', '../cms-native-next/native-draft-structure-contract.mts',
     '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
     '../cms-identity/native-access-policy.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
@@ -1517,4 +1519,26 @@ test('acesso da apresentação administrativa usa exclusivamente a autoridade na
   assert.ok(access.includes('return { user: await resolve(headers) }'));
   for (const name of ['native-admin-presentation-access.mts', 'native-admin-presentation-access.test.mjs']) assert.ok(prepare.includes("'" + name + "'"));
   assert.ok(foundation.scripts.test.includes('native-next/native-admin-presentation-access.test.mjs'));
+});
+
+
+test('ambiente e cookies administrativos usam contratos TypeScript e preparação única', () => {
+  const root = '../../experiments/cms-admin/';
+  const prepare = readFileSync(new URL('../prepare-cms-admin.mjs', import.meta.url), 'utf8');
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  for (const name of ['environment', 'cookie-attributes']) {
+    assert.ok(prepare.includes("'" + name + ".mts'"));
+    assert.ok(!prepare.includes("'" + name + ".mjs'"));
+    assert.ok(!existsSync(new URL(root + name + '.mjs', import.meta.url)));
+  }
+  for (const name of ['admin-content-ci.mjs', 'ci-auth-smoke.mjs', 'ci-seed.mjs', 'environment.test.mjs', 'next.config.mjs', 'payload-cli.mjs', 'payload.config.js', 'proxy.js', 'start-admin.mjs']) {
+    const consumer = readFileSync(new URL(root + name, import.meta.url), 'utf8');
+    assert.ok(consumer.includes("from './environment.mts'"));
+    assert.ok(!consumer.includes("from './environment.mjs'"));
+  }
+  for (const name of ['ci-auth-smoke.mjs', 'environment.test.mjs']) {
+    const consumer = readFileSync(new URL(root + name, import.meta.url), 'utf8');
+    assert.ok(consumer.includes("from './cookie-attributes.mts'"));
+  }
+  assert.ok(pkg.scripts['test:cms-admin'].includes('experiments/cms-admin/environment.test.mjs'));
 });

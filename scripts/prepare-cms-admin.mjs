@@ -26,7 +26,7 @@ manifest.scripts = {
 
 mkdirSync(target, { recursive: true });
 for (const name of [
-  'environment.mjs',
+  'environment.mts',
   'environment.test.mjs',
   'payload.config.js',
   'next.config.mjs',
@@ -37,7 +37,7 @@ for (const name of [
   'http-smoke.mjs',
   'ci-seed.mjs',
   'ci-auth-smoke.mjs',
-  'cookie-attributes.mjs',
+  'cookie-attributes.mts',
   '.env.example',
 ]) {
   copyFileSync(join(source, name), join(target, name));

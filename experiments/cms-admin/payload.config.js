@@ -2,7 +2,7 @@ import { resolve } from 'node:path';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { pt } from '@payloadcms/translations/languages/pt';
 import { buildConfig } from 'payload';
-import { adminOrigin, readAdminEnvironment } from './environment.mjs';
+import { adminOrigin, readAdminEnvironment } from './environment.mts';
 
 const { connectionString, secret } = readAdminEnvironment();
 

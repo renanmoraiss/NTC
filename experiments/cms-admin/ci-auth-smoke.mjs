@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { readFileSync } from 'node:fs';
-import { isAdminFixtureEnvironmentAllowed, readAdminEnvironment } from './environment.mjs';
-import { hasHttpOnlyAttribute } from './cookie-attributes.mjs';
+import { isAdminFixtureEnvironmentAllowed, readAdminEnvironment } from './environment.mts';
+import { hasHttpOnlyAttribute } from './cookie-attributes.mts';
 
 const origin = 'http://127.0.0.1:3200';
 const email = 'cms-ci@example.invalid';

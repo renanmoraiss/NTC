@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { isLocalAdminRequest } from './environment.mjs';
+import { isLocalAdminRequest } from './environment.mts';
 
 export function proxy(request) {
   const allowed = isLocalAdminRequest(request.method, request.headers);
