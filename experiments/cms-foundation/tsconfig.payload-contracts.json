@@ -32,6 +32,7 @@
     "native-next/native-admin-session-headers.mts",
     "native-next/app/admin-read-contract.mts",
     "native-next/native-next-request.mts",
-    "native-next/native-admin-identity.mts"
+    "native-next/native-admin-identity.mts",
+    "native-next/native-admin-session-core.mts"
   ]
 }

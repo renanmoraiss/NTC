@@ -1,0 +1,28 @@
+import type { AdminIdentity } from './native-admin-identity.mts';
+
+type AdminSessionAuthority<Payload> = {
+  load(): Promise<Payload>;
+  admit(payload: Payload): Promise<boolean>;
+  authorize(payload: Payload, token: string): Promise<unknown>;
+};
+
+function isAdminIdentity(value: unknown): value is AdminIdentity {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+  if (!('id' in value) || !('email' in value) || !('collection' in value) || !('_strategy' in value)) return false;
+  const id = value.id;
+  return ((typeof id === 'number' && Number.isSafeInteger(id) && id > 0) ||
+    (typeof id === 'string' && id.length > 0 && id.trim() === id)) &&
+    typeof value.email === 'string' && value.collection === 'users' && value._strategy === 'ntc-native-mfa';
+}
+
+// Internal orchestration only; the injected MFA authority must authenticate and authorize.
+export async function resolveNativeAdminActor<Payload>(token: string, authority: AdminSessionAuthority<Payload>): Promise<AdminIdentity | null> {
+  try {
+    const payload = await authority.load();
+    if (!(await authority.admit(payload))) return null;
+    const user = await authority.authorize(payload, token);
+    return isAdminIdentity(user) ? user : null;
+  } catch {
+    return null;
+  }
+}

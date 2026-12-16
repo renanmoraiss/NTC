@@ -128,6 +128,8 @@ for (const name of [
   'native-next-request.mts',
   'native-next-request.test.mjs',
   'native-admin-session.mjs',
+  'native-admin-session-core.mts',
+  'native-admin-session-core.test.mjs',
   'native-admin-identity.mts',
   'native-admin-identity.test.mjs',
   'native-admin-session-headers.mts',
