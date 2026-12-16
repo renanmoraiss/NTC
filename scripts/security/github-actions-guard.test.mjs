@@ -123,6 +123,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-mfa-service-core.mts',
     '../cms-identity/native-account-service.mts',
     '../cms-identity/native-session-service.mts',
+    '../cms-identity/native-mfa-binding-boundary.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -944,4 +945,18 @@ test('serviço tipado de login/logout integra adaptador e gate obrigatório', ()
   assert.ok(core.includes("from './native-identity-inputs.mts'"));
   assert.ok(core.includes('await deps.persisted(user)'));
   assert.ok(core.includes('await deps.absent(user.id, user.sid)'));
+});
+
+
+test('prova de vínculo MFA usa fronteira TypeScript e integra os gates existentes', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-mfa-binding-boundary.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-mfa-binding-boundary.mts'"));
+  assert.ok(!prepare.includes("'native-mfa-binding-boundary.mjs'"));
+  assert.ok(!existsSync(new URL('../../experiments/cms-identity/native-mfa-binding-boundary.mjs', import.meta.url)));
+  for (const name of ['native-mfa-binding-ci.mjs', 'native-mfa-binding-boundary.test.mjs', 'native-payload-types.mts']) {
+    const consumer = readFileSync(new URL('../../experiments/cms-identity/' + name, import.meta.url), 'utf8');
+    assert.ok(consumer.includes("from './native-mfa-binding-boundary.mts'"));
+  }
 });

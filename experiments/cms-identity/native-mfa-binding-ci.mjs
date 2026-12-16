@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig, getPayload } from 'payload';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
-import { createNativeMfaProbeBoundary } from './native-mfa-binding-boundary.mjs';
+import { createNativeMfaProbeBoundary } from './native-mfa-binding-boundary.mts';
 import { changeNativeAccount } from './native-account-transactions.mjs';
 import {
   inspectNativeSession,

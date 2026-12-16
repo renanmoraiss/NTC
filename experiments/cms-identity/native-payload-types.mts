@@ -3,6 +3,7 @@
 import type { buildConfig, CollectionConfig } from 'payload';
 import type { createNativeIdentityBoundary } from './native-identity-boundary.mts';
 import type { createNativeMfaBoundary } from './native-mfa-boundary.mts';
+import type { createNativeMfaProbeBoundary } from './native-mfa-binding-boundary.mts';
 
 type Assert<T extends true> = T;
 type IsAny<T> = 0 extends (1 & T) ? true : false;
@@ -17,6 +18,7 @@ type ConfigInput = Parameters<typeof buildConfig>[0];
 type IdentityInput = Pick<ConfigInput, 'admin' | 'graphQL' | 'collections'>;
 type Identity = ReturnType<typeof createNativeIdentityBoundary>;
 type Mfa = ReturnType<typeof createNativeMfaBoundary>;
+type MfaProbe = ReturnType<typeof createNativeMfaProbeBoundary>;
 type OfficialAuth = Extract<NonNullable<CollectionConfig['auth']>, object>;
 export type PayloadAssignmentDiagnostics = [
   RequireAssignable<OfficialAuth, Identity['collections'][number]['auth']>,
@@ -24,6 +26,8 @@ export type PayloadAssignmentDiagnostics = [
   RequireAssignable<CollectionConfig, Mfa['collections'][number]>,
   RequireAssignable<IdentityInput, Identity>,
   RequireAssignable<IdentityInput, Mfa>,
+  RequireAssignable<IdentityInput, MfaProbe>,
+  RequireAssignable<CollectionConfig, MfaProbe['collections'][number]>,
 ];
 
 // The returned configurations themselves must be assignable to the official
@@ -39,6 +43,9 @@ export type PayloadIdentityProof = [
   Assert<Not<IsAny<Mfa>>>,
   Assert<Assignable<Identity, IdentityInput>>,
   Assert<Assignable<Mfa, IdentityInput>>,
+  Assert<Not<IsAny<MfaProbe>>>,
+  Assert<Assignable<MfaProbe, IdentityInput>>,
+  Assert<Assignable<MfaProbe['collections'][number], CollectionConfig>>,
   Assert<Assignable<Identity['collections'][number], CollectionConfig>>,
   Assert<Assignable<Mfa['collections'][number], CollectionConfig>>,
   Assert<Assignable<Mfa['collections'][number]['fields'][number], CollectionConfig['fields'][number]>>,

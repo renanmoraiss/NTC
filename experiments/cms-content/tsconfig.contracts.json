@@ -45,6 +45,7 @@
     "../cms-identity/native-totp-service.mts",
     "../cms-identity/native-mfa-service-core.mts",
     "../cms-identity/native-account-service.mts",
-    "../cms-identity/native-session-service.mts"
+    "../cms-identity/native-session-service.mts",
+    "../cms-identity/native-mfa-binding-boundary.mts"
   ]
 }
