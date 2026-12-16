@@ -41,7 +41,8 @@
     "app/**/*.tsx",
     "app/**/*.mts",
     "environment.mts",
-    "cookie-attributes.mts"
+    "cookie-attributes.mts",
+    "proxy.ts"
   ],
   "exclude": [
     "node_modules"

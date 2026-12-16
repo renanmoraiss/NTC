@@ -31,7 +31,7 @@ for (const name of [
   'payload.config.js',
   'next.config.mjs',
   'tsconfig.json',
-  'proxy.js',
+  'proxy.ts',
   'start-admin.mjs',
   'payload-cli.mjs',
   'http-smoke.mjs',
