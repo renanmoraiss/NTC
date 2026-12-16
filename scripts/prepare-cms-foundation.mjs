@@ -27,6 +27,7 @@ for (const name of [
   'smoke.mjs',
   'ci-persistence.mjs',
   'tsconfig.json',
+  'tsconfig.payload-contracts.json',
   '.env.example',
 ]) {
   copyFileSync(join(source, name), join(target, name));
@@ -40,6 +41,7 @@ for (const name of [
   'payload-framework.test.mjs',
   'native-identity-boundary.mts',
   'native-access-policy.mts',
+  'native-payload-types.mts',
   'native-identity-boundary.test.mjs',
   'native-auth-ci.mjs',
   'native-auth-diagnostics.mts',

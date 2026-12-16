@@ -11,7 +11,8 @@
     "typecheck": "node ../scripts/clear-stale-next-dev-types.mjs && next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "typecheck:cms": "tsc --project ../experiments/cms-content/tsconfig.contracts.json"
+    "typecheck:cms": "tsc --project ../experiments/cms-content/tsconfig.contracts.json",
+    "typecheck:cms:payload": "tsc --project ../.local/cms-foundation/tsconfig.payload-contracts.json"
   },
   "dependencies": {
     "next": "16.4.6",

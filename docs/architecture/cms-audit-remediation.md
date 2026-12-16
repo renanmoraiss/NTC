@@ -201,3 +201,7 @@ TS02A.3 integrada em 4aee43b87dbbdaeb7038ed5fce31684173e3952b, CI 49755865288, s
 ## TS02A.5 — configuração nativa de identidade e MFA tipada
 
 TS02A.4 integrada em 1b5103e06e74bd42ec80e174e82978dee0dd0bda, CI 49758664156, seis jobs e sete artefatos; logs confirmam matriz RBAC, typecheck e 102 E2E por sistema. Converter configuração fechada de identidade e MFA com tipos estruturais estritos, sem duplicar regras e mantendo provas de compatibilidade reais. Tipos oficiais Payload e rehomologação dos procedimentos locais históricos ainda pendentes. R04–R06 e TS04 permanecem obrigatórios. Artefatos conferidos por metadados; CI candidato pendente.
+
+## TS02B.1 — prova estática de compatibilidade Payload
+
+TS02A.5 integrada em 2c0cc954222975e92e73b60e3583b501e4269d95, CI 49761492219, seis jobs e sete artefatos disponíveis; logs confirmam typecheck, identidade/MFA e 102 E2E por sistema. Prova candidata verifica configurações reais nativas contra tipos oficiais do Payload instalado por lockfile, em Linux e Windows, sem conversão funcional. Typecheck strict/noEmit isolado e controles negativos, sem cast ou stub; skipLibCheck restrito às declarações de dependências. Geração de tipos de conteúdo, fronteiras SQL e demais remediações permanecem abertas. Artefatos conferidos por metadados; CI candidato pendente.
