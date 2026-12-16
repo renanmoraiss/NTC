@@ -6,6 +6,7 @@ import { buildConfig, getPayload } from 'payload';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
 import { createNativeIdentityBoundary } from './native-identity-boundary.mjs';
 import { createContentCollections } from './content-model.mjs';
+import { createProvenanceCollection } from './cms-migration/provenance-proof.mjs';
 import { bootstrapNativeAdministrator } from './native-bootstrap.mjs';
 import { describeNativeFailure } from './native-auth-diagnostics.mjs';
 
@@ -25,7 +26,7 @@ if (
 const { connectionString } = readProbeEnvironment();
 const pool = { connectionString, max: 4, connectionTimeoutMillis: 5000 };
 const boundary = createNativeIdentityBoundary();
-boundary.collections.push(...createContentCollections(), {
+boundary.collections.push(...createContentCollections(), createProvenanceCollection(), {
   slug: 'foundation-probes',
   endpoints: false,
   admin: { hidden: true },
@@ -95,6 +96,14 @@ try {
       const names = new Set(columns.rows.map(({ column_name }) => column_name));
       assert.ok(['id', 'owner_id', 'title', '_status'].every((name) => names.has(name)));
     }
+    assert.equal((await payload.find({ collection: 'import-provenance', overrideAccess: true })).totalDocs, 0);
+    const provenance = await payload.db.pool.query(
+      "SELECT column_name, data_type FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'import_provenance'",
+    );
+    const types = new Map(provenance.rows.map((row) => [row.column_name, row.data_type]));
+    for (const name of ['logical_key', 'physical_key', 'operation_fingerprint', 'data_fingerprint'])
+      assert.equal(types.get(name), 'character varying');
+    assert.equal(types.get('document_id'), 'numeric');
     assert.equal((await payload.find({ collection: 'users', overrideAccess: true })).totalDocs, 0);
     console.log('OK: modelo integrado vazio, identidade única e coleções reais.');
   } else {
