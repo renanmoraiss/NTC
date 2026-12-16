@@ -99,6 +99,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-native-next/native-adoption-preflight.mts',
     '../cms-native-next/native-draft-structure-writer.mts',
     '../cms-native-next/native-draft-structure.mts',
+    '../cms-native-next/native-dependency-rows.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -633,7 +634,9 @@ test('contrato numeric SQL integra typecheck, teste obrigatório e preparação 
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-sql-numeric-contract.mts'"));
   const provenance = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mjs', import.meta.url), 'utf8');
-  assert.match(provenance, /import \{ parseSqlPositiveSafeInteger \} from '\.\/native-sql-numeric-contract\.mts'/);
+  const dependencyRows = readFileSync(new URL('../../experiments/cms-native-next/native-dependency-rows.mts', import.meta.url), 'utf8');
+  assert.match(dependencyRows, /import \{ parseSqlPositiveSafeInteger \} from '\.\/native-sql-numeric-contract\.mts'/);
+  assert.ok(provenance.includes("from './native-dependency-rows.mts'"));
   const reader = readFileSync(new URL('../../experiments/cms-native-next/native-provenance-reader.mts', import.meta.url), 'utf8');
   assert.ok(reader.includes('validReferenceId(documentId)'));
   assert.ok(provenance.includes("export { readAdoptionProvenanceRows } from './native-provenance-reader.mts'"));
@@ -739,4 +742,18 @@ test('referências editoriais tipadas preservam integração e verificação obr
   assert.ok(source.includes('if (!exactIds(result, categories)) return false;'));
   assert.ok(source.includes('if (!exactIds(result, media)) return false;'));
   assert.ok(source.includes('if (!exactIds(result, ids)) return null;'));
+});
+
+
+test('lotes de dependências históricas usam fronteira SQL tipada e obrigatória', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-dependency-rows.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-dependency-rows.mts'"));
+  const source = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mjs', import.meta.url), 'utf8');
+  assert.ok(source.includes('indexDependencyLinks(links, dependencies.length)'));
+  assert.ok(source.includes('indexDependencyDocuments(categories, categoryIds)'));
+  assert.ok(source.includes('indexDependencyDocuments(media, mediaIds)'));
+  assert.ok(source.includes('normalizeDependencyMedia(row)'));
+  assert.ok(!source.includes('Number(actual[key])'));
 });

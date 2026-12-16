@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { validReferenceId } from './native-draft-structure-contract.mts';
-import { parseSqlPositiveSafeInteger } from './native-sql-numeric-contract.mts';
+import { indexDependencyLinks, indexDependencyDocuments, normalizeDependencyMedia } from './native-dependency-rows.mts';
 import { readAdoptionProvenanceRows } from './native-provenance-reader.mts';
 export { readAdoptionProvenanceRows } from './native-provenance-reader.mts';
 import { createContentCollections } from './content-model.mjs';
@@ -115,11 +115,9 @@ export async function inspectImportedDependencies(client, {
      ORDER BY id LIMIT $3`,
     [[...map.keys()], [...physicalKeys], dependencies.length + 1],
   );
-  if (links.rowCount !== dependencies.length) return denied('dependency-provenance-divergence');
-  const byLogical = new Map(links.rows.map((row) => [row.logical_key, row]));
-  const byPhysical = new Map(links.rows.map((row) => [row.physical_key, row]));
-  if (byLogical.size !== links.rowCount || byPhysical.size !== links.rowCount)
-    return denied('dependency-provenance-divergence');
+  const indexedLinks = indexDependencyLinks(links, dependencies.length);
+  if (!indexedLinks) return denied('dependency-provenance-divergence');
+  const { byLogical, byPhysical } = indexedLinks;
 
   const categoryIds = dependencies.filter((item) => item.reviewedRecord.collection === 'categories').map((item) => item.expectedDocument.id);
   const mediaIds = dependencies.filter((item) => item.reviewedRecord.collection === 'media').map((item) => item.expectedDocument.id);
@@ -134,12 +132,10 @@ export async function inspectImportedDependencies(client, {
       focal_x::text AS "focalX", focal_y::text AS "focalY", url, thumbnail_u_r_l AS "thumbnailURL"
       FROM public.media WHERE id = ANY($1::integer[])`, [mediaIds],
   );
-  if (categories.rowCount !== categoryIds.length || media.rowCount !== mediaIds.length)
-    return denied('dependency-document-missing');
-  const observed = {
-    categories: new Map(categories.rows.map((row) => [row.id, row])),
-    media: new Map(media.rows.map((row) => [row.id, row])),
-  };
+  const categoryRows = indexDependencyDocuments(categories, categoryIds);
+  const mediaRows = indexDependencyDocuments(media, mediaIds);
+  if (!categoryRows || !mediaRows) return denied('dependency-document-missing');
+  const observed = { categories: categoryRows, media: mediaRows };
   for (const { reviewedRecord: record, expectedDocument: doc } of dependencies) {
     const physical = record.collection + ':' + doc.id;
     const link = byLogical.get(record.id);
@@ -147,21 +143,9 @@ export async function inspectImportedDependencies(client, {
         link.document_id !== String(doc.id) || !validReferenceId(link.id) ||
         link.operation_fingerprint !== fingerprint({ domain: 'ntc-native-migration-v1', record, ownerId: doc.owner }))
       return denied('dependency-provenance-divergence');
-    const actual = { ...observed[record.collection].get(doc.id) };
-    if (record.collection === 'media') {
-      for (const key of ['filesize', 'width', 'height']) {
-        const parsed = parseSqlPositiveSafeInteger(actual[key]);
-        if (parsed === null) return denied('dependency-document-divergence');
-        actual[key] = parsed;
-      }
-      for (const key of ['focalX', 'focalY']) {
-        if (actual[key] !== null) {
-          if (typeof actual[key] !== 'string' || !/^[0-9]+(?:\.[0-9]+)?$/.test(actual[key]))
-            return denied('dependency-document-divergence');
-          actual[key] = Number(actual[key]);
-        }
-      }
-    }
+    const row = observed[record.collection].get(doc.id);
+    const actual = record.collection === 'media' ? normalizeDependencyMedia(row) : row;
+    if (!actual) return denied('dependency-document-divergence');
     try {
       const expected = projectPersistedDocument(record.collection, doc, definitions);
       const found = projectPersistedDocument(record.collection, actual, definitions);
