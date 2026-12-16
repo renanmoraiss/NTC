@@ -1319,7 +1319,7 @@ test('editor de blocos TSX mantém os limites e o contrato de edição local', (
   assert.ok(!existsSync(new URL(root + 'DraftBlocks.jsx', import.meta.url)));
   const blocks = read('DraftBlocks.tsx');
   const contract = read('draft-block-fields.mts');
-  assert.ok(read('DraftEditor.jsx').includes("from './DraftBlocks.tsx'"));
+  assert.ok(read('DraftEditor.tsx').includes("from './DraftBlocks.tsx'"));
   for (const rule of ['body: EditableBlock[]', 'useRef<HTMLDivElement | null>(null)', 'useRef<number | null>(null)', 'body.length >= DRAFT_MAX_BLOCKS', 'runs.length >= 8', 'block.items.length >= 8', 'moveBlock(body, index, offset)', 'isChoice(format, runFormats)', 'isChoice(level, headingLevels)', 'isChoice(style, listStyles)']) assert.ok(blocks.includes(rule));
   assert.ok(contract.includes("media: number | ''"));
   assert.ok(contract.includes("from '../../native-draft-structure-contract.mts'"));
@@ -1331,7 +1331,7 @@ test('editor de blocos TSX mantém os limites e o contrato de edição local', (
 test('contratos do editor editorial em TypeScript mantêm a validação e o gate obrigatório', () => {
   const root = '../../experiments/cms-native-next/app/ntc-native-admin/';
   const read = name => readFileSync(new URL(root + name, import.meta.url), 'utf8');
-  const editor = read('DraftEditor.jsx');
+  const editor = read('DraftEditor.tsx');
   const contract = read('draft-editor-contract.mts');
   assert.ok(editor.includes("from './draft-editor-contract.mts'"));
   for (const name of ['parseCategories', 'writeRequest', 'validReview', 'validDraft', 'validPublication', 'validRepairPlan', 'validPublicationHistory', 'validHistory', 'validComparison', 'validMediaPage', 'sameContent', 'fieldsFromDraft', 'sameRevision']) {
@@ -1349,7 +1349,7 @@ test('contratos do editor editorial em TypeScript mantêm a validação e o gate
 test('vistas de revisão TSX e resolução tipada preservam prévia privada e escolhas locais', () => {
   const root = '../../experiments/cms-native-next/app/ntc-native-admin/';
   const read = name => readFileSync(new URL(root + name, import.meta.url), 'utf8');
-  const editor = read('DraftEditor.jsx');
+  const editor = read('DraftEditor.tsx');
   const views = read('DraftRevisionViews.tsx');
   assert.ok(editor.includes("from './DraftRevisionViews.tsx'"));
   assert.ok(editor.includes('setFields(resolveConflictFields(current, fields, resolution.selected))'));
@@ -1363,4 +1363,16 @@ test('vistas de revisão TSX e resolução tipada preservam prévia privada e es
   assert.ok(read('draft-conflict.mts').includes('if (isFrozenDraft(current)) return next'));
   const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
   assert.ok(foundation.scripts.test.includes('native-next/app/ntc-native-admin/draft-conflict.test.mjs'));
+});
+
+
+test('orquestrador editorial TSX mantém sessão, estados tipados e contratos de publicação', () => {
+  const root = '../../experiments/cms-native-next/app/ntc-native-admin/';
+  const read = name => readFileSync(new URL(root + name, import.meta.url), 'utf8');
+  const editor = read('DraftEditor.tsx');
+  assert.ok(!existsSync(new URL(root + 'DraftEditor.jsx', import.meta.url)));
+  assert.ok(read('Dashboard.tsx').includes("from './DraftEditor.tsx'"));
+  for (const rule of ['useState<Draft | null>(null)', 'useState<EditorStatus>', 'useRef<Suspension | null>', 'const draft: unknown = await response.json()', 'const current: unknown = await response.json()', '!validBinding(confirmedBinding)', '!validWithdrawPlan(draft, slug)', '!validPublishedReceipt(draft, slug)', 'sameRevision(current, resolution.current)', 'pending.current !== controller', 'draftJsonBytes(data) > REQUEST_MAX_BYTES']) assert.ok(editor.includes(rule));
+  const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
+  assert.ok(foundation.scripts.test.includes('native-next/app/ntc-native-admin/draft-editor-session.test.mjs'));
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { flushSync } from 'react-dom';
 import {
   DRAFT_STRUCTURE_MAX_BYTES,
@@ -12,35 +12,41 @@ import {
 } from '../../native-draft-structure-contract.mts';
 import { DraftBlocks } from './DraftBlocks.tsx';
 
-import { empty, parseCategories, writeRequest, validDraft, validPublication, validRepairPlan, provenanceLabels, validPublicationHistory, validHistory, validComparison, validMediaPage, sameContent, fieldsFromDraft, sameRevision } from './draft-editor-contract.mts';
+import { empty, parseCategories, writeRequest, validDraft, validPublication, validRepairPlan, provenanceLabels, validPublicationHistory, validHistory, validComparison, validMediaPage, sameContent, fieldsFromDraft, sameRevision, type Draft, type DraftFields, type HistoryItem, type PublicationHistory, type Comparison, type MediaPage, type MediaItem, type RepairPlan, type PublicationPlan } from './draft-editor-contract.mts';
 
 import { DraftComparison, DraftPreview, LocalConflict } from './DraftRevisionViews.tsx';
-import { resolveConflictFields } from './draft-conflict.mts';
+import { resolveConflictFields, type ConflictField, type ConflictResolution } from './draft-conflict.mts';
+import { responseRecord, validBinding, validWithdrawPlan, validPublishedReceipt, type WithdrawPlan, type PublishedReceipt, type Suspension, type EditorStatus } from './draft-editor-session.mts';
+import type { DraftCommand } from '../../native-draft-command.mts';
+import type { EditableBlock } from './draft-block-fields.mts';
+
+type EditorCommand = Exclude<DraftCommand['command'], 'publication-provenance'>;
+type EditorTarget = number | 'approve' | 'reject' | null;
 
 export function DraftEditor() {
-  const [fields, setFields] = useState(empty);
-  const [loaded, setLoaded] = useState(null);
-  const [status, setStatus] = useState('initializing');
-  const [history, setHistory] = useState([]);
-  const [publicationPage, setPublicationPage] = useState(null);
-  const [comparison, setComparison] = useState(null);
-  const [preview, setPreview] = useState(null);
-  const [mediaPage, setMediaPage] = useState(null);
-  const [repairPlan, setRepairPlan] = useState(null);
-  const [publishPlan, setPublishPlan] = useState(null);
-  const [publication, setPublication] = useState(null);
-  const [withdrawPlan, setWithdrawPlan] = useState(null);
-  const [returnPlan, setReturnPlan] = useState(null);
+  const [fields, setFields] = useState<DraftFields>(empty);
+  const [loaded, setLoaded] = useState<Draft | null>(null);
+  const [status, setStatus] = useState<EditorStatus>('initializing');
+  const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [publicationPage, setPublicationPage] = useState<PublicationHistory | null>(null);
+  const [comparison, setComparison] = useState<Comparison | null>(null);
+  const [preview, setPreview] = useState<Draft | null>(null);
+  const [mediaPage, setMediaPage] = useState<MediaPage | null>(null);
+  const [repairPlan, setRepairPlan] = useState<RepairPlan | null>(null);
+  const [publishPlan, setPublishPlan] = useState<PublicationPlan | null>(null);
+  const [publication, setPublication] = useState<PublishedReceipt | null>(null);
+  const [withdrawPlan, setWithdrawPlan] = useState<WithdrawPlan | null>(null);
+  const [returnPlan, setReturnPlan] = useState<PublicationPlan | null>(null);
   const [confirmed, setConfirmed] = useState(false);
   const [submitConfirmed, setSubmitConfirmed] = useState(false);
   const [decisionConfirmed, setDecisionConfirmed] = useState(false);
-  const pending = useRef(null);
-  const binding = useRef(null);
-  const suspension = useRef(null);
+  const pending = useRef<AbortController | null>(null);
+  const binding = useRef<string | null>(null);
+  const suspension = useRef<Suspension | null>(null);
   const [suspended, setSuspended] = useState(false);
   const [newEditing, setNewEditing] = useState(false);
-  const [localConflict, setLocalConflict] = useState(null);
-  const [localChoices, setLocalChoices] = useState([]);
+  const [localConflict, setLocalConflict] = useState<Draft | null>(null);
+  const [localChoices, setLocalChoices] = useState<ConflictField[]>([]);
   const invalidatePlans = useCallback(() => {
     setLocalConflict(null);
     setLocalChoices([]);
@@ -72,7 +78,7 @@ export function DraftEditor() {
     setStatus('idle');
   }, [invalidatePlans]);
 
-  const resume = useCallback(async (resolution = null) => {
+  const resume = useCallback(async (resolution: ConflictResolution | null = null) => {
     const snapshot = suspension.current;
     if (!snapshot || pending.current || document.visibilityState !== 'visible') return;
     const controller = new AbortController();
@@ -102,11 +108,11 @@ export function DraftEditor() {
         return;
       }
       if (!response.ok) throw new Error('resume_unavailable');
-      const current = await response.json();
+      const current: unknown = await response.json();
       if (pending.current !== controller || suspension.current !== snapshot) return;
       if (!snapshot.draft) {
         if (
-          current?.binding !== snapshot.binding ||
+          !responseRecord(current) || current.binding !== snapshot.binding ||
           response.headers.get('X-NTC-Draft-Session') !== snapshot.binding
         ) {
           clear();
@@ -190,7 +196,7 @@ export function DraftEditor() {
     };
   }, [clear, invalidatePlans, loaded, newEditing, resume]);
 
-  async function submit(command, target) {
+  async function submit(command: EditorCommand, target: EditorTarget = null) {
     if (pending.current || suspension.current) return;
     if (command === 'session-check' && (loaded || newEditing)) return;
     if (command === 'create' && (!newEditing || !binding.current || loaded)) return;
@@ -210,37 +216,51 @@ export function DraftEditor() {
     if (requiresDraft.includes(command) && !loaded) {
       return;
     }
-    if (command === 'decide' && (!canDecide || !['approve', 'reject'].includes(target))) return;
+    if (command === 'decide' && (!canDecide || (target !== 'approve' && target !== 'reject'))) return;
     if (['update', 'media'].includes(command) && inReview) return;
     if (command === 'submit' && !canSubmit) return;
-    if (command === 'restore' && (!canRestore || target !== comparison.previous.revision)) return;
+    if (command === 'restore' && (!canRestore || !comparison || target !== comparison.previous.revision)) return;
     const { slug } = fields;
     const { data: write, structure } = writeRequest(fields, loaded);
-    let data = command === 'session-check' ? { command } : write;
+    let data: Record<string, unknown> = command === 'session-check' ? { command } : write;
     const bySlug = ['get', 'repair-check', 'publish-check', 'publication', 'unpublish-check'];
     if (bySlug.includes(command) || command === 'return-check') {
       data = { command, slug };
     }
     if (command === 'publish') {
+      if (!publishPlan) return;
       const { id, revision, round } = publishPlan;
       data = { command, confirmed: true, id, revision, round };
     }
     if (command === 'unpublish') {
+      if (!withdrawPlan) return;
       const { id, revision, publishedRevision, round } = withdrawPlan;
       data = { command, confirmed: true, id, revision, publishedRevision, round };
     }
     if (command === 'return') {
+      if (!returnPlan) return;
       const { id, revision, round } = returnPlan;
       data = { command, confirmed: true, id, revision, round };
     }
-    if (command === 'repair') data = { command, confirmed: true, ...repairPlan };
-    if (command === 'history') data = { command, id: loaded.id, revision: loaded.revision };
-    if (command === 'publication-history') data = { command, id: publicationId, before: target };
+    if (command === 'repair') {
+      if (!repairPlan) return;
+      data = { command, confirmed: true, ...repairPlan };
+    }
+    if (command === 'history') {
+      if (!loaded) return;
+      data = { command, id: loaded.id, revision: loaded.revision };
+    }
+    if (command === 'publication-history') {
+      if (!publicationId || typeof target !== 'number') return;
+      data = { command, id: publicationId, before: target };
+    }
     if (['preview', 'submit', 'decide'].includes(command)) {
+      if (!loaded) return;
       data = { command, id: loaded.id, revision: loaded.revision, round: loaded.reviewRound };
       if (command === 'decide') data.decision = target;
     }
     if (command === 'media') {
+      if (!loaded || typeof target !== 'number') return;
       data = {
         command,
         id: loaded.id,
@@ -250,6 +270,7 @@ export function DraftEditor() {
       };
     }
     if (command === 'compare' || command === 'restore') {
+      if (!loaded || typeof target !== 'number') return;
       data = { command, id: loaded.id, revision: loaded.revision, target };
     }
     const writing = command === 'create' || command === 'update';
@@ -317,11 +338,11 @@ export function DraftEditor() {
         return;
       }
       if (!response.ok) throw new Error('draft_denied');
-      const draft = await response.json();
+      const draft: unknown = await response.json();
       if (pending.current !== controller) return;
       if (command === 'session-check') {
         if (
-          !/^[a-f0-9]{64}$/.test(draft?.binding ?? '') ||
+          !responseRecord(draft) || !validBinding(draft.binding) ||
           response.headers.get('X-NTC-Draft-Session') !== draft.binding
         ) throw new Error('binding_invalid');
         binding.current = draft.binding;
@@ -338,11 +359,11 @@ export function DraftEditor() {
       }
       if (command === 'return') {
         if (
+          !returnPlan || !responseRecord(draft) || draft.reviewState !== 'editing' ||
           !validPublication(draft, slug) ||
           draft.id !== returnPlan.id ||
           draft.revision !== returnPlan.revision ||
-          draft.round !== returnPlan.round ||
-          draft.reviewState !== 'editing'
+          draft.round !== returnPlan.round
         ) {
           throw new Error('return_invalid');
         }
@@ -352,10 +373,7 @@ export function DraftEditor() {
       }
       if (command === 'unpublish-check') {
         if (
-          !validPublication(draft, slug) ||
-          !Number.isSafeInteger(draft.publishedRevision) ||
-          draft.publishedRevision <= draft.revision ||
-          draft.publishedRevision > 2147483647
+          !validWithdrawPlan(draft, slug)
         ) {
           throw new Error('withdraw_plan_invalid');
         }
@@ -365,12 +383,12 @@ export function DraftEditor() {
       }
       if (command === 'unpublish') {
         if (
+          !withdrawPlan || !responseRecord(draft) || draft.status !== 'draft' ||
+          draft.withdrawnRevision !== withdrawPlan.publishedRevision ||
           !validPublication(draft, slug) ||
           draft.id !== withdrawPlan.id ||
           draft.round !== withdrawPlan.round ||
-          draft.withdrawnRevision !== withdrawPlan.publishedRevision ||
-          draft.revision <= draft.withdrawnRevision ||
-          draft.status !== 'draft'
+          draft.revision <= withdrawPlan.publishedRevision
         ) {
           throw new Error('withdraw_invalid');
         }
@@ -381,7 +399,7 @@ export function DraftEditor() {
       }
       if (command === 'publish-check') {
         if (
-          !validPublication(draft, slug) ||
+          !loaded || !validPublication(draft, slug) ||
           draft.id !== loaded.id ||
           draft.revision !== loaded.revision ||
           draft.round !== loaded.reviewRound
@@ -394,19 +412,16 @@ export function DraftEditor() {
       }
       if (command === 'publish' || command === 'publication') {
         if (
-          !validPublication(draft, slug) ||
-          draft.status !== 'published' ||
-          !Number.isSafeInteger(draft.publishedRevision) ||
-          draft.publishedRevision <= draft.revision ||
+          !validPublishedReceipt(draft, slug) ||
           (command === 'publish' &&
-            (draft.id !== publishPlan.id ||
+            (!publishPlan || draft.id !== publishPlan.id ||
               draft.revision !== publishPlan.revision ||
               draft.round !== publishPlan.round))
         ) {
           throw new Error('publication_invalid');
         }
         const receiptBinding = response.headers.get('X-NTC-Draft-Session');
-        if (!/^[a-f0-9]{64}$/.test(receiptBinding ?? '') ||
+        if (!validBinding(receiptBinding) ||
           (command === 'publish' && receiptBinding !== binding.current)) throw new Error('binding_invalid');
         binding.current = receiptBinding;
         setLoaded(null);
@@ -430,20 +445,20 @@ export function DraftEditor() {
         return;
       }
       if (command === 'media') {
-        if (!validMediaPage(draft, loaded, target)) throw new Error('media_invalid');
+        if (!loaded || typeof target !== 'number' || !validMediaPage(draft, loaded, target)) throw new Error('media_invalid');
         setMediaPage(draft);
         setStatus('media');
         return;
       }
       if (command === 'publication-history') {
         if (response.headers.get('X-NTC-Draft-Session') !== binding.current ||
-          !validPublicationHistory(draft, publicationId, target)) throw new Error('publication_history_invalid');
+          !publicationId || typeof target !== 'number' || !validPublicationHistory(draft, publicationId, target)) throw new Error('publication_history_invalid');
         setPublicationPage(draft);
         setStatus('publicationHistory');
         return;
       }
       if (command === 'history') {
-        if (!validHistory(draft, loaded)) throw new Error('history_invalid');
+        if (!loaded || !validHistory(draft, loaded)) throw new Error('history_invalid');
         setHistory(draft.versions);
         const { reviewState, reviewRound, reviewAllowed } = draft;
         setLoaded({ ...loaded, reviewState, reviewRound, reviewAllowed });
@@ -451,7 +466,7 @@ export function DraftEditor() {
         return;
       }
       if (command === 'compare') {
-        if (!validComparison(draft, loaded, target)) throw new Error('comparison_invalid');
+        if (!loaded || typeof target !== 'number' || !validComparison(draft, loaded, target)) throw new Error('comparison_invalid');
         setComparison(draft);
         setLoaded(draft.current);
         setStatus('comparison');
@@ -460,7 +475,7 @@ export function DraftEditor() {
       if (command === 'decide') {
         const expected = target === 'approve' ? 'approved' : 'rejected';
         if (
-          draft?.id !== loaded.id ||
+          !loaded || !responseRecord(draft) || draft.id !== loaded.id ||
           draft.revision !== loaded.revision ||
           draft.reviewRound !== loaded.reviewRound ||
           draft.reviewState !== expected
@@ -474,12 +489,12 @@ export function DraftEditor() {
       }
       if (!validDraft(draft)) throw new Error('draft_invalid');
       const confirmedBinding = response.headers.get('X-NTC-Draft-Session');
-      if (!/^[a-f0-9]{64}$/.test(confirmedBinding ?? '')) throw new Error('binding_invalid');
+      if (!validBinding(confirmedBinding)) throw new Error('binding_invalid');
       if ((loaded || newEditing) && confirmedBinding !== binding.current) throw new Error('binding_changed');
       binding.current = confirmedBinding;
       if (
         command === 'repair' &&
-        (draft.id !== repairPlan.id ||
+        (!repairPlan || draft.id !== repairPlan.id ||
           draft.slug !== slug ||
           draft.revision <= repairPlan.revision ||
           draft.reviewRound !== repairPlan.round ||
@@ -489,7 +504,7 @@ export function DraftEditor() {
       }
       if (command === 'preview') {
         if (
-          draft.id !== loaded.id ||
+          !loaded || draft.id !== loaded.id ||
           draft.revision !== loaded.revision ||
           draft.reviewRound !== loaded.reviewRound ||
           !sameContent(draft, loaded)
@@ -503,7 +518,7 @@ export function DraftEditor() {
       }
       if (
         command === 'restore' &&
-        (draft.id !== loaded.id ||
+        (!loaded || !comparison || draft.id !== loaded.id ||
           draft.revision <= loaded.revision ||
           !sameContent(draft, comparison.previous))
       ) {
@@ -511,7 +526,7 @@ export function DraftEditor() {
       }
       if (
         command === 'submit' &&
-        (draft.id !== loaded.id ||
+        (!loaded || draft.id !== loaded.id ||
           draft.revision !== loaded.revision ||
           draft.reviewState !== 'submitted' ||
           draft.reviewRound !== loaded.reviewRound + 1 ||
@@ -522,7 +537,7 @@ export function DraftEditor() {
       setLoaded(draft);
       setNewEditing(false);
       setFields(fieldsFromDraft(draft));
-      const resultStatus = {
+      const resultStatus: Partial<Record<EditorCommand, EditorStatus>> = {
         get: 'loaded',
         repair: 'repaired',
         restore: 'restored',
@@ -552,10 +567,10 @@ export function DraftEditor() {
   const structureValid = validDraftStructure(writeStructure);
   const overBudget = bytes > REQUEST_MAX_BYTES || structureBytes > DRAFT_STRUCTURE_MAX_BYTES;
   const editable = { ...fields, categories: parseCategories(fields.categoryText) };
-  const clean = comparison && sameContent(editable, comparison.current);
-  const inReview = ['submitted', 'approved'].includes(loaded?.reviewState);
-  const saved = loaded && sameContent(editable, loaded);
-  const canDecide = saved && loaded?.reviewAllowed && decisionConfirmed && !busy;
+  const clean = !!comparison && sameContent(editable, comparison.current);
+  const inReview = loaded?.reviewState === 'submitted' || loaded?.reviewState === 'approved';
+  const saved = !!loaded && sameContent(editable, loaded);
+  const canDecide = saved && !!loaded?.reviewAllowed && decisionConfirmed && !busy;
   const reviewLabels = {
     editing: 'Rascunho em edição.',
     submitted: 'Aguardando revisão editorial.',
@@ -564,9 +579,9 @@ export function DraftEditor() {
   };
   const canRestore = clean && confirmed && !busy && !inReview;
   const canSubmit = saved && submitConfirmed && !busy && !inReview;
-  function insertMedia(item) {
+  function insertMedia(item: MediaItem) {
     if (busy || inReview || fields.body.length >= DRAFT_MAX_BLOCKS || !mediaPage?.docs.includes(item)) return;
-    const block = { blockType: 'image', media: item.id, alt: item.alt, caption: '' };
+    const block: EditableBlock = { blockType: 'image', media: item.id, alt: item.alt, caption: '' };
     setFields((previous) => ({ ...previous, body: [...previous.body, block] }));
     setConfirmed(false);
     setSubmitConfirmed(false);
@@ -574,8 +589,9 @@ export function DraftEditor() {
     setStatus('mediaSelected');
   }
 
-  const change = (field) => (event) => {
+  const change = (field: Exclude<keyof DraftFields, 'body'>) => (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const value = event.target.value;
+    if (field === 'kind' && value !== 'page' && value !== 'post') return;
     setPublicationPage(null);
     setRepairPlan(null);
     setPublishPlan(null);
@@ -588,6 +604,7 @@ export function DraftEditor() {
   };
 
   if (suspended) {
+    const base = suspension.current?.draft;
     return (
       <section className="ntc-records" aria-labelledby="ntc-draft-heading">
         <h2 id="ntc-draft-heading">Rascunhos de páginas e notícias</h2>
@@ -598,10 +615,10 @@ export function DraftEditor() {
               ? 'Não foi possível revalidar. O conteúdo permanece oculto.'
               : 'Edição oculta até a revalidação da sessão e da revisão.'}
         </p>
-        {localConflict && status === 'suspendedConflict' && (
+        {base && localConflict && status === 'suspendedConflict' && (
           <>
             <LocalConflict
-              base={suspension.current.draft}
+              base={base}
               local={fields}
               current={localConflict}
               selected={localChoices}
@@ -981,7 +998,7 @@ export function DraftEditor() {
               Primeira página de publicações
             </button>
             <button type="button" disabled={busy || publicationPage.next === null}
-              onClick={() => submit('publication-history', publicationPage.next)}>
+              onClick={() => { if (publicationPage.next !== null) void submit('publication-history', publicationPage.next); }}>
               Próxima página de publicações
             </button>
           </div>
@@ -1031,7 +1048,7 @@ export function DraftEditor() {
             <button
               type="button"
               disabled={busy || mediaPage.next === null}
-              onClick={() => submit('media', mediaPage.next)}
+              onClick={() => { if (mediaPage.next !== null) void submit('media', mediaPage.next); }}
             >
               Próxima página de imagens
             </button>
@@ -1039,7 +1056,7 @@ export function DraftEditor() {
         </section>
       )}
       {preview && <DraftPreview draft={preview} />}
-      {history.length > 0 && (
+      {loaded && history.length > 0 && (
         <div className="ntc-records-scroll">
           <table data-ntc-draft-history>
             <caption>Histórico de revisões — somente leitura</caption>

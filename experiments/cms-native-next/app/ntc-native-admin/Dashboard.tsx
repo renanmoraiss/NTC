@@ -1,6 +1,6 @@
 import { AdminNavigation } from '../ntc-admin-preview/AdminNavigation.tsx';
 import { ContentRecords } from './ContentRecords.tsx';
-import { DraftEditor } from './DraftEditor.jsx';
+import { DraftEditor } from './DraftEditor.tsx';
 import { PrivateMediaUpload } from './PrivateMediaUpload.tsx';
 import { MediaRights } from './MediaRights.tsx';
 import { DashboardIntro } from './branding/Brand.jsx';
