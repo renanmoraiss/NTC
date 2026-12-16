@@ -3,6 +3,7 @@ import { permitsNativeAction } from './native-identity-boundary.mts';
 import { auditSecurity } from './native-security-events.mts';
 import { validDraftCommand, validId, validSlug, text, commandStructure, emptyStructure } from './native-draft-command.mts';
 export { validDraftCommand } from './native-draft-command.mts';
+import { project, readHistory, snapshot, pruneDraftVersions } from './native-draft-history.mts';
 import {
   currentDraftStructure,
   publicationMedia,
@@ -14,29 +15,6 @@ import {
 } from './native-draft-structure.mts';
 
 const failure = (status, error) => ({ status, body: { error } });
-
-function reviewInfo(row, actor) {
-  return {
-    reviewState: row.review_state ?? 'editing',
-    reviewRound: row.review_round ?? 0,
-    reviewAllowed: row.review_state === 'submitted' && permitsNativeAction(actor, 'review.decide'),
-  };
-}
-
-function project(row, structure, revision = row.revision, actor) {
-  if (!validId(row.id) || !validId(revision)) throw new Error('Revisão editorial incompatível.');
-  return {
-    id: row.id,
-    revision,
-    slug: row.slug,
-    title: row.title,
-    summary: row.summary ?? '',
-    kind: row.kind,
-    status: 'draft',
-    ...reviewInfo(row, actor),
-    ...structure,
-  };
-}
 
 // A API nativa de versões usa as tabelas deste modelo fixado. Somente rascunhos
 // gerenciados; o corpo e as relações permitidas são conferidos separadamente.
@@ -67,61 +45,6 @@ const load = `SELECT e.id, e.owner_id, e.slug, e.title, e.kind, e.summary,
         OR other.version_source_modified IS NOT NULL
       )
     )`;
-
-// Janela de trabalho limitada; evidência de publicação não concorre com a poda.
-async function pruneDraftVersions(client, id) {
-  await client.query(
-    `DELETE FROM public._entries_v v
-    WHERE v.parent_id = $1 AND v.id IN (
-      SELECT id FROM public._entries_v WHERE parent_id = $1 ORDER BY id DESC OFFSET 10
-    )
-    AND NOT EXISTS (
-      SELECT 1 FROM ntc_security.draft_heads h WHERE h.entry_id = v.parent_id
-      AND v.id IN (h.revision, h.review_revision, h.published_revision)
-    )
-    AND NOT EXISTS (
-      SELECT 1 FROM ntc_security.publication_receipts r WHERE r.entry_id = v.parent_id
-      AND v.id IN (r.approved_revision, r.published_revision)
-    )
-    AND NOT EXISTS (
-      SELECT 1 FROM ntc_security.publication_withdrawals w WHERE w.entry_id = v.parent_id
-      AND v.id = w.reopened_revision
-    )`,
-    [id],
-  );
-}
-
-async function readHistory(client, row, actor) {
-  const result = await client.query(
-    `SELECT id, version_title AS title, latest, version_owner_id AS owner_id,
-      version_slug AS slug, version_kind AS kind
-    FROM public._entries_v WHERE parent_id = $1 ORDER BY id DESC LIMIT 10 FOR SHARE`,
-    [row.id],
-  );
-  const versions = result.rows;
-  if (
-    versions.length === 0 ||
-    versions.length > 10 ||
-    versions[0].id !== row.revision ||
-    versions.some(
-      (version, index) =>
-        !validId(version.id) ||
-        version.owner_id !== row.owner_id ||
-        version.slug !== row.slug ||
-        version.kind !== row.kind ||
-        !text(version.title, 300, true) ||
-        (index === 0 ? version.latest !== true : version.latest === true),
-    )
-  ) {
-    throw new Error('Histórico editorial incompatível.');
-  }
-  return {
-    id: row.id,
-    revision: row.revision,
-    ...reviewInfo(row, actor),
-    versions: versions.map(({ id, title }) => ({ revision: id, title })),
-  };
-}
 
 async function readComparison(client, row, current, target, actor) {
   const history = await readHistory(client, row, actor);
@@ -157,23 +80,6 @@ async function readComparison(client, row, current, target, actor) {
       ),
     },
   };
-}
-
-async function snapshot(client, id) {
-  const result = await client.query(
-    `INSERT INTO public._entries_v (
-      parent_id, version_owner_id, version_slug, version_title, version_kind,
-      version_summary, version_updated_at, version_created_at, version__status, latest
-    ) SELECT id, owner_id, slug, title, kind::text::public.enum__entries_v_version_kind,
-      summary, updated_at, created_at, 'draft', true
-    FROM public.entries WHERE id = $1 AND _status = 'draft' RETURNING id`,
-    [id],
-  );
-  const revision = result.rows[0]?.id;
-  if (result.rowCount !== 1 || !validId(revision)) {
-    throw new Error('Versão editorial não confirmada.');
-  }
-  return revision;
 }
 
 // Perfil versionado: representação jsonb textual UTF-8 do PostgreSQL, não JSON arbitrário do cliente.

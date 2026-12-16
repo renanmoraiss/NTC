@@ -647,7 +647,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.allowJs, false);
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts', 'native-next/native-content-read.mts', 'native-next/native-media-rights.mts', 'native-next/native-private-media.mts']);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts', 'native-next/native-content-read.mts', 'native-next/native-media-rights.mts', 'native-next/native-private-media.mts', 'native-next/native-draft-history.mts']);
   assert.deepEqual(config.compilerOptions.types, ['node']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
@@ -1095,4 +1095,18 @@ test('contrato TypeScript de comandos editoriais integra preparação, consumido
   const contract = readFileSync(new URL('../../experiments/cms-native-next/native-draft-command.mts', import.meta.url), 'utf8');
   assert.ok(contract.includes('data: unknown): data is DraftCommand'));
   assert.ok(contract.includes('validDraftStructure(structure)'));
+});
+
+
+test('histórico editorial tipado preserva versão ativa e evidências de publicação', () => {
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-draft-history.mts'"));
+  assert.ok(prepare.includes("'native-draft-history.test.mjs'"));
+  const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
+  assert.ok(foundation.scripts.test.includes('native-next/native-draft-history.test.mjs'));
+  const draft = readFileSync(new URL('../../experiments/cms-native-next/native-drafts.mjs', import.meta.url), 'utf8');
+  assert.ok(draft.includes("import { project, readHistory, snapshot, pruneDraftVersions } from './native-draft-history.mts'"));
+  for (const name of ['project', 'reviewInfo', 'readHistory', 'snapshot', 'pruneDraftVersions']) assert.ok(!draft.includes('function ' + name + '('));
+  const core = readFileSync(new URL('../../experiments/cms-native-next/native-draft-history.mts', import.meta.url), 'utf8');
+  for (const rule of ['LIMIT 10 FOR SHARE', 'OFFSET 10', 'h.revision, h.review_revision, h.published_revision', 'r.approved_revision, r.published_revision', 'w.reopened_revision']) assert.ok(core.includes(rule));
 });
