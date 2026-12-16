@@ -515,7 +515,7 @@ owner_sql -c 'DROP TABLE public.ntc_native_recovery; DROP TABLE public.ntc_nativ
 [[ "$(owner_sql -c 'SELECT count(*) = 1 AND bool_and(consumed AND administrator_id IS NOT NULL) FROM ntc_identity_bootstrap')" == t ]]
 [[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == "$integrated_tables" ]]
 [[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = 'dev' AND batch = -1) FROM payload_migrations")" == t ]]
-[[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM entries) = 0 AND (SELECT count(*) FROM categories) = 0 AND (SELECT count(*) FROM media) = 0')" == t ]]
+[[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM entries) = 0 AND (SELECT count(*) FROM categories) = 0 AND (SELECT count(*) FROM media) = 0 AND (SELECT count(*) FROM import_provenance) = 0')" == t ]]
 [[ "$(history_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 10 ]]
 [[ "$(history_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
 [[ "$(history_sql -c 'SELECT (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0 AND (SELECT count(*) FROM foundation_probes) = 0')" == t ]]

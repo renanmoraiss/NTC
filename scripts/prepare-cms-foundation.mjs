@@ -112,6 +112,8 @@ for (const name of [
   'native-content-read.mjs',
   'native-content-read-ci.mjs',
   'native-adoption-preflight.mjs',
+  'native-adoption-provenance.mjs',
+  'native-adoption-provenance-ci.mjs',
   'native-drafts.mjs',
   'native-draft-structure.mjs',
   'native-draft-structure-contract.mjs',
@@ -159,6 +161,19 @@ copyFileSync(
   join(root, 'scripts', 'ci', 'cms-native-navigation-browser.mjs'),
   join(nativeNextTarget, 'cms-native-navigation-browser.mjs'),
 );
+// Reutilizar a definição e o verificador históricos sem editar o checkout
+// de prova. Manter a topologia relativa de imports da revisão de migração.
+const migrationTarget = join(nativeNextTarget, 'cms-migration');
+mkdirSync(migrationTarget);
+mkdirSync(join(nativeNextTarget, 'cms-content'));
+copyFileSync(join(content, 'editorial-routes.mjs'), join(nativeNextTarget, 'cms-content', 'editorial-routes.mjs'));
+for (const name of [
+  'provenance-proof.mjs', 'payload-contract.mjs', 'institutional-import.mjs',
+  'identity-plan.mjs', 'import-review.mjs', 'persisted-projection.mjs',
+  'adoption-import-evidence.mjs',
+]) {
+  copyFileSync(join(root, 'experiments', 'cms-migration', name), join(migrationTarget, name));
+}
 cpSync(join(nativeNext, 'app'), join(nativeNextTarget, 'app'), { recursive: true });
 cpSync(
   join(admin, 'app', '(payload)', 'branding'),

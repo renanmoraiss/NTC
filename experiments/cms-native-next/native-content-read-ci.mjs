@@ -7,6 +7,7 @@ import { readNativeNextEnvironment } from './native-next-environment.mjs';
 import { verifyNativeNavigationBrowser } from './cms-native-navigation-browser.mjs';
 import { proveNativeDrafts } from './native-drafts-ci.mjs';
 import { proveStructuredDrafts } from './native-draft-structure-ci.mjs';
+import { proveAdoptionProvenance } from './native-adoption-provenance-ci.mjs';
 import { inspectAdoptionCandidate, revalidateAdoptionEvidence } from './native-adoption-preflight.mjs';
 import { writeDraftStructure } from './native-draft-structure.mjs';
 import { provePrivateMedia } from './native-private-media-ci.mjs';
@@ -370,6 +371,7 @@ export async function proveNativeContent({ request, sessions, authority }) {
       await inspection.query('ROLLBACK');
       inspection.release();
     }
+    await proveAdoptionProvenance(payload.db.pool, owners.author);
     const categories = [];
     for (let i = 0; i < 21; i += 1) {
       categories.push(
