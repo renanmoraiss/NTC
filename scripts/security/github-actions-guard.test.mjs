@@ -99,7 +99,8 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
   assert.deepEqual(cmsTs.files, [
     'editorial-routes.mts',
     '../cms-admin/environment.mts',
-    '../cms-admin/cookie-attributes.mts', '../cms-native-next/native-draft-structure-contract.mts',
+    '../cms-admin/cookie-attributes.mts',
+    '../cms-admin/collection-presentation.mts', '../cms-native-next/native-draft-structure-contract.mts',
     '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
     '../cms-identity/native-access-policy.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
@@ -1541,4 +1542,25 @@ test('ambiente e cookies administrativos usam contratos TypeScript e preparaçã
     assert.ok(consumer.includes("from './cookie-attributes.mts'"));
   }
   assert.ok(pkg.scripts['test:cms-admin'].includes('experiments/cms-admin/environment.test.mjs'));
+});
+
+
+test('metadados de apresentação das coleções usam contrato TypeScript único', () => {
+  const root = '../../experiments/cms-admin/';
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  const source = readFileSync(new URL(root + 'collection-presentation.mts', import.meta.url), 'utf8');
+  assert.ok(!existsSync(new URL(root + 'collection-presentation.mjs', import.meta.url)));
+  assert.equal(prepare.split("'collection-presentation.mts'").length, 3);
+  assert.ok(!prepare.includes("'collection-presentation.mjs'"));
+  for (const name of ['admin-content-boundary.mjs', 'collection-presentation.test.mjs']) {
+    assert.ok(readFileSync(new URL(root + name, import.meta.url), 'utf8').includes("from './collection-presentation.mts'"));
+  }
+  const http = readFileSync(new URL('../../experiments/cms-identity/native-http-boundary.mjs', import.meta.url), 'utf8');
+  assert.ok(http.includes("from './collection-presentation.mts'"));
+  assert.ok(source.includes('Object.hasOwn(groups, slug)'));
+  assert.ok(source.includes("slug !== 'users' || includeUsers === true"));
+  assert.ok(source.includes('defaultColumns: [...defaultColumns]'));
+  assert.ok(source.includes('columns: [...columns]'));
+  assert.ok(pkg.scripts['test:cms-admin'].includes('experiments/cms-admin/collection-presentation.test.mjs'));
 });

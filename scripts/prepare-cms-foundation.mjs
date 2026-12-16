@@ -106,7 +106,7 @@ for (const name of ['editorial-routes.mts', 'content-model.mjs', 'content-model.
 // Composição administrativa fechada, sem modificar o modelo histórico.
 const admin = join(root, 'experiments', 'cms-admin');
 for (const name of [
-  'collection-presentation.mjs',
+  'collection-presentation.mts',
   'admin-content-boundary.mjs',
   'admin-content-ci.mjs',
 ]) {
@@ -193,7 +193,7 @@ for (const name of [
   'native-identity-boundary.mts',
   'native-access-policy.mts',
   'native-auth-diagnostics.mts',
-  'collection-presentation.mjs',
+  'collection-presentation.mts',
   'admin-content-boundary.mjs',
   'content-model.mjs',
   'editorial-routes.mts',

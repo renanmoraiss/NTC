@@ -1,4 +1,7 @@
 // Somente apresentação. Não registra coleções nem concede acesso ao painel.
+type PresentationGroup = readonly [group: string, columns: readonly string[]];
+type PresentableCollection = { slug: string; admin?: object };
+
 const groups = {
   entries: ['Conteúdo editorial', ['title', 'kind', 'updatedAt']],
   categories: ['Conteúdo editorial', ['title', 'slug', 'updatedAt']],
@@ -11,10 +14,14 @@ const groups = {
   partners: ['Institucional', ['title', 'updatedAt']],
   media: ['Conteúdo editorial', ['title', 'rights', 'updatedAt']],
   users: ['Administração', ['email', 'role', 'status']],
-};
+} satisfies Record<string, PresentationGroup>;
 
-export function withAdminCollectionPresentation(collection) {
-  if (!Object.hasOwn(groups, collection.slug)) return collection;
+function hasGroup(slug: string): slug is keyof typeof groups {
+  return Object.hasOwn(groups, slug);
+}
+
+export function withAdminCollectionPresentation<T extends PresentableCollection>(collection: T) {
+  if (!hasGroup(collection.slug)) return collection;
 
   const [group, defaultColumns] = groups[collection.slug];
   return {
@@ -29,7 +36,7 @@ export function withAdminCollectionPresentation(collection) {
 
 // Projeção de metadados, nunca um grant de acesso ou uma URL de operação.
 // O chamador deve decidir a visibilidade após autorização transacional.
-export function listAdminCollectionPresentation(includeUsers = false) {
+export function listAdminCollectionPresentation(includeUsers: unknown = false) {
   return Object.entries(groups)
     .filter(([slug]) => slug !== 'users' || includeUsers === true)
     .map(([slug, [group, columns]]) => ({ slug, group, columns: [...columns] }));

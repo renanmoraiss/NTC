@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import {
   listAdminCollectionPresentation,
   withAdminCollectionPresentation,
-} from './collection-presentation.mjs';
+} from './collection-presentation.mts';
 
 const sources = [
   ['../cms-content/content-model.mjs', 'content-model.mjs'],
