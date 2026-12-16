@@ -263,6 +263,7 @@ export async function proveNativeContent({ request, sessions, authority }) {
       // Novo par sintético, temporariamente confirmado para permitir que
       // duas conexões reais observem snapshots distintos. Limpeza por ID exato.
       let pinnedId;
+      let pinnedRevision;
       try {
         await inspection.query('BEGIN');
         const inserted = await inspection.query(
@@ -281,7 +282,7 @@ export async function proveNativeContent({ request, sessions, authority }) {
             WHERE id = $1 RETURNING id`, [pinnedId],
         );
         assert.equal(pinnedVersion.rowCount, 1);
-        const pinnedRevision = pinnedVersion.rows[0].id;
+        pinnedRevision = pinnedVersion.rows[0].id;
         await writeDraftStructure(inspection, pinnedId, pinnedRevision, {
           body: [{ blockType: 'heading', text: 'Versão analisada', level: 'h2' }],
           categories: [],
@@ -342,12 +343,27 @@ export async function proveNativeContent({ request, sessions, authority }) {
       } finally {
         await inspection.query('ROLLBACK');
         if (pinnedId) {
-          // A fixture não possui marcador nem recibos; excluir apenas o ID gerado.
-          await inspection.query('DELETE FROM public.entries WHERE id = $1 AND slug = $2',
-            [pinnedId, 'native-adoption-pin-ci']);
+          // FK de versões usa SET NULL, não CASCADE: remover explicitamente
+          // a versão da fixture antes da entrada. Nunca varrer versões órfãs.
+          await inspection.query('BEGIN');
+          if (pinnedRevision) {
+            await inspection.query(
+              'DELETE FROM public._entries_v WHERE id = $1 AND parent_id = $2',
+              [pinnedRevision, pinnedId],
+            );
+            assert.equal((await inspection.query(
+              'SELECT id FROM public._entries_v WHERE id = $1', [pinnedRevision],
+            )).rowCount, 0);
+          }
           assert.equal((await inspection.query(
             'SELECT id FROM public._entries_v WHERE parent_id = $1', [pinnedId],
           )).rowCount, 0);
+          await inspection.query('DELETE FROM public.entries WHERE id = $1 AND slug = $2',
+            [pinnedId, 'native-adoption-pin-ci']);
+          assert.equal((await inspection.query(
+            'SELECT id FROM public.entries WHERE id = $1', [pinnedId],
+          )).rowCount, 0);
+          await inspection.query('COMMIT');
         }
       }
     } finally {
