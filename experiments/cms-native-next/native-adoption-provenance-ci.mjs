@@ -4,7 +4,7 @@ import { fingerprint } from './cms-migration/payload-contract.mjs';
 import { projectPersistedDocument } from './cms-migration/persisted-projection.mjs';
 import { verifyAdoptionImportEvidence } from './cms-migration/adoption-import-evidence.mjs';
 import { readAdoptionProvenanceRows } from './native-adoption-provenance.mjs';
-import { readImportedEntry } from './native-import-projection.mjs';
+import { readImportedEntry, inspectImportedRevisionPair } from './native-import-projection.mjs';
 
 // Real SQL, disposable integrated database only. No institutional records.
 export async function proveAdoptionProvenance(pool, owner) {
@@ -12,6 +12,7 @@ export async function proveAdoptionProvenance(pool, owner) {
   const client = await pool.connect();
   let entryId;
   let provenanceId;
+  let revisionId;
   let mediaId;
   const categoryIds = [];
   const definitions = createContentCollections();
@@ -190,6 +191,96 @@ export async function proveAdoptionProvenance(pool, owner) {
       { classification: 'import-evidence-matched', reason: null, authorized: false });
     await client.query('COMMIT');
 
+    // A missing snapshot is not a match, even when the base has valid import evidence.
+    await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+    assert.deepEqual(await inspectImportedRevisionPair(client, entryId), denied('snapshot-missing'));
+    await client.query('COMMIT');
+    await client.query('BEGIN');
+    const snapshot = await client.query(
+      `INSERT INTO public._entries_v (parent_id, version_owner_id, version_slug, version_title,
+        version_kind, version_summary, version_publication_date, version_source_date,
+        version_source_modified, version_cover_id, version_created_at, version_updated_at,
+        version__status, latest)
+       SELECT id, owner_id, slug, title, kind::text::public.enum__entries_v_version_kind,
+        summary, publication_date, source_date, source_modified, cover_id, created_at, updated_at,
+        'draft', true FROM public.entries WHERE id = $1 RETURNING id`, [entryId],
+    );
+    assert.equal(snapshot.rowCount, 1);
+    revisionId = snapshot.rows[0].id;
+    const versionRows = {};
+    // Fixed table/field descriptors only. Copy values without normalizing
+    // NULL, blank strings or block labels. Physical version IDs differ.
+    for (const [type, fields, select] of [
+      ['paragraph', ', block_name', ', block_name'],
+      ['heading', ', text, level, block_name', ', text, level::text::public.enum__entries_v_blocks_heading_level, block_name'],
+      ['list', ', style, block_name', ', style::text::public.enum__entries_v_blocks_list_style, block_name'],
+      ['image', ', media_id, alt, caption, block_name', ', media_id, alt, caption, block_name'],
+    ]) {
+      const copied = await client.query(
+        `INSERT INTO public._entries_v_blocks_${type} (_order, _parent_id, _path, _uuid${fields})
+         SELECT _order, $2, 'version.body', id${select} FROM public.entries_blocks_${type}
+         WHERE _parent_id = $1 RETURNING id`, [entryId, revisionId],
+      );
+      assert.equal(copied.rowCount, 1);
+      versionRows[type] = copied.rows[0].id;
+    }
+    await client.query(
+      `INSERT INTO public._entries_v_blocks_paragraph_runs (_order, _parent_id, _uuid, text, format, href)
+       SELECT _order, $2, id, text, format::text::public.enum__entries_v_blocks_paragraph_runs_format, href
+       FROM public.entries_blocks_paragraph_runs WHERE _parent_id = $1`, [paragraph, versionRows.paragraph],
+    );
+    const items = await client.query(
+      `INSERT INTO public._entries_v_blocks_list_items (_order, _parent_id, _uuid)
+       SELECT _order, $2, id FROM public.entries_blocks_list_items WHERE _parent_id = $1
+       RETURNING id, _uuid`, [list, versionRows.list],
+    );
+    assert.equal(items.rowCount, 2);
+    for (const item of items.rows)
+      await client.query(
+        `INSERT INTO public._entries_v_blocks_list_items_runs (_order, _parent_id, _uuid, text, format, href)
+         SELECT _order, $2, id, text, format::text::public.enum__entries_v_blocks_list_items_runs_format, href
+         FROM public.entries_blocks_list_items_runs WHERE _parent_id = $1`, [item._uuid, item.id],
+      );
+    await client.query(
+      `INSERT INTO public._entries_v_rels ("order", parent_id, path, categories_id)
+       SELECT "order", $2, 'version.categories', categories_id FROM public.entries_rels WHERE parent_id = $1`,
+      [entryId, revisionId],
+    );
+    await client.query('COMMIT');
+    const matched = { classification: 'revision-pair-matched', revision: revisionId, authorized: false };
+    await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+    assert.deepEqual(await inspectImportedRevisionPair(client, entryId), matched);
+    assert.deepEqual(verify(await readImportedEntry(client, entryId)),
+      { classification: 'import-evidence-matched', reason: null, authorized: false });
+    await client.query('COMMIT');
+
+    // Change only the snapshot. The independently verified base still matches
+    // historical provenance, but this cannot authorize adoption of the pair.
+    for (const [sql, undo, value, reason] of [
+      ["UPDATE public._entries_v SET version_source_date = '2020-01-02' WHERE id = $1",
+        "UPDATE public._entries_v SET version_source_date = '2020-01-01' WHERE id = $1", revisionId, 'snapshot-content-divergence'],
+      ["UPDATE public._entries_v_blocks_image SET caption = '' WHERE id = $1",
+        "UPDATE public._entries_v_blocks_image SET caption = NULL WHERE id = $1", versionRows.image, 'snapshot-content-divergence'],
+      ["UPDATE public._entries_v_blocks_heading SET text = 'Outro título' WHERE id = $1",
+        "UPDATE public._entries_v_blocks_heading SET text = 'Seção' WHERE id = $1", versionRows.heading, 'snapshot-content-divergence'],
+      ["UPDATE public._entries_v SET latest = false WHERE id = $1",
+        "UPDATE public._entries_v SET latest = true WHERE id = $1", revisionId, 'snapshot-state'],
+    ]) {
+      assert.equal((await client.query(sql, [value])).rowCount, 1);
+      await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      assert.deepEqual(await inspectImportedRevisionPair(client, entryId), denied(reason));
+      assert.deepEqual(verify(await readImportedEntry(client, entryId)),
+        { classification: 'import-evidence-matched', reason: null, authorized: false });
+      await client.query('COMMIT');
+      assert.equal((await client.query(undo, [value])).rowCount, 1);
+    }
+    await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+    assert.deepEqual(await inspectImportedRevisionPair(client, entryId), matched);
+    assert.equal((await client.query('SELECT entry_id FROM ntc_security.draft_heads WHERE entry_id = $1',
+      [entryId])).rowCount, 0);
+    await client.query('COMMIT');
+    console.log('OK: equivalência histórica de base e versão, divergência unilateral recusada, sem marcador.');
+
     // Malformed numeric and mismatched identities must never be rounded or accepted.
     for (const [value, reason] of [
       ['1.5', 'invalid-provenance-row'],
@@ -211,6 +302,10 @@ export async function proveAdoptionProvenance(pool, owner) {
       await client.query('BEGIN');
       if (provenanceId) await client.query('DELETE FROM public.import_provenance WHERE id = $1 AND logical_key = $2',
         [provenanceId, record.id]);
+      if (revisionId) {
+        await client.query('DELETE FROM public._entries_v WHERE id = $1 AND parent_id = $2', [revisionId, entryId]);
+        assert.equal((await client.query('SELECT id FROM public._entries_v WHERE id = $1', [revisionId])).rowCount, 0);
+      }
       if (entryId) await client.query('DELETE FROM public.entries WHERE id = $1 AND slug = $2',
         [entryId, record.fields.slug]);
       if (mediaId) await client.query('DELETE FROM public.media WHERE id = $1', [mediaId]);
