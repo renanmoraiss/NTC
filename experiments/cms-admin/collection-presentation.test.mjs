@@ -14,6 +14,7 @@ const sources = [
   ['../cms-content/editorial-routes.mts', 'editorial-routes.mts'],
   ['../cms-identity/native-mfa-boundary.mjs', 'native-mfa-boundary.mjs'],
   ['../cms-identity/native-identity-boundary.mjs', 'native-identity-boundary.mjs'],
+  ['../cms-identity/native-access-policy.mts', 'native-access-policy.mts'],
 ];
 
 test('organiza o modelo real sem modificar sua fronteira de segurança', async () => {

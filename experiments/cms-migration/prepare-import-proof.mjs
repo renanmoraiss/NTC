@@ -17,6 +17,7 @@ const files = [
   ['cms-content/content-model.mjs', 'content-model.mjs'],
   ['cms-content/editorial-routes.mts', 'editorial-routes.mts'],
   ['cms-identity/native-identity-boundary.mjs', 'native-identity-boundary.mjs'],
+  ['cms-identity/native-access-policy.mts', 'native-access-policy.mts'],
   ['cms-identity/native-mfa-boundary.mjs', 'native-mfa-boundary.mjs'],
   ['cms-migration/import-proof.config.mjs', 'payload.config.mjs'],
   ['cms-migration/synthetic-import.mjs', 'synthetic-import.mjs'],

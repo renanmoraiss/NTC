@@ -193,3 +193,7 @@ TS02A.1 integrada em dccac1e653972e5ede50e666cb06227495d84424, CI 49740573973, s
 ## TS02A.3 — contratos de identidade: cookie e diagnóstico
 
 TS02A.2 integrada em 72dcb499f870231797cc09696bc4e8b6ce317c4a, CI 49753046823, seis jobs e sete artefatos; logs confirmam typecheck, 102 E2E por sistema e prova HTTP de 39 blocos. Converter dois módulos puros de sessão e diagnóstico com tipos estritos e provas adicionais, sem mudar autenticação ou autorização. F09/F10/F11/F12/F33 e R05/R06 permanecem abertos; TS04 obrigatório. Artefatos conferidos por metadados; CI candidato pendente.
+
+## TS02A.4 — política de acesso nativa
+
+TS02A.3 integrada em 4aee43b87dbbdaeb7038ed5fce31684173e3952b, CI 49755865288, seis jobs e sete artefatos disponíveis; logs confirmam typecheck, 102 E2E por sistema e prova HTTP de 39 blocos. Extrair política pura RBAC para TypeScript sem duplicação, preservando ações, papéis, proprietário e exigência de MFA ativo. A configuração Payload reexporta a função, sem mudar acesso fechado ou schema. Testes obrigatórios de matriz/identidade e imutabilidade dos papéis. R04–R06 continuam dependentes de remediação e TS04 é obrigatório. Artefatos conferidos por metadados; CI candidato pendente.
