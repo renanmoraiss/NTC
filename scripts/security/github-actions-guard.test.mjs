@@ -92,6 +92,24 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
   assert.ok(workflow.indexOf(advisory) < workflow.indexOf('  windows-e2e:'));
 });
 
+test('instalação Chromium Linux isola fontes APT sem dispensar instalação ou assinaturas', () => {
+  const script = readFileSync(new URL('../ci/install-chromium-linux.sh', import.meta.url), 'utf8');
+  assert.equal(workflow.match(/^      - run: bash (?:\.\.\/)?scripts\/ci\/install-chromium-linux\.sh$/gm)?.length, 3);
+  assert.doesNotMatch(workflow, /playwright install --with-deps/);
+  assert.match(workflow, /^      - run: npx playwright install chromium$/m);
+  assert.match(script, /set -euo pipefail/);
+  assert.match(script, /GITHUB_ACTIONS/);
+  assert.match(script, /RUNNER_OS/);
+  assert.match(script, /\/etc\/apt\/sources\.list\.d\/ubuntu\.sources/);
+  assert.match(script, /Dir::Etc::sourcelist/);
+  assert.match(script, /Dir::Etc::sourceparts/);
+  assert.match(script, /apt-config shell/);
+  assert.match(script, /trap cleanup EXIT/);
+  assert.match(script, /sudo -n rm -f -- "\$apt_override" \|\| status=1/);
+  assert.match(script, /^npx playwright install --with-deps chromium$/m);
+  assert.doesNotMatch(script, /AllowInsecureRepositories|AllowUnauthenticated|allow-unauthenticated|trusted=yes|Verify-Peer|\bapt-key\b/);
+});
+
 test('todos os jobs Linux usam a mesma versão LTS explícita do Ubuntu', () => {
   assert.equal(workflow.match(/^    runs-on: ubuntu-24\.04$/gm)?.length, 5);
   assert.equal(workflow.match(/^    runs-on: windows-latest$/gm)?.length, 1);
@@ -334,7 +352,7 @@ test('painel HTTP usa job hospedado, instalação estrita e evidência obrigató
   assert.match(job, /runs-on: ubuntu-24\.04/);
   assert.match(job, /node scripts\/prepare-cms-admin.mjs/);
   assert.match(job, /- run: npm ci\n/);
-  assert.match(job, /- run: npx playwright install --with-deps chromium/);
+  assert.match(job, /- run: bash scripts\/ci\/install-chromium-linux\.sh/);
   assert.match(job, /--strict-allow-scripts --workspaces=false/);
   assert.match(job, /npm audit --audit-level=info/);
   assert.match(job, /NTC_CMS_ADMIN_HTTP_CI=0 bash scripts\/ci\/cms-admin-http.sh/);
@@ -399,7 +417,7 @@ test('prova Next de navegação usa Chromium fixado sem alterar o gate', () => {
     workflow.indexOf('  postgres-infrastructure:'),
   );
   assert.match(cms, /- run: npm ci\n/);
-  assert.match(cms, /- run: npx playwright install --with-deps chromium/);
+  assert.match(cms, /- run: bash scripts\/ci\/install-chromium-linux\.sh/);
   const proof = readFileSync(
     new URL('../../experiments/cms-native-next/native-next-ci.mjs', import.meta.url),
     'utf8',

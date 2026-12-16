@@ -31,7 +31,7 @@ jobs:
       - run: npm run build
       # Auditorias de produção e completa, sem exceções de severidade ou pacote.
       - run: npm run audit:policy
-      - run: npx playwright install --with-deps chromium
+      - run: bash ../scripts/ci/install-chromium-linux.sh
         working-directory: web
       - run: npm run test:e2e
       - name: Prettier (informativo)
@@ -129,7 +129,7 @@ jobs:
       - run: node --version
       - run: npm --version
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/ci/install-chromium-linux.sh
       - run: node scripts/prepare-cms-foundation.mjs
       - run: npm ci --engine-strict --strict-peer-deps --strict-allow-scripts --workspaces=false
         working-directory: .local/cms-foundation
@@ -153,6 +153,7 @@ jobs:
 
       - name: Verificar guard e sintaxe do teste de persistência
         run: |
+          bash -n scripts/ci/install-chromium-linux.sh
           bash -n scripts/ci/cms-persistence.sh
           set +e
           NTC_CMS_PERSISTENCE_CI=0 bash scripts/ci/cms-persistence.sh
@@ -238,7 +239,7 @@ jobs:
         with:
           node-version: 24.23.0
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/ci/install-chromium-linux.sh
       - run: node scripts/prepare-cms-admin.mjs
       - run: npm ci --engine-strict --strict-peer-deps --strict-allow-scripts --workspaces=false
         working-directory: .local/cms-admin
