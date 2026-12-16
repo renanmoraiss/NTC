@@ -10,7 +10,7 @@ import {
   draftJsonBytes,
   validDraftStructure,
 } from '../../native-draft-structure-contract.mts';
-import { DraftBlocks } from './DraftBlocks.jsx';
+import { DraftBlocks } from './DraftBlocks.tsx';
 
 const empty = { slug: '', kind: 'page', title: '', summary: '', body: [], categoryText: '' };
 

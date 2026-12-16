@@ -1311,3 +1311,18 @@ test('componentes de mídia e dashboard em TSX integram contratos e import map',
   const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
   assert.ok(foundation.scripts.test.includes('native-next/app/ntc-native-admin/media-contract.test.mjs'));
 });
+
+
+test('editor de blocos TSX mantém os limites e o contrato de edição local', () => {
+  const root = '../../experiments/cms-native-next/app/ntc-native-admin/';
+  const read = name => readFileSync(new URL(root + name, import.meta.url), 'utf8');
+  assert.ok(!existsSync(new URL(root + 'DraftBlocks.jsx', import.meta.url)));
+  const blocks = read('DraftBlocks.tsx');
+  const contract = read('draft-block-fields.mts');
+  assert.ok(read('DraftEditor.jsx').includes("from './DraftBlocks.tsx'"));
+  for (const rule of ['body: EditableBlock[]', 'useRef<HTMLDivElement | null>(null)', 'useRef<number | null>(null)', 'body.length >= DRAFT_MAX_BLOCKS', 'runs.length >= 8', 'block.items.length >= 8', 'moveBlock(body, index, offset)', 'isChoice(format, runFormats)', 'isChoice(level, headingLevels)', 'isChoice(style, listStyles)']) assert.ok(blocks.includes(rule));
+  assert.ok(contract.includes("media: number | ''"));
+  assert.ok(contract.includes("from '../../native-draft-structure-contract.mts'"));
+  const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
+  assert.ok(foundation.scripts.test.includes('native-next/app/ntc-native-admin/draft-block-fields.test.mjs'));
+});
