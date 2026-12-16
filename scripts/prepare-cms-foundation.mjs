@@ -129,6 +129,7 @@ for (const name of [
   'native-drafts.mjs',
   'native-draft-structure.mjs',
   'native-draft-structure-reader.mts',
+  'native-draft-structure-writer.mts',
   'native-draft-structure-contract.mts',
   'native-draft-structure-ci.mjs',
   'native-private-media.mjs',
