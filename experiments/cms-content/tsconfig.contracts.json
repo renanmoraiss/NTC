@@ -47,6 +47,7 @@
     "../cms-identity/native-account-service.mts",
     "../cms-identity/native-session-service.mts",
     "../cms-identity/native-mfa-binding-boundary.mts",
-    "../cms-foundation/environment.mts"
+    "../cms-foundation/environment.mts",
+    "../cms-identity/native-session-lock.mts"
   ]
 }

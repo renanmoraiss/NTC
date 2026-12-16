@@ -125,6 +125,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-session-service.mts',
     '../cms-identity/native-mfa-binding-boundary.mts',
     '../cms-foundation/environment.mts',
+    '../cms-identity/native-session-lock.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -839,7 +840,7 @@ test('leitores SQL de identidade tipados integram a preparação e o gate obriga
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-mfa-rows.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-mfa-rows.mts'").length - 1, 2);
-  for (const name of ['native-totp-enrollment.mjs', 'native-mfa-service-core.mts', 'native-session-transactions.mjs']) {
+  for (const name of ['native-totp-enrollment.mjs', 'native-mfa-service-core.mts', 'native-session-lock.mts']) {
     const consumer = readFileSync(new URL('../../experiments/cms-identity/' + name, import.meta.url), 'utf8');
     assert.ok(consumer.includes("from './native-mfa-rows.mts'"));
   }
@@ -854,7 +855,9 @@ test('execução tipada de sessão integra preparação, consumidor e gate obrig
   const consumer = readFileSync(new URL('../../experiments/cms-identity/native-session-transactions.mjs', import.meta.url), 'utf8');
   assert.ok(consumer.includes("from './native-session-execution.mts'"));
   assert.ok(consumer.includes('requireClosed(payload);\n  return enqueue(payload, work);'));
-  assert.ok(consumer.includes('runNativeSessionTransaction(payload.db.pool, async (client) =>'));
+  assert.ok(consumer.includes('runNativeLockedSession(payload.db.pool, (value) => nativeUser(payload, value), token, work)'));
+  const lock = readFileSync(new URL('../../experiments/cms-identity/native-session-lock.mts', import.meta.url), 'utf8');
+  assert.ok(lock.includes('runNativeSessionTransaction(pool, async (client) =>'));
 });
 
 
@@ -979,4 +982,19 @@ test('foundation e adaptador de contas usam TypeScript sem manter cópias JS', (
   assert.ok(foundation.scripts.test.includes('native-account-transactions.test.mjs'));
   const adapter = readFileSync(new URL('../../experiments/cms-identity/native-account-transactions.mts', import.meta.url), 'utf8');
   assert.ok(adapter.includes("from './environment.mts'"));
+});
+
+
+test('lock tipado de sessão integra preparação, autenticação e gate obrigatório', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-session-lock.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.equal(prepare.split("'native-session-lock.mts'").length - 1, 2);
+  const adapter = readFileSync(new URL('../../experiments/cms-identity/native-session-transactions.mjs', import.meta.url), 'utf8');
+  assert.ok(adapter.includes("from './native-session-lock.mts'"));
+  const core = readFileSync(new URL('../../experiments/cms-identity/native-session-lock.mts', import.meta.url), 'utf8');
+  assert.ok(core.includes('SELECT consumed FROM public.ntc_identity_bootstrap WHERE singleton = 1 FOR UPDATE'));
+  assert.ok(core.includes('await authenticate(token)'));
+  assert.ok(core.includes('FOR UPDATE OF u, s'));
+  assert.ok(core.includes('readLockedSession(session, user.id, user._sid)'));
 });

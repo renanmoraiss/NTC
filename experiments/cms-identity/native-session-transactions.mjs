@@ -5,8 +5,8 @@ import { securityEvent } from './native-security-events.mts';
 import { isNativeSessionToken } from './native-identity-inputs.mts';
 import { createNativeSessionService, SessionDenied } from './native-session-service.mts';
 export { SessionDenied } from './native-session-service.mts';
-import { readLockedSession } from './native-mfa-rows.mts';
-import { createNativeSessionQueue, runNativeSessionTransaction } from './native-session-execution.mts';
+import { runNativeLockedSession } from './native-session-lock.mts';
+import { createNativeSessionQueue } from './native-session-execution.mts';
 
 // Limitar a uma transação de sessão por instância: o contador de falhas nativo
 // usa outra conexão fora da transação. O lock PostgreSQL coordena instâncias.
@@ -171,29 +171,6 @@ export async function inspectNativeSession(payload, token) {
 // O cliente pg confirma o commit; a fila reserva conexão para o JWT nativo.
 export async function withNativeSessionLock(payload, token, work) {
   return serial(payload, () =>
-    runNativeSessionTransaction(payload.db.pool, async (client) => {
-      const identity = await client.query(
-        "SELECT current_database() = 'ntc_cms_poc' AND current_user = 'ntc_cms_poc' AS allowed",
-      );
-      if (identity.rows[0]?.allowed !== true) throw new SessionDenied();
-      const marker = await client.query(
-        'SELECT consumed FROM public.ntc_identity_bootstrap WHERE singleton = 1 FOR UPDATE',
-      );
-      if (marker.rows.length !== 1 || marker.rows[0].consumed !== true) throw new SessionDenied();
-      const user = await nativeUser(payload, token);
-      if (!user) throw new SessionDenied();
-      const query = `
-        SELECT u.id, s.id AS sid,
-          s.created_at > clock_timestamp() - interval '5 minutes' AS fresh
-        FROM public.users u JOIN public.users_sessions s ON s._parent_id = u.id
-        WHERE u.id = $1 AND s.id = $2 AND s.expires_at > clock_timestamp()
-          AND u.status = 'active' AND u._verified IS TRUE
-        FOR UPDATE OF u, s
-      `;
-      const session = await client.query(query, [user.id, user._sid]);
-      const locked = readLockedSession(session, user.id, user._sid);
-      if (!locked) throw new SessionDenied();
-      return work(client, locked);
-    }),
+    runNativeLockedSession(payload.db.pool, (value) => nativeUser(payload, value), token, work),
   );
 }
