@@ -648,7 +648,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.allowJs, false);
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts', 'native-next/native-content-read.mts', 'native-next/native-media-rights.mts', 'native-next/native-private-media.mts', 'native-next/native-draft-history.mts']);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-account-transactions.mts', 'native-next/native-content-read.mts', 'native-next/native-media-rights.mts', 'native-next/native-private-media.mts', 'native-next/native-draft-history.mts', 'native-next/native-publication-read.mts']);
   assert.deepEqual(config.compilerOptions.types, ['node']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
@@ -1119,7 +1119,7 @@ test('evidência de publicação tipada integra preparação, consumidor e gate 
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-publication-evidence.test.mjs'));
   const draft = readFileSync(new URL('../../experiments/cms-native-next/native-drafts.mjs', import.meta.url), 'utf8');
-  assert.ok(draft.includes("import { classifyPublication, evidenceVersion, recordPublication, recordWithdrawal } from './native-publication-evidence.mts'"));
+  assert.ok(draft.includes("import { classifyPublication, recordPublication, recordWithdrawal } from './native-publication-evidence.mts'"));
   assert.ok(draft.includes('classifyPublication(client, row, row.published_revision, readDraftStructure)'));
   assert.ok(!draft.includes('async function classifyPublication('));
   const core = readFileSync(new URL('../../experiments/cms-native-next/native-publication-evidence.mts', import.meta.url), 'utf8');
@@ -1127,4 +1127,24 @@ test('evidência de publicação tipada integra preparação, consumidor e gate 
   assert.ok(core.includes('ntc_security.publication_receipts'));
   assert.ok(core.includes('ntc_security.publication_withdrawals'));
   assert.ok(core.includes('sha256(convert_to(($1::jsonb)::text'));
+});
+
+
+test('leitura de proveniência, histórico e comparação em TypeScript integra o consumidor e os gates', () => {
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-publication-read.mts'"));
+  assert.ok(prepare.includes("'native-publication-read.test.mjs'"));
+  const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
+  assert.ok(foundation.scripts.test.includes('native-next/native-publication-read.test.mjs'));
+  const draft = readFileSync(new URL('../../experiments/cms-native-next/native-drafts.mjs', import.meta.url), 'utf8');
+  assert.ok(draft.includes("import { readComparison, readPublicationHistory, readProvenance } from './native-publication-read.mts'"));
+  for (const name of ['readComparison', 'readPublicationHistory', 'readProvenance']) assert.ok(!draft.includes('async function ' + name + '('));
+  assert.ok(draft.includes('readComparison(client, row, current, data.target, actor, readDraftStructure, referencesAllowed)'));
+  assert.ok(draft.includes('readComparison(client, row, current, data.target, undefined, readDraftStructure, referencesAllowed)'));
+  const core = readFileSync(new URL('../../experiments/cms-native-next/native-publication-read.mts', import.meta.url), 'utf8');
+  assert.ok(core.includes('FOR UPDATE OF e, h'));
+  assert.ok(core.includes("permitsNativeAction(actor, 'draft.read'"));
+  assert.ok(core.includes('ORDER BY candidate.id DESC LIMIT 6'));
+  assert.ok(core.includes('classifyPublication(client, row, id, readStructure)'));
+  assert.ok(core.includes('await referencesAllowed(client, row.owner_id, previous)'));
 });

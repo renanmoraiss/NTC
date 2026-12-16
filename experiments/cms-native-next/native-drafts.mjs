@@ -4,7 +4,8 @@ import { auditSecurity } from './native-security-events.mts';
 import { validDraftCommand, validId, validSlug, text, commandStructure, emptyStructure } from './native-draft-command.mts';
 export { validDraftCommand } from './native-draft-command.mts';
 import { project, readHistory, snapshot, pruneDraftVersions } from './native-draft-history.mts';
-import { classifyPublication, evidenceVersion, recordPublication, recordWithdrawal } from './native-publication-evidence.mts';
+import { classifyPublication, recordPublication, recordWithdrawal } from './native-publication-evidence.mts';
+import { readComparison, readPublicationHistory, readProvenance } from './native-publication-read.mts';
 import {
   currentDraftStructure,
   publicationMedia,
@@ -46,98 +47,6 @@ const load = `SELECT e.id, e.owner_id, e.slug, e.title, e.kind, e.summary,
         OR other.version_source_modified IS NOT NULL
       )
     )`;
-
-async function readComparison(client, row, current, target, actor) {
-  const history = await readHistory(client, row, actor);
-  const recent = history.versions.some((item) => item.revision === target);
-  const version = await evidenceVersion(client, row.id, target);
-  if (!version || version.latest !== false || version.owner_id !== row.owner_id ||
-    version.slug !== row.slug || version.kind !== row.kind ||
-    version.cover !== null || version.source_date !== null || version.source_modified !== null ||
-    !text(version.title, 300, true)) return failure(404, 'not_found');
-  // Fora da janela, somente publicação efetivamente comprovada pode ser recuperada.
-  if (!recent && version.status !== 'published') return failure(404, 'not_found');
-  const proof = await classifyPublication(client, row, target, readDraftStructure);
-  if ((version.status === 'published' || proof.classification !== 'not_found') &&
-    proof.classification !== 'verified') {
-    return failure(404, 'not_found');
-  }
-  const summary = version.summary ?? '';
-  if (!text(summary, 600) || !text(row.summary ?? '', 600)) {
-    throw new Error('Versão editorial incompatível.');
-  }
-  const previous = await readDraftStructure(client, target, true);
-  if (!(await referencesAllowed(client, row.owner_id, previous))) {
-    return failure(404, 'not_found');
-  }
-  return {
-    status: 200,
-    body: {
-      current: project(row, current, row.revision, actor),
-      previous: project(
-        { ...row, title: version.title, summary, review_state: 'editing', review_round: 0 },
-        previous,
-        target,
-      ),
-    },
-  };
-}
-
-// Cursor descendente por ID da versão: zero inicia uma consulta; próximos IDs são estritamente menores.
-async function readPublicationHistory(client, actor, data) {
-  const result = await client.query(
-    `SELECT e.id, e.owner_id, h.revision, h.review_round, h.published_revision
-    FROM public.entries e JOIN ntc_security.draft_heads h ON h.entry_id = e.id
-    WHERE e.id = $1 FOR UPDATE OF e, h`,
-    [data.id],
-  );
-  const row = result.rows[0];
-  if (!row || !permitsNativeAction(actor, 'draft.read', { ownerId: row.owner_id })) {
-    return failure(404, 'not_found');
-  }
-  // Incluir versões publicadas sem recibo e recibos cuja versão já não existe.
-  // A página não expõe conteúdo, hashes, usuários ou dependências.
-  const candidates = await client.query(
-    `SELECT candidate.id FROM (
-      SELECT id FROM public._entries_v
-      WHERE parent_id = $1 AND version__status = 'published' AND ($2 = 0 OR id < $2)
-      UNION
-      SELECT published_revision AS id FROM ntc_security.publication_receipts
-      WHERE entry_id = $1 AND ($2 = 0 OR published_revision < $2)
-    ) candidate ORDER BY candidate.id DESC LIMIT 6`,
-    [row.id, data.before],
-  );
-  const docs = [];
-  for (const { id } of candidates.rows.slice(0, 5)) {
-    const proof = await classifyPublication(client, row, id, readDraftStructure);
-    docs.push({
-      publishedRevision: id,
-      classification: proof.classification === 'not_found' ? 'indeterminate' : proof.classification,
-      current: row.published_revision === id,
-    });
-  }
-  return { status: 200, body: {
-    id: row.id,
-    docs,
-    next: candidates.rows.length > 5 ? docs[4].publishedRevision : null,
-  } };
-}
-
-async function readProvenance(client, actor, data) {
-  const result = await client.query(
-    `SELECT e.id, e.owner_id, h.revision, h.review_round, h.published_revision
-    FROM public.entries e JOIN ntc_security.draft_heads h ON h.entry_id = e.id
-    WHERE e.id = $1 FOR UPDATE OF e, h`,
-    [data.id],
-  );
-  const row = result.rows[0];
-  if (!row || !permitsNativeAction(actor, 'draft.read', { ownerId: row.owner_id })) {
-    return failure(404, 'not_found');
-  }
-  const { classification } = await classifyPublication(client, row, data.target, readDraftStructure);
-  if (classification === 'not_found') return failure(404, 'not_found');
-  return { status: 200, body: { id: row.id, publishedRevision: data.target, classification } };
-}
 
 async function publishDraft(client, actor, row, current, data) {
   if (
@@ -363,8 +272,8 @@ export async function runDraftCommand(client, actor, data) {
     return { status: 201, body: project(row, structure, revision) };
   }
 
-  if (data.command === 'publication-history') return readPublicationHistory(client, actor, data);
-  if (data.command === 'publication-provenance') return readProvenance(client, actor, data);
+  if (data.command === 'publication-history') return readPublicationHistory(client, actor, data, readDraftStructure);
+  if (data.command === 'publication-provenance') return readProvenance(client, actor, data, readDraftStructure);
   if (data.command === 'publication') return readPublication(client, actor, data.slug);
   if (['unpublish-check', 'unpublish'].includes(data.command)) {
     return withdrawPublication(client, actor, data);
@@ -491,7 +400,7 @@ export async function runDraftCommand(client, actor, data) {
   if (data.command === 'history') {
     return { status: 200, body: await readHistory(client, row, actor) };
   }
-  if (data.command === 'compare') return readComparison(client, row, current, data.target, actor);
+  if (data.command === 'compare') return readComparison(client, row, current, data.target, actor, readDraftStructure, referencesAllowed);
   if (row.review_revision !== null && !repairing) return failure(409, 'conflict');
   if (data.command === 'media') {
     if (row.review_round !== data.round) return failure(409, 'conflict');
@@ -536,7 +445,7 @@ export async function runDraftCommand(client, actor, data) {
     }
   }
   if (restoring) {
-    const comparison = await readComparison(client, row, current, data.target);
+    const comparison = await readComparison(client, row, current, data.target, undefined, readDraftStructure, referencesAllowed);
     if (comparison.status !== 200) return comparison;
     const previous = comparison.body.previous;
     ({ title, summary } = previous);
