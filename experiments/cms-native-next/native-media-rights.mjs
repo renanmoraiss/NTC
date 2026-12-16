@@ -1,4 +1,4 @@
-import { permitsNativeAction } from './native-identity-boundary.mjs';
+import { permitsNativeAction } from './native-identity-boundary.mts';
 import { auditSecurity } from './native-security-events.mjs';
 
 const validId = (value) => Number.isSafeInteger(value) && value > 0 && value <= 2147483647;

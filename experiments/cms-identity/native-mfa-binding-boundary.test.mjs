@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createNativeMfaProbeBoundary } from './native-mfa-binding-boundary.mjs';
-import { createNativeIdentityBoundary } from './native-identity-boundary.mjs';
+import { createNativeIdentityBoundary } from './native-identity-boundary.mts';
 
 test('a extensão de prova não altera a configuração nativa original', () => {
   const original = createNativeIdentityBoundary();

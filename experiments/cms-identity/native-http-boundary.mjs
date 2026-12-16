@@ -7,9 +7,9 @@ import {
   getPayload,
 } from 'payload';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
-import { createNativeMfaBoundary } from './native-mfa-boundary.mjs';
+import { createNativeMfaBoundary } from './native-mfa-boundary.mts';
 import { createNativeMfaService } from './native-mfa-service.mjs';
-import { permitsNativeAction } from './native-identity-boundary.mjs';
+import { permitsNativeAction } from './native-identity-boundary.mts';
 import { listAdminCollectionPresentation } from './collection-presentation.mjs';
 import {
   loginNativeSession,

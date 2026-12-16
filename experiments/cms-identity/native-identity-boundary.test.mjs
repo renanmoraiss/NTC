@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig } from 'payload';
 import { describeNativeFailure } from './native-auth-diagnostics.mts';
-import { createNativeIdentityBoundary, permitsNativeAction } from './native-identity-boundary.mjs';
+import { createNativeIdentityBoundary, permitsNativeAction } from './native-identity-boundary.mts';
 
 test('03B: configuração sanitizada tem identidade única e acesso fechado', async () => {
   const boundary = createNativeIdentityBoundary();
