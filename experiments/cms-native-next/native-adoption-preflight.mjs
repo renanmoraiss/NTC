@@ -1,27 +1,14 @@
 import { isDeepStrictEqual } from 'node:util';
 import { validEditorialSlug } from './content-model.mjs';
 import { validReferenceId } from './native-draft-structure-contract.mts';
-import { ADOPTION_EVIDENCE_PROFILE as profile, parseAdoptionEvidencePin } from './native-adoption-pin.mts';
+import { parseAdoptionEvidencePin } from './native-adoption-pin.mts';
+import { compareAdoptionDigests } from './native-adoption-digest.mts';
 import { readDraftStructure } from './native-draft-structure.mjs';
 import { hasConsistentReadSnapshot } from './native-consistent-read.mts';
 
 const text = (value, max, required = false) =>
   typeof value === 'string' && value === value.trim() && value.length <= max &&
   (!required || value.length > 0) && !/[\u0000-\u001f\u007f]/u.test(value);
-
-// Separate profile: publication receipts and historical import fingerprints
-// retain their original meaning. Source dates are opaque varchar values, not
-// timestamps. Preserve them literally; epoch strings apply only to SQL timestamps.
-async function digest(client, id, revision, scalars, structure) {
-  const result = await client.query(
-    "SELECT encode(sha256(convert_to(($1::jsonb)::text, 'UTF8')), 'hex') AS digest",
-    [JSON.stringify({ profile, id, revision, scalars, structure })],
-  );
-  const value = result.rows[0]?.digest;
-  if (result.rowCount !== 1 || !/^[a-f0-9]{64}$/.test(value ?? ''))
-    throw new Error('Impressão digital de adoção indisponível.');
-  return value;
-}
 
 // Internal diagnostic, not authorization. Caller supplies a consistent database
 // snapshot (REPEATABLE READ READ ONLY for inventory). No HTTP entry point,
@@ -100,9 +87,8 @@ export async function inspectAdoptionCandidate(client, id) {
     const base = await readDraftStructure(client, id);
     const snapshot = await readDraftStructure(client, version.id, true);
     if (!isDeepStrictEqual(base, snapshot)) reasons.push('snapshot-structure-divergence');
-    const baseDigest = await digest(client, id, version.id, row.evidence_scalars, base);
-    const snapshotDigest = await digest(client, id, version.id, version.evidence_scalars, snapshot);
-    evidence = { profile, baseDigest, snapshotDigest, matches: baseDigest === snapshotDigest };
+    evidence = await compareAdoptionDigests(client, id, version.id,
+      row.evidence_scalars, base, version.evidence_scalars, snapshot);
     if (!evidence.matches && !reasons.includes('snapshot-scalar-divergence') &&
         !reasons.includes('snapshot-structure-divergence'))
       reasons.push('snapshot-evidence-divergence');
