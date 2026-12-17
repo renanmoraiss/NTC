@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { withPayload } from '@payloadcms/next/withPayload';
-import { readNativeNextEnvironment } from './native-next-environment.mjs';
+import { readNativeNextEnvironment } from './native-next-environment.mts';
 
 readNativeNextEnvironment();
 

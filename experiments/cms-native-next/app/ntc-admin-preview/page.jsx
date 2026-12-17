@@ -1,4 +1,4 @@
-import { readNativeNextEnvironment } from '../../native-next-environment.mjs';
+import { readNativeNextEnvironment } from '../../native-next-environment.mts';
 import { AdminNavigation } from './AdminNavigation.jsx';
 
 export const dynamic = 'force-dynamic';

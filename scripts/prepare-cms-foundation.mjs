@@ -21,7 +21,7 @@ for (const name of ['package-lock.json', 'migrations/index.ts']) {
 
 mkdirSync(target, { recursive: true });
 for (const name of [
-  'environment.mjs',
+  'environment.mts',
   'environment.test.mjs',
   'payload.config.js',
   'smoke.mjs',
@@ -105,6 +105,8 @@ const nativeNext = join(root, 'experiments', 'cms-native-next');
 const nativeNextTarget = join(target, 'native-next');
 mkdirSync(nativeNextTarget);
 // Manter o caminho relativo da fonte TypeScript na fixture.
+mkdirSync(join(target, 'cms-foundation'));
+copyFileSync(join(source, 'environment.mts'), join(target, 'cms-foundation', 'environment.mts'));
 mkdirSync(join(target, 'cms-content'));
 copyFileSync(join(content, 'editorial-routes.mts'), join(target, 'cms-content', 'editorial-routes.mts'));
 mkdirSync(join(target, 'cms-identity'));
@@ -112,7 +114,7 @@ copyFileSync(join(identity, 'native-access-policy.mts'), join(target, 'cms-ident
 copyFileSync(join(identity, 'native-security-events.mts'), join(target, 'cms-identity', 'native-security-events.mts'));
 for (const name of [
   'next.config.mjs',
-  'native-next-environment.mjs',
+  'native-next-environment.mts',
   'native-next-environment.test.mjs',
   'native-next-handler.mjs',
   'native-admin-session.mjs',
@@ -151,7 +153,7 @@ for (const name of [
   copyFileSync(join(nativeNext, name), join(nativeNextTarget, name));
 }
 for (const name of [
-  'environment.mjs',
+  'environment.mts',
   'native-identity-boundary.mts',
   'native-access-policy.mts',
   'native-auth-diagnostics.mts',

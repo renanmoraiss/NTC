@@ -10,7 +10,7 @@ import {
   registerFirstUserOperation,
 } from 'payload';
 import { describeNativeFailure } from './native-auth-diagnostics.mts';
-import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
+import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mts';
 import { createNativeIdentityBoundary, permitsNativeAction } from './native-identity-boundary.mts';
 
 if (process.argv.length !== 2 || !isPersistenceFixtureAllowed()) {

@@ -4,7 +4,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { generateSync, ScureBase32Plugin } from 'otplib';
 import { buildConfig, getPayload } from 'payload';
-import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
+import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mts';
 import { createNativeIdentityBoundary } from './native-identity-boundary.mts';
 import { changeNativeAccount } from './native-account-transactions.mjs';
 import {

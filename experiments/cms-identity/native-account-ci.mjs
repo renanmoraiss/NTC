@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig, executeAuthStrategies, getPayload } from 'payload';
-import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
+import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mts';
 import { createNativeIdentityBoundary } from './native-identity-boundary.mts';
 import { AccountChangeDenied, changeNativeAccount } from './native-account-transactions.mjs';
 import { describeNativeFailure } from './native-auth-diagnostics.mts';

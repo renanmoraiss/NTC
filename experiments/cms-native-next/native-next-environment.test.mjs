@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { nativeNextOrigin, readNativeNextEnvironment } from './native-next-environment.mjs';
+import {
+  nativeNextOrigin,
+  readNativeNextEnvironment,
+  readNativeNextMfaContext,
+} from './native-next-environment.mts';
 
 const allowed = {
   CI: 'true',
@@ -67,4 +71,48 @@ test('Next nativo local exige autorização própria e porta de persistência de
     assert.throws(() => readNativeNextEnvironment({ ...localDocker, ...changes }));
   }
   assert.throws(() => readNativeNextEnvironment({ ...allowed, NTC_CMS_NATIVE_NEXT_LOCAL: '1' }));
+});
+
+const mfaEnvironment = {
+  NTC_CMS_NATIVE_MFA_KEY: 'd'.repeat(64),
+  NTC_CMS_NATIVE_ADMISSION_KEY: 'e'.repeat(64),
+  NTC_CMS_NATIVE_MFA_SCOPE: 'f180de76-ef54-4c55-886d-3c458b9f39a4',
+};
+
+test('contexto MFA usa chaves independentes nas fixtures de CI e Docker', () => {
+  for (const environment of [allowed, localDocker]) {
+    const result = readNativeNextMfaContext({ ...environment, ...mfaEnvironment });
+    assert.equal(result.keyId, 'next-mfa-ci');
+    assert.equal(result.scope, mfaEnvironment.NTC_CMS_NATIVE_MFA_SCOPE);
+    assert.deepEqual(
+      result.key.export(),
+      Buffer.from(mfaEnvironment.NTC_CMS_NATIVE_MFA_KEY, 'hex'),
+    );
+    assert.deepEqual(
+      result.admissionKey.export(),
+      Buffer.from(mfaEnvironment.NTC_CMS_NATIVE_ADMISSION_KEY, 'hex'),
+    );
+  }
+});
+
+test('contexto MFA rejeita valores ausentes, chaves repetidas e escopo inválido', () => {
+  for (const changes of [
+    { NTC_CMS_NATIVE_MFA_KEY: undefined },
+    { NTC_CMS_NATIVE_ADMISSION_KEY: undefined },
+    { NTC_CMS_NATIVE_MFA_KEY: mfaEnvironment.NTC_CMS_NATIVE_ADMISSION_KEY },
+    { NTC_CMS_NATIVE_MFA_KEY: allowed.NTC_CMS_NATIVE_NEXT_SECRET },
+    { NTC_CMS_NATIVE_ADMISSION_KEY: allowed.NTC_CMS_NATIVE_NEXT_SECRET },
+    { NTC_CMS_NATIVE_MFA_SCOPE: 'f180de76-ef54-1c55-886d-3c458b9f39a4' },
+  ]) {
+    assert.throws(() => readNativeNextMfaContext({ ...allowed, ...mfaEnvironment, ...changes }), {
+      message: 'Contexto MFA Next indisponível.',
+    });
+  }
+});
+
+test('contexto MFA exige uma fixture autorizada mesmo com chaves válidas', () => {
+  assert.throws(
+    () => readNativeNextMfaContext({ ...allowed, ...mfaEnvironment, NTC_CMS_NATIVE_NEXT_CI: '0' }),
+    { message: 'Integração Next nativa exclusiva do CI descartável.' },
+  );
 });

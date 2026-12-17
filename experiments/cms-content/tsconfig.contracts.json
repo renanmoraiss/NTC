@@ -36,6 +36,8 @@
     "../cms-native-next/native-historical-document-reader.mts",
     "../cms-native-next/native-content-read.mts",
     "../cms-native-next/native-media-rights.mts",
-    "../cms-native-next/native-private-media.mts"
+    "../cms-native-next/native-private-media.mts",
+    "../cms-foundation/environment.mts",
+    "../cms-native-next/native-next-environment.mts"
   ]
 }

@@ -1,4 +1,4 @@
-import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
+import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mts';
 import { auditSecurity } from './native-security-events.mts';
 
 const roles = new Set(['administrator', 'editor', 'author']);
