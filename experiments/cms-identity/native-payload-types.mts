@@ -1,6 +1,7 @@
 // Compile-only proof. Resolved from the real, lockfile-installed Payload
 // package in the prepared foundation. No database, secrets or side effects.
 import type { buildConfig, CollectionConfig } from 'payload';
+import type { createContentCollections } from './content-model-core.mts';
 import type { createNativeIdentityBoundary } from './native-identity-boundary.mts';
 import type { createNativeMfaBoundary } from './native-mfa-boundary.mts';
 import type { createNativeMfaProbeBoundary } from './native-mfa-binding-boundary.mts';
@@ -60,4 +61,12 @@ export type PayloadNegativeProof = [
   Assert<Not<Assignable<InvalidField, CollectionConfig['fields'][number]>>>,
   Assert<Not<Assignable<InvalidCollection, CollectionConfig>>>,
   Assert<Not<Assignable<{ admin: { disable: 'yes' } }, Pick<ConfigInput, 'admin'>>>>,
+];
+
+// The content factory must satisfy the real Payload collection and field contracts.
+type Content = ReturnType<typeof createContentCollections>[number];
+export type PayloadContentProof = [
+  RequireAssignable<CollectionConfig, Content>,
+  Assert<Not<IsAny<Content>>>,
+  Assert<Assignable<Content['fields'][number], CollectionConfig['fields'][number]>>,
 ];

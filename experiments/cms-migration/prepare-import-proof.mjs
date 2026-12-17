@@ -15,6 +15,7 @@ const files = [
   ['cms-foundation/package-lock.json', 'package-lock.json'],
   ['cms-foundation/tsconfig.json', 'tsconfig.json'],
   ['cms-content/content-model.mjs', 'content-model.mjs'],
+  ['cms-content/content-model-core.mts', 'content-model-core.mts'],
   ['cms-content/editorial-routes.mts', 'editorial-routes.mts'],
   ['cms-identity/native-identity-boundary.mts', 'native-identity-boundary.mts'],
   ['cms-identity/native-access-policy.mts', 'native-access-policy.mts'],

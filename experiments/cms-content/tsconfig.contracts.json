@@ -16,6 +16,7 @@
   },
   "files": [
     "editorial-routes.mts",
+    "content-model-core.mts",
     "../cms-admin/environment.mts",
     "../cms-admin/cookie-attributes.mts",
     "../cms-admin/collection-presentation.mts",

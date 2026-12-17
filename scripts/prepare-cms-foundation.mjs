@@ -105,7 +105,7 @@ for (const name of [
 }
 // Modelo de conteúdo candidato; não altera configuração ou migrations históricas.
 const content = join(root, 'experiments', 'cms-content');
-for (const name of ['editorial-routes.mts', 'content-model.mjs', 'content-model.test.mjs', 'content-model-ci.mjs']) {
+for (const name of ['editorial-routes.mts', 'content-model-core.mts', 'content-model.mjs', 'content-model.test.mjs', 'content-model-ci.mjs']) {
   copyFileSync(join(content, name), join(target, name));
 }
 // Composição administrativa fechada, sem modificar o modelo histórico.
@@ -201,6 +201,7 @@ for (const name of [
   'collection-presentation.mts',
   'admin-content-boundary.mjs',
   'content-model.mjs',
+  'content-model-core.mts',
   'editorial-routes.mts',
   'native-bootstrap.mjs',
   'native-bootstrap-core.mts',
