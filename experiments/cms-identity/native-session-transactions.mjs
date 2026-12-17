@@ -2,7 +2,7 @@ import { sql } from '@payloadcms/db-postgres';
 import { createLocalReq, executeAuthStrategies, logoutOperation } from 'payload';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mts';
 import { securityEvent } from './native-security-events.mts';
-import { isNativeSessionToken } from './native-identity-inputs.mts';
+import { authenticateNativeSession } from './native-session-authentication.mts';
 import { createNativeSessionService, SessionDenied } from './native-session-service.mts';
 export { SessionDenied } from './native-session-service.mts';
 import { runNativeLockedSession } from './native-session-lock.mts';
@@ -39,25 +39,17 @@ async function inTransaction(payload, work) {
   );
 }
 
-async function nativeUser(payload, token, transactionID, guard = (work) => work()) {
-  if (!isNativeSessionToken(token)) return null;
-  const headers = new Headers({ Authorization: 'Bearer ' + token, DisableAutologin: 'true' });
-  const req = await guard(() => createLocalReq({ req: { transactionID, headers } }, payload));
-  if (transactionID !== undefined && req.transactionID !== transactionID) return null;
-  const { user } = await guard(() =>
-    executeAuthStrategies({ payload, headers, req, canSetHeaders: false }),
+async function nativeUser(payload, token, transactionID, guard) {
+  return authenticateNativeSession(
+    token,
+    transactionID,
+    {
+      createRequest: (headers, id) => createLocalReq({ req: { transactionID: id, headers } }, payload),
+      authenticate: (headers, req) =>
+        executeAuthStrategies({ payload, headers, req, canSetHeaders: false }),
+    },
+    guard,
   );
-  if (transactionID !== undefined && req.transactionID !== transactionID) return null;
-  if (
-    user?.collection !== 'users' ||
-    user.status !== 'active' ||
-    user._verified !== true ||
-    !Number.isSafeInteger(user.id) ||
-    typeof user._sid !== 'string'
-  ) {
-    return null;
-  }
-  return user;
 }
 
 async function persistedSession(payload, user) {

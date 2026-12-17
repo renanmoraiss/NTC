@@ -21,6 +21,7 @@
   "files": [
     "native-payload-types.mts",
     "native-session-fixture.mts",
+    "native-session-authentication.mts",
     "native-totp.mts",
     "native-account-transactions.mts",
     "native-next/native-content-read.mts",
