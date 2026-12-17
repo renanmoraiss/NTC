@@ -38,6 +38,7 @@
     "../cms-native-next/native-media-rights.mts",
     "../cms-native-next/native-private-media.mts",
     "../cms-foundation/environment.mts",
-    "../cms-native-next/native-next-environment.mts"
+    "../cms-native-next/native-next-environment.mts",
+    "../cms-admin/collection-presentation.mts"
   ]
 }

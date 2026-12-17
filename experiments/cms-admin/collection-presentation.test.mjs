@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import {
   listAdminCollectionPresentation,
   withAdminCollectionPresentation,
-} from './collection-presentation.mjs';
+} from './collection-presentation.mts';
 
 const sources = [
   ['../cms-content/content-model.mjs', 'content-model.mjs'],
@@ -91,8 +91,10 @@ test('organiza o modelo real sem modificar sua fronteira de segurança', async (
 });
 
 test('não modifica coleções desconhecidas nem metadados de entrada', () => {
-  const unknown = { slug: 'foundation-probes', admin: { hidden: true } };
-  assert.equal(withAdminCollectionPresentation(unknown), unknown);
+  for (const slug of ['foundation-probes', 'constructor', '__proto__']) {
+    const unknown = { slug, admin: { hidden: true } };
+    assert.equal(withAdminCollectionPresentation(unknown), unknown);
+  }
   const known = Object.freeze({
     slug: 'entries',
     admin: Object.freeze({ hidden: true, useAsTitle: 'title' }),
@@ -105,6 +107,23 @@ test('não modifica coleções desconhecidas nem metadados de entrada', () => {
     'kind',
     'updatedAt',
   ]);
+});
+
+test('substitui grupo e colunas da coleção conhecida e preserva os demais metadados', () => {
+  const entries = {
+    slug: 'entries',
+    admin: { group: false, defaultColumns: ['slug'], hidden: true },
+  };
+  assert.deepEqual(withAdminCollectionPresentation(entries).admin, {
+    group: 'Conteúdo editorial',
+    defaultColumns: ['title', 'kind', 'updatedAt'],
+    hidden: true,
+  });
+  assert.deepEqual(entries.admin, { group: false, defaultColumns: ['slug'], hidden: true });
+  assert.deepEqual(withAdminCollectionPresentation({ slug: 'users' }).admin, {
+    group: 'Administração',
+    defaultColumns: ['email', 'role', 'status'],
+  });
 });
 
 test('projeção de navegação exclui usuários por padrão e não compartilha arrays', () => {

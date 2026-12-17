@@ -10,7 +10,7 @@ import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment
 import { createNativeMfaBoundary } from './native-mfa-boundary.mts';
 import { createNativeMfaService } from './native-mfa-service.mjs';
 import { permitsNativeAction } from './native-identity-boundary.mts';
-import { listAdminCollectionPresentation } from './collection-presentation.mjs';
+import { listAdminCollectionPresentation } from './collection-presentation.mts';
 import {
   loginNativeSession,
   logoutNativeSession,

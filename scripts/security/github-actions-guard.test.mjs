@@ -109,6 +109,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-native-next/native-private-media.mts',
     '../cms-foundation/environment.mts',
     '../cms-native-next/native-next-environment.mts',
+    '../cms-admin/collection-presentation.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -629,6 +630,8 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
   assert.match(proof, /Assert<Assignable<Identity, IdentityInput>>/);
   assert.match(proof, /Assert<Assignable<Mfa, IdentityInput>>/);
+  assert.match(proof, /RequireAssignable<CollectionConfig, PresentedCollection>/);
+  assert.match(proof, /RequireAssignable<CollectionConfig, PresentedIdentity>/);
   assert.match(proof, /Assert<Not<Assignable<InvalidField, CollectionConfig\['fields'\]\[number\]>>>/);
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'tsconfig.payload-contracts.json'"));
@@ -640,6 +643,15 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
     assert.ok(job.includes(install + '\n      ' + check));
     assert.ok(job.indexOf('node scripts/prepare-cms-foundation.mjs') < job.indexOf(install));
     assert.equal(job.split(check).length, 2);
+  }
+});
+
+test('apresentação tipada chega à composição administrativa e à navegação nativa', () => {
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.equal(prepare.match(/^  'collection-presentation\.mts',$/gm)?.length, 2);
+  const root = new URL('../../experiments/', import.meta.url);
+  for (const name of ['cms-admin/admin-content-boundary.mjs', 'cms-identity/native-http-boundary.mjs']) {
+    assert.ok(readFileSync(new URL(name, root), 'utf8').includes("from './collection-presentation.mts'"));
   }
 });
 

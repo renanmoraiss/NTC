@@ -1,6 +1,6 @@
 import { pt } from '@payloadcms/translations/languages/pt';
 import { createContentBoundary } from './content-model.mjs';
-import { withAdminCollectionPresentation } from './collection-presentation.mjs';
+import { withAdminCollectionPresentation } from './collection-presentation.mts';
 
 // Composição candidata: a apresentação não altera a autoridade do modelo.
 export function createAdminContentBoundary() {
