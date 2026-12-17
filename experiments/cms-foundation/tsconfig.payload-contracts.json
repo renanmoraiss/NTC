@@ -26,6 +26,7 @@
     "native-session-operations.mts",
     "native-session-adapter.mts",
     "native-totp.mts",
+    "native-totp-enrollment.mts",
     "native-account-transactions.mts",
     "native-next/native-content-read.mts",
     "native-next/native-media-rights.mts",

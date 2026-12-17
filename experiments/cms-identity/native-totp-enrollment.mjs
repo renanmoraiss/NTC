@@ -1,16 +1,11 @@
 import { withNativeSessionLock } from './native-session-transactions.mjs';
 import { matchNativeTotpStep, nativeTotpUri } from './native-totp.mjs';
-import { createNativeTotpServiceCore } from './native-totp-service.mts';
+import { createNativeTotpAdapter } from './native-totp-enrollment.mts';
 
-export { readFactor } from './native-mfa-rows.mts';
-export { recordFailure } from './native-factor-writes.mts';
+export { readFactor, recordFailure } from './native-totp-enrollment.mts';
 
-// Adaptador interno: nenhuma dependência é fornecida pelo transporte HTTP.
-export function createNativeTotpService(payload, context, completion = {}) {
-  return createNativeTotpServiceCore(
-    (token, work) => withNativeSessionLock(payload, token, work),
-    { matchNativeTotpStep, nativeTotpUri },
-    context,
-    completion,
-  );
-}
+// Internal framework binding; the service composition is typed.
+export const createNativeTotpService = createNativeTotpAdapter(withNativeSessionLock, {
+  matchNativeTotpStep,
+  nativeTotpUri,
+});
