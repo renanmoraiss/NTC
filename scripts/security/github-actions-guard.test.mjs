@@ -91,6 +91,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     'editorial-routes.mts', '../cms-native-next/native-draft-structure-contract.mts',
     '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
     '../cms-identity/native-access-policy.mts',
+    '../cms-identity/native-security-events.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
     '../cms-native-next/native-sql-numeric-contract.mts', '../cms-native-next/native-provenance-reader.mts',
     '../cms-native-next/native-adoption-pin.mts', '../cms-native-next/native-consistent-read.mts',
@@ -792,4 +793,12 @@ test('relações esperadas usam contrato tipado antes da normalização e da lei
   const normalization = source.indexOf("projectPersistedDocument('entries', intended, definitions)");
   const query = source.indexOf('await readAdoptionProvenanceRows(client, reviewedRecord.id, expectedDocument.id)');
   assert.ok(validation >= 0 && validation < normalization && normalization < query);
+});
+
+test('auditoria nativa tipada chega às duas fixtures e ao check obrigatório', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-security.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.equal(prepare.split("'native-security-events.mts'").length, 3);
+  assert.ok(!prepare.includes("'native-security-events.mjs'"));
 });

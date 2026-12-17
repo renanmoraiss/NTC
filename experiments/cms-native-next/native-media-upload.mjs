@@ -3,7 +3,7 @@ import { admitNativeHttp } from './native-admission.mjs';
 import { createNativeMfaService } from './native-mfa-service.mjs';
 import { readSessionCookie } from './native-session-cookie.mts';
 import { SessionDenied } from './native-session-transactions.mjs';
-import { auditSecurity } from './native-security-events.mjs';
+import { auditSecurity } from './native-security-events.mts';
 import { ingestPrivateMedia } from './native-private-media.mjs';
 
 export const privateUploadPath = '/api/ntc/admin/media/upload';
