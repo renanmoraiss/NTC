@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { resolveSourceFields } from './source-resolution.mjs';
+import { resolveSourceFields } from './source-resolution.mts';
+import { fingerprint } from './canonical-fingerprint.mts';
 
 const record = (collection, key, data, identityStatus = 'stable-source') => ({
   collection,
@@ -138,4 +139,31 @@ test('valor anterior divergente não é sobrescrito e autorização indevida é 
   const g = fixture();
   g.plan.readyForImport = true;
   assert.throws(() => run(g), /Invalid source review plan/);
+});
+
+test('identidade duplicada, fontes ausentes e projetos ambíguos são recusados', () => {
+  const duplicate = fixture(); duplicate.plan.records.push(duplicate.plan.records[0]);
+  assert.throws(() => run(duplicate), /Duplicate source identity/);
+  const absent = fixture(); absent.specialized.pages[0].groups = undefined;
+  assert.throws(() => run(absent), /Specialized publication groups missing/);
+  const ambiguous = fixture(); ambiguous.specialized.pages.push(ambiguous.specialized.pages[1]);
+  assert.throws(() => run(ambiguous), /Specialized source missing/);
+  const runs = fixture(); delete runs.specialized.pages[1].cards[0].review.blocks[2].data.runs;
+  assert.throws(() => run(runs), /Project text structure changed/);
+});
+
+test('evidências e decisões preservam fingerprints, bloqueios e ordem canônica', () => {
+  const f = fixture();
+  f.plan.records[0].blockers.push('owner-not-resolved', 'additional-review');
+  const result = run(f);
+  assert.equal(result.review.originalIdentityFingerprint, fingerprint(f.plan));
+  assert.equal(result.review.enrichedIdentityFingerprint, fingerprint(result.plan));
+  assert.deepEqual(result.review.decisions[0].blockers, ['additional-review', 'owner-not-resolved']);
+  for (const [i, decision] of result.review.decisions.entries()) {
+    assert.equal(decision.candidateFingerprint, fingerprint(result.plan.records[i]));
+    assert.equal(decision.authorization, 'pending');
+    assert.equal(decision.ownerDecision, 'pending');
+  }
+  assert.equal(result.review.readyForImport, false);
+  assert.equal(result.review.summary.authorized, 0);
 });

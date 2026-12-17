@@ -113,7 +113,8 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/payload-authorization.mts',
     '../cms-identity/payload-closed-boundary.mts',
     '../cms-identity/concurrency-transport.mts',
-    '../cms-migration/canonical-fingerprint.mts', '../cms-native-next/native-draft-structure-contract.mts',
+    '../cms-migration/canonical-fingerprint.mts',
+    '../cms-migration/source-resolution.mts', '../cms-native-next/native-draft-structure-contract.mts',
     '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
     '../cms-identity/native-access-policy.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
@@ -1881,4 +1882,22 @@ test('fingerprint histórico usa núcleo TypeScript único e preserva preparaç�
   assert.ok(!adapter.includes("createHash('sha256')"));
   assert.ok(prepare.includes("'canonical-fingerprint.mts'"));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-migration/canonical-fingerprint.test.mjs'));
+});
+
+
+test('resolução de fontes usa TypeScript e mantém evidência sem autorização', () => {
+  const root = '../../experiments/cms-migration/';
+  const read = name => readFileSync(new URL(root + name, import.meta.url), 'utf8');
+  assert.ok(!existsSync(new URL(root + 'source-resolution.mjs', import.meta.url)));
+  assert.ok(read('payload-contract-cli.mjs').includes("from './source-resolution.mts'"));
+  assert.ok(read('source-resolution.test.mjs').includes("from './source-resolution.mts'"));
+  const source = read('source-resolution.mts');
+  assert.ok(source.includes("from './canonical-fingerprint.mts'"));
+  assert.ok(source.includes('plan.readyForImport !== false'));
+  assert.ok(source.includes('candidateFingerprint: fingerprint(record)'));
+  assert.ok(source.includes('readyForImport: false as const'));
+  assert.ok(source.includes('authorized: 0 as const'));
+  assert.ok(read('local-review.mjs').includes("'source-resolution.test.mjs'"));
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-migration/source-resolution.test.mjs'));
 });

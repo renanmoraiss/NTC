@@ -1,7 +1,32 @@
-import { fingerprint } from './payload-contract.mjs';
+import { fingerprint } from './canonical-fingerprint.mts';
+
+type SourceRecord = {
+  collection: string; key: string; source: string; identityStatus: string;
+  data: Record<string, unknown>; blockers: readonly string[];
+};
+type SourcePlan = { readyForImport: boolean; summary: { errors: number }; records: readonly SourceRecord[] };
+type SourceInput = { infrastructure: {
+  labs: readonly { slug: string; code: string; name: string; pnipe?: unknown; pages: unknown }[];
+  software: readonly { name: string; vendor: unknown; license: unknown }[];
+} };
+type PostSources = { posts: readonly {
+  slug: string; status: string; sourceDate: unknown;
+  presentation: { excerpt: unknown; dateInput: unknown; archiveNote: unknown };
+}[] };
+type PublicationGroup = { year: number; records: readonly {
+  number: number; title: string; citationSource: string; source: string; authors: readonly { name: string }[];
+}[] };
+type TextRun = { text: string; format: string; href?: unknown };
+type SourceBlock = { source: string; data: { blockType: string; text?: unknown; runs?: readonly TextRun[] } };
+type ProjectCard = { sourceRoot: string; review: { blocks: readonly SourceBlock[] } };
+type SpecializedSources = { pages: readonly { slug: string; groups?: readonly PublicationGroup[]; cards?: readonly ProjectCard[] }[] };
+type Field = 'summary' | 'registryUrl' | 'citation' | 'title' | 'description';
+type Method = 'existing-display-excerpt' | 'exact-source' | 'composed-display-citation' | 'second-card-heading' | 'exact-projected-text';
+type Evidence = { id: string; field: Field; source: string; method: Method; valueFingerprint: string };
+type Detail = { id: string; source: string; values: Record<string, unknown> };
 
 // Source-backed field candidates, not identity approval or permission to write.
-export function resolveSourceFields(plan, input, posts, specialized) {
+export function resolveSourceFields<P extends SourcePlan>(plan: P, input: SourceInput, posts: PostSources, specialized: SpecializedSources) {
   if (plan.readyForImport !== false || plan.summary.errors !== 0)
     throw new Error('Invalid source review plan');
   const records = plan.records.map((record) => ({
@@ -11,15 +36,15 @@ export function resolveSourceFields(plan, input, posts, specialized) {
   }));
   const byId = new Map(records.map((record) => [record.collection + ':' + record.key, record]));
   if (byId.size !== records.length) throw new Error('Duplicate source identity');
-  const evidence = [];
-  const details = [];
-  const find = (collection, key) => {
+  const evidence: Evidence[] = [];
+  const details: Detail[] = [];
+  const find = (collection: string, key: string) => {
     const id = collection + ':' + key;
     const record = byId.get(id);
     if (!record) throw new Error('Missing source identity: ' + id);
     return record;
   };
-  const put = (record, field, value, source, method, max) => {
+  const put = (record: SourceRecord, field: Field, value: unknown, source: string, method: Method, max: number) => {
     if (typeof value !== 'string' || !value.trim() || value.length > max)
       throw new Error('Invalid source field: ' + record.source + '/' + field);
     if (Object.hasOwn(record.data, field) && record.data[field] !== value)
@@ -33,7 +58,7 @@ export function resolveSourceFields(plan, input, posts, specialized) {
       valueFingerprint: fingerprint(value),
     });
   };
-  const detail = (record, source, values) =>
+  const detail = (record: SourceRecord, source: string, values: Record<string, unknown>) =>
     details.push({ id: record.collection + ':' + record.key, source, values });
   for (const post of posts.posts) {
     if (post.status !== 'recognized') throw new Error('Unrecognized editorial source');
@@ -69,12 +94,14 @@ export function resolveSourceFields(plan, input, posts, specialized) {
     // Vendor and license are not manufacturer or model. Preserve separately for schema review.
     detail(record, record.source, { vendor: software.vendor, license: software.license });
   }
-  const page = (slug) => {
+  const page = (slug: string) => {
     const matches = specialized.pages.filter((item) => item.slug === slug);
-    if (matches.length !== 1) throw new Error('Specialized source missing: ' + slug);
+    if (matches.length !== 1 || !matches[0]) throw new Error('Specialized source missing: ' + slug);
     return matches[0];
   };
-  for (const group of page('publicacoes').groups) {
+  const groups = page('publicacoes').groups;
+  if (!groups) throw new Error('Specialized publication groups missing');
+  for (const group of groups) {
     for (const publication of group.records) {
       const record = find('publications', 'number/' + publication.number);
       if (
@@ -97,19 +124,21 @@ export function resolveSourceFields(plan, input, posts, specialized) {
       put(record, 'citation', citation, publication.source, 'composed-display-citation', 2000);
     }
   }
-  for (const card of page('projetos').cards) {
+  const cards = page('projetos').cards;
+  if (!cards) throw new Error('Specialized project cards missing');
+  for (const card of cards) {
     const record = find('projects', card.sourceRoot);
     const blocks = card.review.blocks;
+    const [area, heading, description] = blocks;
     if (
-      blocks.length !== 3 ||
-      blocks[0].data.blockType !== 'heading' ||
-      blocks[1].data.blockType !== 'heading' ||
-      blocks[2].data.blockType !== 'paragraph' ||
-      blocks[2].data.runs.some((run) => run.format !== 'plain' || run.href)
+      blocks.length !== 3 || !area || !heading || !description ||
+      area.data.blockType !== 'heading' ||
+      heading.data.blockType !== 'heading' ||
+      description.data.blockType !== 'paragraph' ||
+      !description.data.runs || description.data.runs.some((run) => run.format !== 'plain' || run.href)
     )
       throw new Error('Project text structure changed');
-    const [area, heading, description] = blocks;
-    const source = (block) => 'projetos/' + card.sourceRoot + block.source.slice('nodes/0'.length);
+    const source = (block: SourceBlock) => 'projetos/' + card.sourceRoot + block.source.slice('nodes/0'.length);
     put(record, 'title', heading.data.text, source(heading), 'second-card-heading', 300);
     put(
       record,
@@ -132,14 +161,14 @@ export function resolveSourceFields(plan, input, posts, specialized) {
         : record.identityStatus === 'stable-source'
           ? 'confirm-source-key'
           : 'approve-persistent-slug',
-    ownerDecision: 'pending',
-    authorization: 'pending',
+    ownerDecision: 'pending' as const,
+    authorization: 'pending' as const,
     blockers: [...new Set(record.blockers)].sort(),
   }));
   return {
     plan: { ...plan, records },
     review: {
-      readyForImport: false,
+      readyForImport: false as const,
       originalIdentityFingerprint: fingerprint(plan),
       enrichedIdentityFingerprint: fingerprint({ ...plan, records }),
       summary: {
@@ -153,7 +182,7 @@ export function resolveSourceFields(plan, input, posts, specialized) {
           (item) => item.identityDecision === 'media-path-and-storage-identity',
         ).length,
         ownerDecisions: decisions.length,
-        authorized: 0,
+        authorized: 0 as const,
       },
       evidence,
       details,

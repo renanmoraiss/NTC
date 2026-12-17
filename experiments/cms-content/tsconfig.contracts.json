@@ -32,6 +32,7 @@
     "../cms-identity/payload-closed-boundary.mts",
     "../cms-identity/concurrency-transport.mts",
     "../cms-migration/canonical-fingerprint.mts",
+    "../cms-migration/source-resolution.mts",
     "../cms-native-next/native-draft-structure-contract.mts",
     "../cms-identity/native-session-cookie.mts",
     "../cms-identity/native-auth-diagnostics.mts",

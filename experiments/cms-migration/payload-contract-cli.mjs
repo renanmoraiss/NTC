@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { buildIdentityPlan } from './identity-plan.mjs';
 import { buildPayloadContract } from './payload-contract.mjs';
-import { resolveSourceFields } from './source-resolution.mjs';
+import { resolveSourceFields } from './source-resolution.mts';
 import { proposePersistentIdentities } from './persistent-identities.mjs';
 import { compileInstitutionalBatch } from './institutional-import.mjs';
 import { buildImportPreflight } from './import-preflight.mjs';
