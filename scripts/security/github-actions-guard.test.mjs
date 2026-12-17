@@ -649,11 +649,18 @@ test('upload privado tem transporte exclusivo e revalidação antes da escrita',
   const core = readFileSync(new URL('../../experiments/cms-native-next/native-media-upload-core.mts', import.meta.url), 'utf8');
   assert.match(core, /application\/octet-stream/);
   assert.match(core, /activeUploads >= 2/);
-  const admission = core.indexOf('admitted = await deps.admit');
-  const preflight = core.indexOf('await authority.check(token)');
+  const admission = core.indexOf('admitted = (await deps.admit(payload)) === true');
+  const preflight = core.indexOf('(await authority.check(token)) !== true');
   const body = core.indexOf('await readBoundedBody(request');
   const commit = core.indexOf('await authority.store(token');
   assert.ok(admission >= 0 && preflight > admission && body > preflight && commit > body);
+  assert.ok(core.includes("request.signal.addEventListener('abort', onAbort, { once: true })"));
+  assert.ok(core.includes("request.signal.removeEventListener('abort', onAbort)"));
+  const cancelled = core.indexOf('if (!bytes || request.signal.aborted)', body);
+  assert.ok(cancelled > body && commit > cancelled);
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-media-upload-cancellation.test.mjs'));
+
 });
 
 test('fixture de direitos conserva expressão documental completa e ancorada', () => {
