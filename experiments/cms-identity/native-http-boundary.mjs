@@ -1,5 +1,6 @@
 import { dispatchNativeMfa } from './native-http-mfa-dispatch.mts';
 import { dispatchNativeHttpCore } from './native-http-dispatch-core.mts';
+import { requireNativeHttpConfig, requireNativeHttpEnvironment } from './native-http-config.mts';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import {
   buildConfig,
@@ -33,9 +34,7 @@ const credentialErrors = new Set([
 
 export async function buildNativeHttpConfig({ origin, secret }) {
   const { connectionString } = readProbeEnvironment();
-  if (!isPersistenceFixtureAllowed() || !/^http:\/\/127[.]0[.]0[.]1:[0-9]{1,5}$/.test(origin)) {
-    throw new Error('Fronteira HTTP experimental não autorizada.');
-  }
+  requireNativeHttpEnvironment(origin, isPersistenceFixtureAllowed());
   const boundary = createNativeMfaBoundary();
   const users = boundary.collections[0];
   // Somente a fronteira externa pode chamar as operações transacionais.
@@ -64,22 +63,7 @@ export async function buildNativeHttpConfig({ origin, secret }) {
     auth: { jwtOrder: ['Bearer'] },
   });
   config.endpoints = [];
-  const collection = config.collections.find((item) => item.slug === 'users');
-  const sessions = collection?.fields.find((field) => field.name === 'sessions');
-  const marker = sessions?.fields.find((field) => field.name === 'mfa_factor');
-  const activity = sessions?.fields.find((field) => field.name === 'mfa_seen');
-  if (
-    activity?.hidden !== true ||
-    activity.saveToJWT !== false ||
-    marker?.hidden !== true ||
-    marker.saveToJWT !== false ||
-    collection?.endpoints !== false ||
-    config.auth.jwtOrder.join(',') !== 'Bearer' ||
-    config.admin.disable !== true ||
-    config.graphQL.disable !== true
-  ) {
-    throw new Error('Contrato HTTP nativo incompatível.');
-  }
+  requireNativeHttpConfig(config);
   return config;
 }
 
