@@ -54,6 +54,7 @@
     "native-next/cms-native-navigation-transport.mts",
     "native-next/cms-native-navigation-actions.mts",
     "native-next/cms-native-navigation-rights.mts",
-    "native-next/cms-native-navigation-recovery.mts"
+    "native-next/cms-native-navigation-recovery.mts",
+    "native-next/cms-native-navigation-upload.mts"
   ]
 }

@@ -33,6 +33,7 @@
     "ci/cms-native-navigation-transport.mts",
     "ci/cms-native-navigation-actions.mts",
     "ci/cms-native-navigation-rights.mts",
-    "ci/cms-native-navigation-recovery.mts"
+    "ci/cms-native-navigation-recovery.mts",
+    "ci/cms-native-navigation-upload.mts"
   ]
 }

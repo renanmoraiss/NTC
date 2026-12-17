@@ -20,6 +20,7 @@ import {
   dropBeforeWrite,
   createLostWriteProbe,
 } from './cms-native-navigation-recovery.mts';
+import { verifyNativePrivateUpload } from './cms-native-navigation-upload.mts';
 
 const origin = nativeNavigationOrigin;
 const preview = origin + '/ntc-admin-preview';
@@ -525,47 +526,12 @@ export async function verifyNativeNavigationBrowser({
     console.log('OK: decisão real no Chromium, autorização e revisão aprovada congelada.');
 
     stage = 'upload privado de imagem pelo Chromium';
-    const uploadPath = origin + '/api/ntc/admin/media/upload';
-    const uploadTitle = page.getByLabel('Título da imagem privada');
-    const uploadAlt = page.getByLabel('Texto alternativo da imagem privada');
-    const uploadFile = page.getByLabel('Arquivo de imagem privada');
-    const uploadButton = page.getByRole('button', { name: 'Enviar para armazenamento privado' });
-    const uploadStatus = page.locator('[data-ntc-media-upload-status]');
-    const receipt = page.locator('[data-ntc-media-receipt]');
     const imageBytes = await sharp({
       create: { width: 3, height: 2, channels: 3, background: '#567890' },
     })
       .png()
       .toBuffer();
-    async function fillUpload() {
-      await uploadTitle.fill('Imagem privada do navegador');
-      await uploadAlt.fill('Alternativa sintética');
-      await uploadFile.setInputFiles({
-        name: 'synthetic.png',
-        mimeType: 'image/png',
-        buffer: imageBytes,
-      });
-    }
-    await fillUpload();
-    const uploadResponse = page.waitForResponse((result) => result.url() === uploadPath);
-    await uploadButton.click();
-    const uploaded = await uploadResponse;
-    assert.equal(uploaded.status(), 201);
-    const savedImage = await uploaded.json();
-    assert.equal(savedImage.status, 'published');
-    assert.equal(savedImage.rights, 'authorized');
-    await uploadStatus.filter({ hasText: 'Imagem privada armazenada.' }).waitFor();
-    assert.match(await receipt.innerText(), /disponível para utilização editorial/);
-    assert.equal(await uploadFile.inputValue(), '');
-    assert.equal(await uploadTitle.inputValue(), '');
-    await useCookie(null);
-    await fillUpload();
-    const deniedUpload = page.waitForResponse((result) => result.url() === uploadPath);
-    await uploadButton.click();
-    assert.equal((await deniedUpload).status(), 401);
-    await uploadStatus.filter({ hasText: 'Envio não confirmado.' }).waitFor();
-    assert.equal(await receipt.count(), 0);
-    assert.equal(await uploadFile.inputValue(), '');
+    const savedImage = await verifyNativePrivateUpload(page, useCookie, imageBytes);
     console.log(
       'OK: upload privado real no Chromium, disponibilidade imediata e limpeza após recusa.',
     );
