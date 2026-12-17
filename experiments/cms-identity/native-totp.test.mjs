@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { generateSync, ScureBase32Plugin, verifySync } from 'otplib';
 import { matchNativeTotpStep, nativeTotpUri } from './native-totp.mjs';
+import * as typed from './native-totp.mts';
 
 const seed = Buffer.from('12345678901234567890', 'ascii');
 const base = { secret: seed, algorithm: 'sha1', digits: 6, period: 30 };
@@ -92,4 +93,9 @@ test('URI de inscrição representa exatamente o segredo binário e perfil fixo'
   assert.equal(uri.searchParams.get('algorithm') ?? 'SHA1', 'SHA1');
   assert.equal(uri.searchParams.get('digits') ?? '6', '6');
   assert.equal(uri.searchParams.get('period') ?? '30', '30');
+});
+
+test('legacy TOTP facade preserves the typed library adapter', () => {
+  assert.equal(matchNativeTotpStep, typed.matchNativeTotpStep);
+  assert.equal(nativeTotpUri, typed.nativeTotpUri);
 });

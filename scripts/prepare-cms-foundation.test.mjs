@@ -32,3 +32,13 @@ test('fixture integrada copia as dependências locais estáticas da migração',
     }
   }
 });
+
+test('fixture copies the typed TOTP adapter alongside both legacy paths', () => {
+  const preparer = readFileSync(new URL('scripts/prepare-cms-foundation.mjs', root), 'utf8');
+  assert.equal([...preparer.matchAll(/'native-totp\.mjs'/g)].length, 2);
+  assert.equal([...preparer.matchAll(/'native-totp\.mts'/g)].length, 2);
+  const config = JSON.parse(
+    readFileSync(new URL('experiments/cms-foundation/tsconfig.payload-contracts.json', root), 'utf8'),
+  );
+  assert.ok(config.files.includes('native-totp.mts'));
+});
