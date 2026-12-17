@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
+import { bindFixtureQuery, parseFixturePayload } from '../cms-identity/fixture-query.mts';
 import { concurrencyTransport } from '../cms-identity/concurrency-transport.mts';
 import { reconcileMfaKeys } from '../cms-identity/mfa-key-reconciliation.mts';
 import { enrollMfa } from '../cms-identity/mfa-enrollment.mts';
@@ -132,14 +133,7 @@ function fixtureClient(database, password, targetSchema, suffix = 'client', role
   let sequence = 0;
   return {
     async query(sql, values = []) {
-      const literal = (value) => {
-        if (Buffer.isBuffer(value)) return "decode('" + value.toString('hex') + "', 'hex')";
-        assert.match(value, /^(?:[0-9a-f-]{36}|[0-9]+|enrollment|authentication)$/);
-        return "'" + value + "'";
-      };
-      const bound = sql
-        .replaceAll('ntc_identity.', targetSchema + '.')
-        .replace(/\$(\d+)/g, (_, n) => literal(values[Number(n) - 1]));
+      const bound = bindFixtureQuery(sql, targetSchema, values);
       const marker = 'ntc_fixture_end_' + ++sequence;
       const select = bound.startsWith('SELECT ');
       const statement = select ? 'SELECT row_to_json(q) FROM (' + bound + ') q;' : bound + ';';
@@ -153,19 +147,7 @@ function fixtureClient(database, password, targetSchema, suffix = 'client', role
         const output = task.stdout.slice(offset);
         if (output.includes(marker + '\n')) {
           const payload = output.split(marker)[0].trim();
-          if (commandTag) {
-            assert.ok(['COMMIT', 'ROLLBACK'].includes(payload), 'Command tag inválido.');
-            return { rows: [], command: payload };
-          }
-          const lines = payload.split('\n').filter(Boolean);
-          const rows = lines.map((line) => JSON.parse(line));
-          for (const row of rows) {
-            for (const field of ['nonce', 'ciphertext', 'auth_tag']) {
-              if (typeof row[field] === 'string')
-                row[field] = Buffer.from(row[field].slice(2), 'hex');
-            }
-          }
-          return { rows };
+          return parseFixturePayload(payload, commandTag);
         }
         await delay(20);
       }

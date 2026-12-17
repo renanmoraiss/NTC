@@ -32,6 +32,7 @@
     "../cms-identity/payload-authorization.mts",
     "../cms-identity/payload-closed-boundary.mts",
     "../cms-identity/concurrency-transport.mts",
+    "../cms-identity/fixture-query.mts",
     "../cms-migration/canonical-fingerprint.mts",
     "../cms-migration/source-resolution.mts",
     "../cms-migration/persistent-identities.mts",
