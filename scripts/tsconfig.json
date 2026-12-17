@@ -16,6 +16,8 @@
     "format-diagnostics.mts",
     "ci/mandatory-quality-gate.mts",
     "ci/postgres-evidence.mts",
-    "ci/verify-postgres-evidence.mts"
+    "ci/verify-postgres-evidence.mts",
+    "security/github-actions-guard.mts",
+    "security/audit-policy.mts"
   ]
 }

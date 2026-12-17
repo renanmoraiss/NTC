@@ -85,3 +85,14 @@ test('bloqueia metadados ausentes ou inválidos', () => {
     assert.equal(assessAudit({ ...cleanReport(), metadata }).safe, false);
   }
 });
+
+test('contagens de tipos inválidos são rejeitadas sem coerção', () => {
+  for (const value of [NaN, Infinity, true, null, {}, [], Symbol('fixture'), 0n]) {
+    const report = cleanReport();
+    report.metadata.vulnerabilities.total = value;
+    assert.equal(assessAudit(report).safe, false);
+    report.metadata.vulnerabilities.total = 0;
+    report.metadata.vulnerabilities.info = value;
+    assert.equal(assessAudit(report).safe, false);
+  }
+});
