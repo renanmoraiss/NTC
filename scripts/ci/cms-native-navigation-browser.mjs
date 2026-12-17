@@ -14,6 +14,12 @@ import {
   createNativeMediaRightsActions,
   createPublicationHistoryQuery,
 } from './cms-native-navigation-rights.mts';
+import {
+  createEditorialVisibility,
+  createRecoveryReader,
+  dropBeforeWrite,
+  createLostWriteProbe,
+} from './cms-native-navigation-recovery.mts';
 
 const origin = nativeNavigationOrigin;
 const preview = origin + '/ntc-admin-preview';
@@ -268,16 +274,7 @@ export async function verifyNativeNavigationBrowser({
     const titleField = page.getByLabel('Título do rascunho');
     const summaryField = page.getByLabel('Resumo do rascunho');
     stage = 'ocultação e revalidação do rascunho no navegador';
-    async function visibility(hidden) {
-      await page.evaluate((hide) => {
-        if (hide) {
-          Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
-        } else {
-          delete document.visibilityState;
-        }
-        document.dispatchEvent(new Event('visibilitychange'));
-      }, hidden);
-    }
+    const visibility = createEditorialVisibility(page);
     const suspendedDraft = page.locator('[data-ntc-draft-suspended]');
     await titleField.fill('Edição local sintética preservada');
     await visibility(true);
@@ -793,14 +790,7 @@ export async function verifyNativeNavigationBrowser({
     assert.equal(await page.getByRole('button', { name: 'Enviar para revisão' }).count(), 1);
     stage = 'falha de gravação antes do envio e após commit';
     const writePath = origin + '/api/ntc/admin/drafts';
-    const readRecovery = async () => {
-      const result = await context.request.post(writePath, {
-        headers: { Origin: origin },
-        data: { command: 'get', slug: recoverySlug },
-      });
-      assert.equal(result.status(), 200);
-      return result.json();
-    };
+    const readRecovery = createRecoveryReader(context.request, recoverySlug);
     const beforeFailure = await readRecovery();
     stage = 'paginação real e estados negativos do histórico no Chromium';
     assert.equal(typeof withPublicationHistoryFixture, 'function');
@@ -864,7 +854,7 @@ export async function verifyNativeNavigationBrowser({
     stage = 'falha de gravação antes do envio e após commit';
     const localAfterFailure = 'Edição sintética com resposta perdida';
     await titleField.fill(localAfterFailure);
-    const dropBefore = (route) => route.abort('failed');
+    const dropBefore = dropBeforeWrite;
     await page.route(writePath, dropBefore);
     try {
       await page.getByRole('button', { name: 'Salvar revisão', exact: true }).click();
@@ -879,21 +869,14 @@ export async function verifyNativeNavigationBrowser({
     assert.equal(await titleField.inputValue(), localAfterFailure);
 
     let committed = null;
-    let writeAttempts = 0;
-    const dropAfter = async (route) => {
-      writeAttempts += 1;
-      const result = await route.fetch({ maxRedirects: 0, maxRetries: 0 });
-      if (result.status() === 200) committed = await result.json();
-      await route.abort('failed');
-    };
+    const lostWrite = createLostWriteProbe();
+    const { dropAfter } = lostWrite;
     await page.route(writePath, dropAfter);
     try {
       await page.getByRole('button', { name: 'Salvar revisão', exact: true }).click();
       await suspendedDraft.filter({ hasText: 'Não foi possível revalidar.' }).waitFor();
       assert.equal(await titleField.count(), 0);
-      assert.equal(writeAttempts, 1);
-      assert.ok(committed && committed.revision > beforeFailure.revision);
-      assert.equal(committed.title, localAfterFailure);
+      committed = lostWrite.confirm(beforeFailure, localAfterFailure);
     } finally {
       await page.unroute(writePath, dropAfter);
     }
@@ -945,7 +928,7 @@ export async function verifyNativeNavigationBrowser({
     await suspendedDraft.waitFor({ state: 'visible' });
     assert.equal(await titleField.count(), 0);
     const draftsPath = origin + '/api/ntc/admin/drafts';
-    const unavailable = (route) => route.abort('failed');
+    const unavailable = dropBeforeWrite;
     await page.route(draftsPath, unavailable);
     try {
       await visibility(false);
