@@ -10,7 +10,9 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
   "files": [
     "format-diagnostics.mts",
@@ -39,6 +41,7 @@
     "ci/cms-native-navigation-editor.mts",
     "ci/cms-native-navigation-revisions.mts",
     "ci/cms-native-navigation-review.mts",
-    "ci/cms-native-navigation-publication.mts"
+    "ci/cms-native-navigation-publication.mts",
+    "ci/cms-native-navigation-history.mts"
   ]
 }

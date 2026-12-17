@@ -16,7 +16,9 @@
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
   "files": [
     "native-payload-types.mts",
@@ -60,6 +62,7 @@
     "native-next/cms-native-navigation-editor.mts",
     "native-next/cms-native-navigation-revisions.mts",
     "native-next/cms-native-navigation-review.mts",
-    "native-next/cms-native-navigation-publication.mts"
+    "native-next/cms-native-navigation-publication.mts",
+    "native-next/cms-native-navigation-history.mts"
   ]
 }
