@@ -1489,8 +1489,9 @@ test('páginas administrativas TSX e projeção de identidade preservam a fronte
   assert.ok(session.includes('admit: (payload) => admitNativeHttp(payload, mfaContext.admissionKey)'));
   const core = read('native-admin-session-core.mts');
   assert.ok(core.indexOf('await authority.load()') < core.indexOf('await authority.admit(payload)'));
-  assert.ok(core.indexOf('if (!(await authority.admit(payload))) return null') < core.indexOf('await authority.authorize(payload, token)'));
-  assert.ok(core.includes('return isAdminIdentity(user) ? user : null'));
+  assert.ok(core.indexOf('if ((await authority.admit(payload)) !== true) return null') < core.indexOf('await authority.authorize(payload, token)'));
+  assert.ok(core.includes('if (!isAdminIdentity(user)) return null'));
+  assert.ok(core.includes("return { id: user.id, email: user.email, collection: 'users', _strategy: 'ntc-native-mfa' }"));
   assert.ok(core.includes('Promise<AdminIdentity | null>'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   for (const name of ['native-admin-session-core.mts', 'native-admin-session-core.test.mjs']) assert.ok(prepare.includes("'" + name + "'"));
@@ -1845,4 +1846,21 @@ test('transporte de concorrência usa contrato TypeScript único e Docker local 
   assert.ok(source.includes("env: { LANG: 'C.UTF-8' }"));
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:cms-identity'].includes('experiments/cms-identity/concurrency-transport.test.mjs'));
+});
+
+
+test('identidade, sessão e apresentação administrativas integram o gate independente e a foundation', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  for (const name of ['native-admin-identity.test.mjs', 'native-admin-session-core.test.mjs', 'native-admin-presentation-access.test.mjs']) {
+    assert.ok(existsSync(new URL('../../experiments/cms-native-next/' + name, import.meta.url)));
+    assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/' + name));
+    assert.ok(foundation.scripts.test.includes('native-next/' + name));
+    assert.ok(prepare.includes("'" + name + "'"));
+  }
+  const core = readFileSync(new URL('../../experiments/cms-native-next/native-admin-session-core.mts', import.meta.url), 'utf8');
+  assert.ok(core.includes('if ((await authority.admit(payload)) !== true) return null;'));
+  assert.ok(core.indexOf('if ((await authority.admit(payload)) !== true) return null;') < core.indexOf('await authority.authorize(payload, token)'));
+  assert.ok(core.includes("return { id: user.id, email: user.email, collection: 'users', _strategy: 'ntc-native-mfa' }"));
 });

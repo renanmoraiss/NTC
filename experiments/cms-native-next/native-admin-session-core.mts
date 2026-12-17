@@ -19,9 +19,10 @@ function isAdminIdentity(value: unknown): value is AdminIdentity {
 export async function resolveNativeAdminActor<Payload>(token: string, authority: AdminSessionAuthority<Payload>): Promise<AdminIdentity | null> {
   try {
     const payload = await authority.load();
-    if (!(await authority.admit(payload))) return null;
+    if ((await authority.admit(payload)) !== true) return null;
     const user = await authority.authorize(payload, token);
-    return isAdminIdentity(user) ? user : null;
+    if (!isAdminIdentity(user)) return null;
+    return { id: user.id, email: user.email, collection: 'users', _strategy: 'ntc-native-mfa' };
   } catch {
     return null;
   }
