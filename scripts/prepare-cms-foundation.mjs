@@ -157,6 +157,7 @@ for (const name of [
   'native-admin-session-headers.test.mjs',
   'native-admin-ui-contract.test.mjs',
   'native-admin-config.mjs',
+  'native-admin-config.mts',
   'native-admin-config-core.mts',
   'native-admin-presentation-access.mts',
   'native-admin-presentation-access.test.mjs',
