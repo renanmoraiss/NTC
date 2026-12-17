@@ -57,6 +57,7 @@
     "../cms-migration/media-integrity.mts",
     "../cms-migration/media-references.mts",
     "../cms-migration/import-preflight.mts",
+    "../cms-migration/owner-assignment-review.mts",
     "../cms-migration/provenance-proof.mts",
     "../cms-migration/media-storage-proof.mts",
     "../cms-migration/native-import-validation.mts",
