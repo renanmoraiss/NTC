@@ -109,6 +109,7 @@ mkdirSync(join(target, 'cms-content'));
 copyFileSync(join(content, 'editorial-routes.mts'), join(target, 'cms-content', 'editorial-routes.mts'));
 mkdirSync(join(target, 'cms-identity'));
 copyFileSync(join(identity, 'native-access-policy.mts'), join(target, 'cms-identity', 'native-access-policy.mts'));
+copyFileSync(join(identity, 'native-security-events.mts'), join(target, 'cms-identity', 'native-security-events.mts'));
 for (const name of [
   'next.config.mjs',
   'native-next-environment.mjs',
@@ -140,7 +141,7 @@ for (const name of [
   'native-private-media.mjs',
   'native-media-upload.mjs',
   'native-media-upload-ci.mjs',
-  'native-media-rights.mjs',
+  'native-media-rights.mts',
   'native-media-rights-ci.mjs',
   'native-private-media-ci.mjs',
   'native-drafts-ci.sql',
