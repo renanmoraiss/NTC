@@ -24,6 +24,7 @@ import { verifyNativePrivateUpload } from './cms-native-navigation-upload.mts';
 import { verifyNativeNavigationAccess } from './cms-native-navigation-access.mts';
 import { verifyStructuredEditor, verifyResponsiveEditor } from './cms-native-navigation-editor.mts';
 import { verifyEditorialRevisions } from './cms-native-navigation-revisions.mts';
+import { verifyEditorialReview } from './cms-native-navigation-review.mts';
 
 const origin = nativeNavigationOrigin;
 const preview = origin + '/ntc-admin-preview';
@@ -205,109 +206,26 @@ export async function verifyNativeNavigationBrowser({
     await verifyResponsiveEditor(page);
     console.log('OK: editor responsivo, foco visível e teclado em preferências clara e escura.');
 
-    const { previewButton, draftPreview, historyTable, comparisonTable, restoreButton, previousButton, restored } =
+    const { previousButton, restored } =
       await verifyEditorialRevisions(page, literalMarkup, {
         useCookie,
         draftAction,
         setStage: (value) => { stage = value; },
       });
 
-    stage = 'submissão editorial confirmada no navegador';
-    await useCookie(author);
-    await page.getByLabel('Identificador estável').fill('managed-ui-ci');
-    await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
-    const submitButton = page.getByRole('button', { name: 'Enviar para revisão' });
-    const confirmSubmit = page.getByRole('checkbox', {
-      name: 'Confirmo a submissão da revisão salva.',
-    });
-    await titleField.fill('Edição não gravada');
-    assert.equal(await submitButton.isDisabled(), true);
-    assert.equal(await confirmSubmit.isDisabled(), true);
-    await titleField.fill('Rascunho no navegador');
-    assert.equal(await submitButton.isDisabled(), true);
-    await confirmSubmit.check();
-    const submittedResponse = page.waitForResponse(
-      (result) => result.url() === origin + '/api/ntc/admin/drafts',
+    await verifyEditorialReview(
+      page,
+      { author, editor, previousButton, restored },
+      {
+        useCookie,
+        draftAction,
+        setStage: (value) => { stage = value; },
+        checkPublication: () => context.request.post(origin + '/api/ntc/admin/drafts', {
+          headers: { Origin: origin },
+          data: { command: 'publish-check', slug: 'managed-ui-ci' },
+        }),
+      },
     );
-    await submitButton.click();
-    const submission = await submittedResponse;
-    assert.equal(submission.status(), 200);
-    const pendingReview = { ...restored, reviewState: 'submitted', reviewRound: 1 };
-    assert.deepEqual(await submission.json(), pendingReview);
-    await page.getByText('Aguardando revisão editorial.', { exact: true }).waitFor();
-    const approveButton = page.getByRole('button', { name: 'Aprovar revisão', exact: true });
-    const rejectButton = page.getByRole('button', { name: 'Rejeitar revisão', exact: true });
-    assert.equal(await approveButton.count(), 0);
-    assert.equal(await rejectButton.count(), 0);
-    assert.equal(await libraryButton.count(), 0);
-    assert.equal(await titleField.isDisabled(), true);
-    assert.equal(await page.getByRole('button', { name: 'Salvar revisão' }).isDisabled(), true);
-    await page.getByRole('button', { name: 'Consultar histórico', exact: true }).click();
-    await historyTable.waitFor({ state: 'visible' });
-    assert.equal(await historyTable.locator('tbody tr').count(), 3);
-    await historyTable.getByRole('button', { name: previousButton, exact: true }).click();
-    await comparisonTable.waitFor({ state: 'visible' });
-    assert.equal(await restoreButton.isDisabled(), true);
-    await page.getByRole('button', { name: 'Limpar formulário', exact: true }).click();
-    assert.equal(await comparisonTable.count(), 0);
-    console.log('OK: submissão real no Chromium e bloqueio de edição e restauração.');
-
-    stage = 'decisão editorial por revisor no navegador';
-    await useCookie(editor);
-    await page.getByLabel('Identificador estável').fill('managed-ui-ci');
-    await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
-    assert.equal(await approveButton.isDisabled(), true);
-    assert.equal(await rejectButton.isDisabled(), true);
-    const confirmDecision = page.getByRole('checkbox', {
-      name: 'Confirmo a decisão sobre a revisão submetida.',
-    });
-    await confirmDecision.check();
-    const decisionResponse = page.waitForResponse(
-      (result) => result.url() === origin + '/api/ntc/admin/drafts',
-    );
-    await approveButton.click();
-    const decision = await decisionResponse;
-    assert.equal(decision.status(), 200);
-    assert.deepEqual(await decision.json(), {
-      id: restored.id,
-      revision: restored.revision,
-      reviewState: 'approved',
-      reviewRound: 1,
-    });
-    await page.getByText('Revisão aprovada. Abra novamente para consultar.').waitFor();
-    await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
-    await page.getByText('Revisão aprovada. Verifique a publicação controlada.').waitFor();
-    // A restauração anterior removeu a imagem adicionada na segunda versão.
-    assert.equal(
-      restored.body.some((item) => item.blockType === 'image'),
-      false,
-    );
-    const restoredPublication = await context.request.post(origin + '/api/ntc/admin/drafts', {
-      headers: { Origin: origin },
-      data: { command: 'publish-check', slug: 'managed-ui-ci' },
-    });
-    assert.equal(restoredPublication.status(), 200);
-    assert.equal(await titleField.isDisabled(), true);
-    assert.equal(await approveButton.count(), 0);
-    assert.equal(await page.getByRole('button', { name: 'Enviar para revisão' }).count(), 0);
-    const approvedPreviewResponse = page.waitForResponse(
-      (result) => result.url() === origin + '/api/ntc/admin/drafts',
-    );
-    await previewButton.click();
-    assert.equal((await approvedPreviewResponse).status(), 200);
-    await draftPreview.waitFor({ state: 'visible' });
-    await useCookie(null);
-    const deniedPreviewResponse = page.waitForResponse(
-      (result) => result.url() === origin + '/api/ntc/admin/drafts',
-    );
-    await previewButton.click();
-    assert.equal((await deniedPreviewResponse).status(), 401);
-    await page.getByText('Operação não confirmada.', { exact: false }).waitFor();
-    assert.equal(await draftPreview.count(), 0);
-    assert.equal(await titleField.inputValue(), '');
-    await useCookie(editor);
-    await page.getByRole('button', { name: 'Limpar formulário', exact: true }).click();
-    console.log('OK: decisão real no Chromium, autorização e revisão aprovada congelada.');
 
     stage = 'upload privado de imagem pelo Chromium';
     const imageBytes = await sharp({

@@ -319,6 +319,10 @@ copyFileSync(
   join(root, 'scripts', 'ci', 'cms-native-navigation-revisions.mts'),
   join(nativeNextTarget, 'cms-native-navigation-revisions.mts'),
 );
+copyFileSync(
+  join(root, 'scripts', 'ci', 'cms-native-navigation-review.mts'),
+  join(nativeNextTarget, 'cms-native-navigation-review.mts'),
+);
 // Reutilizar a definição e o verificador históricos sem editar o checkout
 // de prova. Manter a topologia relativa de imports da revisão de migração.
 const migrationTarget = join(nativeNextTarget, 'cms-migration');
