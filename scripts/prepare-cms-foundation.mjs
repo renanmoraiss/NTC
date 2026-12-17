@@ -238,9 +238,22 @@ mkdirSync(migrationTarget);
 mkdirSync(join(nativeNextTarget, 'cms-content'));
 copyFileSync(join(content, 'editorial-routes.mts'), join(nativeNextTarget, 'cms-content', 'editorial-routes.mts'));
 for (const name of [
-  'provenance-proof.mjs', 'payload-contract.mjs', 'canonical-fingerprint.mts', 'institutional-import.mjs',
-  'identity-plan.mjs', 'import-review.mjs', 'persisted-projection.mjs',
   'adoption-import-evidence.mjs',
+  'canonical-fingerprint.mts',
+  'identity-graph.mts',
+  'identity-plan-core.mts',
+  'identity-plan.mjs',
+  'import-review.mjs',
+  'import-review.mts',
+  'institutional-import.mjs',
+  'institutional-import.mts',
+  'payload-contract-core.mts',
+  'payload-contract-validation.mts',
+  'payload-contract.mjs',
+  'persisted-projection.mjs',
+  'persisted-projection.mts',
+  'provenance-proof.mjs',
+  'provenance-proof.mts',
 ]) {
   copyFileSync(join(root, 'experiments', 'cms-migration', name), join(migrationTarget, name));
 }
