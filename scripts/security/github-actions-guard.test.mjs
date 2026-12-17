@@ -104,6 +104,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-native-next/native-dependency-expectation.mts',
     '../cms-native-next/native-historical-document-reader.mts',
     '../cms-native-next/native-content-read.mts',
+    '../cms-native-next/native-media-rights.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -799,6 +800,19 @@ test('auditoria nativa tipada chega às duas fixtures e ao check obrigatório', 
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-security.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
-  assert.equal(prepare.split("'native-security-events.mts'").length, 3);
+  assert.equal(prepare.match(/^  'native-security-events\.mts',$/gm)?.length, 2);
+  assert.ok(prepare.includes("join(target, 'cms-identity', 'native-security-events.mts')"));
   assert.ok(!prepare.includes("'native-security-events.mjs'"));
+});
+
+test('decisões de mídia tipadas preservam entrada HTTP, prova e preparação', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-media-rights.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-media-rights.mts'"));
+  assert.ok(!prepare.includes("'native-media-rights.mjs'"));
+  for (const file of ['native-next-handler.mjs', 'native-media-rights-ci.mjs']) {
+    const consumer = readFileSync(new URL('../../experiments/cms-native-next/' + file, import.meta.url), 'utf8');
+    assert.ok(consumer.includes("from './native-media-rights.mts'"));
+  }
 });

@@ -280,3 +280,8 @@ TS02B.14 integrada em 71504f1f15532d4cf712daaa3661b277dbd3d8bc, CI pós-merge [5
 ## TS02B.16 — eventos de auditoria em TypeScript
 
 TS02B.15 integrada em 9ec792d65fea43f655c58a380c2adcf184aa4be3, CI pós-merge [50133912064](https://github.com/renanmoraiss/NTC/actions/runs/50133912064) com seis jobs aprovados e sete artefatos. TS02B.16 substitui native-security-events.mjs por TypeScript estrito. Os catálogos existentes definem as uniões de ação e resultado, com validação de entradas unknown e tupla dos cinco parâmetros SQL. Preserva UUID, limites dos IDs, SQL parametrizado, exigência de uma linha gravada e erros anteriores. Atualiza imports dos serviços e da preparação. Os testes existentes passam a integrar o check Linux e Windows, com casos adicionais de tipos inválidos e contagem de inserção. As provas PostgreSQL e HTTP permanecem. R04–R06 e TS04 seguem antes da fase 08.
+
+
+## TS02B.17 — disponibilidade de mídia em TypeScript
+
+TS02B.16 integrada em 118be98fb53f2dec18df576e72cd43a7b3ccb5b0, CI pós-merge [50147161688](https://github.com/renanmoraiss/NTC/actions/runs/50147161688) com seis jobs aprovados e sete artefatos. TS02B.17 substitui native-media-rights.mjs por TypeScript estrito. Os comandos, a projeção e as linhas de mídia e histórico têm contratos fechados. Os resultados SQL incompatíveis são bloqueados antes da escrita. Para dados válidos, preservam-se consulta, lock, regras de acesso, digest, rodada, respostas e a sequência de atualização, histórico e auditoria dentro do callback MFA. Os quatro testes unitários integram o check e a prova PostgreSQL existente preserva concorrência e rollback. R04–R06 e TS04 seguem antes da fase 08.
