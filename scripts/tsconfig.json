@@ -38,6 +38,7 @@
     "ci/cms-native-navigation-access.mts",
     "ci/cms-native-navigation-editor.mts",
     "ci/cms-native-navigation-revisions.mts",
-    "ci/cms-native-navigation-review.mts"
+    "ci/cms-native-navigation-review.mts",
+    "ci/cms-native-navigation-publication.mts"
   ]
 }

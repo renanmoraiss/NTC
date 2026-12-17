@@ -25,6 +25,7 @@ import { verifyNativeNavigationAccess } from './cms-native-navigation-access.mts
 import { verifyStructuredEditor, verifyResponsiveEditor } from './cms-native-navigation-editor.mts';
 import { verifyEditorialRevisions } from './cms-native-navigation-revisions.mts';
 import { verifyEditorialReview } from './cms-native-navigation-review.mts';
+import { verifyRecoveredPublication } from './cms-native-navigation-publication.mts';
 
 const origin = nativeNavigationOrigin;
 const preview = origin + '/ntc-admin-preview';
@@ -277,125 +278,21 @@ export async function verifyNativeNavigationBrowser({
     const recoveryOriginal = await recoveryDraft.json();
     await useCookie(administrator);
     await decideRights('Retirar da biblioteca', 'restricted');
-    stage = 'recuperação de imagem bloqueada no Chromium';
-    await useCookie(editor);
-    await page.getByLabel('Identificador estável').fill(recoverySlug);
-    const checkResponse = page.waitForResponse(
-      (result) => result.url() === origin + '/api/ntc/admin/drafts',
-    );
-    await page.getByRole('button', { name: 'Verificar referências bloqueadas' }).click();
-    assert.equal((await checkResponse).status(), 200);
-    const recoveryPlan = page.locator('[data-ntc-repair-plan]');
-    await recoveryPlan.waitFor({ state: 'visible' });
-    assert.match(await recoveryPlan.innerText(), /indisponíveis: 2\./);
-    const recoverButton = page.getByRole('button', { name: 'Recuperar como nova revisão' });
-    assert.equal(await recoverButton.isDisabled(), true);
-    await page.getByLabel('Confirmo a remoção das referências indisponíveis.').check();
-    const repairResponse = page.waitForResponse(
-      (result) => result.url() === origin + '/api/ntc/admin/drafts',
-    );
-    await recoverButton.click();
-    const recovered = await repairResponse;
-    assert.equal(recovered.status(), 200);
-    const recoveryResult = await recovered.json();
-    assert.ok(recoveryResult.revision > recoveryOriginal.revision);
-    assert.deepEqual(recoveryResult.body, [recoveryHeading]);
-    assert.equal(recoveryResult.reviewState, 'editing');
-    await draftStatus.filter({ hasText: 'Rascunho recuperado.' }).waitFor();
-    assert.equal(await recoveryPlan.count(), 0);
-    assert.equal(await page.getByLabel('Título do bloco 1').inputValue(), 'Texto preservado');
-    await page.getByRole('button', { name: 'Limpar formulário', exact: true }).click();
-    console.log('OK: recuperação de imagem bloqueada no Chromium, texto preservado.');
-    // O proprietário editor pode restaurar a disponibilidade, sem outro aprovador.
-    await inspectRights(200);
-    await decideRights('Restaurar na biblioteca', 'authorized');
-    stage = 'publicação controlada pelo Chromium';
-    const publicationTarget = { id: recoveryResult.id, revision: recoveryResult.revision };
-    const submittedRecovery = await context.request.post(origin + '/api/ntc/admin/drafts', {
-      headers: { Origin: origin },
-      data: { command: 'submit', ...publicationTarget, round: recoveryResult.reviewRound },
-    });
-    assert.equal(submittedRecovery.status(), 200);
-    const submittedBody = await submittedRecovery.json();
-    await useCookie(administrator);
-    const approvedRecovery = await context.request.post(origin + '/api/ntc/admin/drafts', {
-      headers: { Origin: origin },
-      data: {
-        command: 'decide',
-        ...publicationTarget,
-        round: submittedBody.reviewRound,
-        decision: 'approve',
+    const { publishedBody, publicationReceipt } = await verifyRecoveredPublication(
+      page,
+      { editor, administrator, slug: recoverySlug, heading: recoveryHeading, original: recoveryOriginal },
+      {
+        useCookie,
+        inspectRights,
+        decideRights,
+        draftAction,
+        setStage: (value) => { stage = value; },
+        post: (data) => context.request.post(origin + '/api/ntc/admin/drafts', {
+          headers: { Origin: origin },
+          data,
+        }),
       },
-    });
-    assert.equal(approvedRecovery.status(), 200);
-    await page.getByLabel('Identificador estável').fill(recoverySlug);
-    const returnResponse = page.waitForResponse(
-      (result) => result.url() === origin + '/api/ntc/admin/drafts',
     );
-    await page.getByRole('button', { name: 'Verificar devolução à edição' }).click();
-    assert.equal((await returnResponse).status(), 200);
-    const returnPlan = page.locator('[data-ntc-return-plan]');
-    await returnPlan.waitFor({ state: 'visible' });
-    const returnButton = page.getByRole('button', { name: 'Devolver para edição' });
-    assert.equal(await returnButton.isDisabled(), true);
-    await page.getByLabel('Confirmo a devolução da revisão aprovada.').check();
-    const returnedResponse = page.waitForResponse(
-      (result) => result.url() === origin + '/api/ntc/admin/drafts',
-    );
-    await returnButton.click();
-    assert.equal((await returnedResponse).status(), 200);
-    await draftStatus.filter({ hasText: 'Aprovação devolvida.' }).waitFor();
-    assert.equal(await returnPlan.count(), 0);
-    await useCookie(editor);
-    const submittedAgain = await context.request.post(origin + '/api/ntc/admin/drafts', {
-      headers: { Origin: origin },
-      data: { command: 'submit', ...publicationTarget, round: submittedBody.reviewRound },
-    });
-    assert.equal(submittedAgain.status(), 200);
-    const submittedAgainBody = await submittedAgain.json();
-    await useCookie(administrator);
-    const approvedAgain = await context.request.post(origin + '/api/ntc/admin/drafts', {
-      headers: { Origin: origin },
-      data: {
-        command: 'decide',
-        ...publicationTarget,
-        round: submittedAgainBody.reviewRound,
-        decision: 'approve',
-      },
-    });
-    assert.equal(approvedAgain.status(), 200);
-    await page.getByLabel('Identificador estável').fill(recoverySlug);
-    await draftAction('Abrir rascunho', 200, 'Rascunho aberto.');
-    const planResponse = page.waitForResponse(
-      (result) => result.url() === origin + '/api/ntc/admin/drafts',
-    );
-    await page.getByRole('button', { name: 'Verificar publicação controlada' }).click();
-    assert.equal((await planResponse).status(), 200);
-    const publishPlan = page.locator('[data-ntc-publish-plan]');
-    await publishPlan.waitFor({ state: 'visible' });
-    const publishButton = page.getByRole('button', { name: 'Publicar revisão aprovada' });
-    assert.equal(await publishButton.isDisabled(), true);
-    await page.getByLabel('Confirmo a publicação experimental desta revisão.').check();
-    const publishResponse = page.waitForResponse(
-      (result) => result.url() === origin + '/api/ntc/admin/drafts',
-    );
-    await publishButton.click();
-    const publishedRecovery = await publishResponse;
-    assert.equal(publishedRecovery.status(), 200);
-    const publishedBody = await publishedRecovery.json();
-    assert.ok(publishedBody.publishedRevision > recoveryResult.revision);
-    const publicationReceipt = page.locator('[data-ntc-publication-receipt]');
-    await publicationReceipt.waitFor({ state: 'visible' });
-    assert.ok((await publicationReceipt.innerText()).includes(recoverySlug));
-    await useCookie(editor);
-    const receiptResponse = page.waitForResponse(
-      (result) => result.url() === origin + '/api/ntc/admin/drafts',
-    );
-    await page.getByRole('button', { name: 'Consultar recibo de publicação' }).click();
-    const verifiedReceipt = await receiptResponse;
-    assert.equal(verifiedReceipt.status(), 200);
-    assert.deepEqual(await verifiedReceipt.json(), publishedBody);
-    await publicationReceipt.waitFor({ state: 'visible' });
     stage = 'histórico da publicação vigente e vínculo da consulta';
     const publicationHistory = page.locator('[data-ntc-publication-history]');
     const historyButton = page.getByRole('button', { name: 'Consultar histórico de publicações', exact: true });
