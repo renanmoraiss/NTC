@@ -8,8 +8,13 @@ type Collection = {
   admin?: object;
   auth?: object;
   access?: object;
+  endpoints?: unknown;
 };
-type Boundary = { collections: Collection[]; admin: object };
+type Boundary = {
+  collections: Collection[];
+  admin: { disable?: unknown; user?: unknown };
+  graphQL?: { disable?: unknown };
+};
 type Environment = { connectionString: string; origin: string; secret: string };
 
 export function nativeAdminDatabaseOptions(connectionString: string) {
@@ -36,6 +41,19 @@ export function createNativeAdminConfigCore<B extends Boundary, Db>(
   const users = boundary.collections[0];
   if (users?.slug !== 'users' || boundary.collections.filter((item) => item.slug === 'users').length !== 1) {
     throw new Error('Identidade nativa indisponível para apresentação.');
+  }
+  if (
+    boundary.admin.disable !== true ||
+    boundary.admin.user !== 'users' ||
+    boundary.graphQL?.disable !== true ||
+    new Set(boundary.collections.map((item) => item.slug)).size !== boundary.collections.length ||
+    boundary.collections.some((item) => item.endpoints !== false || (item !== users && item.auth !== undefined)) ||
+    !users.auth ||
+    !('verify' in users.auth) || users.auth.verify !== true ||
+    !('useSessions' in users.auth) || users.auth.useSessions !== true ||
+    !('useAPIKey' in users.auth) || users.auth.useAPIKey !== false
+  ) {
+    throw new Error('Modelo administrativo não está fechado.');
   }
   const collections = boundary.collections.map((collection) => ({
     ...collection,

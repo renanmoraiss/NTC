@@ -10,8 +10,8 @@ const boundary = () => ({
   graphQL: { disable: true },
   i18n: { fallbackLanguage: 'pt' },
   collections: [
-    { slug: 'users', admin: { useAsTitle: 'email' }, auth: { verify: true, useSessions: true }, access: { admin: deny, create: deny }, fields: [{ name: 'role' }] },
-    { slug: 'entries', admin: { group: 'Editorial' }, access: { read: deny, update: deny }, fields: [{ name: 'title' }] },
+    { slug: 'users', endpoints: false, admin: { useAsTitle: 'email' }, auth: { verify: true, useSessions: true, useAPIKey: false }, access: { admin: deny, create: deny }, fields: [{ name: 'role' }] },
+    { slug: 'entries', endpoints: false, admin: { group: 'Editorial' }, access: { read: deny, update: deny }, fields: [{ name: 'title' }] },
   ],
 });
 const build = (source, db = (options) => options) => createNativeAdminConfigCore(source, env, 'ntc', access, db);
@@ -58,5 +58,27 @@ test('database is read-only and presentation keeps routes, locale and branding',
 test('missing, reordered or duplicate native identity is rejected before database construction', () => {
   for (const collections of [[], [{ slug: 'entries' }], [...boundary().collections].reverse(), [boundary().collections[0], boundary().collections[0]]]) {
     assert.throws(() => build({ ...boundary(), collections }, () => { throw new Error('unexpected database'); }), /Identidade nativa indisponível/);
+  }
+});
+
+test('rejects open or ambiguous source boundaries before constructing the database adapter', () => {
+  const changes = [
+    (b) => { b.admin.disable = false; },
+    (b) => { b.admin.user = 'entries'; },
+    (b) => { b.graphQL.disable = false; },
+    (b) => { delete b.graphQL; },
+    (b) => { b.collections[0].endpoints = []; },
+    (b) => { delete b.collections[1].endpoints; },
+    (b) => { b.collections[1].auth = {}; },
+    (b) => { b.collections.push({ ...b.collections[1] }); },
+    (b) => { delete b.collections[0].auth; },
+    (b) => { b.collections[0].auth.verify = false; },
+    (b) => { b.collections[0].auth.useSessions = false; },
+    (b) => { b.collections[0].auth.useAPIKey = true; },
+  ];
+  for (const change of changes) {
+    const source = boundary();
+    change(source);
+    assert.throws(() => build(source, () => assert.fail('unexpected database')), /Modelo administrativo não está fechado/);
   }
 });
