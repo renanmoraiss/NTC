@@ -106,6 +106,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-native-next/native-historical-document-reader.mts',
     '../cms-native-next/native-content-read.mts',
     '../cms-native-next/native-media-rights.mts',
+    '../cms-native-next/native-private-media.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -825,5 +826,17 @@ test('admissão tipada preserva a entrada HTTP, a prova e as duas fixtures', () 
   for (const file of ['native-http-boundary.mjs', 'native-operational-http-ci.mjs', 'native-security.test.mjs']) {
     const consumer = readFileSync(new URL('../../experiments/cms-identity/' + file, import.meta.url), 'utf8');
     assert.ok(consumer.includes("from './native-admission.mts'"));
+  }
+});
+
+test('ingestão privada tipada preserva upload, prova e preparação', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-private-media.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-private-media.mts'"));
+  assert.ok(!prepare.includes("'native-private-media.mjs'"));
+  for (const file of ['native-media-upload.mjs', 'native-private-media-ci.mjs']) {
+    const consumer = readFileSync(new URL('../../experiments/cms-native-next/' + file, import.meta.url), 'utf8');
+    assert.ok(consumer.includes("from './native-private-media.mts'"));
   }
 });

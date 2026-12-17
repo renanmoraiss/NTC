@@ -4,7 +4,7 @@ import { createNativeMfaService } from './native-mfa-service.mjs';
 import { readSessionCookie } from './native-session-cookie.mts';
 import { SessionDenied } from './native-session-transactions.mjs';
 import { auditSecurity } from './native-security-events.mts';
-import { ingestPrivateMedia } from './native-private-media.mjs';
+import { ingestPrivateMedia } from './native-private-media.mts';
 
 export const privateUploadPath = '/api/ntc/admin/media/upload';
 const maxBytes = 5 * 1024 * 1024;
