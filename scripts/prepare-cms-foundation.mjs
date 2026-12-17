@@ -113,6 +113,7 @@ const admin = join(root, 'experiments', 'cms-admin');
 for (const name of [
   'collection-presentation.mts',
   'admin-content-boundary.mjs',
+  'admin-content-boundary-core.mts',
   'admin-content-ci.mjs',
 ]) {
   copyFileSync(join(admin, name), join(target, name));
@@ -201,6 +202,7 @@ for (const name of [
   'native-auth-diagnostics.mts',
   'collection-presentation.mts',
   'admin-content-boundary.mjs',
+  'admin-content-boundary-core.mts',
   'content-model.mjs',
   'content-model-core.mts',
   'editorial-routes.mts',

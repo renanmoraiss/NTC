@@ -1,6 +1,8 @@
 // Compile-only proof. Resolved from the real, lockfile-installed Payload
 // package in the prepared foundation. No database, secrets or side effects.
 import type { buildConfig, CollectionConfig } from 'payload';
+import type { pt } from '@payloadcms/translations/languages/pt';
+import type { composeAdminContentBoundary } from './admin-content-boundary-core.mts';
 import type { createContentCollections } from './content-model-core.mts';
 import type { createNativeIdentityBoundary } from './native-identity-boundary.mts';
 import type { createNativeMfaBoundary } from './native-mfa-boundary.mts';
@@ -69,4 +71,15 @@ export type PayloadContentProof = [
   RequireAssignable<CollectionConfig, Content>,
   Assert<Not<IsAny<Content>>>,
   Assert<Assignable<Content['fields'][number], CollectionConfig['fields'][number]>>,
+];
+
+// Check the composition with actual Payload translation and configuration types.
+type CombinedCollection = Mfa['collections'][number] | Content;
+type CombinedBoundary = Omit<Mfa, 'collections'> & { collections: CombinedCollection[] };
+type AdminComposition = ReturnType<
+  typeof composeAdminContentBoundary<CombinedCollection, Mfa['admin'], typeof pt, CombinedBoundary>
+>;
+export type PayloadAdminCompositionProof = [
+  RequireAssignable<Pick<ConfigInput, 'admin' | 'graphQL' | 'collections' | 'i18n'>, AdminComposition>,
+  Assert<Not<IsAny<AdminComposition>>>,
 ];
