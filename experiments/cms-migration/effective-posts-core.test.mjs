@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { reviewEffectivePostsCore } from './effective-posts-core.mts';
 import { reviewEffectivePosts } from './effective-posts.mjs';
+import { reviewEffectivePosts as typedReview } from './effective-posts.mts';
 
 const element = (tag, attrs, children) => ({ type: 'element', tag, attrs, children });
 const text = (value) => ({ type: 'text', text: value });
@@ -60,4 +61,8 @@ test('rejects duplicate slugs and foreign or overlapping selected nodes', () => 
     () => build(() => ({ body: [page.nodes[0], page.nodes[0].children[1]], image: null })),
     /Overlapping/,
   );
+});
+
+test('legacy facade exposes the typed adapter without wrapping or changing it', () => {
+  assert.equal(reviewEffectivePosts, typedReview);
 });

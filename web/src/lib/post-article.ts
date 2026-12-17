@@ -1,4 +1,4 @@
-import type { ContentNode, LocalContentPage } from '@/data/local-content';
+import type { ContentNode, LocalContentPage } from '../data/content-contract.ts';
 
 type ElementNode = Extract<ContentNode, { type: 'element' }>;
 

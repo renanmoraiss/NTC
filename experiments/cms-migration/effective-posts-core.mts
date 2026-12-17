@@ -4,9 +4,9 @@ type Node = {
   type: string;
   text?: unknown;
   children?: readonly Node[];
-  attrs?: Readonly<Record<string, string>>;
+  attrs?: Readonly<{ alt?: string }>;
 };
-type Image = Node & { attrs: Readonly<Record<string, string>> };
+type Image = Node & { attrs: Readonly<{ alt?: string }> };
 type Page = {
   slug: string;
   title: string;
@@ -20,8 +20,8 @@ type Page = {
 };
 type Manifest = readonly { filename: string }[];
 type Article = { body: readonly Node[]; image: Image | null };
-type Extractor = (page: Page) => Article | null;
-type Excerpt = (page: Page) => string;
+type Extractor<P extends Page> = (page: P) => Article | null;
+type Excerpt<P extends Page> = (page: P) => string;
 
 function indexSource(nodes: readonly Node[]) {
   if (!Array.isArray(nodes)) throw new Error('Invalid source nodes.');
@@ -42,7 +42,12 @@ function indexSource(nodes: readonly Node[]) {
 }
 
 // Projected paths nodes/N/... resolve through sourceRoots[N] in the original page.
-function project(page: Page, nodes: readonly Node[], paths: ReadonlyMap<Node, string>, manifest: Manifest) {
+function project(
+  page: Page,
+  nodes: readonly Node[],
+  paths: ReadonlyMap<Node, string>,
+  manifest: Manifest,
+) {
   const sourceRoots = nodes.map((node) => {
     const path = paths.get(node);
     if (!path) throw new Error('Extractor returned a node outside the original page.');
@@ -88,11 +93,11 @@ type Post = Metadata & (
 );
 
 // The compatibility adapter supplies the actual website extractor and excerpt.
-export function reviewEffectivePostsCore(
-  catalog: { pages: readonly Page[] },
+export function reviewEffectivePostsCore<P extends Page>(
+  catalog: { pages: readonly P[] },
   manifest: Manifest,
-  extractPostArticle: Extractor,
-  postExcerpt: Excerpt,
+  extractPostArticle: Extractor<P>,
+  postExcerpt: Excerpt<P>,
 ) {
   const seen = new Set<string>();
   const posts: Post[] = [];
