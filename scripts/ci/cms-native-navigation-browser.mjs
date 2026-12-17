@@ -9,6 +9,7 @@ import {
   installNativeNavigationTransport,
   nativeNavigationOrigin,
 } from './cms-native-navigation-transport.mts';
+import { createNativeNavigationActions } from './cms-native-navigation-actions.mts';
 
 const origin = nativeNavigationOrigin;
 const preview = origin + '/ntc-admin-preview';
@@ -48,27 +49,7 @@ export async function verifyNativeNavigationBrowser({
     page.setDefaultTimeout(15000);
     page.setDefaultNavigationTimeout(60000);
 
-    async function refresh(expected) {
-      const response = page.waitForResponse(
-        (result) => result.url() === origin + '/api/ntc/admin/navigation',
-      );
-      await page.getByRole('button', { name: 'Atualizar coleções' }).click();
-      assert.equal((await response).status(), expected);
-      const status = page.getByRole('status');
-      const message = expected === 200 ? 'Coleções disponíveis' : 'Acesso indisponível';
-      await status.filter({ hasText: message }).waitFor({ state: 'visible' });
-    }
-
-    async function readRecords(expected) {
-      const response = page.waitForResponse(
-        (result) => result.url() === origin + '/api/ntc/admin/content',
-      );
-      await page.getByRole('button', { name: 'Consultar', exact: true }).click();
-      assert.equal((await response).status(), expected);
-      const status = page.locator('[data-ntc-content-status]');
-      const message = expected === 200 ? 'Registros disponíveis' : 'Consulta indisponível';
-      await status.filter({ hasText: message }).waitFor({ state: 'visible' });
-    }
+    const { refresh, readRecords, draftAction } = createNativeNavigationActions(page);
 
     stage = 'shell anônimo';
     const initial = await page.goto(preview);
@@ -142,22 +123,6 @@ export async function verifyNativeNavigationBrowser({
     }
     stage = 'editorial real pelo navegador';
     const draftStatus = page.locator('[data-ntc-draft-status]');
-    async function draftAction(button, expected, message) {
-      const budget = await page
-        .locator('[data-ntc-draft-budget]')
-        .getAttribute('data-ntc-draft-budget');
-      const response = page.waitForResponse(
-        (result) => result.url() === origin + '/api/ntc/admin/drafts',
-      );
-      await page.getByRole('button', { name: button, exact: true }).click();
-      const result = await response;
-      assert.equal(result.status(), expected);
-      if (button !== 'Abrir rascunho') {
-        assert.equal(Number(budget), Buffer.byteLength(result.request().postData(), 'utf8'));
-      }
-      await draftStatus.filter({ hasText: message }).waitFor({ state: 'visible' });
-      return result;
-    }
     stage = 'vínculo antes da primeira gravação';
     assert.equal(await page.getByLabel('Título do rascunho').isDisabled(), true);
     await page.getByRole('button', { name: 'Iniciar novo rascunho', exact: true }).click();
