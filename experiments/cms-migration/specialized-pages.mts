@@ -6,10 +6,10 @@ type Node = {
   attrs?: Readonly<Record<string, unknown>>;
   children?: readonly Node[];
 };
-type Page = {
+type Page<Nodes extends readonly Node[] = readonly Node[]> = {
   slug: string;
   kind: string;
-  nodes: readonly Node[];
+  nodes: Nodes;
 };
 type Laboratory = { slug: string; code: string };
 type Publication = {
@@ -19,9 +19,9 @@ type Publication = {
   authors: readonly Record<string, unknown>[];
   source: string;
 };
-type Input<Lab extends Laboratory> = {
+export type SpecializedPageSources<Lab extends Laboratory, Nodes extends readonly Node[]> = {
   components: Readonly<Record<string, string>>;
-  catalog: { pages: readonly Page[] };
+  catalog: { pages: readonly Page<Nodes>[] };
   currentTeam: readonly {
     slug: string;
     name: string;
@@ -39,7 +39,7 @@ type Input<Lab extends Laboratory> = {
   getLaboratoryPresentation: (lab: Lab) => { shortName: string; highlights: readonly unknown[] };
   laboratoryHref: (lab: Lab) => string;
   reportPhotoPath: (id: number) => string;
-  publications: (nodes: readonly Node[]) => readonly Publication[];
+  publications: (nodes: Nodes) => readonly Publication[];
 };
 type LocatedNode = { node: Node; path: string };
 
@@ -85,13 +85,15 @@ function projectCards(page: Page, manifest: readonly { filename: string }[]) {
   };
 }
 
-export function reviewSpecializedPages<Lab extends Laboratory>(input: Input<Lab>) {
+export function reviewSpecializedPages<Lab extends Laboratory, Nodes extends readonly Node[]>(
+  input: SpecializedPageSources<Lab, Nodes>,
+) {
   const { components } = input;
   const about = (value: string) => literal(components, 'about-page', value);
   const directory = (value: string) => literal(components, 'records-directory', value);
   const infrastructure = (value: string) => literal(components, 'report-infrastructure', value);
   const render = (value: string) => literal(components, 'institutional-page', value);
-  const lookup = (slug: string): Page => {
+  const lookup = (slug: string): Page<Nodes> => {
     const matches = input.catalog.pages.filter(
       (page) => page.slug === slug && page.kind === 'page',
     );

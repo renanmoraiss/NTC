@@ -1,4 +1,4 @@
-import type { ReportLaboratory } from './report-infrastructure';
+import type { ReportLaboratory } from './report-infrastructure.ts';
 
 type Presentation = Readonly<{
   shortName: string;

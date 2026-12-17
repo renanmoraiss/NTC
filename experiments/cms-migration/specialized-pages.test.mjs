@@ -2,6 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { reviewSpecializedPages } from './specialized-pages.mjs';
 import { loadSpecializedPageSources } from './specialized-pages-sources.mjs';
+import { loadSpecializedPageSources as typedLoader } from './specialized-pages-sources.mts';
+
+test('legacy facade preserves the typed asynchronous loader', () => {
+  assert.equal(loadSpecializedPageSources, typedLoader);
+});
 
 const input = await loadSpecializedPageSources();
 const originalInput = JSON.stringify(input);

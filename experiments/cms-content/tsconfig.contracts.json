@@ -10,6 +10,7 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
     "types": [
       "node"
     ]
@@ -61,6 +62,7 @@
     "../cms-migration/draft-compatibility-core.mts",
     "../cms-migration/payload-contract-schema.mts",
     "../cms-migration/specialized-pages.mts",
+    "../cms-migration/specialized-pages-sources.mts",
     "../cms-migration/media-integrity.mts",
     "../cms-migration/media-references.mts",
     "../cms-migration/import-preflight.mts",
