@@ -21,6 +21,7 @@ import {
   createLostWriteProbe,
 } from './cms-native-navigation-recovery.mts';
 import { verifyNativePrivateUpload } from './cms-native-navigation-upload.mts';
+import { verifyNativeNavigationAccess } from './cms-native-navigation-access.mts';
 
 const origin = nativeNavigationOrigin;
 const preview = origin + '/ntc-admin-preview';
@@ -62,76 +63,12 @@ export async function verifyNativeNavigationBrowser({
 
     const { refresh, readRecords, draftAction } = createNativeNavigationActions(page);
 
-    stage = 'shell anônimo';
-    const initial = await page.goto(preview);
-    assert.equal(initial?.status(), 200);
-    assert.match(initial.headers()['cache-control'] ?? '', /no-store/i);
-    await page.getByRole('heading', { name: 'Gestão de conteúdo' }).waitFor();
+    await verifyNativeNavigationAccess(
+      page,
+      { password, administrator, editor, author, content },
+      { useCookie, refresh, readRecords, setStage: (value) => { stage = value; } },
+    );
     const items = page.locator('[data-collection]');
-    assert.equal(await items.count(), 0);
-    await refresh(401);
-    assert.equal(await items.count(), 0);
-
-    stage = 'senha sem MFA';
-    await useCookie(password);
-    await refresh(403);
-    assert.equal(await items.count(), 0);
-
-    stage = 'três papéis com MFA';
-    for (const [cookie, count] of [
-      [administrator, 11],
-      [editor, 10],
-      [author, 10],
-    ]) {
-      await useCookie(cookie);
-      await refresh(200);
-      assert.equal(await items.count(), count);
-      assert.equal(await page.locator('[data-collection="users"]').count(), count === 11 ? 1 : 0);
-      assert.equal(await page.locator('a[href*="/admin/collections"]').count(), 0);
-    }
-
-    stage = 'layout móvel';
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-    stage = 'recusa limpa metadados anteriores';
-    await useCookie(null);
-    await refresh(401);
-    assert.equal(await items.count(), 0);
-    console.log('OK: navegação administrativa real no Chromium, três papéis e recusas.');
-
-    stage = 'painel nativo sem sessão';
-    await page.goto(nativeAdmin);
-    await page.waitForURL(preview);
-    assert.equal(await page.locator('[data-ntc-native-dashboard]').count(), 0);
-    stage = 'painel nativo com senha isolada';
-    await useCookie(password);
-    await page.goto(nativeAdmin);
-    await page.waitForURL(preview);
-    assert.equal(await page.locator('[data-ntc-native-dashboard]').count(), 0);
-
-    stage = 'painel nativo autenticado';
-    for (const [cookie, count] of [
-      [administrator, 11],
-      [editor, 10],
-      [author, 10],
-    ]) {
-      await useCookie(cookie);
-      const response = await page.goto(nativeAdmin);
-      assert.equal(response?.status(), 200);
-      await page.waitForURL(nativeAdmin);
-      await page.locator('[data-ntc-native-dashboard]').waitFor({ state: 'visible' });
-      assert.ok((await page.title()).includes('NTC / UNIFEI'));
-      assert.equal(await page.locator('html').getAttribute('lang'), 'pt');
-      await refresh(200);
-      assert.equal(await items.count(), count);
-      assert.equal(await page.locator('[data-collection="users"]').count(), count === 11 ? 1 : 0);
-      await readRecords(200);
-      const records = page.locator('[data-ntc-record]');
-      assert.equal(await records.count(), cookie === author ? 2 : 3);
-      assert.equal(await page.locator('[data-ntc-record="' + content.own.id + '"]').count(), 1);
-      assert.equal(await page.locator('[data-ntc-record="' + content.draft.id + '"]').count(), 1);
-      const other = page.locator('[data-ntc-record="' + content.foreign.id + '"]');
-      assert.equal(await other.count(), cookie === author ? 0 : 1);
-    }
     stage = 'editorial real pelo navegador';
     const draftStatus = page.locator('[data-ntc-draft-status]');
     stage = 'vínculo antes da primeira gravação';
