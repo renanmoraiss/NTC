@@ -35,6 +35,7 @@
     "../cms-identity/concurrency-transport.mts",
     "../cms-identity/fixture-query.mts",
     "../cms-migration/canonical-fingerprint.mts",
+    "../cms-migration/archive-taxonomy.mts",
     "../cms-migration/source-resolution.mts",
     "../cms-migration/persistent-identities.mts",
     "../cms-migration/relation-resolution-core.mts",

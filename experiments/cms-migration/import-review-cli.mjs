@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { readArchiveCategoryTitles } from './archive-taxonomy.mts';
 import { createHash } from 'node:crypto';
 import { buildImportReview, reviewDependencies, classifySnapshot } from './import-review.mjs';
 
@@ -15,17 +16,7 @@ const infrastructure = JSON.parse(read('web/src/data/report-infrastructure.json'
 // Projeção explícita da taxonomia atualmente usada pelo arquivo público.
 // Conferir com a fonte original; não executar módulos da aplicação.
 const archiveSource = read('web/src/lib/archive.ts');
-const match = /export const archiveCategories = \{([\s\S]*?)\} as const;/.exec(archiveSource);
-if (!match) throw new Error('Taxonomia editorial não reconhecida.');
-const titles = Object.fromEntries(
-  [...match[1].matchAll(/^  (?:'([^']+)'|([a-z]+)): '([^']+)',/gm)].map((item) => [
-    item[1] || item[2],
-    item[3],
-  ]),
-);
-if (Object.keys(titles).sort().join(',') !== 'compositos,cursos,eventos,ultimas-noticias') {
-  throw new Error('Taxonomia editorial alterada; revisar contrato.');
-}
+const titles = readArchiveCategoryTitles(archiveSource);
 const plan = buildImportReview(catalog, infrastructure, titles);
 console.log(
   JSON.stringify(
