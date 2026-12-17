@@ -107,6 +107,8 @@ mkdirSync(nativeNextTarget);
 // Manter o caminho relativo da fonte TypeScript na fixture.
 mkdirSync(join(target, 'cms-content'));
 copyFileSync(join(content, 'editorial-routes.mts'), join(target, 'cms-content', 'editorial-routes.mts'));
+mkdirSync(join(target, 'cms-identity'));
+copyFileSync(join(identity, 'native-access-policy.mts'), join(target, 'cms-identity', 'native-access-policy.mts'));
 for (const name of [
   'next.config.mjs',
   'native-next-environment.mjs',
@@ -115,7 +117,7 @@ for (const name of [
   'native-admin-session.mjs',
   'native-admin-config.mjs',
   'native-content-setup-ci.mjs',
-  'native-content-read.mjs',
+  'native-content-read.mts',
   'native-content-read-ci.mjs',
   'native-adoption-preflight.mts',
   'native-adoption-pin.mts',

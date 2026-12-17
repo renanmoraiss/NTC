@@ -5,7 +5,7 @@ import {
 } from './native-http-boundary.mjs';
 import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-next-environment.mjs';
 
-import { readNativeContent, validContentRead } from './native-content-read.mjs';
+import { readNativeContent, validContentRead } from './native-content-read.mts';
 import { runDraftCommand, validDraftCommand } from './native-drafts.mjs';
 import { DRAFT_REQUEST_MAX_BYTES } from './native-draft-structure-contract.mts';
 import { dispatchPrivateUpload, privateUploadPath } from './native-media-upload.mjs';
