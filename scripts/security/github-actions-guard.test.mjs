@@ -632,6 +632,8 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.match(proof, /Assert<Assignable<Mfa, IdentityInput>>/);
   assert.match(proof, /RequireAssignable<CollectionConfig, PresentedCollection>/);
   assert.match(proof, /RequireAssignable<CollectionConfig, PresentedIdentity>/);
+  assert.match(proof, /RequireAssignable<IdentityInput, ContentBoundary>/);
+  assert.match(proof, /RequireAssignable<CollectionConfig, ContentCollection>/);
   assert.match(proof, /Assert<Not<Assignable<InvalidField, CollectionConfig\['fields'\]\[number\]>>>/);
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'tsconfig.payload-contracts.json'"));
@@ -644,6 +646,18 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
     assert.ok(job.indexOf('node scripts/prepare-cms-foundation.mjs') < job.indexOf(install));
     assert.equal(job.split(check).length, 2);
   }
+});
+
+test('modelo de conteúdo tipado chega à foundation, à fixture Next e às provas de migração', () => {
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.equal(prepare.match(/'content-model\.mts'/g)?.length, 2);
+  const migration = new URL('../../experiments/cms-migration/', import.meta.url);
+  const prepareImport = readFileSync(new URL('prepare-import-proof.mjs', migration), 'utf8');
+  assert.ok(prepareImport.includes("['cms-content/content-model.mts', 'content-model.mts']"));
+  const importConfig = readFileSync(new URL('import-proof.config.mjs', migration), 'utf8');
+  assert.ok(importConfig.includes("from './content-model.mts'"));
+  const loader = readFileSync(new URL('payload-contract-schema.mjs', migration), 'utf8');
+  assert.ok(loader.includes("new URL('../cms-content/content-model.mts', import.meta.url)"));
 });
 
 test('apresentação tipada chega à composição administrativa e à navegação nativa', () => {

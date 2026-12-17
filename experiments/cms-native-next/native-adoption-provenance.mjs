@@ -4,7 +4,7 @@ import { indexDependencyLinks, indexDependencyDocuments, normalizeDependencyMedi
 import { prepareDependencyExpectation } from './native-dependency-expectation.mts';
 import { readAdoptionProvenanceRows } from './native-provenance-reader.mts';
 export { readAdoptionProvenanceRows } from './native-provenance-reader.mts';
-import { createContentCollections } from './content-model.mjs';
+import { createContentCollections } from './content-model.mts';
 import { projectPersistedDocument } from './cms-migration/persisted-projection.mjs';
 import { fingerprint } from './cms-migration/payload-contract.mjs';
 import { readImportedEntry, inspectImportedRevisionPair } from './native-import-projection.mjs';

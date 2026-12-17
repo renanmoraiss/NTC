@@ -211,3 +211,10 @@ No mesmo recorte do inventário inicial, 15 de 48 módulos candidatos foram conv
 TS02B.20 integrada em 29767e77ab6f8352f641fa4ec4fb78fb8617b33c, CI pós-merge [50162401738](https://github.com/renanmoraiss/NTC/actions/runs/50162401738) com seis jobs aprovados e sete artefatos. TS02B.21 tipa os grupos, colunas e itens de navegação das coleções. Preserva os metadados administrativos existentes, a cópia das listas e a exposição de `users` apenas com indicação explícita do chamador. A prova de compilação verifica a compatibilidade do resultado com os tipos oficiais do Payload, inclusive para `users`. A preparação inclui a fonte tipada na foundation e no Next nativo. R04–R06 e TS04 seguem antes da fase 08.
 
 No mesmo recorte do inventário inicial, 16 de 48 módulos candidatos foram convertidos integralmente (33,33%), 32 continuam em JavaScript e 27 entradas integram o typecheck estrito do CMS.
+
+
+## TS02B.22 — modelo de conteúdo em TypeScript
+
+TS02B.21 integrada em abc8961a817716afd5f5c65eb27b2cba552c21ff, CI pós-merge [50166340850](https://github.com/renanmoraiss/NTC/actions/runs/50166340850) com seis jobs aprovados e sete artefatos. TS02B.22 migra o modelo de conteúdo para TypeScript estrito com os tipos oficiais do Payload instalados pelo lockfile. O modelo preserva os campos, slugs, relações, limites, versões e regras de acesso, com `users` na primeira posição da composição. As fixtures da foundation, do Next e da preparação local de importação usam a mesma fonte tipada. As provas históricas usam os commits revisados em seus scripts. O gate de contratos do Payload verifica a composição e os campos em Linux e Windows. R04–R06 e TS04 seguem antes da fase 08.
+
+No mesmo recorte do inventário inicial, 17 de 48 módulos candidatos foram convertidos integralmente (35,42%) e 31 continuam em JavaScript. O typecheck geral do CMS tem 27 entradas. O modelo de conteúdo é verificado pelo typecheck estrito da foundation com os tipos oficiais do Payload.

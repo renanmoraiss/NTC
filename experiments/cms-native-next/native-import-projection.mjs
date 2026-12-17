@@ -1,4 +1,4 @@
-import { createContentCollections } from './content-model.mjs';
+import { createContentCollections } from './content-model.mts';
 import { validReferenceId } from './native-draft-structure-contract.mts';
 import { projectPersistedDocument } from './cms-migration/persisted-projection.mjs';
 import { hasConsistentReadSnapshot } from './native-consistent-read.mts';

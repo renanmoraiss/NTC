@@ -6,7 +6,7 @@ import {
   editorialPath,
   validContentLink,
   validContentSlug,
-} from './content-model.mjs';
+} from './content-model.mts';
 
 test('páginas e notícias compartilham identificador de rota sem mudar URL', () => {
   assert.equal(editorialPath('lorem-05'), '/lorem-05/');

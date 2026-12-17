@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createContentCollections } from './content-model.mjs';
+import { createContentCollections } from './content-model.mts';
 import { fingerprint } from './cms-migration/payload-contract.mjs';
 import { projectPersistedDocument } from './cms-migration/persisted-projection.mjs';
 import { verifyAdoptionImportEvidence } from './cms-migration/adoption-import-evidence.mjs';
