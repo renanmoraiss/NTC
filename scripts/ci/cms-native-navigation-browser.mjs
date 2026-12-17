@@ -23,6 +23,7 @@ import {
 import { verifyNativePrivateUpload } from './cms-native-navigation-upload.mts';
 import { verifyNativeNavigationAccess } from './cms-native-navigation-access.mts';
 import { verifyStructuredEditor, verifyResponsiveEditor } from './cms-native-navigation-editor.mts';
+import { verifyEditorialRevisions } from './cms-native-navigation-revisions.mts';
 
 const origin = nativeNavigationOrigin;
 const preview = origin + '/ntc-admin-preview';
@@ -204,102 +205,12 @@ export async function verifyNativeNavigationBrowser({
     await verifyResponsiveEditor(page);
     console.log('OK: editor responsivo, foco visível e teclado em preferências clara e escura.');
 
-    stage = 'prévia privada da revisão salva no navegador';
-    await titleField.fill('Título ainda não gravado');
-    const previewButton = page.getByRole('button', { name: 'Visualizar revisão salva' });
-    const previewResponse = page.waitForResponse(
-      (result) => result.url() === origin + '/api/ntc/admin/drafts',
-    );
-    await previewButton.click();
-    const previewResult = await previewResponse;
-    assert.equal(previewResult.status(), 200);
-    assert.match(previewResult.headers()['cache-control'], /private, no-store/i);
-    const draftPreview = page.locator('[data-ntc-draft-preview]');
-    await draftPreview.waitFor({ state: 'visible' });
-    assert.equal(await draftPreview.locator('h3').innerText(), 'Revisão no navegador');
-    assert.equal(await draftPreview.locator('h4').innerText(), 'Seção visual');
-    assert.match(await draftPreview.innerText(), /Parágrafo visual/);
-    assert.ok((await draftPreview.innerText()).includes(literalMarkup));
-    assert.equal(await draftPreview.locator('img, script, iframe, a').count(), 0);
-    assert.match(await draftPreview.locator('figure').innerText(), /Alternativa visual/);
-    assert.equal(await titleField.inputValue(), 'Título ainda não gravado');
-    assert.ok(
-      await draftPreview.evaluate((element) => element.scrollWidth <= element.clientWidth + 1),
-    );
-    await titleField.fill('Revisão no navegador');
-    console.log('OK: prévia privada do snapshot salvo, HTML literal e edição preservada.');
-
-    stage = 'histórico editorial no navegador';
-    const historyResponse = page.waitForResponse(
-      (result) => result.url() === origin + '/api/ntc/admin/drafts',
-    );
-    await page.getByRole('button', { name: 'Consultar histórico', exact: true }).click();
-    assert.equal((await historyResponse).status(), 200);
-    const historyTable = page.locator('[data-ntc-draft-history]');
-    await historyTable.waitFor({ state: 'visible' });
-    assert.equal(await draftPreview.count(), 0);
-    assert.equal(await historyTable.locator('tbody tr').count(), 2);
-    assert.match(await historyTable.innerText(), /Revisão no navegador/);
-    assert.match(await historyTable.innerText(), /Rascunho no navegador/);
-    assert.equal(await titleField.inputValue(), 'Revisão no navegador');
-
-    stage = 'comparação de revisões no navegador';
-    await titleField.fill('Edição ainda não gravada');
-    const comparisonResponse = page.waitForResponse(
-      (result) => result.url() === origin + '/api/ntc/admin/drafts',
-    );
-    await historyTable.getByRole('button', { name: /Comparar revisão/ }).click();
-    const compared = await comparisonResponse;
-    assert.equal(compared.status(), 200);
-    const savedVersions = await compared.json();
-    const comparisonTable = page.locator('[data-ntc-draft-comparison]');
-    await comparisonTable.waitFor({ state: 'visible' });
-    assert.match(await comparisonTable.innerText(), /Revisão no navegador/);
-    assert.match(await comparisonTable.innerText(), /Rascunho no navegador/);
-    assert.match(await comparisonTable.innerText(), /Parágrafo visual/);
-    assert.match(await comparisonTable.innerText(), /Alterado/);
-    assert.equal(await titleField.inputValue(), 'Edição ainda não gravada');
-
-    stage = 'restauração confirmada no navegador';
-    const restoreButton = page.getByRole('button', { name: 'Restaurar como nova revisão' });
-    const confirmRestore = page.getByRole('checkbox', {
-      name: 'Confirmo a restauração como nova revisão.',
-    });
-    assert.equal(await restoreButton.isDisabled(), true);
-    assert.equal(await confirmRestore.isDisabled(), true);
-    await titleField.fill('Revisão no navegador');
-    assert.equal(await restoreButton.isDisabled(), true);
-    await confirmRestore.check();
-    const restoreResponse = page.waitForResponse(
-      (result) => result.url() === origin + '/api/ntc/admin/drafts',
-    );
-    await restoreButton.click();
-    const restoredResponse = await restoreResponse;
-    assert.equal(restoredResponse.status(), 200);
-    const restored = await restoredResponse.json();
-    assert.ok(restored.revision > savedVersions.current.revision);
-    assert.deepEqual(restored, { ...savedVersions.previous, revision: restored.revision });
-    await page.getByText('Versão restaurada como nova revisão de rascunho.').waitFor();
-    assert.equal(await titleField.inputValue(), 'Rascunho no navegador');
-    await page.getByRole('button', { name: 'Consultar histórico', exact: true }).click();
-    await historyTable.waitFor({ state: 'visible' });
-    assert.equal(await historyTable.locator('tbody tr').count(), 3);
-    const previousButton = 'Comparar revisão ' + savedVersions.current.revision;
-    await historyTable.getByRole('button', { name: previousButton, exact: true }).click();
-    await comparisonTable.waitFor({ state: 'visible' });
-    console.log('OK: restauração confirmada no Chromium com nova revisão.');
-
-    stage = 'recusa de escrita sem sessão';
-    await useCookie(null);
-    await draftAction('Salvar revisão', 401, 'Operação não confirmada.');
-    assert.equal(await page.getByLabel('Título do rascunho').inputValue(), '');
-    assert.equal(await historyTable.count(), 0);
-    assert.equal(await comparisonTable.count(), 0);
-    console.log('OK: comparação real de revisões e preservação da edição não gravada.');
-    console.log('OK: histórico editorial real no Chromium e limpeza após recusa.');
-    console.log('OK: criação e revisão de rascunho pelo Chromium; sessão ausente recusada.');
-    console.log('OK: editor estruturado, reordenação e releitura reais no Chromium.');
-    console.log('OK: foco por teclado e orçamento UTF-8 da solicitação de gravação.');
+    const { previewButton, draftPreview, historyTable, comparisonTable, restoreButton, previousButton, restored } =
+      await verifyEditorialRevisions(page, literalMarkup, {
+        useCookie,
+        draftAction,
+        setStage: (value) => { stage = value; },
+      });
 
     stage = 'submissão editorial confirmada no navegador';
     await useCookie(author);

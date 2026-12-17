@@ -57,6 +57,7 @@
     "native-next/cms-native-navigation-recovery.mts",
     "native-next/cms-native-navigation-upload.mts",
     "native-next/cms-native-navigation-access.mts",
-    "native-next/cms-native-navigation-editor.mts"
+    "native-next/cms-native-navigation-editor.mts",
+    "native-next/cms-native-navigation-revisions.mts"
   ]
 }
