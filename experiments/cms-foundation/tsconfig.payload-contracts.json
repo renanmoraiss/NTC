@@ -24,6 +24,7 @@
     "native-session-authentication.mts",
     "native-session-persistence.mts",
     "native-session-operations.mts",
+    "native-session-adapter.mts",
     "native-totp.mts",
     "native-account-transactions.mts",
     "native-next/native-content-read.mts",

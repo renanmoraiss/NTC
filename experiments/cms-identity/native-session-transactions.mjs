@@ -9,25 +9,16 @@ import {
 } from './native-session-persistence.mts';
 import { authenticateNativeSession } from './native-session-authentication.mts';
 import { loginInNativeTransaction, logoutInNativeTransaction } from './native-session-operations.mts';
-import { createNativeSessionService, SessionDenied } from './native-session-service.mts';
+import { SessionDenied } from './native-session-service.mts';
+import { createNativeSessionAdapter } from './native-session-adapter.mts';
 export { SessionDenied } from './native-session-service.mts';
 import { runNativeLockedSession } from './native-session-lock.mts';
 import { requireNativeSessionFixture } from './native-session-fixture.mts';
-import { createNativeSessionQueue } from './native-session-execution.mts';
 import { runPayloadSessionTransaction } from './native-session-transaction-core.mts';
-
-// Limitar a uma transação de sessão por instância: o contador de falhas nativo
-// usa outra conexão fora da transação. O lock PostgreSQL coordena instâncias.
-const enqueue = createNativeSessionQueue();
 
 function requireClosed(payload) {
   const { connectionString } = readProbeEnvironment();
   requireNativeSessionFixture(payload, connectionString, isPersistenceFixtureAllowed());
-}
-
-async function serial(payload, work) {
-  requireClosed(payload);
-  return enqueue(payload, work);
 }
 
 async function inTransaction(payload, work) {
@@ -74,20 +65,23 @@ async function auditSession(execute, action, id) {
 }
 
 // A prova não recebe req, contexto, overrideAccess, papel ou assurance do chamador.
-function nativeSessionService(payload) {
-  return createNativeSessionService({
-    serial: (work) => serial(payload, work),
-    requireClosed: () => requireClosed(payload),
-    authenticate: (token) => nativeUser(payload, token),
-    persisted: (user) => persistedSession(payload, user),
-    async absent(id, sid) {
+export const {
+  loginNativeSession,
+  logoutNativeSession,
+  inspectNativeSession,
+  withNativeSessionLock,
+} = createNativeSessionAdapter({
+    requireClosed,
+    authenticate: nativeUser,
+    persisted: persistedSession,
+    async absent(payload, id, sid) {
       return confirmNativeSessionAbsent(
         (query, values) => payload.db.pool.query(query, values),
         id,
         sid,
       );
     },
-    transaction: (work) => inTransaction(payload, async ({ id, execute, guard }) =>
+    transaction: (payload, work) => inTransaction(payload, async ({ id, execute, guard }) =>
       work({
         async account(email) {
           const account = await execute(sql`
@@ -130,26 +124,7 @@ function nativeSessionService(payload) {
         audit: (action, accountId) => auditSession(execute, action, accountId),
       }),
     ),
-  });
-}
-
-export async function loginNativeSession(payload, input, audit = false) {
-  return nativeSessionService(payload).login(input, audit);
-}
-
-export async function logoutNativeSession(payload, token, audit = false) {
-  return nativeSessionService(payload).logout(token, audit);
-}
-
-// Não é autorização para uma mutação: o resultado pode ficar obsoleto depois da leitura.
-export async function inspectNativeSession(payload, token) {
-  return nativeSessionService(payload).inspect(token);
-}
-
-// Somente chamadas internas confiáveis da prova CI. O callback não é entrada HTTP.
-// O cliente pg confirma o commit; a fila reserva conexão para o JWT nativo.
-export async function withNativeSessionLock(payload, token, work) {
-  return serial(payload, () =>
-    runNativeLockedSession(payload.db.pool, (value) => nativeUser(payload, value), token, work),
-  );
-}
+    // The callback is internal; the original lock authenticates and commits.
+    locked: (payload, token, work) =>
+      runNativeLockedSession(payload.db.pool, (value) => nativeUser(payload, value), token, work),
+});
