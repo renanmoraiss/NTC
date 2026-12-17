@@ -29,6 +29,7 @@
     "check-format.mts",
     "prepare-cms-foundation.mts",
     "prepare-cms-admin.mts",
-    "ci/cms-admin-browser.mts"
+    "ci/cms-admin-browser.mts",
+    "ci/cms-native-navigation-transport.mts"
   ]
 }

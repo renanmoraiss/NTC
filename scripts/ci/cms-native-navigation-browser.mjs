@@ -5,10 +5,14 @@ import sharp from 'sharp';
 import { isLocalPersistenceAllowed } from './environment.mts';
 import { DRAFT_STRUCTURE_MAX_BYTES, DRAFT_REQUEST_MAX_BYTES } from './native-draft-structure-contract.mts';
 
-const origin = 'http://127.0.0.1:3201';
+import {
+  installNativeNavigationTransport,
+  nativeNavigationOrigin,
+} from './cms-native-navigation-transport.mts';
+
+const origin = nativeNavigationOrigin;
 const preview = origin + '/ntc-admin-preview';
 const nativeAdmin = origin + '/ntc-native-admin';
-const allowed = /^http:\/\/127\.0\.0\.1:3201(?:\/|$)/;
 
 export async function verifyNativeNavigationBrowser({
   password,
@@ -39,32 +43,10 @@ export async function verifyNativeNavigationBrowser({
       serviceWorkers: 'block',
       colorScheme: 'dark',
     });
-    await context.route(/.*/, (route) => {
-      return allowed.test(route.request().url()) ? route.continue() : route.abort();
-    });
-    await context.routeWebSocket('**/*', (socket) => {
-      if (new URL(socket.url()).host === '127.0.0.1:3201') socket.connectToServer();
-      else socket.close();
-    });
+    const useCookie = await installNativeNavigationTransport(context);
     const page = await context.newPage();
     page.setDefaultTimeout(15000);
     page.setDefaultNavigationTimeout(60000);
-
-    async function useCookie(cookie) {
-      await context.clearCookies();
-      if (!cookie) return;
-      const prefix = 'ntc-native-ci-token=';
-      assert.ok(cookie.startsWith(prefix));
-      await context.addCookies([
-        {
-          name: 'ntc-native-ci-token',
-          value: cookie.slice(prefix.length),
-          url: origin,
-          httpOnly: true,
-          sameSite: 'Strict',
-        },
-      ]);
-    }
 
     async function refresh(expected) {
       const response = page.waitForResponse(
