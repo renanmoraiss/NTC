@@ -2,6 +2,7 @@ import { sql } from '@payloadcms/db-postgres';
 import { createLocalReq } from 'payload';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mts';
 import {
+  createBootstrapPorts,
   readBootstrapInput,
   requireBootstrapConfig,
   runBootstrapCore,
@@ -29,57 +30,46 @@ export async function bootstrapNativeAdministrator(payload, input) {
     connectionString,
   );
 
-  let transaction;
-  function execute(transactionID, statement) {
-    if (db.sessions[transactionID]?.db !== transaction || !transaction) {
-      throw new Error('Transação obrigatória encerrada.');
-    }
-    return db.execute({ db: transaction, sql: statement });
-  }
-
-  return runBootstrapCore(credentials, {
-    begin: () => db.beginTransaction({ isolationLevel: 'read committed' }),
-    lockTimeout(transactionID) {
-      transaction = db.sessions[transactionID]?.db;
-      if (!transaction) throw new Error('Transação obrigatória ausente.');
-      return execute(transactionID, sql`SET LOCAL lock_timeout = '5s'`);
-    },
-    statementTimeout: (id) => execute(id, sql`SET LOCAL statement_timeout = '10s'`),
-    marker: (id) => execute(id, sql`
+  return runBootstrapCore(
+    credentials,
+    createBootstrapPorts(
+      db,
+      {
+        lockTimeout: sql`SET LOCAL lock_timeout = '5s'`,
+        statementTimeout: sql`SET LOCAL statement_timeout = '10s'`,
+        marker: sql`
       SELECT consumed FROM public.ntc_identity_bootstrap
       WHERE singleton = 1 FOR UPDATE
-    `),
-    existing: (id) => execute(id, sql`SELECT EXISTS (SELECT 1 FROM public.users) AS present`),
-    async create(transactionID, credentials) {
-      const req = await createLocalReq({ req: { transactionID } }, payload);
-      const created = await payload.create({
-        collection: 'users',
-        data: {
-          email: credentials.email,
-          password: credentials.password,
-          role: 'administrator',
-          status: 'active',
-        },
-        overrideAccess: true,
-        disableVerificationEmail: true,
-        req,
-      });
-      return { id: created.id, transactionID: req.transactionID };
-    },
-    consume: (id, administratorID) => execute(id, sql`
+    `,
+        existing: sql`SELECT EXISTS (SELECT 1 FROM public.users) AS present`,
+        consume: (administratorID) => sql`
       UPDATE public.ntc_identity_bootstrap
       SET consumed = true, administrator_id = ${administratorID}
       WHERE singleton = 1 AND consumed = false
-    `),
-    commit: (id) => db.commitTransaction(id),
-    rollback: (id) => db.rollbackTransaction(id),
-    persisted: (administratorID, email) =>
-      db.pool.query(
-        'SELECT b.administrator_id FROM public.ntc_identity_bootstrap b ' +
-          'JOIN public.users u ON u.id = b.administrator_id ' +
-          'WHERE b.singleton = 1 AND b.consumed AND u.id = $1 AND u.email = $2 ' +
-          "AND u.role = 'administrator' AND u.status = 'active' AND u._verified IS FALSE",
-        [administratorID, email],
-      ),
-  });
+    `,
+      },
+      (transactionID) => createLocalReq({ req: { transactionID } }, payload),
+      (req, credentials) =>
+        payload.create({
+          collection: 'users',
+          data: {
+            email: credentials.email,
+            password: credentials.password,
+            role: 'administrator',
+            status: 'active',
+          },
+          overrideAccess: true,
+          disableVerificationEmail: true,
+          req,
+        }),
+      (administratorID, email) =>
+        db.pool.query(
+          'SELECT b.administrator_id FROM public.ntc_identity_bootstrap b ' +
+            'JOIN public.users u ON u.id = b.administrator_id ' +
+            'WHERE b.singleton = 1 AND b.consumed AND u.id = $1 AND u.email = $2 ' +
+            "AND u.role = 'administrator' AND u.status = 'active' AND u._verified IS FALSE",
+          [administratorID, email],
+        ),
+    ),
+  );
 }

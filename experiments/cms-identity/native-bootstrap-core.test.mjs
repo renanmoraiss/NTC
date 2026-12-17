@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   BootstrapClosed,
+  createBootstrapPorts,
   readBootstrapInput,
   requireBootstrapConfig,
   runBootstrapCore,
@@ -90,4 +91,88 @@ test('unavailable and uncertain transactions never report success or retry', asy
   await assert.rejects(runBootstrapCore(input, uncertain.ports), /Commit do bootstrap não confirmado/);
   assert.equal(uncertain.calls.filter((call) => call === 'begin').length, 1);
   assert.ok(!uncertain.calls.includes('rollback'));
+});
+
+function adapterFixture(stage) {
+  const calls = [];
+  const handle = {};
+  const sessions = { 1: { db: handle } };
+  const replace = () => { sessions[1] = { db: {} }; };
+  const db = {
+    sessions,
+    async beginTransaction(options) {
+      assert.deepEqual(options, { isolationLevel: 'read committed' });
+      calls.push('begin');
+      return 1;
+    },
+    async execute({ db, sql }) {
+      assert.equal(db, handle);
+      calls.push(sql);
+      if (sql === 'existing' && stage === 'before-request') replace();
+      if (sql === 'consume:12' && stage === 'before-commit') replace();
+      if (sql === 'marker') return { rows: [{ consumed: false }], rowCount: 1 };
+      if (sql === 'existing') return { rows: [{ present: false }], rowCount: 1 };
+      return { rows: [], rowCount: 1 };
+    },
+    async commitTransaction(id) {
+      assert.equal(id, 1);
+      calls.push('commit');
+      if (stage === 'commit-failure') throw new Error('commit failed');
+      delete sessions[1];
+    },
+    async rollbackTransaction(id) {
+      assert.equal(id, 1);
+      assert.equal(sessions[id]?.db, handle);
+      calls.push('rollback');
+    },
+  };
+  const ports = createBootstrapPorts(db, {
+    lockTimeout: 'lock', statementTimeout: 'timeout', marker: 'marker', existing: 'existing',
+    consume: (id) => 'consume:' + id,
+  }, async (id) => {
+    calls.push('request');
+    if (stage === 'during-request') replace();
+    return { transactionID: stage === 'wrong-request' ? 2 : id };
+  }, async (req, credentials) => {
+    assert.equal(req.transactionID, 1);
+    assert.deepEqual(credentials, input);
+    calls.push('create');
+    if (stage === 'during-create') replace();
+    if (stage === 'create-failure') throw new Error('create failed');
+    return { id: 12 };
+  }, async (id, email) => {
+    assert.equal(id, 12);
+    assert.equal(email, input.email);
+    assert.equal(sessions[1], undefined);
+    calls.push('persisted');
+    return { rows: [{ administrator_id: id }], rowCount: 1 };
+  });
+  return { calls, ports };
+}
+
+test('adapter ports use one handle and independently read only after commit', async () => {
+  const { calls, ports } = adapterFixture();
+  assert.deepEqual(await runBootstrapCore(input, ports), { id: 12 });
+  assert.deepEqual(calls, ['begin', 'lock', 'timeout', 'marker', 'existing', 'request', 'create', 'consume:12', 'commit', 'persisted']);
+});
+
+test('adapter refuses a replacement handle before and after user creation or before commit', async () => {
+  for (const [stage, last] of [['before-request', 'existing'], ['during-request', 'request'], ['during-create', 'create'], ['before-commit', 'consume:12']]) {
+    const { calls, ports } = adapterFixture(stage);
+    await assert.rejects(runBootstrapCore(input, ports), /Transação obrigatória encerrada/);
+    assert.equal(calls.at(-1), last);
+    assert.ok(!calls.includes('rollback'));
+    assert.ok(!calls.includes('commit'));
+    assert.ok(!calls.includes('persisted'));
+  }
+});
+
+test('adapter rolls back the owned handle on request, creation or commit failure', async () => {
+  for (const stage of ['wrong-request', 'create-failure', 'commit-failure']) {
+    const { calls, ports } = adapterFixture(stage);
+    await assert.rejects(runBootstrapCore(input, ports));
+    assert.equal(calls.at(-1), 'rollback');
+    assert.ok(!calls.includes('persisted'));
+    if (stage === 'wrong-request') assert.ok(!calls.includes('create'));
+  }
 });

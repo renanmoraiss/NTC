@@ -96,3 +96,69 @@ export async function runBootstrapCore(input: Input, ports: Ports): Promise<{ id
   if (persisted.rows.length !== 1) throw new Error('Commit do bootstrap não confirmado.');
   return { id: administratorID };
 }
+
+type BootstrapDatabase<Handle extends object, Statement> = {
+  sessions: Readonly<Record<string, { db?: Handle } | undefined>>;
+  beginTransaction(options: { isolationLevel: 'read committed' }): Promise<TransactionId | null | undefined>;
+  execute(options: { db: Handle; sql: Statement }): Promise<SqlResult>;
+  commitTransaction(id: TransactionId): Promise<unknown>;
+  rollbackTransaction(id: TransactionId): Promise<unknown>;
+};
+type BootstrapStatements<Statement> = {
+  lockTimeout: Statement;
+  statementTimeout: Statement;
+  marker: Statement;
+  existing: Statement;
+  consume(administratorID: number): Statement;
+};
+
+// Trusted adapter operations, not externally supplied SQL or credentials.
+export function createBootstrapPorts<Handle extends object, Statement, Req extends { transactionID?: unknown }>(
+  db: BootstrapDatabase<Handle, Statement>,
+  statements: BootstrapStatements<Statement>,
+  createRequest: (id: TransactionId) => Promise<Req>,
+  createUser: (req: Req, input: Input) => Promise<{ id: unknown }>,
+  persisted: Ports['persisted'],
+): Ports {
+  let transaction: Handle | undefined;
+  function requireHandle(id: TransactionId): Handle {
+    if (!transaction || db.sessions[id]?.db !== transaction)
+      throw new Error('Transação obrigatória encerrada.');
+    return transaction;
+  }
+  function execute(id: TransactionId, statement: Statement) {
+    return db.execute({ db: requireHandle(id), sql: statement });
+  }
+  return {
+    begin: () => db.beginTransaction({ isolationLevel: 'read committed' }),
+    lockTimeout(id) {
+      transaction = db.sessions[id]?.db;
+      if (!transaction) throw new Error('Transação obrigatória ausente.');
+      return execute(id, statements.lockTimeout);
+    },
+    statementTimeout: (id) => execute(id, statements.statementTimeout),
+    marker: (id) => execute(id, statements.marker),
+    existing: (id) => execute(id, statements.existing),
+    async create(id, input) {
+      requireHandle(id);
+      const req = await createRequest(id);
+      requireHandle(id);
+      if (req.transactionID !== id) throw new Error('Transação alterada.');
+      const created = await createUser(req, input);
+      requireHandle(id);
+      return { id: created.id, transactionID: req.transactionID };
+    },
+    consume: (id, administratorID) => execute(id, statements.consume(administratorID)),
+    commit(id) {
+      requireHandle(id);
+      return db.commitTransaction(id);
+    },
+    async rollback(id) {
+      // Never roll back a replacement connection using the reused identifier.
+      // If ownership was lost, the caller still receives the original failure.
+      if (transaction && db.sessions[id]?.db !== transaction) return;
+      await db.rollbackTransaction(id);
+    },
+    persisted,
+  };
+}
