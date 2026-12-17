@@ -6,6 +6,7 @@ import { isNativeSessionToken } from './native-identity-inputs.mts';
 import { createNativeSessionService, SessionDenied } from './native-session-service.mts';
 export { SessionDenied } from './native-session-service.mts';
 import { runNativeLockedSession } from './native-session-lock.mts';
+import { requireNativeSessionFixture } from './native-session-fixture.mts';
 import { createNativeSessionQueue } from './native-session-execution.mts';
 import { runPayloadSessionTransaction } from './native-session-transaction-core.mts';
 
@@ -15,21 +16,7 @@ const enqueue = createNativeSessionQueue();
 
 function requireClosed(payload) {
   const { connectionString } = readProbeEnvironment();
-  const users = payload.collections.users?.config;
-  if (
-    !isPersistenceFixtureAllowed() ||
-    payload.db.poolOptions?.connectionString !== connectionString ||
-    payload.db.poolOptions?.max < 2 ||
-    !Number.isInteger(payload.db.poolOptions?.max) ||
-    payload.config.admin.disable !== true ||
-    payload.config.graphQL.disable !== true ||
-    users?.endpoints !== false ||
-    !users.auth?.verify ||
-    !users.auth?.useSessions ||
-    users.auth.removeTokenFromResponses
-  ) {
-    throw new Error('Sessões experimentais não autorizadas.');
-  }
+  requireNativeSessionFixture(payload, connectionString, isPersistenceFixtureAllowed());
 }
 
 async function serial(payload, work) {

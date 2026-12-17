@@ -119,6 +119,7 @@
     "../cms-identity/native-mfa-binding-boundary.mts",
     "../cms-foundation/environment.mts",
     "../cms-identity/native-session-lock.mts",
+    "../cms-identity/native-session-fixture.mts",
     "../cms-identity/native-http-request.mts",
     "../cms-identity/native-http-mfa-dispatch.mts",
     "../cms-identity/native-http-dispatch-core.mts",
