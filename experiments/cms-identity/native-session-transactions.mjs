@@ -52,11 +52,15 @@ async function inTransaction(payload, work) {
   );
 }
 
-async function nativeUser(payload, token, transactionID) {
+async function nativeUser(payload, token, transactionID, guard = (work) => work()) {
   if (!isNativeSessionToken(token)) return null;
   const headers = new Headers({ Authorization: 'Bearer ' + token, DisableAutologin: 'true' });
-  const req = await createLocalReq({ req: { transactionID, headers } }, payload);
-  const { user } = await executeAuthStrategies({ payload, headers, req, canSetHeaders: false });
+  const req = await guard(() => createLocalReq({ req: { transactionID, headers } }, payload));
+  if (transactionID !== undefined && req.transactionID !== transactionID) return null;
+  const { user } = await guard(() =>
+    executeAuthStrategies({ payload, headers, req, canSetHeaders: false }),
+  );
+  if (transactionID !== undefined && req.transactionID !== transactionID) return null;
   if (
     user?.collection !== 'users' ||
     user.status !== 'active' ||
@@ -102,7 +106,7 @@ function nativeSessionService(payload) {
       const result = await payload.db.pool.query(query, [id, sid]);
       return result.rows[0]?.present === false;
     },
-    transaction: (work) => inTransaction(payload, async ({ id, execute }) =>
+    transaction: (work) => inTransaction(payload, async ({ id, execute, guard }) =>
       work({
         async account(email) {
           const account = await execute(sql`
@@ -112,16 +116,19 @@ function nativeSessionService(payload) {
         },
         async login(email, password) {
           // Não bloquear a linha users: incremento de falhas nativo usa outra conexão.
-          const req = await createLocalReq({ req: { transactionID: id } }, payload);
-          const login = await payload.login({
-            collection: 'users',
-            data: { email, password },
-            overrideAccess: false,
-            req,
-          });
+          const req = await guard(() => createLocalReq({ req: { transactionID: id } }, payload));
+          if (req.transactionID !== id) return null;
+          const login = await guard(() =>
+            payload.login({
+              collection: 'users',
+              data: { email, password },
+              overrideAccess: false,
+              req,
+            }),
+          );
           return req.transactionID === id ? login.token : null;
         },
-        authenticate: (token) => nativeUser(payload, token, id),
+        authenticate: (token) => nativeUser(payload, token, id, guard),
         async present(authenticated) {
           const valid = await execute(sql`
             SELECT EXISTS (SELECT 1 FROM public.users_sessions
@@ -132,9 +139,10 @@ function nativeSessionService(payload) {
         },
         async logout(authenticated) {
           const options = { user: authenticated, req: { transactionID: id } };
-          const req = await createLocalReq(options, payload);
+          const req = await guard(() => createLocalReq(options, payload));
+          if (req.transactionID !== id) return false;
           const collection = payload.collections.users;
-          const loggedOut = await logoutOperation({ collection, req });
+          const loggedOut = await guard(() => logoutOperation({ collection, req }));
           return Boolean(loggedOut && req.transactionID === id);
         },
         audit: (action, accountId) => auditSession(execute, action, accountId),

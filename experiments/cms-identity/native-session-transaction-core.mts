@@ -15,6 +15,7 @@ type Statements<Statement> = {
 type Transaction<Statement> = {
   id: TransactionId;
   execute(statement: Statement): Promise<QueryResult>;
+  guard<T>(operation: () => Promise<T>): Promise<T>;
 };
 
 // Internal adapter contract: SQL and denial factory come from trusted server code.
@@ -26,13 +27,21 @@ export async function runPayloadSessionTransaction<Handle, Statement, T>(
 ): Promise<T> {
   const id = await db.beginTransaction({ isolationLevel: 'read committed' });
   if (!id) throw new Error('Transação de sessão indisponível.');
+  const tx = db.sessions[id]?.db;
+  if (!tx) throw new Error('Transação de sessão ausente.');
   try {
-    const tx = db.sessions[id]?.db;
-    if (!tx) throw new Error('Transação de sessão ausente.');
-    const execute = (statement: Statement) => {
+    const requireHandle = (): Handle => {
       if (db.sessions[id]?.db !== tx) throw new Error('Transação de sessão encerrada.');
-      return db.execute({ db: tx, sql: statement });
+      return tx;
     };
+    async function guard<R>(operation: () => Promise<R>): Promise<R> {
+      requireHandle();
+      const result = await operation();
+      requireHandle();
+      return result;
+    }
+    const execute = (statement: Statement) =>
+      guard(() => db.execute({ db: requireHandle(), sql: statement }));
     await execute(statements.lockTimeout);
     await execute(statements.statementTimeout);
     const marker = await execute(statements.bootstrapLock);
@@ -46,12 +55,13 @@ export async function runPayloadSessionTransaction<Handle, Statement, T>(
     ) {
       throw denied();
     }
-    const result = await work({ id, execute });
+    const result = await work({ id, execute, guard });
     if (db.sessions[id]?.db !== tx) throw new Error('Transação de sessão alterada.');
     await db.commitTransaction(id);
     return result;
   } catch (error) {
-    await db.rollbackTransaction(id);
+    // Never roll back a missing or replacement handle by a reused identifier.
+    if (db.sessions[id]?.db === tx) await db.rollbackTransaction(id);
     throw error;
   }
 }
