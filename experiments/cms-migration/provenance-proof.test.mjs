@@ -162,3 +162,45 @@ test('32 chamadas concorrentes simuladas preservam apenas um lote', async () => 
       .every((item) => /commit unknown/.test(item.reason.message)),
   );
 });
+
+test('reverse lookup must match the entire logical row, before and after commit', async () => {
+  for (const phase of ['transaction', 'independent']) {
+    for (const field of ['operationFingerprint', 'dataFingerprint', 'logicalKey', 'documentId']) {
+      const payload = fake();
+      const find = payload.find;
+      payload.find = async (opts) => {
+        const result = await find(opts);
+        if (
+          opts.collection === provenanceCollection &&
+          Object.hasOwn(opts.where, 'physicalKey') &&
+          Boolean(opts.req) === (phase === 'transaction') &&
+          result.docs.length === 1
+        ) {
+          result.docs[0][field] = field === 'documentId' ? 999 : 'different';
+        }
+        return result;
+      };
+      await assert.rejects(
+        runProvenanceProof(payload, 1),
+        phase === 'transaction' ? /reverse identity conflict/ : /commit not independently confirmed/,
+      );
+      assert.equal(payload.rows().length, phase === 'transaction' ? 0 : 4);
+    }
+  }
+});
+
+test('uncertain commit never attempts a blind rollback or retry', async () => {
+  for (const commitMode of ['throw-before', 'throw-after']) {
+    const payload = fake({ commitMode });
+    let rollbackCalls = 0;
+    let commitCalls = 0;
+    const rollback = payload.db.rollbackTransaction;
+    const commit = payload.db.commitTransaction;
+    payload.db.rollbackTransaction = async (tx) => { rollbackCalls++; return rollback(tx); };
+    payload.db.commitTransaction = async (tx) => { commitCalls++; return commit(tx); };
+    await assert.rejects(runProvenanceProof(payload, 1), /commit unknown; reconcile before retry/);
+    assert.equal(commitCalls, 1);
+    assert.equal(rollbackCalls, 0);
+    assert.equal(payload.rows().length, commitMode === 'throw-after' ? 4 : 0);
+  }
+});

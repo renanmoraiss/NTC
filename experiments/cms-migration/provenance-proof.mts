@@ -210,7 +210,8 @@ async function inspect(payload: PayloadPort, expected: Expected, req?: Request):
     if (
       row.physicalKey !== key ||
       reverse.length !== 1 ||
-      reverse[0]?.id !== row.id
+      reverse[0]?.id !== row.id ||
+      fingerprint(reverse[0]) !== fingerprint(row)
     )
       throw new Error('Synthetic provenance reverse identity conflict');
     return { state, doc: { ...doc, id: doc.id }, row: { ...row, id: row.id } };
@@ -303,11 +304,7 @@ export async function runProvenanceProof(
   try {
     await payload.db.commitTransaction(tx);
   } catch (error) {
-    try {
-      await payload.db.rollbackTransaction(tx);
-    } catch (cleanupError) {
-      throw new AggregateError([error, cleanupError], 'Provenance commit unknown; cleanup failed');
-    }
+    // The transaction outcome and ownership are unknown. Do not retry or roll back by ID.
     throw new Error('Provenance commit unknown; reconcile before retry', { cause: error });
   }
   try {
