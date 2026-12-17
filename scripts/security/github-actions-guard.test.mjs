@@ -102,6 +102,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-native-next/native-dependency-rows.mts',
     '../cms-native-next/native-dependency-expectation.mts',
     '../cms-native-next/native-historical-document-reader.mts',
+    '../cms-native-next/native-content-read.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -479,12 +480,19 @@ test('fixture integrada protege a migration histórica e restringe a consulta', 
     /history_sql -c "SELECT count\(\*\) = 1 AND bool_and\(name = '20261203_215050_foundation'/,
   );
   const reader = readFileSync(
-    new URL('../../experiments/cms-native-next/native-content-read.mjs', import.meta.url),
+    new URL('../../experiments/cms-native-next/native-content-read.mts', import.meta.url),
     'utf8',
   );
-  assert.match(reader, /tables\.has\(data\.collection\)/);
+  assert.match(reader, /Object\.hasOwn\(tables, value\)/);
   assert.match(reader, /owner_id = \$2/);
   assert.match(reader, /LIMIT \$4 FOR SHARE/);
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-content-read.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-content-read.mts'"));
+  assert.ok(!prepare.includes("'native-content-read.mjs'"));
+  const handler = readFileSync(new URL('../../experiments/cms-native-next/native-next-handler.mjs', import.meta.url), 'utf8');
+  assert.ok(handler.includes("from './native-content-read.mts'"));
   const boundary = readFileSync(
     new URL('../../experiments/cms-identity/native-http-boundary.mjs', import.meta.url),
     'utf8',

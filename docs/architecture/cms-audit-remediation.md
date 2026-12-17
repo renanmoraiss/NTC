@@ -270,3 +270,8 @@ TS02B.12 integrada em 81d90113cc3b7a96d42b5b151f32b48957160236, CI pós-merge [5
 ## TS02B.14 — contrato tipado das relações esperadas
 
 TS02B.13 integrada em 563f1fd1d024f17ca8a46b07629ccd6ead5ea484, CI pós-merge [50126262045](https://github.com/renanmoraiss/NTC/actions/runs/50126262045), seis jobs aprovados e sete artefatos disponíveis. TS02B.14 tipa a reconstrução de categorias, capa e imagens a partir do mapeamento revisado. Preserva ordem, chaves lógicas e físicas, registros usados nos fingerprints, comparação pelo normalizador histórico e motivos de recusa. A preparação rejeita dependências ausentes, excedentes, duplicadas ou de proprietário incompatível. O diagnóstico continua somente leitura e retorna authorized:false. O typecheck, a preparação da foundation, três testes unitários do contrato e a prova PostgreSQL existente integram a homologação. R04–R06 e TS04 continuam como pré-requisitos da fase 08.
+
+
+## TS02B.15 — leitura administrativa de conteúdo em TypeScript
+
+TS02B.14 integrada em 71504f1f15532d4cf712daaa3661b277dbd3d8bc, CI pós-merge [50130171528](https://github.com/renanmoraiss/NTC/actions/runs/50130171528) com seis jobs aprovados e sete artefatos. TS02B.15 substitui native-content-read.mjs pelo módulo TypeScript estrito, com coleção e cursor tipados, política existente, projeção das linhas SQL recebidas como unknown e contrato de resposta. A fixture mantém o import relativo da política. Preservar consulta, parâmetros, FOR SHARE, filtro de autoria, campos expostos e cursor da página. Três testes cobrem validação, paginação e recusa de consultas ou projeções incompatíveis. A prova de navegador e PostgreSQL existente continua no gate. R04–R06 e TS04 seguem antes da fase 08.
