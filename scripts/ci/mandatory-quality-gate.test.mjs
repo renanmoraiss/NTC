@@ -51,3 +51,23 @@ test('gate não reproduz valores arbitrários do ambiente', () => {
   assert.equal(result.passed, false);
   assert.ok(!JSON.stringify(result).includes('sensitive-sentinel'));
 });
+
+test('valores não textuais não são convertidos em evidências válidas', () => {
+  for (const value of [true, 101, null, [], {}, { toString: () => '101' }]) {
+    assert.equal(evaluateGate({ ...valid, NTC_LINUX_ARTIFACT: value }).passed, false);
+    assert.equal(evaluateGate({ ...valid, NTC_LINUX_RESULT: value }).passed, false);
+  }
+});
+
+test('IDs extensos são comparados como texto, sem perda de precisão', () => {
+  const environment = {
+    ...valid,
+    NTC_LINUX_ARTIFACT: '9007199254740992',
+    NTC_WINDOWS_ARTIFACT: '9007199254740993',
+  };
+  assert.equal(evaluateGate(environment).passed, true);
+  assert.equal(
+    evaluateGate({ ...environment, NTC_WINDOWS_ARTIFACT: environment.NTC_LINUX_ARTIFACT }).passed,
+    false,
+  );
+});
