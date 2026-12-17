@@ -114,6 +114,7 @@
     "../cms-identity/native-totp-enrollment.mts",
     "../cms-identity/native-totp-provisioning.mts",
     "../cms-identity/native-mfa-service-core.mts",
+    "../cms-identity/native-mfa-service.mts",
     "../cms-identity/native-mfa-token.mts",
     "../cms-identity/native-account-service.mts",
     "../cms-identity/native-session-service.mts",
