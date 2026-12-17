@@ -15,7 +15,8 @@ const catalogPath = 'web/src/data/site-content.json';
 const infrastructurePath = 'web/src/data/report-infrastructure.json';
 const manifestPath = 'web/tests/fixtures/asset-manifest.json';
 const page = { slug: 'noticia', title: 'Notícia', localPath: '/noticia/', kind: 'post', date: '2020-01-01', modified: '2020-01-02', nodes: [{ type: 'text', text: 'Texto' }], forms: [], categorySlugs: ['eventos'] };
-const infrastructure = { source: 'historical', labs: [{ slug: 'lab', equipment: [] }], common: [], software: [], hangarPhotos: [] };
+const lab = { slug: 'lab', code: 'L1', name: 'Lab', area: 'Area', description: 'Description', installations: 'Installations', pages: '1', equipment: [], photos: [], techniques: [] };
+const infrastructure = { source: 'historical', labs: [lab], common: [], software: [], hangarPhotos: [] };
 const asset = { filename: 'web/public/images/example.png', sha256: 'a'.repeat(64), bytes: 12 };
 function scratch(work) {
   const dir = mkdtempSync(join(tmpdir(), 'ntc-source-files-'));
@@ -68,4 +69,48 @@ test('reads component literals verbatim and does not accept path traversal', () 
   assert.throws(() => readMigrationComponents(root, ['missing']), /ENOENT/);
   write(catalogPath, '{');
   assert.throws(() => readMigrationCatalog(root), SyntaxError);
+}));
+
+test('rejects malformed nested editorial nodes and forms', () => scratch((root, write) => {
+  const text = { type: 'text', text: 'Texto' };
+  const element = { type: 'element', tag: 'p', attrs: {}, children: [text] };
+  const field = { name: 'email', type: 'email', label: 'Email', required: true, options: [] };
+  const form = { id: 'contact', kind: 'contact', fields: [field] };
+  for (const changed of [
+    { nodes: [{ type: 'text', text: 3 }] },
+    { nodes: [{ ...element, children: [{ type: 'text' }] }] },
+    { nodes: [{ ...element, attrs: [] }] },
+    { nodes: [{ ...element, tag: 1 }] },
+    { nodes: [{ type: 'unknown' }] },
+    { forms: [{ ...form, kind: 'unknown' }] },
+    { forms: [{ ...form, fields: [{ ...field, required: 'true' }] }] },
+    { forms: [{ ...form, fields: [{ ...field, options: [3] }] }] },
+  ]) {
+    write(catalogPath, JSON.stringify({ pages: [{ ...page, ...changed }] }));
+    assert.throws(() => readMigrationCatalog(root), /Invalid migration catalog envelope/);
+  }
+  const valid = { pages: [{ ...page, nodes: [element], forms: [form] }] };
+  write(catalogPath, JSON.stringify(valid));
+  assert.deepEqual(readMigrationCatalog(root), valid);
+}));
+
+test('rejects malformed nested infrastructure without rewriting valid records', () => scratch((root, write) => {
+  const equipment = { item: 1, name: 'Equipment', photo: 1 };
+  const photo = { id: 1, caption: 'Photo' };
+  const software = { name: 'Software', vendor: 'Vendor', license: 'License' };
+  for (const changed of [
+    { labs: [{ ...lab, code: null }] },
+    { labs: [{ ...lab, techniques: [3] }] },
+    { labs: [{ ...lab, equipment: [{ ...equipment, photo: '1' }] }] },
+    { labs: [{ ...lab, photos: [{ ...photo, id: 0 }] }] },
+    { common: [{ ...equipment, year: '2000' }] },
+    { software: [{ ...software, license: null }] },
+    { hangarPhotos: [{ ...photo, caption: 1 }] },
+  ]) {
+    write(infrastructurePath, JSON.stringify({ ...infrastructure, ...changed }));
+    assert.throws(() => readMigrationInfrastructure(root), /Invalid migration infrastructure envelope/);
+  }
+  const valid = { ...infrastructure, labs: [{ ...lab, photos: [photo], equipment: [equipment] }], common: [equipment], software: [software], hangarPhotos: [photo] };
+  write(infrastructurePath, JSON.stringify(valid));
+  assert.deepEqual(readMigrationInfrastructure(root), valid);
 }));
