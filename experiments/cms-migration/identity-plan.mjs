@@ -1,110 +1,6 @@
 import { buildImportReview } from './import-review.mjs';
-
-// Logical review keys are not Payload IDs or necessarily valid persistent slugs.
-const fields = {
-  categories: {},
-  entries: { categories: ['categories', true], cover: ['media', false] },
-  services: { page: ['entries', false] },
-  laboratories: { services: ['services', true], photos: ['media', true] },
-  equipment: { laboratory: ['laboratories', false], photo: ['media', false] },
-  people: { portrait: ['media', false] },
-  partners: { logo: ['media', false] },
-  publications: { people: ['people', true] },
-  projects: {
-    people: ['people', true],
-    partners: ['partners', true],
-    laboratories: ['laboratories', true],
-  },
-  media: {},
-};
-
-const idOf = (item) => item.collection + ':' + item.key;
-const keyValid = (value) =>
-  typeof value === 'string' && value.length > 0 && value.length <= 500 && !/[\s\\]/u.test(value);
-const stableSlug = (value) =>
-  typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) && value.length <= 160;
-
-export function reviewIdentityGraph(records) {
-  const byId = new Map();
-  const issues = [];
-  const blocked = new Set();
-  const fail = (id, code, field) => {
-    issues.push({ id, code, ...(field ? { field } : {}) });
-    blocked.add(id);
-  };
-  for (const record of records) {
-    const id = idOf(record);
-    if (
-      !Object.hasOwn(fields, record.collection) ||
-      !keyValid(record.key) ||
-      !Array.isArray(record.relations) ||
-      !Array.isArray(record.blockers) ||
-      !['stable-source', 'review-required'].includes(record.identityStatus)
-    ) {
-      fail(id, 'invalid-record-contract');
-      continue;
-    }
-    if (byId.has(id)) {
-      fail(id, 'duplicate-identity');
-      continue;
-    }
-    byId.set(id, record);
-    if (record.blockers.length || record.identityStatus !== 'stable-source') blocked.add(id);
-  }
-  const edges = new Map();
-  for (const [id, record] of byId) {
-    const targets = [];
-    const used = new Map();
-    for (const relation of record.relations) {
-      if (!relation || !Object.hasOwn(fields[record.collection], relation.field)) {
-        fail(id, 'invalid-relation-field');
-        continue;
-      }
-      const [collection, many] = fields[record.collection][relation.field];
-      const target = idOf(relation);
-      const previous = used.get(relation.field) ?? new Set();
-      if (
-        relation.collection !== collection ||
-        !keyValid(relation.key) ||
-        previous.has(target) ||
-        (!many && previous.size)
-      ) {
-        fail(id, 'invalid-or-duplicate-relation', relation.field);
-        continue;
-      }
-      previous.add(target);
-      used.set(relation.field, previous);
-      if (!byId.has(target)) fail(id, 'missing-target', relation.field);
-      else targets.push(target);
-    }
-    edges.set(id, targets);
-  }
-  const visited = new Set();
-  const active = new Set();
-  const order = [];
-  const visit = (id) => {
-    if (visited.has(id)) return;
-    if (active.has(id)) {
-      fail(id, 'dependency-cycle');
-      return;
-    }
-    active.add(id);
-    for (const target of edges.get(id)) {
-      visit(target);
-      if (blocked.has(target)) blocked.add(id);
-    }
-    active.delete(id);
-    visited.add(id);
-    order.push(id);
-  };
-  for (const id of [...byId.keys()].sort()) visit(id);
-  // A structurally invalid plan is never partly accepted.
-  return {
-    order,
-    blocked: order.filter((id) => blocked.has(id) || issues.length > 0),
-    issues,
-  };
-}
+import { idOf, identityCollections, reviewIdentityGraph, stableSlug } from './identity-graph.mts';
+export { reviewIdentityGraph };
 
 export function buildIdentityPlan(input) {
   const { catalog, infrastructure, categoryTitles, specialized, mediaAudit } = input;
@@ -320,7 +216,7 @@ export function buildIdentityPlan(input) {
   const summary = {
     records: records.length,
     collections: Object.fromEntries(
-      Object.keys(fields).map((collection) => [
+      identityCollections.map((collection) => [
         collection,
         records.filter((record) => record.collection === collection).length,
       ]),
