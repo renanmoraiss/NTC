@@ -61,6 +61,7 @@
     "../cms-migration/effective-pages.mts",
     "../cms-migration/effective-pages-sources.mts",
     "../cms-migration/draft-compatibility-core.mts",
+    "../cms-migration/draft-compatibility.mts",
     "../cms-migration/payload-contract-schema.mts",
     "../cms-migration/specialized-pages.mts",
     "../cms-migration/specialized-pages-sources.mts",

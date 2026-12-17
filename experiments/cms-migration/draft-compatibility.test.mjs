@@ -49,3 +49,9 @@ test('mede UTF-8 real, conserva excesso e registra mídia ausente', async () => 
   assert.throws(() => measureDraftCompatibility(catalog, { ...pages, readyForImport: true }, posts, [], contract), /não autorizada/);
   assert.throws(() => measureDraftCompatibility(catalog, { ...pages, pages: [] }, posts, [], contract), /Projeção ausente/);
 });
+
+test('legacy facade preserves the typed compatibility report and measurement functions', async () => {
+  const typed = await import('./draft-compatibility.mts');
+  assert.equal(loadDraftCompatibilityReport, typed.loadDraftCompatibilityReport);
+  assert.equal(measureDraftCompatibility, typed.measureDraftCompatibility);
+});
