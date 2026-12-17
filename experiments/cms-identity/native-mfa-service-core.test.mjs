@@ -27,7 +27,7 @@ function fixture(options = {}) {
   const profile = { nativeTotpUri: () => 'test-uri', matchNativeTotpStep: () => 58907520 };
   const signer = (id, email, sid) => {
     calls.push({ sql: 'prepare signer', params: [id, email, sid] });
-    return { tokenExpiration: options.cap ?? 60, async sign(expiration) { calls.push({ sql: 'sign', params: [expiration] }); return 'new-token'; } };
+    return { tokenExpiration: options.cap ?? 60, async sign(expiration) { calls.push({ sql: 'sign', params: [expiration] }); return options.signedToken ?? 'new-token'; } };
   };
   return { calls, client, service: createNativeMfaServiceCore(lock, profile, signer, context) };
 }
@@ -112,4 +112,16 @@ test('regeneração consome passo, substitui digests e revoga outras sessões ap
   assert.deepEqual(f.calls.at(-1).params, [42, result.sid]);
   assert.match(f.calls.at(-1).sql, /id <> \$2/);
   assert.deepEqual(actions(f), [['regenerate', 'accepted', 42, 42]]);
+});
+
+test('invalid signer expiry or token prevents successful MFA issuance and acceptance audit', async () => {
+  for (const cap of [NaN, Infinity, 0, 1.5, '60']) {
+    const f = fixture({ cap });
+    await assert.rejects(f.service.recover('token', code), /Validade do assinante/);
+    assert.ok(!f.calls.some(c => c.sql === 'sign'));
+    assert.deepEqual(actions(f), []);
+  }
+  const malformed = fixture({ signedToken: '' });
+  await assert.rejects(malformed.service.recover('token', code), /Token MFA inválido/);
+  assert.deepEqual(actions(malformed), []);
 });

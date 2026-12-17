@@ -7,11 +7,9 @@ import { readMfaSession as readSession, readFactor, type NativeFactor, type Nati
 import { recordFailure, resetFactorFailures } from './native-factor-writes.mts';
 import { replaceRecovery, consumeRecovery, rotateSessionRow, removeMfaSession, touchMfaSession, revokeOtherSessions } from './native-mfa-session-writes.mts';
 import type { SessionSqlClient } from './native-session-execution.mts';
+import { issueNativeMfaToken, type NativeMfaTokenSigner } from './native-mfa-token.mts';
 
-export type NativeMfaSigner = (id: number, email: string, sid: string) => {
-  tokenExpiration: number;
-  sign(expiration: number): Promise<string>;
-};
+export type NativeMfaSigner = (id: number, email: string, sid: string) => NativeMfaTokenSigner;
 export type NativeMfaToken = { token: string; tokenExpiration: number; sid: string };
 export type NativeMfaBatch = NativeMfaToken & { recoveryCodes: string[] };
 export type NativeSessionActor = NativeMfaActor & { id: number };
@@ -36,11 +34,8 @@ export function createNativeMfaServiceCore(withLock: NativeSessionLock, profile:
     const sid = randomUUID();
     await rotateSessionRow(client, session.id, session.sid, sid, factor.factor_id);
     const signer = prepareSigner(session.id, row.email, sid);
-    const remaining = Math.floor((row.expires_at.getTime() - Date.now()) / 1000) - 1;
-    const tokenExpiration = Math.min(signer.tokenExpiration, remaining);
-    if (tokenExpiration < 1) throw new Error('Sessão expirada durante rotação.');
-    const token = await signer.sign(tokenExpiration);
-    return { token, tokenExpiration, sid };
+    const issued = await issueNativeMfaToken(signer, row.expires_at);
+    return { ...issued, sid };
   }
 
   async function complete(client: SessionSqlClient, session: NativeLockedSession, factor: NativeFactor, action: SecurityAction): Promise<NativeMfaToken> {
