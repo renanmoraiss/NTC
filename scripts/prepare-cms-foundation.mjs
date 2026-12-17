@@ -127,6 +127,7 @@ const admin = join(root, 'experiments', 'cms-admin');
 for (const name of [
   'collection-presentation.mts',
   'admin-content-boundary.mjs',
+  'admin-content-boundary.mts',
   'admin-content-boundary-core.mts',
   'admin-content-ci.mjs',
 ]) {
@@ -216,6 +217,7 @@ for (const name of [
   'native-auth-diagnostics.mts',
   'collection-presentation.mts',
   'admin-content-boundary.mjs',
+  'admin-content-boundary.mts',
   'admin-content-boundary-core.mts',
   'content-model.mjs',
   'content-model.mts',

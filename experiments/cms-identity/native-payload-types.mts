@@ -2,7 +2,7 @@
 // package in the prepared foundation. No database, secrets or side effects.
 import type { buildConfig, CollectionConfig } from 'payload';
 import type { pt } from '@payloadcms/translations/languages/pt';
-import type { composeAdminContentBoundary } from './admin-content-boundary-core.mts';
+import type { createAdminContentAdapter } from './admin-content-boundary.mts';
 import type { createContentCollections } from './content-model-core.mts';
 import type { composeContentBoundary } from './content-model.mts';
 import type { createNativeIdentityBoundary } from './native-identity-boundary.mts';
@@ -76,13 +76,12 @@ export type PayloadContentProof = [
 
 // Check the composition with actual Payload translation and configuration types.
 type CombinedBoundary = ReturnType<typeof composeContentBoundary<Mfa>>;
-type CombinedCollection = CombinedBoundary['collections'][number];
 export type PayloadCombinedContentProof = [
   RequireAssignable<IdentityInput, CombinedBoundary>,
   Assert<Not<IsAny<CombinedBoundary>>>,
 ];
 type AdminComposition = ReturnType<
-  typeof composeAdminContentBoundary<CombinedCollection, Mfa['admin'], typeof pt, CombinedBoundary>
+  ReturnType<typeof createAdminContentAdapter<CombinedBoundary, typeof pt>>
 >;
 export type PayloadAdminCompositionProof = [
   RequireAssignable<Pick<ConfigInput, 'admin' | 'graphQL' | 'collections' | 'i18n'>, AdminComposition>,

@@ -23,6 +23,7 @@
     "../cms-admin/cookie-attributes.mts",
     "../cms-admin/collection-presentation.mts",
     "../cms-admin/admin-content-boundary-core.mts",
+    "../cms-admin/admin-content-boundary.mts",
     "../cms-identity/authorization.mts",
     "../cms-identity/invitation-token.mts",
     "../cms-identity/totp.mts",
