@@ -1,3 +1,6 @@
+import { createNativeMfaBoundary } from './native-mfa-boundary.mts';
+import { cookiePrefix } from './native-session-cookie.mts';
+
 type Field = {
   name?: unknown;
   hidden?: unknown;
@@ -36,4 +39,64 @@ export function requireNativeHttpConfig(config: HttpConfig): void {
   ) {
     throw new Error('Contrato HTTP nativo incompatível.');
   }
+}
+
+type Environment = { connectionString: string; origin: string; secret: string };
+
+function databaseOptions(connectionString: string) {
+  return {
+    pool: { connectionString, max: 4, connectionTimeoutMillis: 5000 },
+    push: false as const,
+    disableCreateDatabase: true as const,
+  };
+}
+
+function httpConfigInput<Db>(
+  { connectionString, origin, secret }: Environment,
+  makeDatabase: (options: ReturnType<typeof databaseOptions>) => Db,
+) {
+  const boundary = createNativeMfaBoundary();
+  const users = boundary.collections[0];
+  return {
+    ...boundary,
+    collections: [{
+      ...users,
+      endpoints: false as const,
+      auth: {
+        ...users.auth,
+        removeTokenFromResponses: false as const,
+        cookies: { sameSite: 'Strict' as const, secure: false as const },
+      },
+    }],
+    secret,
+    db: makeDatabase(databaseOptions(connectionString)),
+    telemetry: false as const,
+    logger: { options: { level: 'silent' } },
+    typescript: { autoGenerate: false as const },
+    serverURL: origin,
+    cors: [origin],
+    csrf: [origin],
+    cookiePrefix,
+    // Bearer is reserved for the internal Local API.
+    auth: { jwtOrder: ['Bearer' as const] },
+  };
+}
+
+// Bind only trusted framework functions; no environment or adapter comes from HTTP data.
+export function createNativeHttpConfigBuilder<Db, C extends HttpConfig & { endpoints: unknown[] }>(
+  ports: {
+    readEnvironment(): { connectionString: string };
+    allowed(): boolean;
+    makeDatabase(options: ReturnType<typeof databaseOptions>): Db;
+    build(input: ReturnType<typeof httpConfigInput<Db>>): Promise<C>;
+  },
+) {
+  return async function buildNativeHttpConfig({ origin, secret }: Pick<Environment, 'origin' | 'secret'>): Promise<C> {
+    const { connectionString } = ports.readEnvironment();
+    requireNativeHttpEnvironment(origin, ports.allowed());
+    const config = await ports.build(httpConfigInput({ connectionString, origin, secret }, ports.makeDatabase));
+    config.endpoints = [];
+    requireNativeHttpConfig(config);
+    return config;
+  };
 }

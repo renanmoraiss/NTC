@@ -1,6 +1,6 @@
 import { createNativeHttpPresentation } from './native-http-presentation.mts';
 import { dispatchValidatedNativeHttp } from './native-http-adapter.mts';
-import { requireNativeHttpConfig, requireNativeHttpEnvironment } from './native-http-config.mts';
+import { createNativeHttpConfigBuilder } from './native-http-config.mts';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import {
   buildConfig,
@@ -9,7 +9,6 @@ import {
   getPayload,
 } from 'payload';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mts';
-import { createNativeMfaBoundary } from './native-mfa-boundary.mts';
 import { createNativeMfaService } from './native-mfa-service.mjs';
 import { listAdminCollectionPresentation } from './collection-presentation.mts';
 import {
@@ -31,40 +30,12 @@ const presentation = createNativeHttpPresentation({
   SessionDenied,
 });
 
-export async function buildNativeHttpConfig({ origin, secret }) {
-  const { connectionString } = readProbeEnvironment();
-  requireNativeHttpEnvironment(origin, isPersistenceFixtureAllowed());
-  const boundary = createNativeMfaBoundary();
-  const users = boundary.collections[0];
-  // Somente a fronteira externa pode chamar as operações transacionais.
-  users.endpoints = false;
-  users.auth = {
-    ...users.auth,
-    removeTokenFromResponses: false,
-    cookies: { sameSite: 'Strict', secure: false },
-  };
-  const config = await buildConfig({
-    ...boundary,
-    secret,
-    db: postgresAdapter({
-      pool: { connectionString, max: 4, connectionTimeoutMillis: 5000 },
-      push: false,
-      disableCreateDatabase: true,
-    }),
-    telemetry: false,
-    logger: { options: { level: 'silent' } },
-    typescript: { autoGenerate: false },
-    serverURL: origin,
-    cors: [origin],
-    csrf: [origin],
-    cookiePrefix,
-    // Bearer apenas na Local API interna; o transporte rejeita Authorization.
-    auth: { jwtOrder: ['Bearer'] },
-  });
-  config.endpoints = [];
-  requireNativeHttpConfig(config);
-  return config;
-}
+export const buildNativeHttpConfig = createNativeHttpConfigBuilder({
+  readEnvironment: readProbeEnvironment,
+  allowed: isPersistenceFixtureAllowed,
+  makeDatabase: postgresAdapter,
+  build: buildConfig,
+});
 
 // Fronteira de teste: negar antes de chamar Payload, inclusive overrides e query strings.
 export async function dispatchNativeHttp(
