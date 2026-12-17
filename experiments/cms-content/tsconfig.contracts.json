@@ -39,6 +39,7 @@
     "../cms-migration/import-authorization-core.mts",
     "../cms-migration/persisted-projection.mts",
     "../cms-migration/institutional-import.mts",
+    "../cms-migration/payload-contract-validation.mts",
     "../cms-native-next/native-draft-structure-contract.mts",
     "../cms-identity/native-session-cookie.mts",
     "../cms-identity/native-auth-diagnostics.mts",
