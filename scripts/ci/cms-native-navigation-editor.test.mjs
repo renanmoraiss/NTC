@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { verifyResponsiveEditor, verifyStructuredEditor } from './cms-native-navigation-editor.mts';
+import { readCreatedEditorialDraft, verifyResponsiveEditor, verifyStructuredEditor } from './cms-native-navigation-editor.mts';
 
 const limits = { structure: 8192, request: 16384 };
 function fixture({ structure = '9000', request = '10000', focusFails = false, overflow = false, outline = '2px' } = {}) {
@@ -101,5 +101,13 @@ test('lost focus, layout overflow or inadequate focus outline fails the proof', 
   await assert.rejects(fixture({ focusFails: true }).structured());
   for (const options of [{ focusFails: true }, { overflow: true }, { outline: '1px' }]) {
     await assert.rejects(verifyResponsiveEditor(fixture(options).page));
+  }
+});
+
+test('created editorial draft validates fields used by the concurrent write', () => {
+  const draft = { id: 42, revision: 1, slug: 'managed-ui-ci', summary: 'Resumo', body: [{ blockType: 'heading' }], categories: [] };
+  assert.deepEqual(readCreatedEditorialDraft({ ...draft, privateField: true }), draft);
+  for (const invalid of [null, [], { ...draft, id: null }, { ...draft, revision: 0 }, { ...draft, revision: 1.5 }, { ...draft, slug: '' }, { ...draft, summary: null }, { ...draft, body: {} }, { ...draft, categories: null }]) {
+    assert.throws(() => readCreatedEditorialDraft(invalid));
   }
 });
