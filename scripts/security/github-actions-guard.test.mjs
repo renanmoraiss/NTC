@@ -100,6 +100,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-native-next/native-draft-structure-writer.mts',
     '../cms-native-next/native-draft-structure.mts',
     '../cms-native-next/native-dependency-rows.mts',
+    '../cms-native-next/native-historical-document-reader.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -756,4 +757,16 @@ test('lotes de dependências históricas usam fronteira SQL tipada e obrigatóri
   assert.ok(source.includes('indexDependencyDocuments(media, mediaIds)'));
   assert.ok(source.includes('normalizeDependencyMedia(row)'));
   assert.ok(!source.includes('Number(actual[key])'));
+});
+
+test('projeção histórica usa o leitor tipado e preserva a prova integrada', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-historical-document-reader.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-historical-document-reader.mts'"));
+  const source = readFileSync(new URL('../../experiments/cms-native-next/native-import-projection.mjs', import.meta.url), 'utf8');
+  assert.ok(source.includes("from './native-historical-document-reader.mts'"));
+  assert.ok(source.includes("projectPersistedDocument('entries', doc, definitions)"));
+  const proof = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance-ci.mjs', import.meta.url), 'utf8');
+  assert.ok(proof.includes("from './native-import-projection.mjs'"));
 });
