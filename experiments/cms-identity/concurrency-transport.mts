@@ -1,5 +1,14 @@
 // Seleciona o transporte sem abrir conexão, inclusive nos testes unitários.
-export function concurrencyTransport(args, environment, platform) {
+type TransportEnvironment = Readonly<Record<string, string | undefined>>;
+export type ConcurrencyTransport = {
+  command: string;
+  prefix: string[];
+  env: Record<string, string | undefined>;
+};
+
+export function concurrencyTransport(
+  args: readonly string[], environment: TransportEnvironment, platform: string,
+): ConcurrencyTransport {
   const [flag, target] = args;
   if (args.length !== 2 || !target || !environment.PGPASSWORD || environment.VERCEL) {
     throw new Error('Transporte de concorrência não autorizado.');

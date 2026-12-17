@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createInvitationToken } from './invitation-token.mts';
-import { concurrencyTransport } from './concurrency-transport.mjs';
+import { concurrencyTransport } from './concurrency-transport.mts';
 import { createMfaChallengeToken, verifyMfaChallenge } from './mfa-verifier.mts';
 import { openTotpSecret, sealTotpSecret } from './totp-envelope.mts';
 import { createLocalMfaSealer, enrollMfa } from './mfa-enrollment.mts';

@@ -111,7 +111,8 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-authority/authority.mts',
     '../cms-authority/mfa-key-provider.mts',
     '../cms-identity/payload-authorization.mts',
-    '../cms-identity/payload-closed-boundary.mts', '../cms-native-next/native-draft-structure-contract.mts',
+    '../cms-identity/payload-closed-boundary.mts',
+    '../cms-identity/concurrency-transport.mts', '../cms-native-next/native-draft-structure-contract.mts',
     '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
     '../cms-identity/native-access-policy.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
@@ -1827,4 +1828,21 @@ test('fronteira Payload fechada tem contrato TypeScript único e preserva negaç
   assert.ok(source.includes('authenticate: async () => ({ user: null })'));
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:cms-identity'].includes('experiments/cms-identity/payload-closed-boundary.test.mjs'));
+});
+
+
+test('transporte de concorrência usa contrato TypeScript único e Docker local isolado', () => {
+  const root = '../../experiments/cms-identity/';
+  const read = (path) => readFileSync(new URL(root + path, import.meta.url), 'utf8');
+  assert.ok(!existsSync(new URL(root + 'concurrency-transport.mjs', import.meta.url)));
+  for (const name of ['concurrency.mjs', 'concurrency-transport.test.mjs']) {
+    assert.ok(read(name).includes("from './concurrency-transport.mts'"));
+  }
+  assert.ok(readFileSync(new URL('../../experiments/cms-authority/authority-integration.mjs', import.meta.url), 'utf8').includes("from '../cms-identity/concurrency-transport.mts'"));
+  const source = read('concurrency-transport.mts');
+  assert.ok(source.includes("command: '/usr/bin/docker'"));
+  assert.ok(source.includes("'unix:///var/run/docker.sock'"));
+  assert.ok(source.includes("env: { LANG: 'C.UTF-8' }"));
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:cms-identity'].includes('experiments/cms-identity/concurrency-transport.test.mjs'));
 });

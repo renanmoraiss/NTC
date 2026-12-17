@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { concurrencyTransport } from './concurrency-transport.mjs';
+import { concurrencyTransport } from './concurrency-transport.mts';
 
 const id = 'a'.repeat(64);
 const password = 'b'.repeat(64);
@@ -117,4 +117,24 @@ test('Docker local exige autorização própria e mantém transporte isolado', (
   assert.throws(() =>
     concurrencyTransport(['--ci-poc', id], { ...ci, NTC_POSTGRES_LOCAL: '1' }, 'linux'),
   );
+});
+
+test('modo local remove variáveis PG sem distinguir caixa e não altera ambiente original', () => {
+  const env = Object.freeze({ PGPASSWORD: password, pgHost: 'remote', PgPort: '5432', PGSSLMODE: 'require', PATH: 'local', LANG: 'C.UTF-8' });
+  const args = Object.freeze(['--local-poc', 'psql']);
+  assert.deepEqual(concurrencyTransport(args, env, 'linux'), { command: 'psql', prefix: [], env: { PATH: 'local', LANG: 'C.UTF-8' } });
+  assert.equal(env.PGPASSWORD, password);
+  assert.equal(env.pgHost, 'remote');
+});
+
+test('transporte Docker não herda ambiente nem inclui credencial em argumentos', () => {
+  const local = { NTC_POSTGRES_LOCAL: '1', PGPASSWORD: password };
+  const inherited = { DOCKER_HOST: 'tcp://remote.invalid:2375', DOCKER_CONTEXT: 'remote', PGHOST: 'remote', PATH: 'other', HOME: '/tmp/fixture', GITHUB_TOKEN: 'synthetic-fixture' };
+  for (const [flag, env] of [['--ci-poc', ci], ['--local-docker-poc', local]]) {
+    const transport = concurrencyTransport([flag, id], { ...env, ...inherited }, 'linux');
+    assert.deepEqual(transport.env, { LANG: 'C.UTF-8' });
+    assert.equal(transport.prefix.includes(password), false);
+    assert.equal(transport.prefix.includes('synthetic-fixture'), false);
+    assert.deepEqual(transport.prefix.slice(0, 3), ['--host', 'unix:///var/run/docker.sock', 'exec']);
+  }
 });
