@@ -1,4 +1,8 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import {
+  dispatchNativeMfa,
+  draftSessionBinding,
+  matchesDraftSession,
+} from './native-http-mfa-dispatch.mts';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import {
   buildConfig,
@@ -80,21 +84,6 @@ export async function buildNativeHttpConfig({ origin, secret }) {
     throw new Error('Contrato HTTP nativo incompatível.');
   }
   return config;
-}
-
-// Vínculo de apresentação, não credencial: a autorização MFA continua obrigatória.
-// Domínio independente do cálculo de admissão, sem expor token, SID ou identidade.
-function draftSessionBinding(key, scope, actor, session) {
-  return createHmac('sha256', key)
-    .update(JSON.stringify(['ntc:draft-session:v1', scope, actor.id, actor.role, session.sid]))
-    .digest('hex');
-}
-
-function matchesDraftSession(expected, actual) {
-  return (
-    /^[a-f0-9]{64}$/.test(expected) &&
-    timingSafeEqual(Buffer.from(expected, 'hex'), Buffer.from(actual, 'hex'))
-  );
 }
 
 // Fronteira de teste: negar antes de chamar Payload, inclusive overrides e query strings.
@@ -200,55 +189,19 @@ export async function dispatchNativeHttp(
   }
 }
 
-async function dispatchMfa(path, data, token, mfa, cookieOptions) {
-  if (path === '/api/ntc/sessions/revoke-others') {
-    const result = await mfa.revokeOthers(token);
-    return result ? response(200, result) : response(403, { error: 'forbidden' });
-  }
-  if (path === '/api/ntc/admin/navigation') {
-    // O ator provém da sessão persistida, sob o mesmo lock da autorização.
-    const navigation = await mfa.authorize(token, 'admin.access', undefined, (_client, actor) => ({
+function dispatchMfa(path, data, token, mfa, cookieOptions) {
+  return dispatchNativeMfa(path, data, token, mfa, {
+    response,
+    navigation: (actor) => ({
       collections: listAdminCollectionPresentation(permitsNativeAction(actor, 'account.invite')),
       operationsEnabled: false,
-    }));
-    return navigation ? response(200, navigation) : response(403, { error: 'forbidden' });
-  }
-  if (path === '/api/ntc/access' || path === '/api/ntc/audit-access') {
-    const action = path === '/api/ntc/access' ? 'admin.access' : 'audit.read';
-    const allowed = await mfa.authorize(token, action);
-    return allowed ? response(200, { allowed: true }) : response(403, { error: 'forbidden' });
-  }
-  if (path === '/api/ntc/mfa/enroll') {
-    const pending = await mfa.begin(token);
-    if (!pending) throw new SessionDenied();
-    return response(200, pending);
-  }
-  let result;
-  switch (path) {
-    case '/api/ntc/mfa/activate':
-      result = await mfa.activate(token, data.code);
-      break;
-    case '/api/ntc/mfa/verify':
-      result = await mfa.prove(token, data.code);
-      break;
-    case '/api/ntc/mfa/recover':
-      result = await mfa.recover(token, data.code);
-      break;
-    case '/api/ntc/mfa/regenerate':
-      result = await mfa.regenerate(token, data.code);
-      break;
-    default:
-      return response(404, { error: 'not_found' });
-  }
-  if (!result || typeof result.token !== 'string') throw new SessionDenied();
-  const body = { assurance: 'mfa' };
-  if (result.recoveryCodes) body.recoveryCodes = result.recoveryCodes;
-  const safe = response(200, body);
-  const collectionAuthConfig = {
-    ...cookieOptions.collectionAuthConfig,
-    tokenExpiration: result.tokenExpiration,
-  };
-  const options = { ...cookieOptions, collectionAuthConfig, token: result.token };
-  safe.headers.append('Set-Cookie', generatePayloadCookie(options));
-  return safe;
+    }),
+    cookie: (token, tokenExpiration) =>
+      generatePayloadCookie({
+        ...cookieOptions,
+        collectionAuthConfig: { ...cookieOptions.collectionAuthConfig, tokenExpiration },
+        token,
+      }),
+    denied: () => new SessionDenied(),
+  });
 }
