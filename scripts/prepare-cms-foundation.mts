@@ -175,6 +175,7 @@ for (const name of [
   'native-content-read.test.mjs',
   'native-content-read-ci.mjs',
   'native-content-read-http-ci.mts',
+  'native-publication-history-fixture-ci.mts',
   'native-adoption-preflight.mts',
   'native-adoption-pin.mts',
   'native-consistent-read.mts',
