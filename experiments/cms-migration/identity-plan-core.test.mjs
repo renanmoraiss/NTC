@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildIdentityPlanCore } from './identity-plan-core.mts';
+import { buildIdentityPlan, reviewIdentityGraph } from './identity-plan.mjs';
+import * as typed from './identity-plan.mts';
 
 const filename = 'web/public/images/fixture.png';
 const fixture = () => ({
@@ -70,4 +72,22 @@ test('missing or duplicate specialized evidence cannot produce a plan', () => {
   const duplicate = fixture();
   duplicate.specialized.pages.push(duplicate.specialized.pages[0]);
   assert.throws(() => build(duplicate), /Missing or duplicate specialized page/);
+});
+
+test('unrecognized posts remain blocked without requiring a body projection', () => {
+  const input = fixture();
+  input.posts.posts.push({ slug: 'fixture-post', status: 'unrecognized' });
+  const record = {
+    collection: 'entries', key: 'fixture-post', source: 'catalog/pages/0',
+    data: { title: 'Fixture' }, relations: [], blockers: [],
+  };
+  const result = buildIdentityPlanCore(input, () => ({ ...baseline(), records: [record] }));
+  assert.ok(result.records.find((item) => item.key === 'fixture-post').blockers.includes('unrecognized-post'));
+  assert.equal(result.readyForImport, false);
+  assert.equal(result.summary.blocked, result.summary.records);
+});
+
+test('legacy identity plan facade retains both typed exports', () => {
+  assert.equal(buildIdentityPlan, typed.buildIdentityPlan);
+  assert.equal(reviewIdentityGraph, typed.reviewIdentityGraph);
 });

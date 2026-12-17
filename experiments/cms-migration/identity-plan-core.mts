@@ -37,17 +37,19 @@ type AuditedMedia = {
   cmsCompatible: boolean;
 };
 type Image = { original: unknown };
-type Post = {
-  slug: string;
-  status: string;
-  cover?: { review: { images: readonly Image[] }; sourceRoots: readonly string[] } | null;
-  body: { review: { images: readonly unknown[] } };
-};
-type Equipment = { item: number; photo?: unknown };
+type Post =
+  | { slug: string; status: 'unrecognized' }
+  | {
+      slug: string;
+      status: 'recognized';
+      cover?: { review: { images: readonly Image[] }; sourceRoots: readonly string[] } | null;
+      body: { review: { images: readonly unknown[] } };
+    };
+type Equipment = { item: number; photo: number };
 type Infrastructure = {
   labs: readonly {
     slug: string;
-    photos: readonly { id: unknown }[];
+    photos: readonly { id: number }[];
     equipment: readonly Equipment[];
   }[];
   common: readonly Equipment[];
@@ -68,7 +70,7 @@ type Input = {
   mediaAudit: { integrityPassed: boolean; readyForImport: boolean; files: readonly AuditedMedia[] };
   posts: { posts: readonly Post[] };
   currentTeam: readonly { slug: string; name: string; photo?: unknown }[];
-  reportPhotoPath: (value: unknown) => unknown;
+  reportPhotoPath: (value: number) => unknown;
 };
 
 // The historical source readers and baseline builder are trusted local dependencies.
