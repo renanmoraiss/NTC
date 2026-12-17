@@ -138,6 +138,7 @@
     "../cms-native-next/native-media-upload-core.mts",
     "../cms-native-next/native-admin-config-core.mts",
     "../cms-native-next/native-admin-config.mts",
+    "../cms-native-next/native-admin-session.mts",
     "../cms-native-next/native-draft-command.mts",
     "../cms-native-next/native-publication-evidence.mts"
   ]
