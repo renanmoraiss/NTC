@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { validReferenceId } from './native-draft-structure-contract.mts';
 import { indexDependencyLinks, indexDependencyDocuments, normalizeDependencyMedia } from './native-dependency-rows.mts';
+import { prepareDependencyExpectation } from './native-dependency-expectation.mts';
 import { readAdoptionProvenanceRows } from './native-provenance-reader.mts';
 export { readAdoptionProvenanceRows } from './native-provenance-reader.mts';
 import { createContentCollections } from './content-model.mjs';
@@ -10,81 +11,20 @@ import { readImportedEntry, inspectImportedRevisionPair } from './native-import-
 import { verifyAdoptionImportEvidence } from './cms-migration/adoption-import-evidence.mjs';
 
 const denied = (reason) => ({ classification: 'blocked', reason, authorized: false });
-const hex = (value) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
-
 const definitions = createContentCollections();
-const plain = (value) => value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
-const targetValid = (key, collection) => typeof key === 'string' && key.startsWith(collection + ':') &&
-  key.length > collection.length + 1 && key.length <= 600 && !/[\u0000-\u001f\u007f]/u.test(key);
 
 // Independent expected IDs come from the reviewed migration evidence, not
 // from the entry or the provenance rows we are about to verify. This checks
 // identity, ownership and semantic evidence for categories/media; it does
 // NOT validate media bytes, availability, the review source or authorization.
-export async function inspectImportedDependencies(client, {
-  reviewedRecord, expectedDocument, dependencies,
-} = {}) {
-  if (!plain(reviewedRecord) || reviewedRecord.collection !== 'entries' ||
-      !plain(expectedDocument) || !validReferenceId(expectedDocument.id) ||
-      !validReferenceId(expectedDocument.owner) ||
-      !Array.isArray(dependencies) || dependencies.length > 4096 ||
-      !Array.isArray(reviewedRecord.bindings) ||
-      !(reviewedRecord.body === null || Array.isArray(reviewedRecord.body)))
-    return denied('invalid-dependency-expectation');
+export async function inspectImportedDependencies(client, input = {}) {
+  const expectation = prepareDependencyExpectation(input);
+  if (expectation.classification === 'blocked') return expectation;
+  const { reviewedRecord, expectedDocument, intended, dependencies, logicalKeys, physicalKeys } = expectation;
 
-  // Reconstruct the expected relation values from the trusted mapping,
-  // then require complete equality with the independent expected document.
-  const map = new Map();
-  const physicalKeys = new Set();
-  for (const dependency of dependencies) {
-    const record = dependency?.reviewedRecord;
-    const doc = dependency?.expectedDocument;
-    if (!plain(record) || !['categories', 'media'].includes(record.collection) ||
-        !targetValid(record.id, record.collection) || map.has(record.id) ||
-        !plain(doc) || !validReferenceId(doc.id) || doc.owner !== expectedDocument.owner ||
-        doc._status !== 'draft' || !hex(record.sourceFingerprint) ||
-        !hex(record.candidateFingerprint) || physicalKeys.has(record.collection + ':' + doc.id))
-      return denied('invalid-dependency-expectation');
-    map.set(record.id, dependency);
-    physicalKeys.add(record.collection + ':' + doc.id);
-  }
-  const used = new Set();
-  function resolve(key, collection) {
-    if (!targetValid(key, collection)) throw new Error('Invalid dependency');
-    const item = map.get(key);
-    if (!item || item.reviewedRecord.collection !== collection) throw new Error('Missing dependency');
-    used.add(key);
-    return item.expectedDocument.id;
-  }
   try {
-    const fields = reviewedRecord.fields;
-    if (!plain(fields) || ['owner', 'id', '_status', 'body', 'categories', 'cover'].some((key) => Object.hasOwn(fields, key)))
-      return denied('invalid-dependency-expectation');
-    const intended = { ...fields, id: expectedDocument.id, owner: expectedDocument.owner, _status: 'draft' };
-    const seen = new Set();
-    for (const binding of reviewedRecord.bindings) {
-      if (!plain(binding) || !['categories', 'cover'].includes(binding.field) ||
-          seen.has(binding.field) || !Array.isArray(binding.targets) ||
-          binding.targets.length === 0 || new Set(binding.targets).size !== binding.targets.length ||
-          binding.many !== (binding.field === 'categories') ||
-          (!binding.many && binding.targets.length !== 1)) return denied('invalid-dependency-expectation');
-      seen.add(binding.field);
-      const ids = binding.targets.map((key) => resolve(key, binding.many ? 'categories' : 'media'));
-      intended[binding.field] = binding.many ? ids : ids[0];
-    }
-    if (reviewedRecord.body !== null) {
-      intended.body = reviewedRecord.body.map((block) => {
-        if (!plain(block?.fields) || Object.hasOwn(block.fields, 'media') || Object.hasOwn(block.fields, 'id'))
-          throw new Error('Invalid block');
-        if (block.fields.blockType === 'image')
-          return { ...block.fields, media: resolve(block.mediaTarget, 'media') };
-        if (block.mediaTarget !== null) throw new Error('Invalid block dependency');
-        return block.fields;
-      });
-    }
-    if (used.size !== map.size ||
-        !isDeepStrictEqual(projectPersistedDocument('entries', intended, definitions),
-          projectPersistedDocument('entries', expectedDocument, definitions)))
+    if (!isDeepStrictEqual(projectPersistedDocument('entries', intended, definitions),
+      projectPersistedDocument('entries', expectedDocument, definitions)))
       return denied('resolved-document-divergence');
   } catch {
     return denied('invalid-dependency-expectation');
@@ -113,7 +53,7 @@ export async function inspectImportedDependencies(client, {
       document_id::text AS document_id, operation_fingerprint, data_fingerprint
      FROM public.import_provenance WHERE logical_key = ANY($1::varchar[]) OR physical_key = ANY($2::varchar[])
      ORDER BY id LIMIT $3`,
-    [[...map.keys()], [...physicalKeys], dependencies.length + 1],
+    [logicalKeys, physicalKeys, dependencies.length + 1],
   );
   const indexedLinks = indexDependencyLinks(links, dependencies.length);
   if (!indexedLinks) return denied('dependency-provenance-divergence');
