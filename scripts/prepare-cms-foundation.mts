@@ -177,6 +177,7 @@ for (const name of [
   'native-content-read-http-ci.mts',
   'native-publication-history-fixture-ci.mts',
   'native-adoption-inspection-ci.mts',
+  'native-adoption-concurrency-ci.mts',
   'native-adoption-preflight.mts',
   'native-adoption-pin.mts',
   'native-consistent-read.mts',
