@@ -44,6 +44,8 @@
     "../cms-migration/identity-graph.mts",
     "../cms-migration/identity-plan-core.mts",
     "../cms-migration/import-review.mts",
+    "../cms-migration/reconciliation.mts",
+    "../cms-migration/route-reconciliation.mts",
     "../cms-native-next/native-draft-structure-contract.mts",
     "../cms-identity/native-session-cookie.mts",
     "../cms-identity/native-auth-diagnostics.mts",
