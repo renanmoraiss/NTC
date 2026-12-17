@@ -27,3 +27,22 @@ export async function resolveNativeAdminActor<Payload>(token: string, authority:
     return null;
   }
 }
+
+// Share configuration construction, never the result of authentication.
+// A rejected build is not a permanent cache entry. No request is retried here.
+export function createNativeAdminAuthorityLoader<Config, Payload>(
+  build: () => Promise<Config>,
+  load: (config: Promise<Config>) => Promise<Payload>,
+): () => Promise<Payload> {
+  let configuration: Promise<Config> | undefined;
+  return async () => {
+    const pending = (configuration ??= Promise.resolve().then(build));
+    try {
+      await pending;
+    } catch (error) {
+      if (configuration === pending) configuration = undefined;
+      throw error;
+    }
+    return load(pending);
+  };
+}
