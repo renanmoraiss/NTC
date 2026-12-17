@@ -76,7 +76,7 @@ for (const name of [
   'native-mfa-service.mjs',
   'native-http-mfa-ci.mjs',
   'native-security-events.mts',
-  'native-admission.mjs',
+  'native-admission.mts',
   'native-security-ci.sql',
   'native-security.test.mjs',
   'native-operational-http-ci.mjs',
@@ -173,7 +173,7 @@ for (const name of [
   'native-totp.mjs',
   'native-totp-enrollment.mjs',
   'native-security-events.mts',
-  'native-admission.mjs',
+  'native-admission.mts',
   'native-operational-http-ci.mjs',
 ]) {
   copyFileSync(join(target, name), join(nativeNextTarget, name));

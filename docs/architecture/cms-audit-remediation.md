@@ -285,3 +285,8 @@ TS02B.15 integrada em 9ec792d65fea43f655c58a380c2adcf184aa4be3, CI pós-merge [5
 ## TS02B.17 — disponibilidade de mídia em TypeScript
 
 TS02B.16 integrada em 118be98fb53f2dec18df576e72cd43a7b3ccb5b0, CI pós-merge [50147161688](https://github.com/renanmoraiss/NTC/actions/runs/50147161688) com seis jobs aprovados e sete artefatos. TS02B.17 substitui native-media-rights.mjs por TypeScript estrito. Os comandos, a projeção e as linhas de mídia e histórico têm contratos fechados. Os resultados SQL incompatíveis são bloqueados antes da escrita. Para dados válidos, preservam-se consulta, lock, regras de acesso, digest, rodada, respostas e a sequência de atualização, histórico e auditoria dentro do callback MFA. Os quatro testes unitários integram o check e a prova PostgreSQL existente preserva concorrência e rollback. R04–R06 e TS04 seguem antes da fase 08.
+
+
+## TS02B.18 — limites de admissão em TypeScript
+
+TS02B.17 integrada em 700be236a9174f5f21e0ae0d42d9a79e61a34a81, CI pós-merge [50151195322](https://github.com/renanmoraiss/NTC/actions/runs/50151195322) com seis jobs aprovados e sete artefatos. TS02B.18 substitui native-admission.mjs por TypeScript estrito. Tipam-se conexão, parâmetros, resultado e descarte da transação. Janela bigint continua em texto na passagem ao PostgreSQL, com validação da linha e dos contadores recebidos. Preservam-se as consultas, os limites por conta e origem, os registros de auditoria e o tratamento de commit ou rollback incerto. Quatro testes adicionais cobrem escopo, saturação, resultado incompatível e descarte da conexão. A preparação e a prova HTTP e PostgreSQL existentes importam o módulo tipado. R04–R06 e TS04 seguem antes da fase 08.

@@ -92,6 +92,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
     '../cms-identity/native-access-policy.mts',
     '../cms-identity/native-security-events.mts',
+    '../cms-identity/native-admission.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
     '../cms-native-next/native-sql-numeric-contract.mts', '../cms-native-next/native-provenance-reader.mts',
     '../cms-native-next/native-adoption-pin.mts', '../cms-native-next/native-consistent-read.mts',
@@ -814,5 +815,15 @@ test('decisões de mídia tipadas preservam entrada HTTP, prova e preparação',
   for (const file of ['native-next-handler.mjs', 'native-media-rights-ci.mjs']) {
     const consumer = readFileSync(new URL('../../experiments/cms-native-next/' + file, import.meta.url), 'utf8');
     assert.ok(consumer.includes("from './native-media-rights.mts'"));
+  }
+});
+
+test('admissão tipada preserva a entrada HTTP, a prova e as duas fixtures', () => {
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.equal(prepare.match(/^  'native-admission\.mts',$/gm)?.length, 2);
+  assert.ok(!prepare.includes("'native-admission.mjs'"));
+  for (const file of ['native-http-boundary.mjs', 'native-operational-http-ci.mjs', 'native-security.test.mjs']) {
+    const consumer = readFileSync(new URL('../../experiments/cms-identity/' + file, import.meta.url), 'utf8');
+    assert.ok(consumer.includes("from './native-admission.mts'"));
   }
 });
