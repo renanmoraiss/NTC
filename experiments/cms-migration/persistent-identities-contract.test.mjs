@@ -3,11 +3,10 @@ import test from 'node:test';
 import { fingerprint } from './canonical-fingerprint.mts';
 import { proposePersistentIdentities } from './persistent-identities.mts';
 
-// Minimal synthetic schema; the existing suite separately loads the real model.
-const schema = ['users', 'entries', 'categories', 'people', 'equipment', 'partners', 'projects', 'publications', 'laboratories', 'media'].map(slug => ({
-  slug, fields: [{ name: 'slug', validate: value => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) && !(slug === 'entries' && value === 'admin') }],
-  ...(slug === 'media' ? { upload: { mimeTypes: ['image/jpeg', 'image/png', 'image/webp'] } } : {}),
-}));
+import { loadContentCollections } from './payload-contract-schema.mjs';
+
+// Use the same candidate content model as the local migration review.
+const schema = await loadContentCollections();
 const record = (collection, key, data, identityStatus = 'review-required') => ({ collection, key, data, identityStatus, source: key });
 const media = (filename, mime = 'image/png') => ({ filename, mime, sha256: 'a'.repeat(64), bytes: 32, rights: 'unverified', integrityPassed: true, cmsCompatible: mime !== 'image/gif' });
 const mediaRecord = file => record('media', file.filename, { sourcePath: file.filename, sha256: file.sha256, mime: file.mime, rights: file.rights });
@@ -15,7 +14,7 @@ function fixture(records, files = []) {
   const plan = { readyForImport: false, summary: { errors: 0 }, records };
   const candidates = records.map(r => ({ id: r.collection + ':' + r.key, candidateFields: r.identityStatus === 'stable-source' ? { slug: r.key } : {} }));
   const contract = { readyForImport: false, summary: { fieldIssues: 0 }, records: candidates, identityFingerprint: fingerprint(plan), contractFingerprint: fingerprint(candidates) };
-  return { plan, contract, audit: { readyForImport: false, integrityPassed: true, files }, schema: structuredClone(schema.map(({ fields, ...rest }) => rest)).map((r, i) => ({ ...r, fields: schema[i].fields })) };
+  return { plan, contract, audit: { readyForImport: false, integrityPassed: true, files }, schema: schema.map(collection => ({ ...collection, ...(collection.upload ? { upload: { ...collection.upload, mimeTypes: [...collection.upload.mimeTypes] } } : {}) })) };
 }
 const run = f => proposePersistentIdentities(f.plan, f.contract, f.schema, f.audit);
 
@@ -66,4 +65,20 @@ test('nega evidência alterada, autorização antecipada e mídias não represen
   g.plan.readyForImport = true;
   assert.throws(() => run(g), /verified review inputs/);
   assert.throws(() => run(fixture([], [media('a.png')])), /Unrepresented audited media/);
+});
+
+test('modelo real preserva os dez domínios de conteúdo e os limites de slug', () => {
+  assert.deepEqual(schema.map(c => c.slug).sort(), ['categories', 'entries', 'equipment', 'laboratories', 'media', 'partners', 'people', 'projects', 'publications', 'services']);
+  const f = fixture([record('services', 'tecnica', {}, 'stable-source'), record('entries', 'api', {}, 'stable-source'), record('people', 'former/0', { title: 'a'.repeat(161) })]);
+  assert.deepEqual(run(f).proposals.map(p => p.status), ['pending-review', 'conflict-review', 'conflict-review']);
+});
+
+test('modificação da lista MIME de uma fixture não contamina outra revisão', () => {
+  const file = media('a.avif', 'image/avif');
+  const first = fixture([mediaRecord(file)], [file]);
+  first.schema.find(c => c.slug === 'media').upload.mimeTypes.push('image/avif');
+  assert.throws(() => run(first), /Media format contract mismatch/);
+  const second = fixture([mediaRecord(file)], [file]);
+  assert.deepEqual(second.schema.find(c => c.slug === 'media').upload.mimeTypes, ['image/jpeg', 'image/png', 'image/webp']);
+  assert.throws(() => run(second), /Media format contract mismatch/);
 });

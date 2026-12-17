@@ -1920,5 +1920,11 @@ test('propostas de identidades persistentes usam TypeScript sem conceder autoriz
   assert.ok(source.includes('authorized: 0 as const'));
   assert.ok(read('local-review.mjs').includes("'persistent-identities.test.mjs'"));
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-migration/persistent-identities.test.mjs'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-migration/persistent-identities-contract.test.mjs'));
+  for (const name of ['persistent-identities.test.mjs', 'persistent-identities-contract.test.mjs']) {
+    assert.ok(read(name).includes("from './canonical-fingerprint.mts'"));
+    assert.ok(read(name).includes("from './payload-contract-schema.mjs'"));
+    assert.ok(read(name).includes('await loadContentCollections()'));
+  }
 });
