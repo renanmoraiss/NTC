@@ -106,7 +106,7 @@ test('active CMS preparers produce closed local module graphs in an isolated che
     });
   };
   for (const directory of ['cms-foundation', 'cms-identity', 'cms-content', 'cms-admin', 'cms-native-next', 'cms-migration']) copy('experiments/' + directory);
-  for (const file of ['scripts/prepare-cms-foundation.mjs', 'scripts/prepare-cms-foundation.mts', 'scripts/prepare-cms-admin.mjs', 'scripts/prepare-cms-admin.mts', 'scripts/ci/cms-native-navigation-browser.mjs', 'scripts/ci/cms-native-navigation-transport.mts', 'scripts/ci/cms-native-navigation-actions.mts', 'web/public/images/ntc-logo.png']) copy(file);
+  for (const file of ['scripts/prepare-cms-foundation.mjs', 'scripts/prepare-cms-foundation.mts', 'scripts/prepare-cms-admin.mjs', 'scripts/prepare-cms-admin.mts', 'scripts/ci/cms-native-navigation-browser.mjs', 'scripts/ci/cms-native-navigation-transport.mts', 'scripts/ci/cms-native-navigation-actions.mts', 'scripts/ci/cms-native-navigation-rights.mts', 'web/public/images/ntc-logo.png']) copy(file);
   for (const name of ['cms-foundation', 'cms-admin']) {
     const run = spawnSync(process.execPath, [join(scratch, 'scripts', 'prepare-' + name + '.mjs')], { cwd: scratch, encoding: 'utf8', windowsHide: true });
     assert.ifError(run.error);

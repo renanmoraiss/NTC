@@ -52,6 +52,7 @@
     "native-next/native-admin-presentation-access.mts",
     "native-next/native-admin-config.mts",
     "native-next/cms-native-navigation-transport.mts",
-    "native-next/cms-native-navigation-actions.mts"
+    "native-next/cms-native-navigation-actions.mts",
+    "native-next/cms-native-navigation-rights.mts"
   ]
 }
