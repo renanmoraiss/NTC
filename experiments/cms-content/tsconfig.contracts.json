@@ -38,6 +38,7 @@
     "../cms-migration/import-review-intent.mts",
     "../cms-migration/import-authorization-core.mts",
     "../cms-migration/persisted-projection.mts",
+    "../cms-migration/institutional-import.mts",
     "../cms-native-next/native-draft-structure-contract.mts",
     "../cms-identity/native-session-cookie.mts",
     "../cms-identity/native-auth-diagnostics.mts",
