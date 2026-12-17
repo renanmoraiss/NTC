@@ -8,6 +8,7 @@ import {
   relationOperationFingerprint,
   resolveInstitutionalRelations,
 } from './relation-resolution.mjs';
+import * as typed from './relation-resolution.mts';
 
 const schema = await loadContentCollections();
 const entry = 'entries:fixture';
@@ -245,4 +246,14 @@ test('operation without dependencies stays blocked for import even with complete
   assert.equal(r.state, 'relations-resolved-for-review');
   assert.equal(r.authorized, 0);
   assert.equal(r.readyForImport, false);
+});
+
+test('legacy facade preserves typed resolver and fingerprint exports', () => {
+  assert.equal(resolveInstitutionalRelations, typed.resolveInstitutionalRelations);
+  assert.equal(relationOperationFingerprint, typed.relationOperationFingerprint);
+  const f = fixture();
+  assert.deepEqual(
+    typed.resolveInstitutionalRelations(f.contract, f.identities, schema, entry, f.evidence),
+    resolve(f),
+  );
 });

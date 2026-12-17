@@ -41,6 +41,7 @@
     "../cms-migration/source-resolution.mts",
     "../cms-migration/persistent-identities.mts",
     "../cms-migration/relation-resolution-core.mts",
+    "../cms-migration/relation-resolution.mts",
     "../cms-migration/import-review-intent.mts",
     "../cms-migration/import-authorization-core.mts",
     "../cms-migration/persisted-projection.mts",
