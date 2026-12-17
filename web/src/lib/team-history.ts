@@ -1,5 +1,5 @@
-import { isCurrentTeamMember } from './current-team';
-import { teamRecords } from './records';
+import { isCurrentTeamMember } from './current-team.ts';
+import { teamRecords } from './records.ts';
 
 /**
  * Agrupamento registrado na relação nominal da página institucional do NTC.

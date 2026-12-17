@@ -1,6 +1,6 @@
-import { registerHooks } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { currentTeam } from '../../web/src/lib/current-team.ts';
+import { formerTeam, formerTeamGroups, formerTeamSummaries } from '../../web/src/lib/team-history.ts';
 import {
   partnerRecords,
   partnerCategoryNames,
@@ -12,24 +12,6 @@ import { laboratoryHref, reportPhotoPath } from '../../web/src/lib/report-infras
 
 export async function loadSpecializedPageSources() {
   const root = new URL('../../', import.meta.url);
-  const history = new URL('web/src/lib/team-history.ts', root);
-  const hooks = registerHooks({
-    resolve(specifier, context, nextResolve) {
-      if (
-        context.parentURL === history.href &&
-        (specifier === './current-team' || specifier === './records')
-      ) {
-        return nextResolve(new URL(specifier + '.ts', history).href, context);
-      }
-      return nextResolve(specifier, context);
-    },
-  });
-  let team;
-  try {
-    team = await import(history.href);
-  } finally {
-    hooks.deregister();
-  }
   const read = (path) => readFileSync(new URL(path, root), 'utf8');
   const components = Object.fromEntries(
     ['institutional-page', 'about-page', 'records-directory', 'report-infrastructure'].map(
@@ -42,9 +24,9 @@ export async function loadSpecializedPageSources() {
     manifest: JSON.parse(read('web/tests/fixtures/asset-manifest.json')),
     components,
     currentTeam,
-    formerTeam: team.formerTeam,
-    formerGroups: team.formerTeamGroups,
-    formerSummaries: team.formerTeamSummaries,
+    formerTeam,
+    formerGroups: formerTeamGroups,
+    formerSummaries: formerTeamSummaries,
     partners: partnerRecords,
     partnerNames: partnerCategoryNames,
     partnerDescriptions: partnerCategoryDescriptions,
