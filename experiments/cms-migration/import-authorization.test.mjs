@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createImportReviewAuthorization } from './import-authorization.mjs';
+import { createImportReviewAuthorization as typedAuthorization } from './import-authorization.mts';
 import { fingerprint } from './payload-contract.mjs';
 import { compileInstitutionalBatch } from './institutional-import.mjs';
 import { loadContentCollections } from './payload-contract-schema.mjs';
@@ -259,4 +260,9 @@ test('dependency errors are denied without leaking internal details', async () =
     ),
     deny,
   );
+});
+
+test('legacy facade preserves typed authorization and default denial', async () => {
+  assert.equal(createImportReviewAuthorization, typedAuthorization);
+  assert.deepEqual(await typedAuthorization()(req, fixture().intent), deny);
 });

@@ -44,6 +44,7 @@
     "../cms-migration/relation-resolution.mts",
     "../cms-migration/import-review-intent.mts",
     "../cms-migration/import-authorization-core.mts",
+    "../cms-migration/import-authorization.mts",
     "../cms-migration/persisted-projection.mts",
     "../cms-migration/adoption-import-evidence.mts",
     "../cms-migration/institutional-import.mts",
