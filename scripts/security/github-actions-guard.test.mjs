@@ -115,7 +115,8 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/concurrency-transport.mts',
     '../cms-migration/canonical-fingerprint.mts',
     '../cms-migration/source-resolution.mts',
-    '../cms-migration/persistent-identities.mts', '../cms-native-next/native-draft-structure-contract.mts',
+    '../cms-migration/persistent-identities.mts',
+    '../cms-migration/relation-resolution-core.mts', '../cms-native-next/native-draft-structure-contract.mts',
     '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
     '../cms-identity/native-access-policy.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
@@ -1927,4 +1928,27 @@ test('propostas de identidades persistentes usam TypeScript sem conceder autoriz
     assert.ok(read(name).includes("from './payload-contract-schema.mjs'"));
     assert.ok(read(name).includes('await loadContentCollections()'));
   }
+});
+
+
+test('resolução de relações delega ao núcleo tipado sem autorização de importação', () => {
+  const root = '../../experiments/cms-migration/';
+  const read = name => readFileSync(new URL(root + name, import.meta.url), 'utf8');
+  const adapter = read('relation-resolution.mjs');
+  const source = read('relation-resolution-core.mts');
+  assert.ok(adapter.includes("from './relation-resolution-core.mts'"));
+  assert.ok(adapter.includes('export { relationOperationFingerprint }'));
+  assert.ok(adapter.includes('compileInstitutionalBatch(contract, identities, definitions)'));
+  assert.ok(adapter.includes('return resolveReviewedRelations(batch, operationId, evidence'));
+  assert.ok(adapter.includes('projectPersistedDocument(collection, document, definitions)'));
+  assert.ok(adapter.includes('classify: classifyManagedDraft'));
+  assert.ok(source.includes("'ntc-cms-relation-review-v1'"));
+  assert.ok(source.includes('forward.id !== reverse.id'));
+  assert.ok(source.includes('physical.has(key)'));
+  assert.ok(source.includes('rowIds.has(forward.id)'));
+  assert.ok(source.includes('readyForImport: false as const'));
+  assert.ok(source.includes('authorized: 0 as const'));
+  assert.ok(read('local-review.mjs').includes("'relation-resolution.test.mjs'"));
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-migration/relation-resolution-core.test.mjs'));
 });
