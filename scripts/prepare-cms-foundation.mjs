@@ -124,6 +124,7 @@ for (const name of [
   'native-adoption-provenance.mjs',
   'native-sql-numeric-contract.mts',
   'native-dependency-rows.mts',
+  'native-dependency-expectation.mts',
   'native-provenance-reader.mts',
   'native-adoption-provenance-ci.mjs',
   'native-import-projection.mjs',

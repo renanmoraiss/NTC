@@ -100,6 +100,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-native-next/native-draft-structure-writer.mts',
     '../cms-native-next/native-draft-structure.mts',
     '../cms-native-next/native-dependency-rows.mts',
+    '../cms-native-next/native-dependency-expectation.mts',
     '../cms-native-next/native-historical-document-reader.mts',
   ]);
   const advisory = [
@@ -770,4 +771,17 @@ test('projeção histórica usa o leitor tipado e preserva a prova integrada', (
   assert.ok(source.includes("return inspectHistoricalRevisionPair(client, id, limits, projectEntry);"));
   const proof = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance-ci.mjs', import.meta.url), 'utf8');
   assert.ok(proof.includes("from './native-import-projection.mjs'"));
+});
+
+test('relações esperadas usam contrato tipado antes da normalização e da leitura SQL', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-dependency-expectation.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-dependency-expectation.mts'"));
+  const source = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mjs', import.meta.url), 'utf8');
+  assert.ok(source.includes("from './native-dependency-expectation.mts'"));
+  const validation = source.indexOf('const expectation = prepareDependencyExpectation(input)');
+  const normalization = source.indexOf("projectPersistedDocument('entries', intended, definitions)");
+  const query = source.indexOf('await readAdoptionProvenanceRows(client, reviewedRecord.id, expectedDocument.id)');
+  assert.ok(validation >= 0 && validation < normalization && normalization < query);
 });
