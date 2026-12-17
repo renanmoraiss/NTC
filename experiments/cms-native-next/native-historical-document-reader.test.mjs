@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readHistoricalDocument } from './native-historical-document-reader.mts';
+import {
+  inspectHistoricalRevisionPair,
+  readHistoricalDocument,
+} from './native-historical-document-reader.mts';
 
 const limits = { blockLimit: 4, runLimit: 2, itemLimit: 2 };
 const document = {
@@ -126,4 +129,102 @@ test('projeção interrompe leitura com orçamento excedido, ordem ou parentesco
     readHistoricalDocument(client, 7, null, limits),
     /Projeção histórica incompatível/,
   );
+});
+
+const latest = { id: 29, latest: true, status: 'draft', same_timestamps: true };
+const stored = { ...document, title: 'Título original' };
+
+function revisionFixture({
+  base = [stored],
+  versions = [latest],
+  versionCount = versions.length,
+  snapshot = [stored],
+} = {}) {
+  const calls = [];
+  const client = {
+    async query(sql, values) {
+      const [, table] = /FROM public\.(\w+)/.exec(sql);
+      calls.push(values);
+      if (table === 'entries') return { rows: base, rowCount: base.length };
+      if (sql.includes('same_timestamps')) {
+        assert.match(sql, /WHERE v\.parent_id = \$1 ORDER BY v\.id DESC LIMIT 2/);
+        assert.deepEqual(values, [7]);
+        return { rows: versions, rowCount: versionCount };
+      }
+      if (table === '_entries_v') {
+        assert.deepEqual(values, [29, 7]);
+        return { rows: snapshot, rowCount: snapshot.length };
+      }
+      return { rows: [], rowCount: 0 };
+    },
+  };
+  return { client, calls };
+}
+
+const projectForReview = ({ title, body }) => ({ title, body });
+const blockedRevision = (reason) => ({ classification: 'blocked', reason, authorized: false });
+
+test('reconhece apenas a revisão única equivalente como evidência, sem conceder autorização', async () => {
+  const { client, calls } = revisionFixture({
+    snapshot: [{ ...stored, internal: 'campo fora da projeção deste teste' }],
+  });
+  const projections = [];
+  const result = await inspectHistoricalRevisionPair(client, 7, limits, (doc) => {
+    projections.push(doc);
+    return projectForReview(doc);
+  });
+  assert.deepEqual(result, {
+    classification: 'revision-pair-matched',
+    revision: 29,
+    authorized: false,
+  });
+  assert.equal(projections.length, 2);
+  assert.equal(projections[0].internal, undefined);
+  assert.equal(projections[1].internal, 'campo fora da projeção deste teste');
+  assert.equal(
+    calls.filter((values) => values.length === 2 && values[0] === 29 && values[1] === 7).length,
+    1,
+  );
+});
+
+test('recusa revisão ausente, ambígua ou linha inválida antes de consultar seu conteúdo', async () => {
+  for (const [options, reason] of [
+    [{ base: [] }, 'entry-missing'],
+    [{ base: [{ ...stored, _status: 'published' }] }, 'not-draft'],
+    [{ versions: [] }, 'snapshot-missing'],
+    [{ versions: [latest, { ...latest, id: 28 }] }, 'multiple-versions-require-review'],
+    [{ versions: [null] }, 'snapshot-state'],
+    [{ versionCount: 2 }, 'snapshot-state'],
+    [{ versions: [{ ...latest, status: 'published' }] }, 'snapshot-state'],
+    [{ versions: [{ ...latest, latest: false }] }, 'snapshot-state'],
+    [{ versions: [{ ...latest, id: '29' }] }, 'snapshot-state'],
+    [{ versions: [{ ...latest, same_timestamps: false }] }, 'snapshot-timestamp-divergence'],
+    [{ versions: [{ ...latest, same_timestamps: 'true' }] }, 'snapshot-timestamp-divergence'],
+  ]) {
+    const { client, calls } = revisionFixture(options);
+    assert.deepEqual(
+      await inspectHistoricalRevisionPair(client, 7, limits, projectForReview),
+      blockedRevision(reason),
+    );
+    assert.ok(!calls.some((values) => values.length === 2 && values[0] === 29));
+  }
+});
+
+test('conserva a divergência de conteúdo e propaga a recusa do normalizador', async () => {
+  for (const snapshot of [[], [{ ...stored, title: 'Outro título' }]]) {
+    const { client } = revisionFixture({ snapshot });
+    assert.deepEqual(
+      await inspectHistoricalRevisionPair(client, 7, limits, projectForReview),
+      blockedRevision('snapshot-content-divergence'),
+    );
+  }
+  const { client, calls } = revisionFixture();
+  const error = new Error('Projeção de conteúdo inválida');
+  await assert.rejects(
+    inspectHistoricalRevisionPair(client, 7, limits, () => {
+      throw error;
+    }),
+    error,
+  );
+  assert.ok(!calls.some((values) => values.length === 2 && values[0] === 29));
 });

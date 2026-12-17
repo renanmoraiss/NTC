@@ -767,6 +767,7 @@ test('projeção histórica usa o leitor tipado e preserva a prova integrada', (
   const source = readFileSync(new URL('../../experiments/cms-native-next/native-import-projection.mjs', import.meta.url), 'utf8');
   assert.ok(source.includes("from './native-historical-document-reader.mts'"));
   assert.ok(source.includes("projectPersistedDocument('entries', doc, definitions)"));
+  assert.ok(source.includes("return inspectHistoricalRevisionPair(client, id, limits, projectEntry);"));
   const proof = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance-ci.mjs', import.meta.url), 'utf8');
   assert.ok(proof.includes("from './native-import-projection.mjs'"));
 });
