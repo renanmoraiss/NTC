@@ -72,6 +72,7 @@ export function createNativeTotpProfile(ports: Ports) {
     for (const step of [current, current - 1]) {
       if (step < 0) continue;
       const result = ports.verify({ ...config, token: code, epoch: step * period, epochTolerance: 0 });
+      if (typeof result?.valid !== 'boolean') throw new Error('Resultado TOTP incompatível.');
       if (result.valid) {
         if (result.timeStep !== step) throw new Error('Resultado TOTP incompatível.');
         matches.push(step);
