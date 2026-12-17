@@ -43,6 +43,7 @@
     "../cms-migration/persisted-projection.mts",
     "../cms-migration/adoption-import-evidence.mts",
     "../cms-migration/institutional-import.mts",
+    "../cms-migration/migration-contract-proof.mts",
     "../cms-migration/payload-contract-validation.mts",
     "../cms-migration/payload-contract-core.mts",
     "../cms-migration/identity-graph.mts",

@@ -31,8 +31,8 @@ type Proposal = {
   candidateFingerprint: string;
   status: string;
   kind: string;
-  proposedFilename?: string;
-  proposedSlug?: string;
+  proposedFilename?: string | null;
+  proposedSlug?: string | null;
   byteDigest?: string;
   bytes?: number;
   mime?: string;
@@ -77,12 +77,12 @@ export type ImportOperation = {
   source: string;
   sourceFingerprint: string;
   candidateFingerprint: string;
-  lookup: Lookup;
+  lookup: { field: 'slug' | 'filename'; value: string | null };
   fields: Row;
   bindings: Binding[];
   body: CompiledBlock[] | null;
   dependencies: string[];
-  media: { sha256: string | undefined; bytes: number | undefined; mime: string | undefined } | null;
+  media: { sha256: string; bytes: number; mime: string } | null;
   pending: readonly string[];
   blockers: readonly string[];
   identityStatus: string;
@@ -208,15 +208,32 @@ export function compileInstitutionalBatch(
         ...(body ?? []).flatMap((block) => (block.mediaTarget ? [block.mediaTarget] : [])),
       ]),
     ].sort();
-    const lookup =
-      collection === 'media'
-        ? { field: 'filename', value: proposal.proposedFilename }
-        : { field: 'slug', value: proposal.proposedSlug };
+    const value = collection === 'media' ? proposal.proposedFilename : proposal.proposedSlug;
     if (
+      (value !== null && (typeof value !== 'string' || !value || value.length > 600)) ||
       (collection === 'media' && proposal.kind !== 'media') ||
       (collection !== 'media' && !['proposed-slug', 'existing-source-slug'].includes(proposal.kind))
     )
       throw new Error('Invalid lookup proposal');
+    const lookup: ImportOperation['lookup'] = {
+      field: collection === 'media' ? 'filename' : 'slug',
+      value,
+    };
+    let media: ImportOperation['media'] = null;
+    if (collection === 'media') {
+      const { byteDigest, bytes, mime } = proposal;
+      if (
+        typeof byteDigest !== 'string' ||
+        !/^[a-f0-9]{64}$/.test(byteDigest) ||
+        typeof bytes !== 'number' ||
+        !Number.isSafeInteger(bytes) ||
+        bytes < 1 ||
+        typeof mime !== 'string' ||
+        !mime
+      )
+        throw new Error('Invalid media proposal evidence');
+      media = { sha256: byteDigest, bytes, mime };
+    }
     if (collection !== 'media' && Object.hasOwn(fields, 'slug') && fields.slug !== lookup.value)
       throw new Error('Stable identity mismatch');
     operations.set(record.id, {
@@ -230,10 +247,7 @@ export function compileInstitutionalBatch(
       bindings,
       body,
       dependencies,
-      media:
-        collection === 'media'
-          ? { sha256: proposal.byteDigest, bytes: proposal.bytes, mime: proposal.mime }
-          : null,
+      media,
       pending: copy(record.pending),
       blockers: copy(record.blockers),
       identityStatus: proposal.status,

@@ -20,7 +20,7 @@ export type ContractField = {
 type Issue = { path: string; code: string };
 type BodySource = { source: string; data: unknown; mediaRef?: unknown };
 type Relation = { field: 'media'; collection: 'media'; key: string };
-type BodyCandidate = { index: number; source: string; fields: unknown; relations: Relation[] };
+type BodyCandidate = { index: number; source: string; fields: Row; relations: Relation[] };
 
 export function describeField(field: ContractField): Row {
   const result: Row = { name: field.name, type: field.type, required: !!field.required };
@@ -143,8 +143,11 @@ export function reviewBody(
       issues,
       value.blockType === 'image' ? ['blockType', 'media'] : ['blockType'],
     );
-    if (issues.length === start)
-      candidates.push({ index, source: block.source, fields: canonical(value), relations });
+    if (issues.length === start) {
+      const fields = canonical(value);
+      if (!plain(fields)) throw new Error('Invalid normalized body fields');
+      candidates.push({ index, source: block.source, fields, relations });
+    }
   });
   return { candidates, issues };
 }
