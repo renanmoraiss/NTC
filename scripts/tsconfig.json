@@ -28,6 +28,7 @@
     "check-site-independence.mts",
     "check-format.mts",
     "prepare-cms-foundation.mts",
-    "prepare-cms-admin.mts"
+    "prepare-cms-admin.mts",
+    "ci/cms-admin-browser.mts"
   ]
 }
