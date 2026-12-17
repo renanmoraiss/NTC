@@ -36,6 +36,7 @@
     "../cms-identity/fixture-query.mts",
     "../cms-migration/canonical-fingerprint.mts",
     "../cms-migration/archive-taxonomy.mts",
+    "../cms-migration/migration-source-files.mts",
     "../cms-migration/source-resolution.mts",
     "../cms-migration/persistent-identities.mts",
     "../cms-migration/relation-resolution-core.mts",

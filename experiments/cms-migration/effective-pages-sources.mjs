@@ -1,4 +1,8 @@
-import { readFileSync } from 'node:fs';
+import {
+  readMigrationCatalog,
+  readMigrationInfrastructure,
+  readMigrationComponents,
+} from './migration-source-files.mts';
 import { laboratoryPages } from '../../web/src/lib/laboratory-pages.ts';
 import { characterizationServices } from '../../web/src/lib/material-characterization.ts';
 import { researchDevelopmentAreas } from '../../web/src/lib/research-development.ts';
@@ -9,19 +13,16 @@ import { getPublicationRecords } from '../../web/src/lib/publications.ts';
 
 export function loadEffectivePageSources() {
   const root = new URL('../../', import.meta.url);
-  const read = (path) => readFileSync(new URL(path, root), 'utf8');
-  const components = Object.fromEntries(
-    [
-      'institutional-page',
-      'laboratory-content',
-      'material-characterization-content',
-      'research-development-content',
-      'report-infrastructure',
-    ].map((name) => [name, read('web/src/components/' + name + '.tsx')]),
-  );
+  const components = readMigrationComponents(root, [
+    'institutional-page',
+    'laboratory-content',
+    'material-characterization-content',
+    'research-development-content',
+    'report-infrastructure',
+  ]);
   return {
-    catalog: JSON.parse(read('web/src/data/site-content.json')),
-    infrastructure: JSON.parse(read('web/src/data/report-infrastructure.json')),
+    catalog: readMigrationCatalog(root),
+    infrastructure: readMigrationInfrastructure(root),
     laboratories: laboratoryPages,
     characterization: characterizationServices,
     research: researchDevelopmentAreas,

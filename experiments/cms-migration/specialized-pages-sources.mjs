@@ -1,4 +1,9 @@
-import { readFileSync } from 'node:fs';
+import {
+  readMigrationCatalog,
+  readMigrationInfrastructure,
+  readMigrationComponents,
+  readMigrationManifest,
+} from './migration-source-files.mts';
 import { currentTeam } from '../../web/src/lib/current-team.ts';
 import { formerTeam, formerTeamGroups, formerTeamSummaries } from '../../web/src/lib/team-history.ts';
 import {
@@ -12,16 +17,16 @@ import { laboratoryHref, reportPhotoPath } from '../../web/src/lib/report-infras
 
 export async function loadSpecializedPageSources() {
   const root = new URL('../../', import.meta.url);
-  const read = (path) => readFileSync(new URL(path, root), 'utf8');
-  const components = Object.fromEntries(
-    ['institutional-page', 'about-page', 'records-directory', 'report-infrastructure'].map(
-      (name) => [name, read('web/src/components/' + name + '.tsx')],
-    ),
-  );
+  const components = readMigrationComponents(root, [
+    'institutional-page',
+    'about-page',
+    'records-directory',
+    'report-infrastructure',
+  ]);
   return {
-    catalog: JSON.parse(read('web/src/data/site-content.json')),
-    infrastructure: JSON.parse(read('web/src/data/report-infrastructure.json')),
-    manifest: JSON.parse(read('web/tests/fixtures/asset-manifest.json')),
+    catalog: readMigrationCatalog(root),
+    infrastructure: readMigrationInfrastructure(root),
+    manifest: readMigrationManifest(root),
     components,
     currentTeam,
     formerTeam,

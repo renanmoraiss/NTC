@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import test from 'node:test';
+import {
+  readMigrationCatalog,
+  readMigrationInfrastructure,
+  readMigrationManifest,
+  readMigrationComponents,
+} from './migration-source-files.mts';
+
+const catalogPath = 'web/src/data/site-content.json';
+const infrastructurePath = 'web/src/data/report-infrastructure.json';
+const manifestPath = 'web/tests/fixtures/asset-manifest.json';
+const page = { slug: 'noticia', title: 'Notícia', localPath: '/noticia/', kind: 'post', date: '2020-01-01', modified: '2020-01-02', nodes: [{ type: 'text', text: 'Texto' }], forms: [], categorySlugs: ['eventos'] };
+const infrastructure = { source: 'historical', labs: [{ slug: 'lab', equipment: [] }], common: [], software: [], hangarPhotos: [] };
+const asset = { filename: 'web/public/images/example.png', sha256: 'a'.repeat(64), bytes: 12 };
+function scratch(work) {
+  const dir = mkdtempSync(join(tmpdir(), 'ntc-source-files-'));
+  const root = pathToFileURL(dir + sep);
+  function write(path, content) {
+    const file = join(dir, path);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, content);
+  }
+  try { work(root, write); }
+  finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+test('reads source files without filtering, reordering or rewriting data', () => scratch((root, write) => {
+  const catalog = { pages: [page, { ...page, slug: '1267' }], extra: { kept: true } };
+  const manifest = [{ ...asset, evidence: 'retained' }, { filename: 'historical.webp', gitSha: 'b'.repeat(40), bytes: 20 }, { ...asset, gitSha: 'c'.repeat(40) }];
+  for (const [path, value] of [[catalogPath, catalog], [infrastructurePath, infrastructure], [manifestPath, manifest]]) write(path, JSON.stringify(value));
+  for (const [actual, expected] of [[readMigrationCatalog(root), catalog], [readMigrationInfrastructure(root), infrastructure], [readMigrationManifest(root), manifest]]) {
+    assert.equal(JSON.stringify(actual), JSON.stringify(expected));
+  }
+  readMigrationCatalog(root).pages[0].title = 'Changed';
+  assert.deepEqual(readMigrationCatalog(root), catalog);
+}));
+
+test('rejects missing or malformed catalog envelopes before review', () => scratch((root, write) => {
+  for (const value of [null, [], {}, { pages: {} }, { pages: [null] }, { pages: [{ ...page, kind: 'unknown' }] }, { pages: [{ ...page, nodes: [1] }] }, { pages: [{ ...page, forms: [null] }] }, { pages: [{ ...page, categorySlugs: [1] }] }]) {
+    write(catalogPath, JSON.stringify(value));
+    assert.throws(() => readMigrationCatalog(root), /Invalid migration catalog envelope/);
+  }
+}));
+
+test('rejects malformed infrastructure and asset envelopes', () => scratch((root, write) => {
+  for (const field of ['labs', 'common', 'software', 'hangarPhotos']) {
+    for (const invalid of [undefined, {}, [null]]) {
+      write(infrastructurePath, JSON.stringify({ ...infrastructure, [field]: invalid }));
+      assert.throws(() => readMigrationInfrastructure(root), /Invalid migration infrastructure envelope/);
+    }
+  }
+  for (const value of [null, {}, [null], [{ ...asset, filename: '' }], [{ ...asset, sha256: 'bad' }], [{ ...asset, gitSha: 'bad' }], [{ ...asset, sha256: 'bad', gitSha: 'b'.repeat(40) }], [{ filename: asset.filename, bytes: 12 }], [{ ...asset, bytes: 0 }], [{ ...asset, bytes: 1.5 }]]) {
+    write(manifestPath, JSON.stringify(value));
+    assert.throws(() => readMigrationManifest(root), /Invalid migration asset manifest envelope/);
+  }
+}));
+
+test('reads component literals verbatim and does not accept path traversal', () => scratch((root, write) => {
+  const text = 'export function Page() { return <p>Notícia</p>; }\r\n';
+  write('web/src/components/about-page.tsx', text);
+  assert.deepEqual(readMigrationComponents(root, ['about-page']), { 'about-page': text });
+  assert.throws(() => readMigrationComponents(root, ['../other']), /Invalid migration component name/);
+  assert.throws(() => readMigrationComponents(root, ['missing']), /ENOENT/);
+  write(catalogPath, '{');
+  assert.throws(() => readMigrationCatalog(root), SyntaxError);
+}));
