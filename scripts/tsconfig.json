@@ -26,6 +26,8 @@
     "check-coverage-2026.mts",
     "check-local-content.mts",
     "check-site-independence.mts",
-    "check-format.mts"
+    "check-format.mts",
+    "prepare-cms-foundation.mts",
+    "prepare-cms-admin.mts"
   ]
 }

@@ -106,7 +106,7 @@ test('active CMS preparers produce closed local module graphs in an isolated che
     });
   };
   for (const directory of ['cms-foundation', 'cms-identity', 'cms-content', 'cms-admin', 'cms-native-next', 'cms-migration']) copy('experiments/' + directory);
-  for (const file of ['scripts/prepare-cms-foundation.mjs', 'scripts/prepare-cms-admin.mjs', 'scripts/ci/cms-native-navigation-browser.mjs', 'web/public/images/ntc-logo.png']) copy(file);
+  for (const file of ['scripts/prepare-cms-foundation.mjs', 'scripts/prepare-cms-foundation.mts', 'scripts/prepare-cms-admin.mjs', 'scripts/prepare-cms-admin.mts', 'scripts/ci/cms-native-navigation-browser.mjs', 'web/public/images/ntc-logo.png']) copy(file);
   for (const name of ['cms-foundation', 'cms-admin']) {
     const run = spawnSync(process.execPath, [join(scratch, 'scripts', 'prepare-' + name + '.mjs')], { cwd: scratch, encoding: 'utf8', windowsHide: true });
     assert.ifError(run.error);
@@ -115,7 +115,12 @@ test('active CMS preparers produce closed local module graphs in an isolated che
     const graph = inspectFixture(target);
     assert.ok(graph.modules > 0 && graph.edges > 0, name + ': empty graph');
     assert.deepEqual(graph.missing, [], name + ': unresolved relative module paths');
-    const manifest = JSON.parse(readFileSync(join(target, 'package.json'), 'utf8'));
+    const manifestText = readFileSync(join(target, 'package.json'), 'utf8');
+    const repeat = spawnSync(process.execPath, [join(scratch, 'scripts', 'prepare-' + name + '.mjs')], { cwd: scratch, encoding: 'utf8', windowsHide: true });
+    assert.ifError(repeat.error);
+    assert.notEqual(repeat.status, 0, name + ': existing fixture must not be overwritten');
+    assert.equal(readFileSync(join(target, 'package.json'), 'utf8'), manifestText);
+    const manifest = JSON.parse(manifestText);
     for (const path of manifest.scripts.test.split(/\s+/).filter((part) => part.endsWith('.test.mjs'))) assert.ok(isFile(join(target, path)), name + ': ' + path);
     if (name === 'cms-foundation') {
       const config = JSON.parse(readFileSync(join(target, 'tsconfig.payload-contracts.json'), 'utf8'));

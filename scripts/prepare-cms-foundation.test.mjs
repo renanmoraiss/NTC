@@ -5,7 +5,7 @@ import { test } from 'node:test';
 const root = new URL('../', import.meta.url);
 
 test('fixture integrada copia as dependências locais estáticas da migração', () => {
-  const preparer = readFileSync(new URL('scripts/prepare-cms-foundation.mjs', root), 'utf8');
+  const preparer = readFileSync(new URL('scripts/prepare-cms-foundation.mts', root), 'utf8');
   const start = preparer.indexOf('const migrationTarget = ');
   const end = preparer.indexOf("cpSync(join(nativeNext, 'app')", start);
   assert.ok(start >= 0 && end > start);
@@ -34,7 +34,7 @@ test('fixture integrada copia as dependências locais estáticas da migração',
 });
 
 test('fixture copies the typed TOTP adapter alongside both legacy paths', () => {
-  const preparer = readFileSync(new URL('scripts/prepare-cms-foundation.mjs', root), 'utf8');
+  const preparer = readFileSync(new URL('scripts/prepare-cms-foundation.mts', root), 'utf8');
   assert.equal([...preparer.matchAll(/'native-totp\.mjs'/g)].length, 2);
   assert.equal([...preparer.matchAll(/'native-totp\.mts'/g)].length, 2);
   const config = JSON.parse(

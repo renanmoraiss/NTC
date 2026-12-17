@@ -691,7 +691,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.match(proof, /Assert<Assignable<Identity, IdentityInput>>/);
   assert.match(proof, /Assert<Assignable<Mfa, IdentityInput>>/);
   assert.match(proof, /Assert<Not<Assignable<InvalidField, CollectionConfig\['fields'\]\[number\]>>>/);
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'tsconfig.payload-contracts.json'"));
   assert.ok(prepare.includes("'native-payload-types.mts'"));
   const install = '- run: npm ci --engine-strict --strict-peer-deps --strict-allow-scripts --workspaces=false\n        working-directory: .local/cms-foundation';
@@ -708,7 +708,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
 test('contrato numeric SQL integra typecheck, teste obrigatório e preparação da foundation', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-sql-numeric-contract.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-sql-numeric-contract.mts'"));
   const provenance = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mts', import.meta.url), 'utf8');
   const dependencyRows = readFileSync(new URL('../../experiments/cms-native-next/native-dependency-rows.mts', import.meta.url), 'utf8');
@@ -727,7 +727,7 @@ test('contrato numeric SQL integra typecheck, teste obrigatório e preparação 
 test('pin de adoção tipado integra preparação e verificação obrigatória', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-adoption-pin.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-adoption-pin.mts'"));
   const preflight = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-preflight.mts', import.meta.url), 'utf8');
   assert.ok(preflight.includes('const expected = parseAdoptionEvidencePin(pin);'));
@@ -739,7 +739,7 @@ test('pin de adoção tipado integra preparação e verificação obrigatória',
 test('snapshot consistente usa contrato tipado único nos três leitores históricos', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-consistent-read.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-consistent-read.mts'"));
   for (const name of ['native-provenance-reader.mts', 'native-adoption-preflight.mts', 'native-import-projection-core.mts']) {
     const source = readFileSync(new URL('../../experiments/cms-native-next/' + name, import.meta.url), 'utf8');
@@ -753,7 +753,7 @@ test('snapshot consistente usa contrato tipado único nos três leitores histór
 test('digest de adoção usa implementação tipada única e mantém a prova obrigatória', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-adoption-digest.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-adoption-digest.mts'"));
   const preflight = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-preflight.mts', import.meta.url), 'utf8');
   assert.ok(preflight.includes("import { compareAdoptionDigests } from './native-adoption-digest.mts'"));
@@ -765,7 +765,7 @@ test('digest de adoção usa implementação tipada única e mantém a prova obr
 test('leitura editorial SQL usa contrato TypeScript único e mantém a prova obrigatória', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-draft-structure-reader.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-draft-structure-reader.mts'"));
   const source = readFileSync(new URL('../../experiments/cms-native-next/native-draft-structure.mts', import.meta.url), 'utf8');
   const writer = readFileSync(new URL('../../experiments/cms-native-next/native-draft-structure-writer.mts', import.meta.url), 'utf8');
@@ -780,7 +780,7 @@ test('leitura editorial SQL usa contrato TypeScript único e mantém a prova obr
 test('diagnóstico de adoção convertido usa contratos tipados e prova obrigatória', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-adoption-preflight.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-adoption-preflight.mts'"));
   assert.ok(!prepare.includes("'native-adoption-preflight.mjs'"));
   const source = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-preflight.mts', import.meta.url), 'utf8');
@@ -795,7 +795,7 @@ test('diagnóstico de adoção convertido usa contratos tipados e prova obrigat�
 test('gravação editorial SQL usa implementação tipada única e mantém releitura obrigatória', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-draft-structure-writer.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-draft-structure-writer.mts'"));
   const source = readFileSync(new URL('../../experiments/cms-native-next/native-draft-structure.mts', import.meta.url), 'utf8');
   assert.ok(source.includes("export { writeDraftStructure, currentDraftStructure } from './native-draft-structure-writer.mts'"));
@@ -810,7 +810,7 @@ test('gravação editorial SQL usa implementação tipada única e mantém relei
 test('referências editoriais tipadas preservam integração e verificação obrigatória', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-draft-structure.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-draft-structure.mts'"));
   assert.ok(!prepare.includes("'native-draft-structure.mjs'"));
   for (const name of ['native-drafts.mts', 'native-content-read-ci.mjs']) {
@@ -827,7 +827,7 @@ test('referências editoriais tipadas preservam integração e verificação obr
 test('lotes de dependências históricas usam fronteira SQL tipada e obrigatória', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-dependency-rows.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-dependency-rows.mts'"));
   const adapter = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mts', import.meta.url), 'utf8');
   assert.ok(adapter.includes('return inspectHistoricalDependencies(client, input, services)'));
@@ -860,7 +860,7 @@ test('lotes de dependências históricas usam fronteira SQL tipada e obrigatóri
 test('leitura SQL histórica usa contrato tipado e conserva normalização semântica obrigatória', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-import-sql-reader.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-import-sql-reader.mts'"));
   const source = readFileSync(new URL('../../experiments/cms-native-next/native-import-projection.mts', import.meta.url), 'utf8');
   assert.ok(source.includes("import { createHistoricalProjectionReader } from './native-import-projection-core.mts'"));
@@ -907,7 +907,7 @@ test('verificação de sintaxe TypeScript não ignora arquivos nem aceita sintax
 test('contratos nativos de segurança tipados integram preparação e provas obrigatórias', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-security-contracts.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   for (const name of ['native-recovery', 'native-security-events', 'native-totp-envelope', 'native-admission']) {
     assert.ok(prepare.includes("'" + name + ".mts'"));
     assert.ok(!prepare.includes("'" + name + ".mjs'"));
@@ -919,7 +919,7 @@ test('contratos nativos de segurança tipados integram preparação e provas obr
 test('entradas tipadas de conta e sessão integram consumidores e gates obrigatórios', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-identity-inputs.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-identity-inputs.mts'").length - 1, 2);
   for (const name of ['native-account-service.mts', 'native-session-transactions.mjs']) {
     const consumer = readFileSync(new URL('../../experiments/cms-identity/' + name, import.meta.url), 'utf8');
@@ -931,7 +931,7 @@ test('entradas tipadas de conta e sessão integram consumidores e gates obrigat�
 test('leitores SQL de identidade tipados integram a preparação e o gate obrigatório', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-mfa-rows.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-mfa-rows.mts'").length - 1, 2);
   for (const name of ['native-totp-enrollment.mjs', 'native-mfa-service-core.mts', 'native-session-lock.mts']) {
     const consumer = readFileSync(new URL('../../experiments/cms-identity/' + name, import.meta.url), 'utf8');
@@ -943,7 +943,7 @@ test('leitores SQL de identidade tipados integram a preparação e o gate obriga
 test('execução tipada de sessão integra preparação, consumidor e gate obrigatório', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-session-execution.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-session-execution.mts'").length - 1, 2);
   const consumer = readFileSync(new URL('../../experiments/cms-identity/native-session-transactions.mjs', import.meta.url), 'utf8');
   assert.ok(consumer.includes("from './native-session-execution.mts'"));
@@ -957,7 +957,7 @@ test('execução tipada de sessão integra preparação, consumidor e gate obrig
 test('gravações de fatores tipadas integram consumidores, preparação e gate obrigatório', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-factor-writes.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-factor-writes.mts'").length - 1, 2);
   for (const name of ['native-totp-enrollment.mjs', 'native-mfa-service-core.mts']) {
     const consumer = readFileSync(new URL('../../experiments/cms-identity/' + name, import.meta.url), 'utf8');
@@ -969,7 +969,7 @@ test('gravações de fatores tipadas integram consumidores, preparação e gate 
 test('persistência tipada de recuperação e sessões integra consumidor, preparação e gate obrigatório', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-mfa-session-writes.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-mfa-session-writes.mts'").length - 1, 2);
   const consumer = readFileSync(new URL('../../experiments/cms-identity/native-mfa-service-core.mts', import.meta.url), 'utf8');
   assert.ok(consumer.includes("from './native-mfa-session-writes.mts'"));
@@ -980,7 +980,7 @@ test('persistência tipada de recuperação e sessões integra consumidor, prepa
 test('orquestração TOTP tipada integra adaptador, preparação e gate obrigatório', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-totp-service.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-totp-service.mts'").length - 1, 2);
   const adapter = readFileSync(new URL('../../experiments/cms-identity/native-totp-enrollment.mjs', import.meta.url), 'utf8');
   assert.ok(adapter.includes("from './native-totp-service.mts'"));
@@ -997,7 +997,7 @@ test('orquestração TOTP tipada integra adaptador, preparação e gate obrigat�
 test('núcleo MFA tipado integra adaptador, preparação e gate obrigatório', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-mfa-service-core.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-mfa-service-core.mts'").length - 1, 2);
   const adapter = readFileSync(new URL('../../experiments/cms-identity/native-mfa-service.mjs', import.meta.url), 'utf8');
   assert.ok(adapter.includes("from './native-mfa-service-core.mts'"));
@@ -1016,7 +1016,7 @@ test('núcleo MFA tipado integra adaptador, preparação e gate obrigatório', (
 test('serviço tipado de contas integra adaptador, preparação e gate obrigatório', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-account-service.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-account-service.mts'").length - 1, 2);
   const adapter = readFileSync(new URL('../../experiments/cms-identity/native-account-transactions.mts', import.meta.url), 'utf8');
   assert.ok(adapter.includes("from './native-account-service.mts'"));
@@ -1032,7 +1032,7 @@ test('serviço tipado de contas integra adaptador, preparação e gate obrigató
 test('serviço tipado de login/logout integra adaptador e gate obrigatório', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-session-service.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-session-service.mts'").length - 1, 2);
   const adapter = readFileSync(new URL('../../experiments/cms-identity/native-session-transactions.mjs', import.meta.url), 'utf8');
   assert.ok(adapter.includes("from './native-session-service.mts'"));
@@ -1049,7 +1049,7 @@ test('serviço tipado de login/logout integra adaptador e gate obrigatório', ()
 test('prova de vínculo MFA usa fronteira TypeScript e integra os gates existentes', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-mfa-binding-boundary.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-mfa-binding-boundary.mts'"));
   assert.ok(!prepare.includes("'native-mfa-binding-boundary.mjs'"));
   assert.ok(!existsSync(new URL('../../experiments/cms-identity/native-mfa-binding-boundary.mjs', import.meta.url)));
@@ -1061,7 +1061,7 @@ test('prova de vínculo MFA usa fronteira TypeScript e integra os gates existent
 
 
 test('foundation e adaptador de contas usam TypeScript sem manter cópias JS', () => {
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.equal(prepare.split("'environment.mts'").length - 1, 2);
   assert.equal(prepare.split("'native-account-transactions.mts'").length - 1, 2);
   assert.ok(prepare.includes("'native-account-transactions.test.mjs'"));
@@ -1081,7 +1081,7 @@ test('foundation e adaptador de contas usam TypeScript sem manter cópias JS', (
 test('lock tipado de sessão integra preparação, autenticação e gate obrigatório', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-session-lock.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-session-lock.mts'").length - 1, 2);
   const adapter = readFileSync(new URL('../../experiments/cms-identity/native-session-transactions.mjs', import.meta.url), 'utf8');
   assert.ok(adapter.includes("from './native-session-lock.mts'"));
@@ -1096,7 +1096,7 @@ test('lock tipado de sessão integra preparação, autenticação e gate obrigat
 test('validação HTTP tipada antecede admissão e integra gate obrigatório', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-identity/native-http-request.test.mjs'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-http-request.mts'").length - 1, 2);
   const boundary = readFileSync(new URL('../../experiments/cms-identity/native-http-boundary.mjs', import.meta.url), 'utf8');
   assert.ok(boundary.includes("from './native-http-request.mts'"));
@@ -1119,7 +1119,7 @@ test('validação HTTP tipada antecede admissão e integra gate obrigatório', (
 
 
 test('leitor de conteúdo TypeScript integra preparação, consumidor e testes obrigatórios', () => {
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-content-read.mts'"));
   assert.ok(prepare.includes("'native-content-read.test.mjs'"));
   assert.ok(!prepare.includes("'native-content-read.mjs'"));
@@ -1132,7 +1132,7 @@ test('leitor de conteúdo TypeScript integra preparação, consumidor e testes o
 
 
 test('direitos de mídia em TypeScript integram preparação, consumidores e testes obrigatórios', () => {
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-media-rights.mts'"));
   assert.ok(prepare.includes("'native-media-rights.test.mjs'"));
   assert.ok(!prepare.includes("'native-media-rights.mjs'"));
@@ -1147,7 +1147,7 @@ test('direitos de mídia em TypeScript integram preparação, consumidores e tes
 
 
 test('mídia privada em TypeScript integra preparação, consumidores e testes obrigatórios', () => {
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-private-media.mts'"));
   assert.ok(prepare.includes("'native-private-media.test.mjs'"));
   assert.ok(!prepare.includes("'native-private-media.mjs'"));
@@ -1162,7 +1162,7 @@ test('mídia privada em TypeScript integra preparação, consumidores e testes o
 
 
 test('núcleo TypeScript de upload integra preparação e gate obrigatório', () => {
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-media-upload-core.mts'"));
   assert.ok(prepare.includes("'native-media-upload-authority.mts'"));
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
@@ -1179,7 +1179,7 @@ test('núcleo TypeScript de upload integra preparação e gate obrigatório', ()
 
 
 test('contrato TypeScript de comandos editoriais integra preparação, consumidor e gate obrigatório', () => {
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-draft-command.mts'"));
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-draft-command.test.mjs'));
@@ -1194,7 +1194,7 @@ test('contrato TypeScript de comandos editoriais integra preparação, consumido
 
 
 test('histórico editorial tipado preserva versão ativa e evidências de publicação', () => {
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-draft-history.mts'"));
   assert.ok(prepare.includes("'native-draft-history.test.mjs'"));
   const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
@@ -1208,7 +1208,7 @@ test('histórico editorial tipado preserva versão ativa e evidências de public
 
 
 test('evidência de publicação tipada integra preparação, consumidor e gate obrigatório', () => {
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-publication-evidence.mts'"));
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-publication-evidence.test.mjs'));
@@ -1226,7 +1226,7 @@ test('evidência de publicação tipada integra preparação, consumidor e gate 
 
 
 test('leitura de proveniência, histórico e comparação em TypeScript integra o consumidor e os gates', () => {
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-publication-read.mts'"));
   assert.ok(prepare.includes("'native-publication-read.test.mjs'"));
   const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
@@ -1246,7 +1246,7 @@ test('leitura de proveniência, histórico e comparação em TypeScript integra 
 
 
 test('publicação e retirada em TypeScript integram o consumidor, o typecheck e os testes', () => {
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-publication-workflow.mts'"));
   assert.ok(prepare.includes("'native-publication-workflow.test.mjs'"));
   const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
@@ -1264,7 +1264,7 @@ test('publicação e retirada em TypeScript integram o consumidor, o typecheck e
 
 
 test('serviço editorial integral em TypeScript substitui JavaScript e integra gates obrigatórios', () => {
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-drafts.mts'"));
   assert.ok(prepare.includes("'native-drafts.test.mjs'"));
   assert.ok(!prepare.includes("'native-drafts.mjs'"));
@@ -1284,7 +1284,7 @@ test('serviço editorial integral em TypeScript substitui JavaScript e integra g
 
 
 test('ambiente Next em TypeScript integra preparação, consumidores e gate obrigatório', () => {
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-next-environment.mts'"));
   assert.ok(prepare.includes("'native-next-environment.test.mjs'"));
   assert.ok(!prepare.includes("'native-next-environment.mjs'"));
@@ -1304,7 +1304,7 @@ test('ambiente Next em TypeScript integra preparação, consumidores e gate obri
 
 
 test('contratos TypeScript de interface e sessão administrativa integram consumidores e gates', () => {
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   for (const name of ['native-admin-session-headers.mts', 'native-admin-session-headers.test.mjs', 'native-admin-ui-contract.test.mjs']) assert.ok(prepare.includes("'" + name + "'"));
   assert.ok(prepare.includes("cpSync(join(nativeNext, 'app'), join(nativeNextTarget, 'app'), { recursive: true })"));
   const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
@@ -1345,7 +1345,7 @@ test('infraestrutura TSX do Next usa dependências fixadas e verificação antes
   assert.equal(config.compilerOptions.noUncheckedIndexedAccess, true);
   assert.equal(config.compilerOptions.noEmit, true);
   assert.ok(config.include.includes('app/**/*.tsx'));
-  const prepare = read('scripts/prepare-cms-foundation.mjs');
+  const prepare = read('scripts/prepare-cms-foundation.mts');
   assert.ok(prepare.includes("'next.config.mjs',\n  'tsconfig.json',"));
   const ci = read('scripts/ci/cms-persistence.sh');
   const check = ci.indexOf('node node_modules/typescript/bin/tsc --project native-next/tsconfig.json');
@@ -1495,7 +1495,7 @@ test('transporte Next tipado integra preparação, rota e limites antes de carre
   assert.ok(transport.includes("headers.has('transfer-encoding')"));
   assert.ok(transport.includes('size !== Number(length)'));
   assert.ok(transport.includes('await reader.cancel()'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-next-request.mts'"));
   assert.ok(prepare.includes("'native-next-request.test.mjs'"));
   const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
@@ -1516,7 +1516,7 @@ test('páginas administrativas TSX e projeção de identidade preservam a fronte
   assert.ok(core.includes('if (!isAdminIdentity(user)) return null'));
   assert.ok(core.includes("return { id: user.id, email: user.email, collection: 'users', _strategy: 'ntc-native-mfa' }"));
   assert.ok(core.includes('Promise<AdminIdentity | null>'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   for (const name of ['native-admin-session-core.mts', 'native-admin-session-core.test.mjs']) assert.ok(prepare.includes("'" + name + "'"));
   const identity = read('native-admin-identity.mts');
   assert.ok(identity.includes("client.query('SELECT email FROM public.users WHERE id = $1', [id])"));
@@ -1542,7 +1542,7 @@ test('acesso da apresentação administrativa usa exclusivamente a autoridade na
   const root = '../../experiments/cms-native-next/';
   const config = readFileSync(new URL(root + 'native-admin-config.mjs', import.meta.url), 'utf8');
   const access = readFileSync(new URL(root + 'native-admin-presentation-access.mts', import.meta.url), 'utf8');
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
   const core = readFileSync(new URL(root + 'native-admin-config-core.mts', import.meta.url), 'utf8');
   assert.ok(config.includes('createNativeAdminPresentationAccess(resolveNativeAdminUser)'));
@@ -1566,7 +1566,7 @@ test('acesso da apresentação administrativa usa exclusivamente a autoridade na
 
 test('ambiente e cookies administrativos usam contratos TypeScript e preparação única', () => {
   const root = '../../experiments/cms-admin/';
-  const prepare = readFileSync(new URL('../prepare-cms-admin.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-admin.mts', import.meta.url), 'utf8');
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   for (const name of ['environment', 'cookie-attributes']) {
     assert.ok(prepare.includes("'" + name + ".mts'"));
@@ -1588,7 +1588,7 @@ test('ambiente e cookies administrativos usam contratos TypeScript e preparaçã
 
 test('metadados de apresentação das coleções usam contrato TypeScript único', () => {
   const root = '../../experiments/cms-admin/';
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   const source = readFileSync(new URL(root + 'collection-presentation.mts', import.meta.url), 'utf8');
   assert.ok(!existsSync(new URL(root + 'collection-presentation.mjs', import.meta.url)));
@@ -1633,10 +1633,10 @@ test('identidade visual compartilhada usa TSX e mantém mapas de importação', 
   assert.deepEqual(ts.compilerOptions.paths['@payload-config'], ['./payload.config.js']);
   assert.ok(ts.include.includes('app/**/*.tsx'));
   assert.ok(!existsSync(new URL(admin + 'jsconfig.json', import.meta.url)));
-  const prepareAdmin = read('../prepare-cms-admin.mjs');
+  const prepareAdmin = read('../prepare-cms-admin.mts');
   assert.ok(prepareAdmin.includes("'tsconfig.json'"));
   assert.ok(!prepareAdmin.includes("'jsconfig.json'"));
-  const prepareFoundation = read('../prepare-cms-foundation.mjs');
+  const prepareFoundation = read('../prepare-cms-foundation.mts');
   assert.ok(prepareFoundation.includes("join(admin, 'app', '(payload)', 'branding')"));
   assert.ok(prepareFoundation.includes("join(nativeNextTarget, 'app', 'ntc-native-admin', 'branding')"));
 });
@@ -1671,7 +1671,7 @@ test('rotas, layout e proxy administrativos usam TypeScript sem alterar a delega
   assert.ok(proxy.includes("new NextResponse('Forbidden', { status: 403 })"));
   assert.ok(proxy.includes("'private, no-store'"));
   assert.ok(proxy.includes("'noindex, nofollow, noarchive'"));
-  const prepare = readFileSync(new URL('../prepare-cms-admin.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-admin.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'proxy.ts'"));
   assert.ok(!prepare.includes("'proxy.js'"));
   assert.ok(JSON.parse(read('tsconfig.json')).include.includes('proxy.ts'));
@@ -1693,7 +1693,7 @@ test('contratos de identidade e OTP usam fontes TypeScript únicas', () => {
   assert.ok(read('mfa-verifier.mts').includes("from './totp.mts'"));
   assert.ok(read('mfa-verifier.test.mjs').includes("from './totp.mts'"));
   assert.ok(readFileSync(new URL('../../experiments/cms-authority/authority-integration.mjs', import.meta.url), 'utf8').includes("from '../cms-identity/totp.mts'"));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'authorization.mts'"));
   assert.ok(!prepare.includes("'authorization.mjs'"));
   assert.ok(read('totp.mts').includes('timingSafeEqual(submitted, expected)'));
@@ -1826,7 +1826,7 @@ test('autorização Payload usa contrato TypeScript único e mantém resolução
   for (const name of ['import-authorization.mjs', 'owner-assignment-review.mjs']) {
     assert.ok(readFileSync(new URL('../../experiments/cms-migration/' + name, import.meta.url), 'utf8').includes("from '../cms-identity/payload-authorization.mts'"));
   }
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'payload-authorization.mts'"));
   assert.ok(!prepare.includes("'payload-authorization.mjs'"));
   const source = read('payload-authorization.mts');
@@ -1847,7 +1847,7 @@ test('fronteira Payload fechada tem contrato TypeScript único e preserva negaç
   for (const name of ['payload-framework.test.mjs', 'payload-authorization.test.mjs', 'payload-closed-boundary.test.mjs']) {
     assert.ok(read(name).includes("from './payload-closed-boundary.mts'"));
   }
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'payload-closed-boundary.mts'"));
   assert.ok(!prepare.includes("'payload-closed-boundary.mjs'"));
   const source = read('payload-closed-boundary.mts');
@@ -1881,7 +1881,7 @@ test('transporte de concorrência usa contrato TypeScript único e Docker local 
 test('identidade, sessão e apresentação administrativas integram o gate independente e a foundation', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   const foundation = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/package.template.json', import.meta.url), 'utf8'));
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   for (const name of ['native-admin-identity.test.mjs', 'native-admin-session-core.test.mjs', 'native-admin-presentation-access.test.mjs']) {
     assert.ok(existsSync(new URL('../../experiments/cms-native-next/' + name, import.meta.url)));
     assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/' + name));
@@ -1898,7 +1898,7 @@ test('identidade, sessão e apresentação administrativas integram o gate indep
 test('fingerprint histórico usa núcleo TypeScript único e preserva preparação e gate', () => {
   const source = readFileSync(new URL('../../experiments/cms-migration/canonical-fingerprint.mts', import.meta.url), 'utf8');
   const adapter = readFileSync(new URL('../../experiments/cms-migration/payload-contract.mjs', import.meta.url), 'utf8');
-  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mts', import.meta.url), 'utf8');
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(source.includes("createHash('sha256')"));
   assert.ok(source.includes('JSON.stringify(canonical(value))'));
