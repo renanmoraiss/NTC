@@ -21,6 +21,9 @@
     "security/audit-policy.mts",
     "audit-dependencies.mts",
     "check-secrets.mts",
-    "clear-stale-next-dev-types.mts"
+    "clear-stale-next-dev-types.mts",
+    "catalog-check-input.mts",
+    "check-coverage-2026.mts",
+    "check-local-content.mts"
   ]
 }
