@@ -48,6 +48,7 @@
     "native-next/native-admin-session-core.mts",
     "native-next/native-admin-session.mts",
     "native-next/native-media-upload-authority.mts",
+    "native-next/native-media-upload.mts",
     "native-next/native-admin-presentation-access.mts",
     "native-next/native-admin-config.mts"
   ]

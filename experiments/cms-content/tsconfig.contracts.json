@@ -136,6 +136,7 @@
     "../cms-identity/native-http-mfa-dispatch.mts",
     "../cms-identity/native-http-dispatch-core.mts",
     "../cms-native-next/native-media-upload-core.mts",
+    "../cms-native-next/native-media-upload.mts",
     "../cms-native-next/native-admin-config-core.mts",
     "../cms-native-next/native-admin-config.mts",
     "../cms-native-next/native-admin-session.mts",
