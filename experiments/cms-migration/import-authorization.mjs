@@ -2,20 +2,9 @@ import { createPayloadAuthorization } from '../cms-identity/payload-authorizatio
 import { compileInstitutionalBatch } from './institutional-import.mjs';
 import { fingerprint } from './payload-contract.mjs';
 
-const hex = (value) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+import { parseImportReviewIntent } from './import-review-intent.mts';
+
 const denied = () => ({ state: 'denied', readyForImport: false, authorized: 0 });
-const plain = (value) =>
-  value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
-function exact(value, keys) {
-  return (
-    plain(value) &&
-    Reflect.ownKeys(value).length === keys.length &&
-    keys.every((key) => {
-      const d = Object.getOwnPropertyDescriptor(value, key);
-      return d && Object.hasOwn(d, 'value');
-    })
-  );
-}
 
 // Internal review-only service. The two dependencies must be provided by trusted server code.
 // No session resolver, no review source, no permission. No HTTP entry point, writes or grants.
@@ -25,39 +14,9 @@ export function createImportReviewAuthorization({
 } = {}) {
   return async function evaluate(req, intent) {
     try {
-      if (
-        !exact(intent, ['batchFingerprint', 'decision', 'records']) ||
-        !hex(intent.batchFingerprint) ||
-        !['approve', 'reject'].includes(intent.decision) ||
-        !Array.isArray(intent.records) ||
-        intent.records.length === 0 ||
-        intent.records.length > 1000 ||
-        Object.keys(intent.records).length !== intent.records.length
-      )
-        return denied();
-      const records = [];
-      const seen = new Set();
-      for (let index = 0; index < intent.records.length; index++) {
-        const descriptor = Object.getOwnPropertyDescriptor(intent.records, String(index));
-        if (!descriptor || !Object.hasOwn(descriptor, 'value')) return denied();
-        const record = descriptor.value;
-        if (
-          !exact(record, ['id', 'candidateFingerprint']) ||
-          typeof record.id !== 'string' ||
-          !record.id ||
-          record.id.length > 600 ||
-          !hex(record.candidateFingerprint) ||
-          seen.has(record.id)
-        )
-          return denied();
-        seen.add(record.id);
-        records.push({ id: record.id, candidateFingerprint: record.candidateFingerprint });
-      }
-      const request = {
-        batchFingerprint: intent.batchFingerprint,
-        decision: intent.decision,
-        records,
-      };
+      const request = parseImportReviewIntent(intent);
+      if (!request) return denied();
+      const seen = new Set(request.records.map((record) => record.id));
       async function verifiedActor() {
         let verified;
         const boundary = createPayloadAuthorization({
