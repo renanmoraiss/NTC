@@ -1,4 +1,4 @@
-import { dispatchNativeMfa } from './native-http-mfa-dispatch.mts';
+import { createNativeHttpPresentation } from './native-http-presentation.mts';
 import { dispatchValidatedNativeHttp } from './native-http-adapter.mts';
 import { requireNativeHttpConfig, requireNativeHttpEnvironment } from './native-http-config.mts';
 import { postgresAdapter } from '@payloadcms/db-postgres';
@@ -11,7 +11,6 @@ import {
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mts';
 import { createNativeMfaBoundary } from './native-mfa-boundary.mts';
 import { createNativeMfaService } from './native-mfa-service.mjs';
-import { permitsNativeAction } from './native-identity-boundary.mts';
 import { listAdminCollectionPresentation } from './collection-presentation.mts';
 import {
   loginNativeSession,
@@ -25,12 +24,12 @@ import { auditSecurity } from './native-security-events.mts';
 import { response } from './native-http-request.mts';
 export { isNativeHttpPath } from './native-http-request.mts';
 
-const credentialErrors = new Set([
-  'AuthenticationError',
-  'LockedAuth',
-  'UnverifiedEmail',
-  'ValidationError',
-]);
+const presentation = createNativeHttpPresentation({
+  generateCookie: generatePayloadCookie,
+  generateExpiredCookie: generateExpiredPayloadCookie,
+  listCollections: listAdminCollectionPresentation,
+  SessionDenied,
+});
 
 export async function buildNativeHttpConfig({ origin, secret }) {
   const { connectionString } = readProbeEnvironment();
@@ -81,32 +80,15 @@ export async function dispatchNativeHttp(
       cookies: (payload) => ({ collectionAuthConfig: payload.collections.users.config.auth, cookiePrefix }),
       login: (payload, data) => loginNativeSession(payload, data, true),
       logout: (payload, token) => logoutNativeSession(payload, token, true),
-      sessionCookie: (options, token) => generatePayloadCookie({ ...options, token }),
-      expiredCookie: generateExpiredPayloadCookie,
+      sessionCookie: presentation.sessionCookie,
+      expiredCookie: presentation.expiredCookie,
       readToken: readSessionCookie,
       mfa: (payload) => createNativeMfaService(payload, mfaContext),
-      mfaResponse: dispatchMfa,
+      mfaResponse: presentation.mfaResponse,
       audit: (payload, action, outcome) => auditSecurity(payload.db.pool, action, outcome),
-      denied: () => new SessionDenied(),
-      knownDenial: (error) => error instanceof SessionDenied || credentialErrors.has(error?.name),
+      denied: presentation.denied,
+      knownDenial: presentation.knownDenial,
       response,
     }),
   );
-}
-
-function dispatchMfa(path, data, token, mfa, cookieOptions) {
-  return dispatchNativeMfa(path, data, token, mfa, {
-    response,
-    navigation: (actor) => ({
-      collections: listAdminCollectionPresentation(permitsNativeAction(actor, 'account.invite')),
-      operationsEnabled: false,
-    }),
-    cookie: (token, tokenExpiration) =>
-      generatePayloadCookie({
-        ...cookieOptions,
-        collectionAuthConfig: { ...cookieOptions.collectionAuthConfig, tokenExpiration },
-        token,
-      }),
-    denied: () => new SessionDenied(),
-  });
 }
