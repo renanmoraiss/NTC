@@ -40,12 +40,16 @@ function label(headers: Headers, name: string, max: number): string | null {
   }
 }
 async function readBoundedBody(request: Request, length: number): Promise<Buffer | null> {
+  if (request.signal.aborted) return null;
   const reader = request.body?.getReader();
   if (!reader) return null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const bytes = Buffer.alloc(length);
   let offset = 0;
+  let onAbort: (() => void) | undefined;
   const deadline = new Promise<never>((_, rejectDeadline) => {
+    onAbort = () => rejectDeadline(new Error('Transferência cancelada.'));
+    request.signal.addEventListener('abort', onAbort, { once: true });
     timer = setTimeout(() => rejectDeadline(new Error('Prazo de leitura excedido.')), 10000);
   });
   try {
@@ -61,6 +65,7 @@ async function readBoundedBody(request: Request, length: number): Promise<Buffer
     return null;
   } finally {
     clearTimeout(timer);
+    if (onAbort) request.signal.removeEventListener('abort', onAbort);
     // Não aguardar cancelamento de stream remoto. A solicitação não é reutilizada.
     void reader.cancel().catch(() => {});
     reader.releaseLock();
@@ -70,7 +75,7 @@ async function readBoundedBody(request: Request, length: number): Promise<Buffer
 // Dependências internas fixadas pelo adaptador; não são fornecidas pelo HTTP.
 // Chamada somente após as verificações de origem, host, método e caminho do Next.
 export async function runPrivateUpload<P extends object>(request: Request, deps: UploadDependencies<P>): Promise<Response> {
-  if (!deps.enabled) return reject(404, 'not_found');
+  if (deps.enabled !== true) return reject(404, 'not_found');
   if (request.headers.get('content-type') !== 'application/octet-stream') return reject(415, 'unsupported_media_type');
   const length = request.headers.get('content-length') ?? '';
   if (!/^[1-9][0-9]{0,6}$/.test(length) || Number(length) > maxBytes || request.headers.has('transfer-encoding')) return reject(413, 'too_large');
@@ -78,18 +83,20 @@ export async function runPrivateUpload<P extends object>(request: Request, deps:
   const title = label(request.headers, 'x-ntc-media-title', 300);
   const alt = label(request.headers, 'x-ntc-media-alt', 500);
   if (!title || !alt) return reject(400, 'invalid_media');
+  if (request.signal.aborted) return reject(400, 'invalid_media');
   if (activeUploads >= 2) return reject(429, 'rate_limited');
   activeUploads += 1;
   let payload: P | undefined;
   let admitted = false;
   try {
     payload = await deps.load();
-    admitted = await deps.admit(payload);
+    admitted = (await deps.admit(payload)) === true;
     if (!admitted) return reject(429, 'rate_limited');
+    if (request.signal.aborted) return reject(400, 'invalid_media');
     const token = deps.readToken(request.headers.get('cookie'));
     if (!token) throw new deps.SessionDenied();
     const authority = deps.authority(payload);
-    if (!(await authority.check(token))) {
+    if ((await authority.check(token)) !== true) {
       await deps.audit(payload, 'http.denial', 'denied');
       return reject(403, 'forbidden');
     }
