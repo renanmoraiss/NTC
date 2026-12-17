@@ -14,7 +14,7 @@ type Actor = Parameters<typeof draftSessionBinding>[2];
 type Session = Parameters<typeof draftSessionBinding>[3];
 type Work<Client, T> = (client: Client, actor: Actor, session: Session) => T | Promise<T>;
 type Result = { status: number; body: unknown };
-type Authorization<Client> = {
+export type Authorization<Client> = {
   authorize<T>(token: string, action: 'admin.access' | 'draft.create', resource: undefined,
     work: Work<Client, T>): Promise<boolean | T>;
 };

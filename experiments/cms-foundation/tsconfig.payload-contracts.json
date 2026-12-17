@@ -30,6 +30,7 @@
     "native-mfa-service.mts",
     "native-bootstrap.mts",
     "native-http-config.mts",
+    "native-http-adapter.mts",
     "native-account-transactions.mts",
     "native-next/native-content-read.mts",
     "native-next/native-media-rights.mts",

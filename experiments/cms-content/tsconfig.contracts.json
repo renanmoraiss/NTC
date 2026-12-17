@@ -128,6 +128,7 @@
     "../cms-identity/native-session-operations.mts",
     "../cms-identity/native-session-adapter.mts",
     "../cms-identity/native-http-config.mts",
+    "../cms-identity/native-http-adapter.mts",
     "../cms-identity/native-http-request.mts",
     "../cms-identity/native-http-mfa-dispatch.mts",
     "../cms-identity/native-http-dispatch-core.mts",
