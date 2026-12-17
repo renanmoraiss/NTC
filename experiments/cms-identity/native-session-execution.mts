@@ -1,5 +1,5 @@
 // Primitivas internas: a verificação da fixture e a autenticação pertencem ao chamador.
-export type SessionSqlResult = { rows: unknown[]; rowCount: number | null };
+export type SessionSqlResult = { rows: unknown[]; rowCount: number | null; command?: string };
 export type SessionSqlClient = {
   query(sql: string, values?: (string | number | boolean | null)[]): Promise<SessionSqlResult>;
   release(discard: boolean): void;
@@ -37,7 +37,7 @@ export async function runNativeSessionTransaction<T>(
     await client.query("SET LOCAL statement_timeout = '10s'");
     const result = await work(client);
     commitStarted = true;
-    await client.query('COMMIT');
+    if ((await client.query('COMMIT')).command !== 'COMMIT') throw new Error('Commit não confirmado.');
     return result;
   } catch (error) {
     if (commitStarted) {
@@ -45,7 +45,7 @@ export async function runNativeSessionTransaction<T>(
       throw new Error('Resultado do commit de fator não confirmado.');
     }
     try {
-      await client.query('ROLLBACK');
+      if ((await client.query('ROLLBACK')).command !== 'ROLLBACK') throw new Error('Rollback não confirmado.');
     } catch {
       discard = true;
       throw new Error('Rollback de fator não confirmado.');

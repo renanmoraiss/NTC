@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createNativeSessionQueue, runNativeSessionTransaction } from './native-session-execution.mts';
 
-function fixture(fail = []) {
+function fixture(fail = [], tags = {}) {
   const calls = [];
   const client = {
     async query(sql) {
       calls.push(sql);
       if (fail.includes(sql)) throw new Error('simulated failure');
-      return { rows: [], rowCount: null };
+      return { rows: [], rowCount: null, command: Object.hasOwn(tags, sql) ? tags[sql] : sql.split(' ')[0] };
     },
     release(discard) { calls.push(['release', discard]); },
   };
@@ -65,4 +65,22 @@ test('fila serializa por instância, recupera falha e não bloqueia outra instâ
   assert.equal(await second, 2);
   assert.equal(await serial(a, async () => 4), 4);
   assert.deepEqual(calls, ['a1', 'b1', 'a2']);
+});
+
+test('COMMIT com tag de ROLLBACK ou sem confirmação não devolve sucesso', async () => {
+  for (const command of ['ROLLBACK', undefined, null, 'UPDATE']) {
+    const f = fixture([], { COMMIT: command });
+    let calls = 0;
+    await assert.rejects(runNativeSessionTransaction(f.pool, async () => { calls++; return true; }), /commit de fator não confirmado/);
+    assert.equal(calls, 1);
+    assert.deepEqual(f.calls, [...start, 'COMMIT', ['release', true]]);
+  }
+});
+
+test('ROLLBACK sem tag confirmada descarta cliente e não preserva erro anterior', async () => {
+  for (const command of ['COMMIT', undefined, null, 'UPDATE']) {
+    const f = fixture([], { ROLLBACK: command });
+    await assert.rejects(runNativeSessionTransaction(f.pool, async () => { throw new Error('denied'); }), /Rollback de fator não confirmado/);
+    assert.deepEqual(f.calls, [...start, 'ROLLBACK', ['release', true]]);
+  }
 });

@@ -15,7 +15,7 @@ function fixture(options = {}) {
       if (sql.includes('AS allowed')) rows = options.identity ?? [{ allowed: true }];
       if (sql.includes('SELECT consumed')) rows = options.marker ?? [{ consumed: true }];
       if (sql.includes('FOR UPDATE OF u, s')) rows = options.sessions ?? [session];
-      return { rows, rowCount: rows.length };
+      return { rows, rowCount: rows.length, command: sql === 'COMMIT' && options.commitTag ? options.commitTag : sql.trim().split(' ')[0] };
     },
     release(discard) { calls.push({ sql: 'release', params: discard }); },
   };
@@ -86,4 +86,12 @@ test('falha de callback faz rollback; commit incerto descarta conexão sem retry
   assert.equal(commands(uncertain).includes('ROLLBACK'), false);
   assert.equal(uncertain.calls.at(-1).params, true);
   assert.equal(commands(uncertain).filter(sql => sql === 'work').length, 1);
+});
+
+test('resposta ROLLBACK ao COMMIT não libera resultado do callback', async () => {
+  const f = fixture({ commitTag: 'ROLLBACK' });
+  await assert.rejects(f.run(), /commit de fator não confirmado/);
+  assert.deepEqual(commands(f).slice(-3), ['work', 'COMMIT', 'release']);
+  assert.equal(f.calls.at(-1).params, true);
+  assert.equal(commands(f).filter(sql => sql === 'work').length, 1);
 });
