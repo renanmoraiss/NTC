@@ -49,6 +49,7 @@
     "../cms-migration/migration-contract-proof.mts",
     "../cms-migration/payload-contract-validation.mts",
     "../cms-migration/payload-contract-core.mts",
+    "../cms-migration/payload-contract.mts",
     "../cms-migration/identity-graph.mts",
     "../cms-migration/identity-plan-core.mts",
     "../cms-migration/identity-plan.mts",

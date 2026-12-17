@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fingerprint } from './canonical-fingerprint.mts';
 import { buildPayloadContractCore } from './payload-contract-core.mts';
+import * as legacy from './payload-contract.mjs';
+import * as typed from './payload-contract.mts';
+import { reviewIdentityGraph } from './identity-graph.mts';
 
 const owner = { name: 'owner', type: 'relationship', required: true };
 const slug = { name: 'slug', type: 'text', required: true };
@@ -71,4 +74,21 @@ test('rejects invalid graph, authorized plan and duplicate source evidence', () 
   assert.throws(() => build(input, [], [], [], () => ({ issues: [{}], blocked: [] })), /Identity review/);
   assert.throws(() => build(input, [], [], [{ filename: 'same' }, { filename: 'same' }]), /Duplicate manifest/);
   assert.throws(() => build(input, [{ slug: 'same' }, { slug: 'same' }]), /Duplicate editorial/);
+});
+
+test('typed adapter and legacy facade retain exports and actual graph semantics', () => {
+  assert.equal(legacy.buildPayloadContract, typed.buildPayloadContract);
+  assert.equal(legacy.fingerprint, typed.fingerprint);
+  assert.equal(legacy.reviewBody, typed.reviewBody);
+  const input = plan([record('publications', 'fixture', { title: 'Fixture' })]);
+  const expected = build(input, [], [], [], reviewIdentityGraph);
+  assert.deepEqual(typed.buildPayloadContract(input, schema, { pages: [] }, { posts: [] }, []), expected);
+  assert.equal(expected.readyForImport, false);
+  assert.equal(expected.summary.blocked, 1);
+  const invalid = plan([record('publications', 'fixture', { title: 'Fixture' })]);
+  invalid.records[0].relations.push({ field: 'people', collection: 'people', key: 'missing' });
+  assert.throws(
+    () => typed.buildPayloadContract(invalid, schema, { pages: [] }, { posts: [] }, []),
+    /Identity review must remain blocked/,
+  );
 });
