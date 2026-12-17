@@ -109,3 +109,51 @@ export async function verifyNativeNavigationAccess(
     assert.equal(await other.count(), cookie === author ? 0 : 1);
   }
 }
+
+export async function verifyOperationalRoutesClosed(
+  page: Pick<AccessPage, 'locator'>,
+  author: string,
+  ports: {
+    useCookie(cookie: string | null): Promise<void>;
+    readRecords(expected: number): Promise<void>;
+    get(url: string, options: { headers: { Origin: string } }): Promise<{ status(): number }>;
+    setStage(stage: string): void;
+  },
+): Promise<void> {
+  const { useCookie, readRecords, get, setStage } = ports;
+  setStage('revogação limpa registros renderizados');
+  await useCookie(null);
+  await readRecords(401);
+  assert.equal(await page.locator('[data-ntc-record]').count(), 0);
+  await useCookie(author);
+  setStage('rotas operacionais do painel continuam fechadas');
+  for (const path of [
+    '/ntc-native-admin/collections/users',
+    '/ntc-native-admin/collections/entries',
+    '/ntc-native-admin/account',
+    '/api/entries',
+    '/api/users/me',
+    '/api/users',
+    '/api/graphql',
+  ]) {
+    const denied = await get(origin + path, {
+      headers: { Origin: origin },
+    });
+    assert.equal(denied.status(), 404);
+  }
+}
+
+export async function verifyAnonymousDashboardRedirect(
+  page: Pick<AccessPage, 'goto' | 'waitForURL' | 'locator'>,
+  ports: { useCookie(cookie: null): Promise<void>; setStage(stage: string): void },
+): Promise<void> {
+  const { useCookie, setStage } = ports;
+  const nativeAdmin = origin + '/ntc-native-admin';
+  const preview = origin + '/ntc-admin-preview';
+  setStage('painel nativo após remover sessão');
+  await useCookie(null);
+  await page.goto(nativeAdmin);
+  await page.waitForURL(preview);
+  assert.equal(await page.locator('[data-ntc-native-dashboard]').count(), 0);
+  console.log('OK: dashboard nativo Payload autorizado por MFA, três papéis e recusas.');
+}

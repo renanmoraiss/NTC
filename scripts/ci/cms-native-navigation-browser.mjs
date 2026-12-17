@@ -10,9 +10,7 @@ import {
   nativeNavigationOrigin,
 } from './cms-native-navigation-transport.mts';
 import { createNativeNavigationActions } from './cms-native-navigation-actions.mts';
-import {
-  createNativeMediaRightsActions,
-} from './cms-native-navigation-rights.mts';
+import { prepareRestrictedMediaRecovery } from './cms-native-navigation-rights.mts';
 import {
   createEditorialVisibility,
   createRecoveryReader,
@@ -20,7 +18,7 @@ import {
   verifyEditorialSessionRecovery,
 } from './cms-native-navigation-recovery.mts';
 import { verifyNativePrivateUpload } from './cms-native-navigation-upload.mts';
-import { verifyNativeNavigationAccess } from './cms-native-navigation-access.mts';
+import { verifyNativeNavigationAccess, verifyOperationalRoutesClosed, verifyAnonymousDashboardRedirect } from './cms-native-navigation-access.mts';
 import { verifyInitialEditorialDraft } from './cms-native-navigation-editor.mts';
 import { verifyEditorialRevisions } from './cms-native-navigation-revisions.mts';
 import { verifyEditorialReview } from './cms-native-navigation-review.mts';
@@ -121,45 +119,15 @@ export async function verifyNativeNavigationBrowser({
       'OK: upload privado real no Chromium, disponibilidade imediata e limpeza após recusa.',
     );
 
-    stage = 'decisão de direitos de mídia pelo Chromium';
-    const { rightsRecord, rightsStatus, inspectRights, decideRights } =
-      createNativeMediaRightsActions(page, savedImage.id);
-    await useCookie(editor);
-    await inspectRights(200);
-    assert.match(await rightsRecord.innerText(), /Disponível na biblioteca/);
-    assert.equal(await page.getByRole('button', { name: 'Retirar da biblioteca' }).count(), 1);
-    await useCookie(author);
-    await inspectRights(404);
-    await rightsStatus.filter({ hasText: 'Alteração de mídia não confirmada.' }).waitFor();
-    assert.equal(await rightsRecord.count(), 0);
-    await useCookie(administrator);
-    await inspectRights(200);
-    assert.ok((await rightsRecord.innerText()).includes(savedImage.sha256));
-    await useCookie(editor);
-    const recoverySlug = 'managed-browser-recovery-ci';
-    const recoveryHeading = { blockType: 'heading', text: 'Texto preservado', level: 'h2' };
-    const recoveryImage = {
-      blockType: 'image',
-      media: savedImage.id,
-      alt: 'Alternativa',
-      caption: '',
-    };
-    const recoveryDraft = await context.request.post(origin + '/api/ntc/admin/drafts', {
-      headers: { Origin: origin },
-      data: {
-        command: 'create',
-        slug: recoverySlug,
-        kind: 'page',
-        title: 'Recuperação de imagem',
-        summary: '',
-        body: [recoveryHeading, recoveryImage],
-        categories: [],
-      },
-    });
-    assert.equal(recoveryDraft.status(), 201);
-    const recoveryOriginal = await recoveryDraft.json();
-    await useCookie(administrator);
-    await decideRights('Retirar da biblioteca', 'restricted');
+    const { recoverySlug, recoveryHeading, recoveryOriginal, inspectRights, decideRights, verifyAnonymousRightsCleanup } =
+      await prepareRestrictedMediaRecovery(page, { savedImage, editor, author, administrator }, {
+        useCookie,
+        setStage: (value) => { stage = value; },
+        post: (data) => context.request.post(origin + '/api/ntc/admin/drafts', {
+          headers: { Origin: origin },
+          data,
+        }),
+      });
     const { publishedBody } = await verifyRecoveredPublication(
       page,
       { editor, administrator, slug: recoverySlug, heading: recoveryHeading, original: recoveryOriginal },
@@ -185,32 +153,14 @@ export async function verifyNativeNavigationBrowser({
       setStage: (value) => { stage = value; },
     });
     console.log('OK: retirada no Chromium, confirmação e reabertura do rascunho.');
-    await useCookie(null);
-    await inspectRights(401);
-    await rightsStatus.filter({ hasText: 'Alteração de mídia não confirmada.' }).waitFor();
-    assert.equal(await rightsRecord.count(), 0);
-    console.log('OK: disponibilidade de mídia no Chromium, retirada e restauração manual.');
+    await verifyAnonymousRightsCleanup();
 
-    stage = 'revogação limpa registros renderizados';
-    await useCookie(null);
-    await readRecords(401);
-    assert.equal(await page.locator('[data-ntc-record]').count(), 0);
-    await useCookie(author);
-    stage = 'rotas operacionais do painel continuam fechadas';
-    for (const path of [
-      '/ntc-native-admin/collections/users',
-      '/ntc-native-admin/collections/entries',
-      '/ntc-native-admin/account',
-      '/api/entries',
-      '/api/users/me',
-      '/api/users',
-      '/api/graphql',
-    ]) {
-      const denied = await context.request.get(origin + path, {
-        headers: { Origin: origin },
-      });
-      assert.equal(denied.status(), 404);
-    }
+    await verifyOperationalRoutesClosed(page, author, {
+      useCookie,
+      readRecords,
+      get: (url, options) => context.request.get(url, options),
+      setStage: (value) => { stage = value; },
+    });
     await verifyEditorialSessionRecovery(
       page,
       { administrator, administratorOther, expiryCookie, preview, nativeAdmin },
@@ -223,12 +173,7 @@ export async function verifyNativeNavigationBrowser({
       },
     );
 
-    stage = 'painel nativo após remover sessão';
-    await useCookie(null);
-    await page.goto(nativeAdmin);
-    await page.waitForURL(preview);
-    assert.equal(await page.locator('[data-ntc-native-dashboard]').count(), 0);
-    console.log('OK: dashboard nativo Payload autorizado por MFA, três papéis e recusas.');
+    await verifyAnonymousDashboardRedirect(page, { useCookie, setStage: (value) => { stage = value; } });
 
     if (review) {
       stage = 'avaliação visual local';

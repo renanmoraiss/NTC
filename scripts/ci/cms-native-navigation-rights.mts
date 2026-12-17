@@ -12,6 +12,8 @@ type RightsLocator = {
   fill(value: string): Promise<void>;
   check(): Promise<void>;
   isDisabled(): Promise<boolean>;
+  count(): Promise<number>;
+  innerText(): Promise<string>;
   filter(options: { hasText: string }): RightsLocator;
   waitFor(options?: { state: 'visible' }): Promise<void>;
 };
@@ -74,4 +76,65 @@ export function createPublicationHistoryQuery<Response extends RightsResponse>(
     assert.equal(result.status(), expected);
     return result;
   };
+}
+
+type MediaProofPage<Response extends RightsResponse> = RightsPage<Response>;
+type MediaProofResponse = { status(): number; json(): Promise<unknown> };
+type MediaProofPorts = {
+  useCookie(cookie: string | null): Promise<void>;
+  post(data: Record<string, unknown>): Promise<MediaProofResponse>;
+  setStage(stage: string): void;
+};
+
+export async function prepareRestrictedMediaRecovery<Response extends RightsResponse>(
+  page: MediaProofPage<Response>,
+  input: { savedImage: { id: number; sha256: string }; editor: string; author: string; administrator: string },
+  ports: MediaProofPorts,
+) {
+  const { savedImage, editor, author, administrator } = input;
+  const { useCookie, post, setStage } = ports;
+  setStage('decisão de direitos de mídia pelo Chromium');
+  const { rightsRecord, rightsStatus, inspectRights, decideRights } =
+    createNativeMediaRightsActions(page, savedImage.id);
+  await useCookie(editor);
+  await inspectRights(200);
+  assert.match(await rightsRecord.innerText(), /Disponível na biblioteca/);
+  assert.equal(await page.getByRole('button', { name: 'Retirar da biblioteca' }).count(), 1);
+  await useCookie(author);
+  await inspectRights(404);
+  await rightsStatus.filter({ hasText: 'Alteração de mídia não confirmada.' }).waitFor();
+  assert.equal(await rightsRecord.count(), 0);
+  await useCookie(administrator);
+  await inspectRights(200);
+  assert.ok((await rightsRecord.innerText()).includes(savedImage.sha256));
+  await useCookie(editor);
+  const recoverySlug = 'managed-browser-recovery-ci';
+  const recoveryHeading = { blockType: 'heading', text: 'Texto preservado', level: 'h2' };
+  const recoveryImage = {
+    blockType: 'image',
+    media: savedImage.id,
+    alt: 'Alternativa',
+    caption: '',
+  };
+  const recoveryDraft = await post({
+      command: 'create',
+      slug: recoverySlug,
+      kind: 'page',
+      title: 'Recuperação de imagem',
+      summary: '',
+      body: [recoveryHeading, recoveryImage],
+      categories: [],
+  });
+  assert.equal(recoveryDraft.status(), 201);
+  const recoveryOriginal = await recoveryDraft.json();
+  await useCookie(administrator);
+  await decideRights('Retirar da biblioteca', 'restricted');
+  async function verifyAnonymousRightsCleanup(): Promise<void> {
+    await useCookie(null);
+    await inspectRights(401);
+    await rightsStatus.filter({ hasText: 'Alteração de mídia não confirmada.' }).waitFor();
+    assert.equal(await rightsRecord.count(), 0);
+    console.log('OK: disponibilidade de mídia no Chromium, retirada e restauração manual.');
+  }
+  return { recoverySlug, recoveryHeading, recoveryOriginal, inspectRights, decideRights, verifyAnonymousRightsCleanup };
 }

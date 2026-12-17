@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   createNativeMediaRightsActions,
   createPublicationHistoryQuery,
+  prepareRestrictedMediaRecovery,
 } from './cms-native-navigation-rights.mts';
 import { nativeNavigationOrigin as origin } from './cms-native-navigation-transport.mts';
 
@@ -99,4 +100,32 @@ test('publication history matches only the intended endpoint and command before 
   assert.equal(await query(button, 200), selected);
   assert.deepEqual(calls, ['response', 'click']);
   await assert.rejects(query(button, 403));
+});
+
+test('media recovery fails before draft creation if an author can inspect the image', async () => {
+  let identity = '';
+  let posted = false;
+  const locator = {
+    async fill() {}, async click() {}, async count() { return 1; },
+    async innerText() { return 'Disponível na biblioteca'; },
+    async waitFor() {}, filter() { return this; },
+  };
+  const page = {
+    getByLabel() { return locator; }, getByRole() { return locator; }, locator() { return locator; },
+    async waitForResponse(predicate) {
+      const response = { url: () => origin + '/api/ntc/admin/media/rights', status: () => 200 };
+      assert.ok(predicate(response));
+      return response;
+    },
+  };
+  await assert.rejects(prepareRestrictedMediaRecovery(page, {
+    savedImage: { id: 42, sha256: 'a'.repeat(64) },
+    editor: 'editor', author: 'author', administrator: 'admin',
+  }, {
+    async useCookie(cookie) { identity = cookie; },
+    async post() { posted = true; throw Error('unexpected post'); },
+    setStage() {},
+  }));
+  assert.equal(identity, 'author');
+  assert.equal(posted, false);
 });

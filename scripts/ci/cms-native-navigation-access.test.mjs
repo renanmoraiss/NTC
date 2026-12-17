@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { verifyNativeNavigationAccess } from './cms-native-navigation-access.mts';
+import { verifyNativeNavigationAccess, verifyOperationalRoutesClosed } from './cms-native-navigation-access.mts';
 import { nativeNavigationOrigin as origin } from './cms-native-navigation-transport.mts';
 
 const inputs = {
@@ -99,4 +99,25 @@ test('mobile overflow prevents the authenticated dashboard proof', async () => {
   const f = fixture({ overflow: true });
   await assert.rejects(f.run());
   assert.deepEqual(f.calls.at(-1), ['stage', 'layout móvel']);
+});
+
+test('operational routes remain closed after revocation and author authentication', async () => {
+  const calls = [];
+  const page = { locator: () => ({ async count() { return 0; } }) };
+  const ports = {
+    async useCookie(cookie) { calls.push(['cookie', cookie]); },
+    async readRecords(status) { assert.equal(status, 401); },
+    async get(url, options) {
+      assert.deepEqual(options, { headers: { Origin: origin } });
+      calls.push(['get', url]);
+      return { status: () => 404 };
+    },
+    setStage() {},
+  };
+  await verifyOperationalRoutesClosed(page, 'author', ports);
+  assert.deepEqual(calls.slice(0, 2), [['cookie', null], ['cookie', 'author']]);
+  assert.equal(calls.filter(([kind]) => kind === 'get').length, 7);
+  await assert.rejects(verifyOperationalRoutesClosed(page, 'author', {
+    ...ports, async get() { return { status: () => 200 }; },
+  }));
 });
