@@ -1,8 +1,16 @@
+import { isDeepStrictEqual } from 'node:util';
+import { validReferenceId } from './native-draft-structure-contract.mts';
+
 export type HistoricalDocumentClient = {
   query(sql: string, values: SqlParameter[]): Promise<{ rowCount: number | null; rows: unknown[] }>;
 };
 
 type SqlRow = Record<string, unknown>;
+type HistoricalDocument = SqlRow & {
+  publicationDate: string | null;
+  body: unknown[];
+  categories: unknown[];
+};
 type OrderedRow = SqlRow & { _order: number };
 type RowId = number | string;
 type SqlParameter = number | RowId[];
@@ -35,7 +43,7 @@ export async function readHistoricalDocument(
   id: number,
   revision: number | null,
   { blockLimit, runLimit, itemLimit }: HistoricalLimits,
-) {
+): Promise<HistoricalDocument | null> {
   const version = revision !== null;
   const prefix = version ? '_entries_v' : 'entries';
   const parent = revision ?? id;
@@ -172,4 +180,56 @@ export async function readHistoricalDocument(
     body,
     categories: ordered(relations, rowBudget).map((row) => row.categories_id),
   };
+}
+
+type RevisionBlockReason =
+  | 'entry-missing'
+  | 'not-draft'
+  | 'snapshot-missing'
+  | 'multiple-versions-require-review'
+  | 'snapshot-state'
+  | 'snapshot-timestamp-divergence'
+  | 'snapshot-content-divergence';
+type HistoricalRevisionPair =
+  | { classification: 'blocked'; reason: RevisionBlockReason; authorized: false }
+  | { classification: 'revision-pair-matched'; revision: number; authorized: false };
+
+// Both documents are read in the same snapshot supplied by the caller.
+// The existing semantic projector validates and normalizes each document before comparison.
+export async function inspectHistoricalRevisionPair(
+  client: HistoricalDocumentClient,
+  id: number,
+  limits: HistoricalLimits,
+  projectEntry: (document: HistoricalDocument) => unknown,
+): Promise<HistoricalRevisionPair> {
+  const blocked = (reason: RevisionBlockReason): HistoricalRevisionPair => ({
+    classification: 'blocked',
+    reason,
+    authorized: false,
+  });
+  const base = await readHistoricalDocument(client, id, null, limits);
+  if (!base) return blocked('entry-missing');
+  const projectedBase = projectEntry(base);
+  if (base._status !== 'draft') return blocked('not-draft');
+
+  const versions = await client.query(
+    `SELECT v.id, v.latest, v.version__status::text AS status,
+      (e.created_at IS NOT DISTINCT FROM v.version_created_at
+       AND e.updated_at IS NOT DISTINCT FROM v.version_updated_at) AS same_timestamps
+     FROM public._entries_v v JOIN public.entries e ON e.id = v.parent_id
+     WHERE v.parent_id = $1 ORDER BY v.id DESC LIMIT 2`,
+    [id],
+  );
+  if (versions.rowCount !== versions.rows.length) return blocked('snapshot-state');
+  if (versions.rows.length !== 1)
+    return blocked(versions.rows.length ? 'multiple-versions-require-review' : 'snapshot-missing');
+  const row = versions.rows[0];
+  if (!isRow(row) || row.latest !== true || row.status !== 'draft' || !validReferenceId(row.id))
+    return blocked('snapshot-state');
+  if (row.same_timestamps !== true) return blocked('snapshot-timestamp-divergence');
+
+  const snapshot = await readHistoricalDocument(client, id, row.id, limits);
+  if (!snapshot || !isDeepStrictEqual(projectedBase, projectEntry(snapshot)))
+    return blocked('snapshot-content-divergence');
+  return { classification: 'revision-pair-matched', revision: row.id, authorized: false };
 }
