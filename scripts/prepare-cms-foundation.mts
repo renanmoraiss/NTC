@@ -288,6 +288,10 @@ copyFileSync(
   join(nativeNextTarget, 'cms-native-navigation-browser.mjs'),
 );
 copyFileSync(
+  join(root, 'scripts', 'ci', 'cms-native-navigation-browser.mts'),
+  join(nativeNextTarget, 'cms-native-navigation-browser.mts'),
+);
+copyFileSync(
   join(root, 'scripts', 'ci', 'cms-native-navigation-transport.mts'),
   join(nativeNextTarget, 'cms-native-navigation-transport.mts'),
 );

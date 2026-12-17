@@ -507,7 +507,7 @@ test('prova Next de navegação usa Chromium fixado sem alterar o gate', () => {
 test('avaliação interativa está restrita ao Docker local', () => {
   const script = readFileSync(new URL('../ci/cms-persistence.sh', import.meta.url), 'utf8');
   const browser = readFileSync(
-    new URL('../ci/cms-native-navigation-browser.mjs', import.meta.url),
+    new URL('../ci/cms-native-navigation-browser.mts', import.meta.url),
     'utf8',
   );
   assert.doesNotMatch(workflow, /NTC_CMS_NAVIGATION_REVIEW/);

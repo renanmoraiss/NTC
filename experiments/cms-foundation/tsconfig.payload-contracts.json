@@ -63,6 +63,7 @@
     "native-next/cms-native-navigation-revisions.mts",
     "native-next/cms-native-navigation-review.mts",
     "native-next/cms-native-navigation-publication.mts",
-    "native-next/cms-native-navigation-history.mts"
+    "native-next/cms-native-navigation-history.mts",
+    "native-next/cms-native-navigation-browser.mts"
   ]
 }

@@ -42,6 +42,7 @@
     "ci/cms-native-navigation-revisions.mts",
     "ci/cms-native-navigation-review.mts",
     "ci/cms-native-navigation-publication.mts",
-    "ci/cms-native-navigation-history.mts"
+    "ci/cms-native-navigation-history.mts",
+    "ci/cms-native-navigation-browser.mts"
   ]
 }
