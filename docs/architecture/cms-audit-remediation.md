@@ -300,3 +300,8 @@ TS02B.18 integrada em 39f6678d4ab84062d9ad577ec58b29a568c3afa7, CI pós-merge [5
 ## TS02B.20 — configuração de ambiente da foundation e do Next em TypeScript
 
 TS02B.19 integrada em 7a406682649cdbbcc7b68597cdc15c8b1a624b7c, CI pós-merge [50158334913](https://github.com/renanmoraiss/NTC/actions/runs/50158334913) com seis jobs aprovados e sete artefatos. TS02B.20 migra as configurações de ambiente da foundation e do Next nativo para TypeScript estrito. Tipam-se o mapa de variáveis de ambiente, a conexão PostgreSQL, a configuração Next e o contexto MFA. Preservam-se as restrições de runner, flags, origem, escopo, banco descartável e separação das chaves. A preparação da fixture preserva o import relativo da foundation. As duas suítes de ambiente integram o check, com três casos adicionais para o contexto MFA. R04–R06 e TS04 seguem antes da fase 08.
+
+
+## TS02B.21 — apresentação das coleções em TypeScript
+
+TS02B.20 integrada em 29767e77ab6f8352f641fa4ec4fb78fb8617b33c, CI pós-merge [50162401738](https://github.com/renanmoraiss/NTC/actions/runs/50162401738) com seis jobs aprovados e sete artefatos. TS02B.21 tipa os grupos, colunas e itens de navegação das coleções. Preserva os metadados administrativos existentes, a cópia das listas e a exposição de `users` apenas com indicação explícita do chamador. A prova de compilação verifica a compatibilidade do resultado com os tipos oficiais do Payload, inclusive para `users`. A preparação inclui a fonte tipada na foundation e no Next nativo. R04–R06 e TS04 seguem antes da fase 08.
