@@ -1,6 +1,20 @@
-import { fingerprint } from './payload-contract.mjs';
+import { fingerprint } from './canonical-fingerprint.mts';
 
-const slugText = (value) =>
+type SourceRecord = { collection: string; key: string; source: string; identityStatus: string; data: Record<string, unknown> };
+type Plan = { readyForImport: boolean; summary: { errors: number }; records: readonly SourceRecord[] };
+type Contract = { readyForImport: boolean; summary: { fieldIssues: number }; identityFingerprint: string; contractFingerprint: string; records: readonly { id: string; candidateFields: Record<string, unknown> }[] };
+type Collection = { slug: string; fields: readonly { name: string; validate?: (value: string) => unknown }[]; upload?: { mimeTypes: readonly string[] } };
+type MediaFile = { filename: string; sha256: string; mime: string; bytes: number; integrityPassed: boolean; cmsCompatible: boolean; rights: string };
+type Audit = { integrityPassed: boolean; readyForImport: boolean; files: readonly MediaFile[] };
+type ProposalBase = { id: string; source: string; sourceFingerprint: string; candidateFingerprint: string; status: 'pending-review' | 'conflict-review' };
+type Proposal = ProposalBase & (
+  | { kind: 'existing-source-slug' | 'proposed-slug'; proposedSlug: string | null }
+  | { kind: 'media'; pathDigest: string; byteDigest: string; bytes: number; mime: string; proposedFilename: string | null; rights: 'unverified'; blockers: string[] }
+);
+type Issue = { id: string; code: 'invalid-slug-proposal' | 'stable-slug-mismatch' | 'slug-collision' };
+const extensions = new Map([['image/jpeg', 'jpg'], ['image/png', 'png'], ['image/webp', 'webp']]);
+
+const slugText = (value: unknown) =>
   typeof value === 'string'
     ? value
         .normalize('NFKD')
@@ -9,10 +23,10 @@ const slugText = (value) =>
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '')
     : '';
-const sha = (value) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
-const idOf = (record) => record.collection + ':' + record.key;
+const sha = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+const idOf = (record: SourceRecord) => record.collection + ':' + record.key;
 
-function proposedSlug(record) {
+function proposedSlug(record: SourceRecord): string | null {
   if (record.identityStatus === 'stable-source') return record.key;
   const title = slugText(record.data.title);
   if (!title) return null;
@@ -38,7 +52,7 @@ function proposedSlug(record) {
 
 // Proposals only. Once approved externally, identity must be frozen rather than regenerated
 // from edited labels, renumbered citations, array positions or new versions of a file.
-export function proposePersistentIdentities(plan, contract, collections, mediaAudit) {
+export function proposePersistentIdentities(plan: Plan, contract: Contract, collections: readonly Collection[], mediaAudit: Audit) {
   if (
     plan.readyForImport !== false ||
     plan.summary.errors !== 0 ||
@@ -62,13 +76,13 @@ export function proposePersistentIdentities(plan, contract, collections, mediaAu
     files.size !== mediaAudit.files.length
   )
     throw new Error('Duplicate or incomplete proposal inputs');
-  const proposals = [];
-  const issues = [];
-  const used = new Map();
-  const mediaUsed = new Set();
-  const seen = new Set();
-  const names = new Map();
-  const problem = (id, code) => issues.push({ id, code });
+  const proposals: Proposal[] = [];
+  const issues: Issue[] = [];
+  const used = new Map<string, string>();
+  const mediaUsed = new Set<string>();
+  const seen = new Set<string>();
+  const names = new Map<string, string>();
+  const problem = (id: string, code: Issue['code']) => issues.push({ id, code });
 
   for (const record of plan.records) {
     const id = idOf(record);
@@ -76,7 +90,7 @@ export function proposePersistentIdentities(plan, contract, collections, mediaAu
     const collection = schema.get(record.collection);
     if (!candidate || !collection || seen.has(id)) throw new Error('Invalid proposal identity');
     seen.add(id);
-    const item = {
+    const item: ProposalBase = {
       id,
       source: record.source,
       sourceFingerprint: fingerprint(record),
@@ -87,7 +101,7 @@ export function proposePersistentIdentities(plan, contract, collections, mediaAu
       const file = files.get(record.key);
       if (
         !file ||
-        !file.integrityPassed ||
+        file.integrityPassed !== true ||
         file.rights !== 'unverified' ||
         !sha(file.sha256) ||
         file.sha256 !== record.data.sha256 ||
@@ -98,11 +112,11 @@ export function proposePersistentIdentities(plan, contract, collections, mediaAu
       )
         throw new Error('Media proposal evidence mismatch');
       mediaUsed.add(record.key);
+      if (!collection.upload) throw new Error('Media format contract mismatch');
       const supported = collection.upload.mimeTypes.includes(file.mime);
       if (supported !== file.cmsCompatible) throw new Error('Media format contract mismatch');
-      const extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[
-        file.mime
-      ];
+      const extension = extensions.get(file.mime);
+      if (supported && !extension) throw new Error('Media format contract mismatch');
       const pathDigest = fingerprint(record.key);
       // Portable ASCII basename: path identity and byte revision remain distinct.
       const filename = supported ? 'ntc-' + pathDigest + '-' + file.sha256 + '.' + extension : null;
@@ -137,9 +151,10 @@ export function proposePersistentIdentities(plan, contract, collections, mediaAu
     if (record.identityStatus === 'stable-source' && candidate.candidateFields.slug !== slug)
       problem(id, 'stable-slug-mismatch');
     const key = record.collection + ':' + slug;
-    if (slug && used.has(key)) {
+    const previous = used.get(key);
+    if (slug && previous !== undefined) {
       problem(id, 'slug-collision');
-      problem(used.get(key), 'slug-collision');
+      problem(previous, 'slug-collision');
     }
     if (slug) used.set(key, id);
     proposals.push({
@@ -153,7 +168,7 @@ export function proposePersistentIdentities(plan, contract, collections, mediaAu
   for (const proposal of proposals)
     if (invalid.has(proposal.id)) proposal.status = 'conflict-review';
   return {
-    readyForImport: false,
+    readyForImport: false as const,
     identityFingerprint: contract.identityFingerprint,
     contractFingerprint: contract.contractFingerprint,
     proposalFingerprint: fingerprint(proposals),
@@ -165,7 +180,7 @@ export function proposePersistentIdentities(plan, contract, collections, mediaAu
       mediaFilenameProposals: names.size,
       incompatibleMedia: mediaUsed.size - names.size,
       conflicts: invalid.size,
-      authorized: 0,
+      authorized: 0 as const,
     },
     proposals,
     issues,

@@ -114,7 +114,8 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/payload-closed-boundary.mts',
     '../cms-identity/concurrency-transport.mts',
     '../cms-migration/canonical-fingerprint.mts',
-    '../cms-migration/source-resolution.mts', '../cms-native-next/native-draft-structure-contract.mts',
+    '../cms-migration/source-resolution.mts',
+    '../cms-migration/persistent-identities.mts', '../cms-native-next/native-draft-structure-contract.mts',
     '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
     '../cms-identity/native-access-policy.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
@@ -1900,4 +1901,24 @@ test('resolução de fontes usa TypeScript e mantém evidência sem autorizaçã
   assert.ok(read('local-review.mjs').includes("'source-resolution.test.mjs'"));
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-migration/source-resolution.test.mjs'));
+});
+
+
+test('propostas de identidades persistentes usam TypeScript sem conceder autorização', () => {
+  const root = '../../experiments/cms-migration/';
+  const read = name => readFileSync(new URL(root + name, import.meta.url), 'utf8');
+  assert.ok(!existsSync(new URL(root + 'persistent-identities.mjs', import.meta.url)));
+  for (const name of ['payload-contract-cli.mjs', 'persistent-identities.test.mjs', 'persistent-identities-contract.test.mjs']) {
+    assert.ok(read(name).includes("from './persistent-identities.mts'"));
+  }
+  const source = read('persistent-identities.mts');
+  assert.ok(source.includes("from './canonical-fingerprint.mts'"));
+  assert.ok(source.includes('contract.identityFingerprint !== fingerprint(plan)'));
+  assert.ok(source.includes('file.integrityPassed !== true'));
+  assert.ok(source.includes('supported && !extension'));
+  assert.ok(source.includes('readyForImport: false as const'));
+  assert.ok(source.includes('authorized: 0 as const'));
+  assert.ok(read('local-review.mjs').includes("'persistent-identities.test.mjs'"));
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-migration/persistent-identities-contract.test.mjs'));
 });

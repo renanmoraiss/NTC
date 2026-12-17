@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fingerprint } from './payload-contract.mjs';
-import { proposePersistentIdentities } from './persistent-identities.mjs';
+import { proposePersistentIdentities } from './persistent-identities.mts';
 import { loadContentCollections } from './payload-contract-schema.mjs';
 
 const schema = await loadContentCollections();

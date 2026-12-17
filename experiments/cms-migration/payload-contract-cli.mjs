@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { buildIdentityPlan } from './identity-plan.mjs';
 import { buildPayloadContract } from './payload-contract.mjs';
 import { resolveSourceFields } from './source-resolution.mts';
-import { proposePersistentIdentities } from './persistent-identities.mjs';
+import { proposePersistentIdentities } from './persistent-identities.mts';
 import { compileInstitutionalBatch } from './institutional-import.mjs';
 import { buildImportPreflight } from './import-preflight.mjs';
 import { loadContentCollections } from './payload-contract-schema.mjs';
