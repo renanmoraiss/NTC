@@ -3,7 +3,7 @@ import { getPayload } from 'payload';
 import { buildNativeHttpConfig } from './native-http-boundary.mjs';
 import { createNativeMfaService } from './native-mfa-service.mjs';
 import { readSessionCookie } from './native-session-cookie.mts';
-import { admitNativeHttp } from './native-admission.mjs';
+import { admitNativeHttp } from './native-admission.mts';
 import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-next-environment.mjs';
 
 const { origin, secret } = readNativeNextEnvironment();

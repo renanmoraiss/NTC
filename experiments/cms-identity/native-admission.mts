@@ -4,7 +4,17 @@ import { auditSecurity } from './native-security-events.mts';
 export const originLimit = 300;
 export const accountLimit = 20;
 
-export function accountScope(key, email) {
+type QueryResult = { rowCount: number | null; rows: unknown[] };
+type AdmissionClient = {
+  query(sql: string, values?: (string | number | null)[]): Promise<QueryResult>;
+  release(discard: boolean): void;
+};
+type AdmissionPayload = { db: { pool: { connect(): Promise<AdmissionClient> } } };
+
+const isRow = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
+export function accountScope(key: unknown, email: unknown): string {
   if (
     !(key instanceof KeyObject) ||
     key.type !== 'secret' ||
@@ -21,7 +31,12 @@ export function accountScope(key, email) {
   return 'account:' + digest;
 }
 
-async function claim(client, scope, windowId, limit) {
+async function claim(
+  client: AdmissionClient,
+  scope: string,
+  windowId: string,
+  limit: number,
+): Promise<number | null> {
   const result = await client.query(
     `INSERT INTO ntc_security.admission AS bucket(scope, window_id, hits) VALUES ($1, $2, 1)
     ON CONFLICT (scope) DO UPDATE SET window_id = EXCLUDED.window_id,
@@ -31,11 +46,27 @@ async function claim(client, scope, windowId, limit) {
     RETURNING hits`,
     [scope, windowId, limit],
   );
-  return result.rows[0]?.hits ?? null;
+  if (result.rowCount === 0 && result.rows.length === 0) return null;
+  const row = result.rows[0];
+  if (
+    result.rowCount !== 1 ||
+    result.rows.length !== 1 ||
+    !isRow(row) ||
+    typeof row.hits !== 'number' ||
+    !Number.isSafeInteger(row.hits) ||
+    row.hits < 1 ||
+    row.hits > limit
+  )
+    throw new Error('Contador de admissão incompatível.');
+  return row.hits;
 }
 
 // CI em loopback: uma origem real, não Origin ou X-Forwarded-For fornecidos pelo cliente.
-export async function admitNativeHttp(payload, key, email = null) {
+export async function admitNativeHttp(
+  payload: AdmissionPayload,
+  key: KeyObject,
+  email: string | null = null,
+): Promise<boolean> {
   const account = email === null ? null : accountScope(key, email);
   const client = await payload.db.pool.connect();
   let commitStarted = false;
@@ -47,7 +78,16 @@ export async function admitNativeHttp(payload, key, email = null) {
     const time = await client.query(
       'SELECT floor(extract(epoch FROM clock_timestamp()) / 300)::bigint AS window_id',
     );
-    const windowId = time.rows[0].window_id;
+    const row = time.rows[0];
+    if (
+      time.rowCount !== 1 ||
+      time.rows.length !== 1 ||
+      !isRow(row) ||
+      typeof row.window_id !== 'string' ||
+      !/^(0|[1-9][0-9]{0,18})$/.test(row.window_id)
+    )
+      throw new Error('Janela de admissão incompatível.');
+    const windowId = row.window_id;
     const origin = await claim(client, 'loopback', windowId, originLimit);
     let allowed = origin !== null;
     if (allowed) {
