@@ -7,6 +7,7 @@ import { createNativeSessionService, SessionDenied } from './native-session-serv
 export { SessionDenied } from './native-session-service.mts';
 import { runNativeLockedSession } from './native-session-lock.mts';
 import { createNativeSessionQueue } from './native-session-execution.mts';
+import { runPayloadSessionTransaction } from './native-session-transaction-core.mts';
 
 // Limitar a uma transação de sessão por instância: o contador de falhas nativo
 // usa outra conexão fora da transação. O lock PostgreSQL coordena instâncias.
@@ -37,30 +38,18 @@ async function serial(payload, work) {
 }
 
 async function inTransaction(payload, work) {
-  const db = payload.db;
-  const id = await db.beginTransaction({ isolationLevel: 'read committed' });
-  if (!id) throw new Error('Transação de sessão indisponível.');
-  try {
-    const tx = db.sessions[id]?.db;
-    if (!tx) throw new Error('Transação de sessão ausente.');
-    const execute = (statement) => {
-      if (db.sessions[id]?.db !== tx) throw new Error('Transação de sessão encerrada.');
-      return db.execute({ db: tx, sql: statement });
-    };
-    await execute(sql`SET LOCAL lock_timeout = '5s'`);
-    await execute(sql`SET LOCAL statement_timeout = '10s'`);
-    const marker = await execute(sql`
-      SELECT consumed FROM public.ntc_identity_bootstrap WHERE singleton = 1 FOR UPDATE
-    `);
-    if (marker.rows.length !== 1 || marker.rows[0].consumed !== true) throw new SessionDenied();
-    const result = await work({ id, execute });
-    if (db.sessions[id]?.db !== tx) throw new Error('Transação de sessão alterada.');
-    await db.commitTransaction(id);
-    return result;
-  } catch (error) {
-    await db.rollbackTransaction(id);
-    throw error;
-  }
+  return runPayloadSessionTransaction(
+    payload.db,
+    {
+      lockTimeout: sql`SET LOCAL lock_timeout = '5s'`,
+      statementTimeout: sql`SET LOCAL statement_timeout = '10s'`,
+      bootstrapLock: sql`
+        SELECT consumed FROM public.ntc_identity_bootstrap WHERE singleton = 1 FOR UPDATE
+      `,
+    },
+    () => new SessionDenied(),
+    work,
+  );
 }
 
 async function nativeUser(payload, token, transactionID) {
