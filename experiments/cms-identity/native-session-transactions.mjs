@@ -1,7 +1,12 @@
 import { sql } from '@payloadcms/db-postgres';
 import { createLocalReq, executeAuthStrategies, logoutOperation } from 'payload';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mts';
-import { securityEvent } from './native-security-events.mts';
+import {
+  auditNativeSession,
+  confirmNativeSessionAbsent,
+  confirmsSessionPresence,
+  readPersistedNativeSession,
+} from './native-session-persistence.mts';
 import { authenticateNativeSession } from './native-session-authentication.mts';
 import { createNativeSessionService, SessionDenied } from './native-session-service.mts';
 export { SessionDenied } from './native-session-service.mts';
@@ -53,22 +58,18 @@ async function nativeUser(payload, token, transactionID, guard) {
 }
 
 async function persistedSession(payload, user) {
-  const result = await payload.db.pool.query(
-    'SELECT EXISTS (SELECT 1 FROM public.users_sessions s JOIN public.users u ' +
-      'ON u.id = s._parent_id WHERE u.id = $1 AND s.id = $2 AND s.expires_at > now() ' +
-      "AND u.status = 'active' AND u._verified IS TRUE) AS present",
-    [user.id, user._sid],
-  );
-  return result.rows[0]?.present === true;
+  return readPersistedNativeSession((query, values) => payload.db.pool.query(query, values), user);
 }
 
 async function auditSession(execute, action, id) {
-  const [eventId, name, outcome, actor, target] = securityEvent(action, 'accepted', id, id);
-  const result = await execute(sql`
-    INSERT INTO ntc_security.events(id, action, outcome, actor_id, target_id)
-    VALUES (${eventId}, ${name}, ${outcome}, ${actor}, ${target})
-  `);
-  if (result.rowCount !== 1) throw new Error('Auditoria de sessão não confirmada.');
+  return auditNativeSession(
+    ([eventId, name, outcome, actor, target]) => execute(sql`
+      INSERT INTO ntc_security.events(id, action, outcome, actor_id, target_id)
+      VALUES (${eventId}, ${name}, ${outcome}, ${actor}, ${target})
+    `),
+    action,
+    id,
+  );
 }
 
 // A prova não recebe req, contexto, overrideAccess, papel ou assurance do chamador.
@@ -79,11 +80,11 @@ function nativeSessionService(payload) {
     authenticate: (token) => nativeUser(payload, token),
     persisted: (user) => persistedSession(payload, user),
     async absent(id, sid) {
-      const query =
-        'SELECT EXISTS (SELECT 1 FROM public.users_sessions ' +
-        'WHERE _parent_id = $1 AND id = $2) AS present';
-      const result = await payload.db.pool.query(query, [id, sid]);
-      return result.rows[0]?.present === false;
+      return confirmNativeSessionAbsent(
+        (query, values) => payload.db.pool.query(query, values),
+        id,
+        sid,
+      );
     },
     transaction: (work) => inTransaction(payload, async ({ id, execute, guard }) =>
       work({
@@ -114,7 +115,7 @@ function nativeSessionService(payload) {
             WHERE _parent_id = ${authenticated.id} AND id = ${authenticated._sid}
             AND expires_at > clock_timestamp()) AS present
           `);
-          return valid.rows[0]?.present === true;
+          return confirmsSessionPresence(valid, true);
         },
         async logout(authenticated) {
           const options = { user: authenticated, req: { transactionID: id } };
