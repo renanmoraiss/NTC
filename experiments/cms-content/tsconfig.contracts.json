@@ -51,6 +51,7 @@
     "../cms-migration/effective-posts-core.mts",
     "../cms-migration/effective-pages.mts",
     "../cms-migration/specialized-pages.mts",
+    "../cms-migration/media-integrity.mts",
     "../cms-native-next/native-draft-structure-contract.mts",
     "../cms-identity/native-session-cookie.mts",
     "../cms-identity/native-auth-diagnostics.mts",
