@@ -5,7 +5,7 @@ import pg from 'pg';
 import { buildConfig, getPayload } from 'payload';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mts';
 import { createNativeIdentityBoundary } from './native-identity-boundary.mts';
-import { createContentCollections } from './content-model.mjs';
+import { createContentCollections } from './content-model.mts';
 import { createProvenanceCollection } from './cms-migration/provenance-proof.mjs';
 import { bootstrapNativeAdministrator } from './native-bootstrap.mjs';
 import { describeNativeFailure } from './native-auth-diagnostics.mts';

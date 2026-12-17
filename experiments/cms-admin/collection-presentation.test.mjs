@@ -10,7 +10,7 @@ import {
 } from './collection-presentation.mts';
 
 const sources = [
-  ['../cms-content/content-model.mjs', 'content-model.mjs'],
+  ['../cms-content/content-model.mts', 'content-model.mts'],
   ['../cms-content/editorial-routes.mts', 'editorial-routes.mts'],
   ['../cms-identity/native-mfa-boundary.mts', 'native-mfa-boundary.mts'],
   ['../cms-identity/native-identity-boundary.mts', 'native-identity-boundary.mts'],
@@ -24,7 +24,7 @@ test('organiza o modelo real sem modificar sua fronteira de segurança', async (
       await copyFile(new URL(source, import.meta.url), join(directory, destination));
     }
     const { createContentBoundary } = await import(
-      pathToFileURL(join(directory, 'content-model.mjs')).href
+      pathToFileURL(join(directory, 'content-model.mts')).href
     );
     const boundary = createContentBoundary();
     // Exercitar a dependência real também na montagem temporária do painel.

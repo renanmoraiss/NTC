@@ -1,29 +1,51 @@
+import type {
+  ArrayField,
+  BlocksField,
+  CollectionConfig,
+  CollectionSlug,
+  Field,
+  SelectField,
+  SingleRelationshipField,
+  TextareaField,
+  TextField,
+} from 'payload';
 import { createNativeMfaBoundary } from './native-mfa-boundary.mts';
 import { validContentSlug, validEditorialSlug, validContentLink } from './editorial-routes.mts';
-export { validContentSlug, validEditorialSlug, editorialPath, validContentLink } from './editorial-routes.mts';
+export {
+  validContentSlug,
+  validEditorialSlug,
+  editorialPath,
+  validContentLink,
+} from './editorial-routes.mts';
 
-const deny = () => false;
+const deny = (): false => false;
 
-function textField(name, label, required = false, maxLength = 300) {
+function textField(name: string, label: string, required = false, maxLength = 300): TextField {
   return { name, label, type: 'text', required, maxLength };
 }
 
-function prose(name, label, required = false) {
+function prose(name: string, label: string, required = false): TextareaField {
   return { name, label, type: 'textarea', required, maxLength: 16000 };
 }
 
-function relationship(name, label, relationTo, hasMany = false, required = false) {
+function relationship(
+  name: string,
+  label: string,
+  relationTo: CollectionSlug,
+  hasMany = false,
+  required = false,
+): SingleRelationshipField {
   return { name, label, type: 'relationship', relationTo, hasMany, required };
 }
 
-function choice(name, label, options, defaultValue) {
+function choice(name: string, label: string, options: string[], defaultValue: string): SelectField {
   return { name, label, type: 'select', options, required: true, defaultValue };
 }
 
-function link(name, label) {
+function link(name: string, label: string): TextField {
   return {
     ...textField(name, label, false, 2048),
-    validate: (value) =>
+    validate: (value: unknown) =>
       value === undefined ||
       value === null ||
       value === '' ||
@@ -32,7 +54,7 @@ function link(name, label) {
   };
 }
 
-function owner() {
+function owner(): SingleRelationshipField {
   return {
     ...relationship('owner', 'Responsável editorial', 'users', false, true),
     index: true,
@@ -40,19 +62,19 @@ function owner() {
   };
 }
 
-function slug(editorial = false) {
+function slug(editorial = false): TextField {
   return {
     ...textField('slug', 'Identificador estável', true, 160),
     unique: true,
     index: true,
     access: { create: deny, update: deny },
-    validate: (value) =>
+    validate: (value: unknown) =>
       (editorial ? validEditorialSlug(value) : validContentSlug(value)) ||
       'Identificador inválido ou reservado.',
   };
 }
 
-function runs() {
+function runs(): ArrayField {
   return {
     name: 'runs',
     label: 'Trechos',
@@ -69,7 +91,7 @@ function runs() {
 }
 
 // Apenas semântica de conteúdo. Nenhum HTML, CSS, script ou layout arbitrário.
-function body() {
+function body(): BlocksField {
   return {
     name: 'body',
     label: 'Conteúdo',
@@ -117,7 +139,13 @@ function body() {
   };
 }
 
-function collection(name, singular, plural, fields, title = 'title') {
+function collection<Slug extends CollectionSlug>(
+  name: Slug,
+  singular: string,
+  plural: string,
+  fields: Field[],
+  title = 'title',
+): CollectionConfig<Slug> {
   return {
     slug: name,
     labels: { singular, plural },
@@ -135,7 +163,12 @@ function collection(name, singular, plural, fields, title = 'title') {
   };
 }
 
-function record(name, singular, plural, fields) {
+function record<Slug extends CollectionSlug>(
+  name: Slug,
+  singular: string,
+  plural: string,
+  fields: Field[],
+): CollectionConfig<Slug> {
   const common = [slug(), textField('title', 'Título', true)];
   return collection(name, singular, plural, [...common, ...fields]);
 }
@@ -238,6 +271,9 @@ export function createContentCollections() {
 // Modelo fechado até a integração de operações reais com MFA/RBAC.
 export function createContentBoundary() {
   const boundary = createNativeMfaBoundary();
-  boundary.collections.push(...createContentCollections());
-  return boundary;
+  const collections: [
+    (typeof boundary.collections)[0],
+    ...ReturnType<typeof createContentCollections>,
+  ] = [...boundary.collections, ...createContentCollections()];
+  return { ...boundary, collections };
 }

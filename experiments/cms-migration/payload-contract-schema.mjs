@@ -1,7 +1,7 @@
 import { registerHooks } from 'node:module';
 
 async function loadCandidateModule(module) {
-  const model = new URL('../cms-content/content-model.mjs', import.meta.url);
+  const model = new URL('../cms-content/content-model.mts', import.meta.url);
   const boundary = new URL('../cms-identity/native-mfa-boundary.mts', import.meta.url);
   const draft = new URL('../cms-native-next/native-draft-structure-contract.mts', import.meta.url);
   const hooks = registerHooks({

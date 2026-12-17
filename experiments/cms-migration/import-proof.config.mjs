@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig } from 'payload';
-import { createContentBoundary } from './content-model.mjs';
+import { createContentBoundary } from './content-model.mts';
 
 const database = 'ntc_cms_import_poc';
 const env = process.env;

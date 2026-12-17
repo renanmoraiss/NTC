@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
-import { editorialPath } from './content-model.mjs';
+import { editorialPath } from './content-model.mts';
 import { permitsNativeAction } from './native-identity-boundary.mts';
 import { auditSecurity } from './native-security-events.mts';
 import { DRAFT_MAX_BLOCKS, DRAFT_MAX_CATEGORIES, validDraftStructure } from './native-draft-structure-contract.mts';

@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import pg from 'pg';
 import { buildConfig, getPayload } from 'payload';
-import { createContentBoundary, editorialPath } from './content-model.mjs';
+import { createContentBoundary, editorialPath } from './content-model.mts';
 import {
   isLocalPersistenceAllowed,
   isPersistenceFixtureAllowed,

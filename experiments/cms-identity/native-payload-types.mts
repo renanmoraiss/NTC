@@ -2,6 +2,7 @@
 // package in the prepared foundation. No database, secrets or side effects.
 import type { buildConfig, CollectionConfig } from 'payload';
 import type { withAdminCollectionPresentation } from './collection-presentation.mts';
+import type { createContentBoundary, createContentCollections } from './content-model.mts';
 import type { createNativeIdentityBoundary } from './native-identity-boundary.mts';
 import type { createNativeMfaBoundary } from './native-mfa-boundary.mts';
 
@@ -18,6 +19,8 @@ type ConfigInput = Parameters<typeof buildConfig>[0];
 type IdentityInput = Pick<ConfigInput, 'admin' | 'graphQL' | 'collections'>;
 type Identity = ReturnType<typeof createNativeIdentityBoundary>;
 type Mfa = ReturnType<typeof createNativeMfaBoundary>;
+type ContentBoundary = ReturnType<typeof createContentBoundary>;
+type ContentCollection = ReturnType<typeof createContentCollections>[number];
 type OfficialAuth = Extract<NonNullable<CollectionConfig['auth']>, object>;
 type PresentedCollection = ReturnType<typeof withAdminCollectionPresentation<CollectionConfig>>;
 type PresentedIdentity = ReturnType<
@@ -31,6 +34,8 @@ export type PayloadAssignmentDiagnostics = [
   RequireAssignable<IdentityInput, Mfa>,
   RequireAssignable<CollectionConfig, PresentedCollection>,
   RequireAssignable<CollectionConfig, PresentedIdentity>,
+  RequireAssignable<IdentityInput, ContentBoundary>,
+  RequireAssignable<CollectionConfig, ContentCollection>,
 ];
 
 // The returned configurations themselves must be assignable to the official
@@ -46,6 +51,9 @@ export type PayloadIdentityProof = [
   Assert<Not<IsAny<Mfa>>>,
   Assert<Not<IsAny<PresentedCollection>>>,
   Assert<Not<IsAny<PresentedIdentity>>>,
+  Assert<Not<IsAny<ContentBoundary>>>,
+  Assert<Not<IsAny<ContentCollection>>>,
+  Assert<Not<IsAny<ContentCollection['fields'][number]>>>,
   Assert<Assignable<Identity, IdentityInput>>,
   Assert<Assignable<Mfa, IdentityInput>>,
   Assert<Assignable<Identity['collections'][number], CollectionConfig>>,
