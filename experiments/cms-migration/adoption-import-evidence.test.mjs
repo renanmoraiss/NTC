@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { loadContentCollections } from './payload-contract-schema.mjs';
-import { fingerprint } from './payload-contract.mjs';
-import { projectPersistedDocument } from './persisted-projection.mjs';
+import { createContentCollections } from '../cms-content/content-model-core.mts';
+import { fingerprint } from './canonical-fingerprint.mts';
+import { projectPersistedDocument } from './persisted-projection.mts';
 import { verifyAdoptionImportEvidence } from './adoption-import-evidence.mjs';
 
-const definitions = await loadContentCollections();
+const definitions = createContentCollections();
 function fixture() {
   const reviewedRecord = {
     id: 'entries:reviewed-fixture', collection: 'entries',
@@ -70,4 +70,18 @@ test('não aceita expectativa ausente, perfil inválido ou dados malformados', (
   assert.deepEqual(verifyAdoptionImportEvidence({ ...input, expectedDocument: null }), denied('invalid-reviewed-evidence'));
   input.reviewedRecord.sourceFingerprint = 'invalid';
   assert.deepEqual(verifyAdoptionImportEvidence(input), denied('invalid-reviewed-evidence'));
+});
+
+test('recusa evidências não estruturadas e mantém ausência de autorização', () => {
+  for (const value of [null, [], 1, 'invalid']) {
+    assert.deepEqual(verifyAdoptionImportEvidence(value), denied('invalid-reviewed-evidence'));
+  }
+  for (const key of ['reviewedRecord', 'expectedDocument', 'documents', 'logicalRows', 'physicalRows', 'definitions']) {
+    const input = fixture();
+    assert.deepEqual(verifyAdoptionImportEvidence({ ...input, [key]: null }), denied('invalid-reviewed-evidence'));
+  }
+  for (const key of ['logicalRows', 'physicalRows']) {
+    const input = fixture();
+    assert.deepEqual(verifyAdoptionImportEvidence({ ...input, [key]: [null] }), denied('reverse-provenance-divergence'));
+  }
 });

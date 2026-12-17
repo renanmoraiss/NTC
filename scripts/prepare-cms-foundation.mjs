@@ -251,6 +251,7 @@ mkdirSync(join(nativeNextTarget, 'cms-content'));
 copyFileSync(join(content, 'editorial-routes.mts'), join(nativeNextTarget, 'cms-content', 'editorial-routes.mts'));
 for (const name of [
   'adoption-import-evidence.mjs',
+  'adoption-import-evidence.mts',
   'canonical-fingerprint.mts',
   'identity-graph.mts',
   'identity-plan-core.mts',

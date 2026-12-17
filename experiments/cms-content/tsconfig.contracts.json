@@ -40,6 +40,7 @@
     "../cms-migration/import-review-intent.mts",
     "../cms-migration/import-authorization-core.mts",
     "../cms-migration/persisted-projection.mts",
+    "../cms-migration/adoption-import-evidence.mts",
     "../cms-migration/institutional-import.mts",
     "../cms-migration/payload-contract-validation.mts",
     "../cms-migration/payload-contract-core.mts",
