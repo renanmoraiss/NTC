@@ -85,17 +85,43 @@ export type NavigationBrowserRuntime = {
   limits: Parameters<typeof verifyInitialEditorialDraft>[1]['limits'];
 };
 
-export async function verifyNativeNavigationBrowser({
-  password,
-  administrator,
-  administratorOther,
-  expiryCookie,
-  expireEditorialSession,
-  editor,
-  author,
-  content,
-  withPublicationHistoryFixture,
-}: NavigationBrowserInputs, runtime: NavigationBrowserRuntime): Promise<void> {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isFixtureId(value: unknown): value is number | string {
+  return (typeof value === 'number' && Number.isSafeInteger(value) && value > 0) ||
+    (typeof value === 'string' && value.length > 0);
+}
+
+function isFixtureCookie(value: unknown): value is string {
+  const prefix = 'ntc-native-ci-token=';
+  return typeof value === 'string' && value.startsWith(prefix) && value.length > prefix.length;
+}
+
+// The JavaScript fixture is an external runtime boundary. Do not include values in errors.
+export function assertNavigationBrowserInputs(input: unknown): asserts input is NavigationBrowserInputs {
+  const invalid = () => new Error('Entrada inválida para a prova de navegação administrativa.');
+  if (!isRecord(input)) throw invalid();
+  for (const key of ['password', 'administrator', 'administratorOther', 'expiryCookie', 'editor', 'author'] as const) {
+    if (!isFixtureCookie(input[key])) throw invalid();
+  }
+  if (input.administrator === input.administratorOther ||
+      typeof input.expireEditorialSession !== 'function' ||
+      typeof input.withPublicationHistoryFixture !== 'function') throw invalid();
+  const content = input.content;
+  if (!isRecord(content)) throw invalid();
+  for (const key of ['own', 'draft', 'foreign', 'media'] as const) {
+    const item = content[key];
+    if (!isRecord(item) || !isFixtureId(item.id)) throw invalid();
+  }
+  if (!isRecord(content.media) || typeof content.media.alt !== 'string') throw invalid();
+}
+
+export async function verifyNativeNavigationBrowser(
+  input: unknown,
+  runtime: NavigationBrowserRuntime,
+): Promise<void> {
   const { isLocalPersistenceAllowed, launch, createImageBytes, limits } = runtime;
   const review = process.env.NTC_CMS_NAVIGATION_REVIEW === '1';
   if (
@@ -107,6 +133,11 @@ export async function verifyNativeNavigationBrowser({
   ) {
     throw new Error('Avaliação visual permitida somente na fixture local com terminal e display.');
   }
+  assertNavigationBrowserInputs(input);
+  const {
+    password, administrator, administratorOther, expiryCookie, expireEditorialSession,
+    editor, author, content, withPublicationHistoryFixture,
+  } = input;
   const browser = await launch({ headless: !review });
   let stage = 'contexto';
   try {
