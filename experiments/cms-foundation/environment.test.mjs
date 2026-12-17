@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
+import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mts';
 
 const localUrl = 'postgresql://ntc_cms_poc:example-only@127.0.0.1:5432/ntc_cms_poc';
 const enabled = { NTC_CMS_POC: '1', NTC_CMS_POC_DATABASE_URL: localUrl };

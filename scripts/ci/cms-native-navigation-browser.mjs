@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createInterface } from 'node:readline/promises';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
-import { isLocalPersistenceAllowed } from './environment.mjs';
+import { isLocalPersistenceAllowed } from './environment.mts';
 import { DRAFT_STRUCTURE_MAX_BYTES, DRAFT_REQUEST_MAX_BYTES } from './native-draft-structure-contract.mts';
 
 const origin = 'http://127.0.0.1:3201';

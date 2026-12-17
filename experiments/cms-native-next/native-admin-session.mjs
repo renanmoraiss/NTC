@@ -4,7 +4,7 @@ import { buildNativeHttpConfig } from './native-http-boundary.mjs';
 import { createNativeMfaService } from './native-mfa-service.mjs';
 import { readSessionCookie } from './native-session-cookie.mts';
 import { admitNativeHttp } from './native-admission.mts';
-import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-next-environment.mjs';
+import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-next-environment.mts';
 
 const { origin, secret } = readNativeNextEnvironment();
 const host = new URL(origin).host;

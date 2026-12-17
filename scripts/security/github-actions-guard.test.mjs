@@ -107,6 +107,8 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-native-next/native-content-read.mts',
     '../cms-native-next/native-media-rights.mts',
     '../cms-native-next/native-private-media.mts',
+    '../cms-foundation/environment.mts',
+    '../cms-native-next/native-next-environment.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -839,4 +841,15 @@ test('ingestão privada tipada preserva upload, prova e preparação', () => {
     const consumer = readFileSync(new URL('../../experiments/cms-native-next/' + file, import.meta.url), 'utf8');
     assert.ok(consumer.includes("from './native-private-media.mts'"));
   }
+});
+
+test('ambiente tipado preserva a preparação da foundation e a validação do Next', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.scripts['test:cms-foundation'].includes('experiments/cms-native-next/native-next-environment.test.mjs'));
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.equal(prepare.match(/^  'environment\.mts',$/gm)?.length, 2);
+  assert.ok(prepare.includes("join(target, 'cms-foundation', 'environment.mts')"));
+  assert.ok(prepare.includes("'native-next-environment.mts'"));
+  assert.ok(!prepare.includes("'environment.mjs'"));
+  assert.ok(!prepare.includes("'native-next-environment.mjs'"));
 });

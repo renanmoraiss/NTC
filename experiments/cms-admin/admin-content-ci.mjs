@@ -9,7 +9,7 @@ import {
   isLocalPersistenceAllowed,
   isPersistenceFixtureAllowed,
   readProbeEnvironment,
-} from './environment.mjs';
+} from './environment.mts';
 import { describeNativeFailure } from './native-auth-diagnostics.mts';
 
 if (

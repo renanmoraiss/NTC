@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig } from 'payload';
-import { readProbeEnvironment } from './environment.mjs';
+import { readProbeEnvironment } from './environment.mts';
 
 const { connectionString } = readProbeEnvironment();
 

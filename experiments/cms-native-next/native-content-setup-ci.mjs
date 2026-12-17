@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import pg from 'pg';
 import { buildConfig, getPayload } from 'payload';
-import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mjs';
+import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mts';
 import { createNativeIdentityBoundary } from './native-identity-boundary.mts';
 import { createContentCollections } from './content-model.mjs';
 import { createProvenanceCollection } from './cms-migration/provenance-proof.mjs';

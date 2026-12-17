@@ -197,3 +197,10 @@ No mesmo recorte do inventário inicial: 12 de 48 módulos candidatos convertido
 TS02B.18 integrada em 39f6678d4ab84062d9ad577ec58b29a568c3afa7, CI pós-merge [50154724728](https://github.com/renanmoraiss/NTC/actions/runs/50154724728) com seis jobs aprovados e sete artefatos. TS02B.19 substitui native-private-media.mjs por TypeScript estrito. Tipam-se normalização, projeção, parâmetros e retornos SQL. A cota usa bigint para comparar bytes sem arredondamento. Preservam-se o Sharp do lockfile, o digest, a idempotência por proprietário, os limites e a ordem de metadados, binário e auditoria na transação MFA. Resultados SQL incompatíveis são bloqueados antes da gravação seguinte. Quatro testes cobrem repetição, cota, sequência de escrita e falhas de confirmação. A prova PostgreSQL existente continua cobrindo concorrência, integridade e rollback. R04–R06 e TS04 seguem antes da fase 08.
 
 No mesmo recorte do inventário inicial: 13 de 48 módulos candidatos convertidos integralmente (27,08%), 35 ainda em JavaScript e 24 entradas no typecheck estrito do CMS.
+
+
+## TS02B.20 — configuração de ambiente da foundation e do Next em TypeScript
+
+TS02B.19 integrada em 7a406682649cdbbcc7b68597cdc15c8b1a624b7c, CI pós-merge [50158334913](https://github.com/renanmoraiss/NTC/actions/runs/50158334913) com seis jobs aprovados e sete artefatos. TS02B.20 migra as configurações de ambiente da foundation e do Next nativo para TypeScript estrito. Tipam-se o mapa de variáveis de ambiente, a conexão PostgreSQL, a configuração Next e o contexto MFA. Preservam-se as restrições de runner, flags, origem, escopo, banco descartável e separação das chaves. A preparação da fixture preserva o import relativo da foundation. As duas suítes de ambiente integram o check, com três casos adicionais para o contexto MFA. R04–R06 e TS04 seguem antes da fase 08.
+
+No mesmo recorte do inventário inicial, 15 de 48 módulos candidatos foram convertidos integralmente (31,25%), 33 continuam em JavaScript e 26 entradas integram o typecheck estrito do CMS.
