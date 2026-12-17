@@ -18,7 +18,7 @@ import {
 } from './native-session-transactions.mjs';
 import { cookiePrefix, readSessionCookie } from './native-session-cookie.mts';
 import { admitNativeHttp } from './native-admission.mjs';
-import { auditSecurity } from './native-security-events.mjs';
+import { auditSecurity } from './native-security-events.mts';
 
 const paths = new Set([
   '/api/users/login',

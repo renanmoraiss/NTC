@@ -1,5 +1,5 @@
 import { createHmac, KeyObject } from 'node:crypto';
-import { auditSecurity } from './native-security-events.mjs';
+import { auditSecurity } from './native-security-events.mts';
 
 export const originLimit = 300;
 export const accountLimit = 20;

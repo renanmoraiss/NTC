@@ -1,5 +1,5 @@
 import { permitsNativeAction } from './native-identity-boundary.mts';
-import { auditSecurity } from './native-security-events.mjs';
+import { auditSecurity } from './native-security-events.mts';
 
 const validId = (value) => Number.isSafeInteger(value) && value > 0 && value <= 2147483647;
 const validDigest = (value) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);

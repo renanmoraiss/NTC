@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 import { permitsNativeAction } from './native-identity-boundary.mts';
-import { auditSecurity } from './native-security-events.mjs';
+import { auditSecurity } from './native-security-events.mts';
 
 const maxBytes = 5 * 1024 * 1024;
 const maxPixels = 4000000;

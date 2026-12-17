@@ -18,6 +18,7 @@
     "../cms-identity/native-session-cookie.mts",
     "../cms-identity/native-auth-diagnostics.mts",
     "../cms-identity/native-access-policy.mts",
+    "../cms-identity/native-security-events.mts",
     "../cms-identity/native-identity-boundary.mts",
     "../cms-identity/native-mfa-boundary.mts",
     "../cms-native-next/native-sql-numeric-contract.mts",

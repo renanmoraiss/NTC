@@ -275,3 +275,8 @@ TS02B.13 integrada em 563f1fd1d024f17ca8a46b07629ccd6ead5ea484, CI pós-merge [5
 ## TS02B.15 — leitura administrativa de conteúdo em TypeScript
 
 TS02B.14 integrada em 71504f1f15532d4cf712daaa3661b277dbd3d8bc, CI pós-merge [50130171528](https://github.com/renanmoraiss/NTC/actions/runs/50130171528) com seis jobs aprovados e sete artefatos. TS02B.15 substitui native-content-read.mjs pelo módulo TypeScript estrito, com coleção e cursor tipados, política existente, projeção das linhas SQL recebidas como unknown e contrato de resposta. A fixture mantém o import relativo da política. Preservar consulta, parâmetros, FOR SHARE, filtro de autoria, campos expostos e cursor da página. Três testes cobrem validação, paginação e recusa de consultas ou projeções incompatíveis. A prova de navegador e PostgreSQL existente continua no gate. R04–R06 e TS04 seguem antes da fase 08.
+
+
+## TS02B.16 — eventos de auditoria em TypeScript
+
+TS02B.15 integrada em 9ec792d65fea43f655c58a380c2adcf184aa4be3, CI pós-merge [50133912064](https://github.com/renanmoraiss/NTC/actions/runs/50133912064) com seis jobs aprovados e sete artefatos. TS02B.16 substitui native-security-events.mjs por TypeScript estrito. Os catálogos existentes definem as uniões de ação e resultado, com validação de entradas unknown e tupla dos cinco parâmetros SQL. Preserva UUID, limites dos IDs, SQL parametrizado, exigência de uma linha gravada e erros anteriores. Atualiza imports dos serviços e da preparação. Os testes existentes passam a integrar o check Linux e Windows, com casos adicionais de tipos inválidos e contagem de inserção. As provas PostgreSQL e HTTP permanecem. R04–R06 e TS04 seguem antes da fase 08.

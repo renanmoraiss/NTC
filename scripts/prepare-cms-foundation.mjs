@@ -75,7 +75,7 @@ for (const name of [
   'native-recovery.test.mjs',
   'native-mfa-service.mjs',
   'native-http-mfa-ci.mjs',
-  'native-security-events.mjs',
+  'native-security-events.mts',
   'native-admission.mjs',
   'native-security-ci.sql',
   'native-security.test.mjs',
@@ -171,7 +171,7 @@ for (const name of [
   'native-totp-envelope.mjs',
   'native-totp.mjs',
   'native-totp-enrollment.mjs',
-  'native-security-events.mjs',
+  'native-security-events.mts',
   'native-admission.mjs',
   'native-operational-http-ci.mjs',
 ]) {

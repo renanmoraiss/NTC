@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createSecretKey, randomBytes } from 'node:crypto';
 import test from 'node:test';
 import { accountScope } from './native-admission.mjs';
-import { auditSecurity, insertSecurityEvent, securityEvent } from './native-security-events.mjs';
+import { auditSecurity, insertSecurityEvent, securityEvent } from './native-security-events.mts';
 
 test('evento tem somente campos fechados e identificadores internos', () => {
   const event = securityEvent('recover', 'accepted', 1, 2);
@@ -23,6 +23,8 @@ test('evento recusa ação, resultado e identificadores fora do contrato', () =>
     ['login', 'arbitrary'],
     ['login', 'accepted', 'email@example.invalid'],
     ['login', 'accepted', 0],
+    ['login', 'accepted', false],
+    ['login', 'accepted', 1.5],
     ['login', 'accepted', 1, 2147483648],
   ]) {
     assert.throws(() => securityEvent(...args), /Evento de segurança inválido/);
@@ -41,8 +43,15 @@ test('auditoria usa somente parâmetros e exige inserção confirmada', async ()
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], insertSecurityEvent);
   assert.deepEqual(calls[0][1].slice(1), ['logout', 'accepted', 1, 1]);
-  const failed = { query: async () => ({ rowCount: 0 }) };
-  await assert.rejects(auditSecurity(failed, 'login', 'accepted'), /Auditoria não confirmada/);
+  for (const rowCount of [0, null, 2]) {
+    const failed = { query: async () => ({ rowCount }) };
+    await assert.rejects(auditSecurity(failed, 'login', 'accepted'), /Auditoria não confirmada/);
+  }
+  await assert.rejects(
+    auditSecurity(client, 'login', 'accepted', '1'),
+    /Evento de segurança inválido/,
+  );
+  assert.equal(calls.length, 1);
 });
 
 test('escopo de conta normaliza caixa e espaços sem armazenar e-mail', () => {

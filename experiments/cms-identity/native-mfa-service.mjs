@@ -4,7 +4,7 @@ import { permitsNativeAction } from './native-identity-boundary.mts';
 import { withNativeSessionLock } from './native-session-transactions.mjs';
 import { createNativeTotpService, readFactor, recordFailure } from './native-totp-enrollment.mjs';
 import { generateRecoveryBatch, recoveryDigest } from './native-recovery.mjs';
-import { auditSecurity } from './native-security-events.mjs';
+import { auditSecurity } from './native-security-events.mts';
 
 async function readSession(client, session) {
   const result = await client.query(
