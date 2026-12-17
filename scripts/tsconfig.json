@@ -18,6 +18,7 @@
     "ci/postgres-evidence.mts",
     "ci/verify-postgres-evidence.mts",
     "security/github-actions-guard.mts",
-    "security/audit-policy.mts"
+    "security/audit-policy.mts",
+    "audit-dependencies.mts"
   ]
 }
