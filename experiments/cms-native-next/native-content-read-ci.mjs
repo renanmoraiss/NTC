@@ -1,4 +1,3 @@
-import assert from 'node:assert/strict';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig, getPayload } from 'payload';
 import { createAdminContentBoundary } from './admin-content-boundary.mjs';
@@ -17,6 +16,7 @@ import { proveContentReadHttp } from './native-content-read-http-ci.mts';
 import { createPublicationHistoryFixture } from './native-publication-history-fixture-ci.mts';
 import { proveAdoptionInspection } from './native-adoption-inspection-ci.mts';
 import { proveAdoptionConcurrency } from './native-adoption-concurrency-ci.mts';
+import { createNativeContentFixture } from './native-content-fixture-ci.mts';
 
 
 export async function proveNativeContent({ request, sessions, authority }) {
@@ -39,31 +39,15 @@ export async function proveNativeContent({ request, sessions, authority }) {
   });
   config.endpoints = [];
   const payload = await getPayload({ config, key: 'integrated-content-ci' });
-  const created = [];
-  const browserMedia = [];
-  async function seed(collection, owner, slug, title, status = 'published') {
-    const doc = await payload.create({
-      collection,
-      data: { owner, slug, title, _status: status },
-      overrideAccess: true,
-      draft: status === 'draft',
-      depth: 0,
-    });
-    created.push({ collection, id: doc.id });
-    return { id: doc.id, title, status };
-  }
-  async function prepareEditorialBudget() {
-    // Somente a fixture integrada; cada grupo mantém o limite real durante sua execução.
-    const admission = await authority.db.pool.query(
-      `UPDATE ntc_security.admission SET hits = 1,
-        window_id = floor(extract(epoch FROM clock_timestamp()) / 300)::bigint
-      WHERE scope = 'loopback'
-        AND current_database() = 'ntc_cms_poc' AND current_user = 'ntc_cms_poc'
-      RETURNING hits`,
-    );
-    assert.equal(admission.rowCount, 1);
-    assert.equal(admission.rows[0].hits, 1);
-  }
+  const { seed, prepareEditorialBudget, seedBrowserMedia, cleanup } = createNativeContentFixture({
+    pool: payload.db.pool,
+    authorityPool: authority.db.pool,
+    create: (options) => payload.create(options),
+    remove: (options) => payload.delete(options),
+    find: (options) => payload.find(options),
+    collections: createContentCollections,
+    destroy: () => payload.destroy(),
+  });
   try {
     await prepareEditorialBudget();
     const { owners } = sessions;
@@ -93,8 +77,11 @@ export async function proveNativeContent({ request, sessions, authority }) {
         writeStructure: writeDraftStructure,
       });
     } finally {
-      await inspection.query('ROLLBACK');
-      inspection.release();
+      try {
+        await inspection.query('ROLLBACK');
+      } finally {
+        inspection.release();
+      }
     }
     await proveAdoptionProvenance(payload.db.pool, owners.author);
     const categories = [];
@@ -126,53 +113,18 @@ export async function proveNativeContent({ request, sessions, authority }) {
       category: categories[0].id,
       foreignCategory: foreignCategory.id,
     });
-    const media = await payload.db.pool.query(
-      `INSERT INTO public.media
-        (owner_id, title, alt, rights, _status, filename, mime_type, filesize, width, height)
-      VALUES ($1, 'Imagem para o navegador', 'Alternativa visual', 'authorized', 'published',
-        'browser-media-ci.png', 'image/png', 128, 1, 1)
-      RETURNING id, title, alt`,
-      [owners.author],
-    );
-    browserMedia.push(media.rows[0].id);
+    const media = await seedBrowserMedia(owners.author);
     // A prova Chromium é independente da prova HTTP; não alterar a política de admissão.
     await prepareEditorialBudget();
     await verifyNativeNavigationBrowser({
       ...sessions,
-      content: { own, foreign, draft, media: media.rows[0] },
+      content: { own, foreign, draft, media },
       // Somente neste banco descartável: versões sem recibo e uma divergência reversível.
       // O navegador consulta o endpoint real; nenhuma resposta de histórico é simulada.
       withPublicationHistoryFixture: createPublicationHistoryFixture(payload.db.pool),
     });
     console.log('OK: consulta real por propriedade, paginação e projeção mínima das dez coleções.');
   } finally {
-    try {
-      // Somente registros gerados pelo editor no banco integrado descartável.
-      const managed = await payload.db.pool.query('SELECT entry_id FROM ntc_security.draft_heads');
-      for (const row of managed.rows) {
-        await payload.delete({ collection: 'entries', id: row.entry_id, overrideAccess: true });
-      }
-      await payload.db.pool.query(
-        'DELETE FROM public.media WHERE id IN (SELECT media_id FROM ntc_security.media_blobs)',
-      );
-      if (browserMedia.length) {
-        await payload.db.pool.query('DELETE FROM public.media WHERE id = ANY($1::integer[])', [
-          browserMedia,
-        ]);
-      }
-      for (const item of created.reverse()) {
-        await payload.delete({ ...item, overrideAccess: true });
-      }
-      for (const collection of createContentCollections()) {
-        const result = await payload.find({
-          collection: collection.slug,
-          overrideAccess: true,
-          limit: 1,
-        });
-        assert.equal(result.totalDocs, 0);
-      }
-    } finally {
-      await payload.destroy();
-    }
+    await cleanup();
   }
 }

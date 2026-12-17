@@ -40,6 +40,7 @@
     "native-next/native-publication-history-fixture-ci.mts",
     "native-next/native-adoption-inspection-ci.mts",
     "native-next/native-adoption-concurrency-ci.mts",
+    "native-next/native-content-fixture-ci.mts",
     "native-next/native-media-rights.mts",
     "native-next/native-private-media.mts",
     "native-next/native-draft-history.mts",
