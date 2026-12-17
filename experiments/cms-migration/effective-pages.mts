@@ -11,7 +11,7 @@ type Block = {
 type Visual = { src: string; alt: string; caption?: string | null };
 type Media = { source: string; role: string; src: string; alt: string; caption: string | null };
 type Reference = { source: string; kind: string; keys: readonly string[] };
-type Page = {
+type Page<Nodes> = {
   slug: string;
   title: string;
   kind: string;
@@ -19,7 +19,7 @@ type Page = {
   date: string;
   modified: string;
   forms: readonly unknown[];
-  nodes: unknown;
+  nodes: Nodes;
 };
 type Laboratory = {
   kicker: string;
@@ -37,8 +37,8 @@ type Laboratory = {
   details?: readonly { title: string; description: string }[];
   photos: readonly Visual[];
 };
-type Input = {
-  catalog: { pages: readonly Page[] };
+export type EffectivePageSources<Nodes> = {
+  catalog: { pages: readonly Page<Nodes>[] };
   components: Readonly<Record<string, string>>;
   visuals: Readonly<Record<string, Visual>>;
   laboratories: Readonly<Record<string, Laboratory>>;
@@ -51,7 +51,7 @@ type Input = {
   currentTeam: readonly { slug: string }[];
   partners: readonly unknown[];
   infrastructure: { labs: readonly { slug: string }[]; software: readonly unknown[] };
-  publications: (nodes: unknown) => readonly { number: number | string }[];
+  publications: (nodes: Nodes) => readonly { number: number | string }[];
 };
 type PageReview = {
   slug: string;
@@ -92,7 +92,7 @@ const routes = [
 ];
 const normalize = (text: string) => text.replace(/\s+/g, ' ').trim();
 
-export function reviewEffectivePages(input: Input) {
+export function reviewEffectivePages<Nodes>(input: EffectivePageSources<Nodes>) {
   const pages: PageReview[] = [];
   const seen = new Set<string>();
   const componentSource = (name: string): string => {

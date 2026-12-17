@@ -1,4 +1,4 @@
-import type { ContentNode } from '@/data/local-content';
+import type { ContentNode } from '../data/content-contract.ts';
 
 export type PublicationAuthor = {
   name: string;

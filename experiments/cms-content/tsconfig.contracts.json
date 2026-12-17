@@ -57,6 +57,7 @@
     "../cms-migration/institutional-reconciliation.mts",
     "../cms-migration/effective-posts-core.mts",
     "../cms-migration/effective-pages.mts",
+    "../cms-migration/effective-pages-sources.mts",
     "../cms-migration/draft-compatibility-core.mts",
     "../cms-migration/payload-contract-schema.mts",
     "../cms-migration/specialized-pages.mts",
