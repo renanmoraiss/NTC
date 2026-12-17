@@ -16,7 +16,10 @@ function fixture(factor, options = {}) {
   const client = { async query(sql, params) {
     calls.push({ sql, params });
     if (sql.startsWith('SELECT')) return { rows: factor ? [factor] : [], rowCount: factor ? 1 : 0 };
-    if (sql.startsWith('INSERT')) return { rows: [{ pending_until: expiry }], rowCount: 1 };
+    if (sql.startsWith('INSERT')) {
+      assert.deepEqual(seeds.at(-1), Buffer.alloc(20));
+      return options.insertResult ?? { rows: [{ pending_until: expiry }], rowCount: 1 };
+    }
     return { rows: [], rowCount: options.count ?? 1 };
   }, release() {} };
   const lock = async (token, work) => { assert.equal(token, 'token'); return work(client, options.session ?? session); };
@@ -92,4 +95,23 @@ test('recusa do desafio antecede SQL e exceção do perfil limpa seed', async ()
   await assert.rejects(broken.service.prove('token', 'valid'), /match failure/);
   assert.deepEqual(broken.seeds[0], Buffer.alloc(20));
   assert.equal(broken.calls.length, 1);
+});
+
+test('inscrição exige remoção confirmada e valida o prazo antes da conclusão', async () => {
+  const expired = fixture({ ...pending, pending_valid: false }, { count: 0 });
+  await assert.rejects(expired.service.begin('token'), /Remoção de inscrição expirada/);
+  assert.equal(expired.calls.length, 2);
+  assert.equal(expired.seeds.length, 0);
+  for (const insertResult of [
+    { rows: [], rowCount: 1 },
+    { rows: [{ pending_until: 'invalid' }], rowCount: 1 },
+    { rows: [{ pending_until: expiry }], rowCount: 0 },
+  ]) {
+    const f = fixture(undefined, {
+      insertResult,
+      completion: { enroll: () => assert.fail('unconfirmed enrollment') },
+    });
+    await assert.rejects(f.service.begin('token'), /Inscrição não confirmada/);
+    assert.deepEqual(f.seeds[0], Buffer.alloc(20));
+  }
 });

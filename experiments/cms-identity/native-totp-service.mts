@@ -1,10 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import {
-  generateNativeTotpSeed,
-  openNativeTotpSeed,
-  sealNativeTotpSeed,
-  type NativeTotpEnvelopeContext,
-} from './native-totp-envelope.mts';
+import { openNativeTotpSeed, type NativeTotpEnvelopeContext } from './native-totp-envelope.mts';
+import { prepareNativeTotpEnrollment } from './native-totp-provisioning.mts';
 import { readFactor, type NativeFactor, type NativeLockedSession } from './native-mfa-rows.mts';
 import { recordFailure, insertPendingFactor, pendingExpiration, activateFactor, consumeFactorStep } from './native-factor-writes.mts';
 import type { SessionSqlClient } from './native-session-execution.mts';
@@ -53,19 +49,18 @@ export function createNativeTotpServiceCore<A = never, P = never>(
       if (previous && (previous.state !== 'pending' || previous.pending_valid)) return null;
       if (previous) {
         const remove = 'DELETE FROM public.ntc_native_totp WHERE account_id = $1';
-        await client.query(remove, [session.id]);
+        const removed = await client.query(remove, [session.id]);
+        if (removed.rowCount !== 1) throw new Error('Remoção de inscrição expirada não confirmada.');
       }
       const factorId = randomUUID();
-      const seed = generateNativeTotpSeed();
-      try {
-        const envelope = sealNativeTotpSeed(seed, context(session.id, factorId));
-        const uri = profile.nativeTotpUri(seed, session.id);
-        const insert = await insertPendingFactor(client, session, factorId, envelope);
-        if (completion.enroll) await completion.enroll(client, session);
-        return { uri, expiresAt: pendingExpiration(insert) };
-      } finally {
-        seed.fill(0);
-      }
+      const { envelope, uri } = prepareNativeTotpEnrollment(
+        context(session.id, factorId),
+        (seed, accountId) => profile.nativeTotpUri(seed, accountId),
+      );
+      const insert = await insertPendingFactor(client, session, factorId, envelope);
+      const expiresAt = pendingExpiration(insert);
+      if (completion.enroll) await completion.enroll(client, session);
+      return { uri, expiresAt };
     });
   }
 

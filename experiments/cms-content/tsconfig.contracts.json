@@ -99,6 +99,7 @@
     "../cms-identity/native-factor-writes.mts",
     "../cms-identity/native-mfa-session-writes.mts",
     "../cms-identity/native-totp-service.mts",
+    "../cms-identity/native-totp-provisioning.mts",
     "../cms-identity/native-mfa-service-core.mts",
     "../cms-identity/native-mfa-token.mts",
     "../cms-identity/native-account-service.mts",
