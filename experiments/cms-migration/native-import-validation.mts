@@ -66,10 +66,13 @@ export function resolveData(record: RecordInput, owner: number, ids: ReadonlyMap
     data[binding.field] = binding.many ? targets : targets[0];
   }
   if (record.body !== null)
-    data.body = record.body.map((block) => ({
-      ...structuredClone(block.fields),
-      ...(block.mediaTarget === null ? {} : { media: ids.get(block.mediaTarget) }),
-    }));
+    data.body = record.body.map((block) => {
+      const fields = structuredClone(block.fields);
+      if (block.mediaTarget === null) return fields;
+      const target = ids.get(block.mediaTarget);
+      check(positive(target), 'Missing migration dependency');
+      return { ...fields, media: target };
+    });
   return data;
 }
 

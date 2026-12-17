@@ -5,6 +5,7 @@ import { reviewBody } from './payload-contract-validation.mts';
 import { proposePersistentIdentities } from './persistent-identities.mts';
 import { compileInstitutionalBatch } from './institutional-import.mts';
 import { buildImportPreflight } from './import-preflight.mts';
+import { prepareReviewedBatch, resolveData } from './native-import-validation.mts';
 
 function fixture() {
   const slug = { name: 'slug', type: 'text', validate: (value) => /^[a-z0-9-]+$/.test(value) };
@@ -106,4 +107,31 @@ test('malformed media metadata fails compilation even with a matching fingerprin
     identities.proposalFingerprint = fingerprint(identities.proposals);
     assert.throws(() => compileInstitutionalBatch(contract, identities, collections), /Invalid media proposal evidence/);
   }
+});
+
+test('blocked compiler output cannot enter the persistence validator', () => {
+  const { contract, identities, collections } = fixture();
+  const batch = compileInstitutionalBatch(contract, identities, collections);
+  const expected = () => assert.fail('blocked candidates must not reach persistence projection');
+  assert.throws(() => prepareReviewedBatch(collections, batch.operations, 1, {}, expected), /Invalid reviewed migration data/);
+  const media = batch.operations.find((op) => op.collection === 'media');
+  // Removing review-only keys still cannot turn an unresolved lookup into a reviewed command.
+  const { id, collection, lookup, fields, bindings, body, media: metadata, sourceFingerprint, candidateFingerprint } = media;
+  const command = { id, collection, lookup, fields, bindings, body, media: metadata, sourceFingerprint, candidateFingerprint };
+  assert.throws(() => prepareReviewedBatch(collections, [command], 1, {}, expected), /Invalid reviewed migration data/);
+});
+
+test('nested media references require a confirmed positive physical ID', () => {
+  const { contract, identities, collections, key } = fixture();
+  const batch = compileInstitutionalBatch(contract, identities, collections);
+  const { id, collection, lookup, fields, bindings, body, media, sourceFingerprint, candidateFingerprint } = batch.operations.find((op) => op.collection === 'entries');
+  const command = { id, collection, lookup, fields, bindings, body: body.map(({ fields, mediaTarget }) => ({ fields, mediaTarget })), media, sourceFingerprint, candidateFingerprint };
+  const before = structuredClone(command);
+  const target = `media:${key}`;
+  for (const value of [undefined, null, 0, -1, 1.5, '42', Number.MAX_SAFE_INTEGER + 1]) {
+    assert.throws(() => resolveData(command, 1, new Map([[target, value]])), /Missing migration dependency/);
+  }
+  assert.throws(() => resolveData(command, 1, new Map()), /Missing migration dependency/);
+  assert.deepEqual(resolveData(command, 1, new Map([[target, 42]])).body, [{ blockType: 'image', caption: 'Example', media: 42 }]);
+  assert.deepEqual(command, before);
 });
