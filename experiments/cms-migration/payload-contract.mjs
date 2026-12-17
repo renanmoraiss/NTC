@@ -1,24 +1,6 @@
-import { createHash } from 'node:crypto';
 import { reviewIdentityGraph } from './identity-plan.mjs';
-
-const plain = (value) =>
-  value !== null &&
-  typeof value === 'object' &&
-  (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
-const canonical = (value) =>
-  Array.isArray(value)
-    ? value.map(canonical)
-    : plain(value)
-      ? Object.fromEntries(
-          Object.keys(value)
-            .sort()
-            .map((key) => [key, canonical(value[key])]),
-        )
-      : value;
-export const fingerprint = (value) =>
-  createHash('sha256')
-    .update(JSON.stringify(canonical(value)))
-    .digest('hex');
+import { canonical, fingerprint, isPlainObject as plain } from './canonical-fingerprint.mts';
+export { fingerprint };
 
 function describeField(field) {
   const result = { name: field.name, type: field.type, required: !!field.required };

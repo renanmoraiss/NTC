@@ -112,7 +112,8 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-authority/mfa-key-provider.mts',
     '../cms-identity/payload-authorization.mts',
     '../cms-identity/payload-closed-boundary.mts',
-    '../cms-identity/concurrency-transport.mts', '../cms-native-next/native-draft-structure-contract.mts',
+    '../cms-identity/concurrency-transport.mts',
+    '../cms-migration/canonical-fingerprint.mts', '../cms-native-next/native-draft-structure-contract.mts',
     '../cms-identity/native-session-cookie.mts', '../cms-identity/native-auth-diagnostics.mts',
     '../cms-identity/native-access-policy.mts',
     '../cms-identity/native-identity-boundary.mts', '../cms-identity/native-mfa-boundary.mts',
@@ -1863,4 +1864,21 @@ test('identidade, sessão e apresentação administrativas integram o gate indep
   assert.ok(core.includes('if ((await authority.admit(payload)) !== true) return null;'));
   assert.ok(core.indexOf('if ((await authority.admit(payload)) !== true) return null;') < core.indexOf('await authority.authorize(payload, token)'));
   assert.ok(core.includes("return { id: user.id, email: user.email, collection: 'users', _strategy: 'ntc-native-mfa' }"));
+});
+
+
+test('fingerprint histórico usa núcleo TypeScript único e preserva preparação e gate', () => {
+  const source = readFileSync(new URL('../../experiments/cms-migration/canonical-fingerprint.mts', import.meta.url), 'utf8');
+  const adapter = readFileSync(new URL('../../experiments/cms-migration/payload-contract.mjs', import.meta.url), 'utf8');
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.ok(source.includes("createHash('sha256')"));
+  assert.ok(source.includes('JSON.stringify(canonical(value))'));
+  assert.ok(source.includes('Object.keys(value)'));
+  assert.ok(source.includes('.sort()'));
+  assert.ok(adapter.includes("import { canonical, fingerprint, isPlainObject as plain } from './canonical-fingerprint.mts'"));
+  assert.ok(adapter.includes('export { fingerprint };'));
+  assert.ok(!adapter.includes("createHash('sha256')"));
+  assert.ok(prepare.includes("'canonical-fingerprint.mts'"));
+  assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-migration/canonical-fingerprint.test.mjs'));
 });
