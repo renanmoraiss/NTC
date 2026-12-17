@@ -1,48 +1,7 @@
 import siteCatalog from './site-content.json';
+import { isContentCatalog, type LocalContentPage } from './content-contract.ts';
 
-export type ContentAttributes = {
-  href?: string;
-  src?: string;
-  alt?: string;
-  title?: string;
-  id?: string;
-  width?: number;
-  height?: number;
-  colSpan?: number;
-  rowSpan?: number;
-  scope?: string;
-  dateTime?: string;
-  'data-layout'?:
-    | 'row'
-    | 'column'
-    | 'logos'
-    | 'publication'
-    | 'gallery'
-    | 'accordion'
-    | 'tab-panel'
-    | 'tabs'
-    | 'card';
-};
-
-export type ContentNode =
-  | { type: 'text'; text: string }
-  | { type: 'element'; tag: string; attrs: ContentAttributes; children: ContentNode[] };
-
-export type LocalContentPage = {
-  slug: string;
-  title: string;
-  localPath: string;
-  kind: 'page' | 'post';
-  date: string;
-  modified: string;
-  nodes: ContentNode[];
-  forms: {
-    id: string;
-    kind: 'contact' | 'comments';
-    fields: { name: string; type: string; label: string; required: boolean; options: string[] }[];
-  }[];
-  categorySlugs: string[];
-};
+export type { ContentAttributes, ContentNode, LocalContentPage } from './content-contract.ts';
 
 // Os seis anúncios vazios foram descontinuados e redirecionados para Cursos.
 export const removedPublicationSlugs = new Set([
@@ -59,7 +18,9 @@ export function isRemovedPublicationSlug(slug: string): boolean {
 }
 
 // Catálogo editorial interno: nenhuma consulta a serviços externos é necessária.
-export const localContentPages = (siteCatalog.pages as LocalContentPage[]).filter(
+const catalog: unknown = siteCatalog;
+if (!isContentCatalog(catalog)) throw new Error('Invalid local editorial catalog');
+export const localContentPages: LocalContentPage[] = catalog.pages.filter(
   (page) => !isRemovedPublicationSlug(page.slug),
 );
 export function getLocalContentPage(slug: string): LocalContentPage | undefined {

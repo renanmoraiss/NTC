@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
+import { isContentCatalog } from '../../web/src/data/content-contract.ts';
 import {
   readMigrationCatalog,
   readMigrationInfrastructure,
@@ -140,3 +141,13 @@ test('validates known editorial attributes recursively without discarding histor
     write(catalogPath, JSON.stringify(valid));
     assert.equal(JSON.stringify(readMigrationCatalog(root)), JSON.stringify(valid));
   }));
+
+test('shared editorial contract preserves identity and rejects invalid input', () => {
+  const catalog = { pages: [page], extra: { kept: true } };
+  const before = JSON.stringify(catalog);
+  assert.equal(isContentCatalog(catalog), true);
+  assert.equal(JSON.stringify(catalog), before);
+  assert.equal(isContentCatalog({ pages: [{ ...page, title: null }] }), false);
+  assert.equal(isContentCatalog({ pages: [{ ...page, forms: [{}] }] }), false);
+  assert.equal(isContentCatalog(null), false);
+});

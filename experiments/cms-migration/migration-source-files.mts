@@ -1,38 +1,16 @@
 import { readFileSync } from 'node:fs';
 
+import {
+  isContentCatalog,
+  type ContentCatalog,
+  type ContentNode,
+  type LocalContentPage,
+} from '../../web/src/data/content-contract.ts';
+
 type Row = Record<string, unknown>;
-type MigrationAttributes = Row & {
-  href?: string;
-  src?: string;
-  alt?: string;
-  title?: string;
-  id?: string;
-  width?: number;
-  height?: number;
-  colSpan?: number;
-  rowSpan?: number;
-  scope?: string;
-  dateTime?: string;
-  'data-layout'?: (typeof layouts)[number];
-};
-export type MigrationNode = Row & (
-  | { type: 'text'; text: string }
-  | { type: 'element'; tag: string; attrs: MigrationAttributes; children: MigrationNode[] }
-);
-type FormField = Row & { name: string; type: string; label: string; required: boolean; options: string[] };
-type Form = Row & { id: string; kind: 'contact' | 'comments'; fields: FormField[] };
-export type CatalogPage = Row & {
-  slug: string;
-  title: string;
-  localPath: string;
-  kind: 'page' | 'post';
-  date: string;
-  modified: string;
-  nodes: MigrationNode[];
-  forms: Form[];
-  categorySlugs: string[];
-};
-export type MigrationCatalog = Row & { pages: CatalogPage[] };
+export type MigrationNode = ContentNode<Row>;
+export type CatalogPage = LocalContentPage<Row>;
+export type MigrationCatalog = ContentCatalog;
 type Photo = Row & { id: number; caption: string };
 type Equipment = Row & { item: number; name: string; photo: number; brand?: string; model?: string; year?: number; notes?: string };
 type Software = Row & { name: string; vendor: string; license: string };
@@ -63,48 +41,6 @@ const text = (value: unknown): value is string => typeof value === 'string';
 const strings = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item: unknown) => typeof item === 'string');
 
-const layouts = [
-  'row',
-  'column',
-  'logos',
-  'publication',
-  'gallery',
-  'accordion',
-  'tab-panel',
-  'tabs',
-  'card',
-] as const;
-
-function attributes(value: unknown): value is MigrationAttributes {
-  return (
-    row(value) &&
-    ['href', 'src', 'alt', 'title', 'id', 'scope', 'dateTime'].every(
-      (key) => !Object.hasOwn(value, key) || text(value[key]),
-    ) &&
-    ['width', 'height', 'colSpan', 'rowSpan'].every(
-      (key) => !Object.hasOwn(value, key) || typeof value[key] === 'number',
-    ) &&
-    (!Object.hasOwn(value, 'data-layout') || layouts.some((layout) => layout === value['data-layout']))
-  );
-}
-
-function node(value: unknown): value is MigrationNode {
-  if (!row(value)) return false;
-  return value.type === 'text'
-    ? text(value.text)
-    : value.type === 'element' && text(value.tag) && attributes(value.attrs) && items(value.children, node);
-}
-
-function formField(value: unknown): value is FormField {
-  return row(value) && text(value.name) && text(value.type) && text(value.label) &&
-    typeof value.required === 'boolean' && strings(value.options);
-}
-
-function form(value: unknown): value is Form {
-  return row(value) && text(value.id) && (value.kind === 'contact' || value.kind === 'comments') &&
-    items(value.fields, formField);
-}
-
 function photo(value: unknown): value is Photo {
   return row(value) && positive(value.id) && text(value.caption);
 }
@@ -124,21 +60,6 @@ function laboratory(value: unknown): value is Laboratory {
     ['slug', 'code', 'name', 'area', 'description', 'installations', 'pages'].every((key) => text(value[key])) &&
     (!Object.hasOwn(value, 'pnipe') || text(value.pnipe)) && items(value.photos, photo) &&
     strings(value.techniques) && items(value.equipment, equipment);
-}
-
-function page(value: unknown): value is CatalogPage {
-  return (
-    row(value) &&
-    typeof value.slug === 'string' &&
-    typeof value.title === 'string' &&
-    typeof value.localPath === 'string' &&
-    (value.kind === 'page' || value.kind === 'post') &&
-    typeof value.date === 'string' &&
-    typeof value.modified === 'string' &&
-    items(value.nodes, node) &&
-    items(value.forms, form) &&
-    strings(value.categorySlugs)
-  );
 }
 
 function asset(value: unknown): value is MigrationAsset {
@@ -165,7 +86,7 @@ function readJson(root: URL, path: string): unknown {
 // Domain reviewers remain responsible for editorial semantics and media integrity.
 export function readMigrationCatalog(root: URL): MigrationCatalog {
   const value = readJson(root, 'web/src/data/site-content.json');
-  if (!row(value) || !Array.isArray(value.pages) || !value.pages.every(page))
+  if (!isContentCatalog(value))
     throw new Error('Invalid migration catalog envelope');
   return { ...value, pages: value.pages };
 }
