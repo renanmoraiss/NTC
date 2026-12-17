@@ -8,6 +8,7 @@ import {
   readPersistedNativeSession,
 } from './native-session-persistence.mts';
 import { authenticateNativeSession } from './native-session-authentication.mts';
+import { loginInNativeTransaction, logoutInNativeTransaction } from './native-session-operations.mts';
 import { createNativeSessionService, SessionDenied } from './native-session-service.mts';
 export { SessionDenied } from './native-session-service.mts';
 import { runNativeLockedSession } from './native-session-lock.mts';
@@ -96,17 +97,18 @@ function nativeSessionService(payload) {
         },
         async login(email, password) {
           // Não bloquear a linha users: incremento de falhas nativo usa outra conexão.
-          const req = await guard(() => createLocalReq({ req: { transactionID: id } }, payload));
-          if (req.transactionID !== id) return null;
-          const login = await guard(() =>
-            payload.login({
-              collection: 'users',
-              data: { email, password },
-              overrideAccess: false,
-              req,
-            }),
+          return loginInNativeTransaction(
+            id,
+            guard,
+            (transactionID) => createLocalReq({ req: { transactionID } }, payload),
+            (req) =>
+              payload.login({
+                collection: 'users',
+                data: { email, password },
+                overrideAccess: false,
+                req,
+              }),
           );
-          return req.transactionID === id ? login.token : null;
         },
         authenticate: (token) => nativeUser(payload, token, id, guard),
         async present(authenticated) {
@@ -118,12 +120,12 @@ function nativeSessionService(payload) {
           return confirmsSessionPresence(valid, true);
         },
         async logout(authenticated) {
-          const options = { user: authenticated, req: { transactionID: id } };
-          const req = await guard(() => createLocalReq(options, payload));
-          if (req.transactionID !== id) return false;
-          const collection = payload.collections.users;
-          const loggedOut = await guard(() => logoutOperation({ collection, req }));
-          return Boolean(loggedOut && req.transactionID === id);
+          return logoutInNativeTransaction(
+            id,
+            guard,
+            (transactionID) => createLocalReq({ user: authenticated, req: { transactionID } }, payload),
+            (req) => logoutOperation({ collection: payload.collections.users, req }),
+          );
         },
         audit: (action, accountId) => auditSession(execute, action, accountId),
       }),

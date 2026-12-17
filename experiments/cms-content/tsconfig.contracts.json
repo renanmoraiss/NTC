@@ -122,6 +122,7 @@
     "../cms-identity/native-session-fixture.mts",
     "../cms-identity/native-session-authentication.mts",
     "../cms-identity/native-session-persistence.mts",
+    "../cms-identity/native-session-operations.mts",
     "../cms-identity/native-http-request.mts",
     "../cms-identity/native-http-mfa-dispatch.mts",
     "../cms-identity/native-http-dispatch-core.mts",
