@@ -54,6 +54,7 @@
     "../cms-migration/media-integrity.mts",
     "../cms-migration/media-references.mts",
     "../cms-migration/import-preflight.mts",
+    "../cms-migration/provenance-proof.mts",
     "../cms-native-next/native-draft-structure-contract.mts",
     "../cms-identity/native-session-cookie.mts",
     "../cms-identity/native-auth-diagnostics.mts",
