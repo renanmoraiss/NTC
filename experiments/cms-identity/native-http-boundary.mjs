@@ -21,7 +21,7 @@ import { cookiePrefix, readSessionCookie } from './native-session-cookie.mts';
 import { admitNativeHttp } from './native-admission.mts';
 import { auditSecurity } from './native-security-events.mts';
 
-import { readNativeHttpRequest, response } from './native-http-request.mts';
+import { withValidatedNativeHttpRequest, response } from './native-http-request.mts';
 export { isNativeHttpPath } from './native-http-request.mts';
 
 const credentialErrors = new Set([
@@ -88,32 +88,30 @@ export async function dispatchNativeHttp(
   request,
   { origin, config, cacheKey, mfaContext, contentReader, draftWriter, mediaRights },
 ) {
-  const parsed = await readNativeHttpRequest(request, {
-    origin,
-    contentReader,
-    draftWriter,
-    mediaRights,
-  });
-  return dispatchNativeHttpCore(
+  return withValidatedNativeHttpRequest(
     request,
-    parsed,
-    { admissionKey: mfaContext.admissionKey, scope: mfaContext.scope, contentReader, draftWriter, mediaRights },
-    {
-      load: () => getPayload({ config, key: cacheKey }),
-      admit: admitNativeHttp,
-      cookies: (payload) => ({ collectionAuthConfig: payload.collections.users.config.auth, cookiePrefix }),
-      login: (payload, data) => loginNativeSession(payload, data, true),
-      logout: (payload, token) => logoutNativeSession(payload, token, true),
-      sessionCookie: (options, token) => generatePayloadCookie({ ...options, token }),
-      expiredCookie: generateExpiredPayloadCookie,
-      readToken: readSessionCookie,
-      mfa: (payload) => createNativeMfaService(payload, mfaContext),
-      mfaResponse: dispatchMfa,
-      audit: (payload, action, outcome) => auditSecurity(payload.db.pool, action, outcome),
-      denied: () => new SessionDenied(),
-      knownDenial: (error) => error instanceof SessionDenied || credentialErrors.has(error?.name),
-      response,
-    },
+    { origin, contentReader, draftWriter, mediaRights },
+    (parsed) => dispatchNativeHttpCore(
+      request,
+      parsed,
+      { admissionKey: mfaContext.admissionKey, scope: mfaContext.scope, contentReader, draftWriter, mediaRights },
+      {
+        load: () => getPayload({ config, key: cacheKey }),
+        admit: admitNativeHttp,
+        cookies: (payload) => ({ collectionAuthConfig: payload.collections.users.config.auth, cookiePrefix }),
+        login: (payload, data) => loginNativeSession(payload, data, true),
+        logout: (payload, token) => logoutNativeSession(payload, token, true),
+        sessionCookie: (options, token) => generatePayloadCookie({ ...options, token }),
+        expiredCookie: generateExpiredPayloadCookie,
+        readToken: readSessionCookie,
+        mfa: (payload) => createNativeMfaService(payload, mfaContext),
+        mfaResponse: dispatchMfa,
+        audit: (payload, action, outcome) => auditSecurity(payload.db.pool, action, outcome),
+        denied: () => new SessionDenied(),
+        knownDenial: (error) => error instanceof SessionDenied || credentialErrors.has(error?.name),
+        response,
+      },
+    ),
   );
 }
 

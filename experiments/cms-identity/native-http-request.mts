@@ -108,3 +108,14 @@ export async function readNativeHttpRequest(request: Request, { origin, contentR
   ) return reject(400, 'invalid_request');
   return { ok: true, path, data, login, content, draft, rights };
 }
+
+// Defer all authentication and framework bindings until transport validation succeeds.
+export async function withValidatedNativeHttpRequest(
+  request: Request,
+  options: RequestOptions,
+  dispatch: (parsed: Extract<RequestResult, { ok: true }>) => Promise<Response>,
+): Promise<Response> {
+  const parsed = await readNativeHttpRequest(request, options);
+  if (!parsed.ok) return parsed.response;
+  return dispatch(parsed);
+}

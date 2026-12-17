@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSecretKey } from 'node:crypto';
 import { dispatchNativeHttpCore } from './native-http-dispatch-core.mts';
+import { withValidatedNativeHttpRequest } from './native-http-request.mts';
 
 const key = createSecretKey(Buffer.alloc(32, 5));
 function fixture() {
@@ -104,4 +105,51 @@ test('authentication errors and audit failures return sanitized responses', asyn
   assert.ok(f.calls.some((call) => Array.isArray(call) && call[0] === 'http.error'));
   f.ports.audit = async () => { throw new Error('private audit detail'); };
   assert.equal((await f.run('/api/users/logout', {}, {})).status, 500);
+});
+
+const origin = 'http://127.0.0.1:3201';
+function transportRequest(path, body = '{}', overrides = {}) {
+  return new Request(origin + path, {
+    method: 'POST',
+    body,
+    headers: { host: '127.0.0.1:3201', origin, 'content-type': 'application/json' },
+    ...overrides,
+  });
+}
+
+test('transport rejection does not construct authentication or framework bindings', async () => {
+  const cases = [
+    [transportRequest('/api/ntc/access', '{}', { headers: { origin: 'https://other.invalid' } }), 403],
+    [transportRequest('/api/ntc/access?override=1'), 404],
+    [transportRequest('/api/ntc/access', '{}', { headers: { host: '127.0.0.1:3201', origin, 'content-type': 'text/plain' } }), 415],
+    [transportRequest('/api/ntc/access', '{'), 400],
+    [transportRequest('/api/ntc/access', JSON.stringify({ extra: 'x'.repeat(4096) })), 413],
+    [transportRequest('/api/ntc/admin/content'), 404],
+  ];
+  let bindings = 0;
+  for (const [request, status] of cases) {
+    const result = await withValidatedNativeHttpRequest(request, { origin }, async () => {
+      bindings++;
+      throw new Error('Authentication context must not be read');
+    });
+    assert.equal(result.status, status);
+    assert.equal(result.headers.get('cache-control'), 'private, no-store');
+    assert.equal(result.headers.get('set-cookie'), null);
+  }
+  assert.equal(bindings, 0);
+});
+
+test('valid transport constructs bindings once and delegates to the actual dispatch core', async () => {
+  const f = fixture();
+  const request = transportRequest('/api/users/login', JSON.stringify({ email: 'fixture@example.invalid', password: 'synthetic' }));
+  let bindings = 0;
+  const result = await withValidatedNativeHttpRequest(request, { origin }, (parsed) => {
+    bindings++;
+    assert.equal(parsed.login, true);
+    return dispatchNativeHttpCore(request, parsed, f.options, f.ports);
+  });
+  assert.equal(bindings, 1);
+  assert.equal(result.status, 200);
+  assert.deepEqual(await result.json(), { assurance: 'password' });
+  assert.deepEqual(f.calls, ['load', ['admit', 'fixture@example.invalid'], 'login']);
 });

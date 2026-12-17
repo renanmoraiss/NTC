@@ -542,8 +542,9 @@ test('fixture integrada protege a migration histórica e restringe a consulta', 
   );
   const preflight = readFileSync(new URL('../../experiments/cms-identity/native-http-request.mts', import.meta.url), 'utf8');
   assert.match(preflight, /content && !contentReader/);
-  assert.match(boundary, /await readNativeHttpRequest\(request,/);
-  assert.match(boundary, /mfa\.authorize\(token, 'admin\.access', undefined, \(client, actor\)/);
+  assert.match(boundary, /withValidatedNativeHttpRequest\(\s*request,/);
+  const dispatch = readFileSync(new URL('../../experiments/cms-identity/native-http-dispatch-core.mts', import.meta.url), 'utf8');
+  assert.match(dispatch, /mfa\.authorize\(token, 'admin\.access', undefined, \(client, actor\)/);
 });
 
 test('escrita editorial exige fixture integrada, versão e auditoria transacional', () => {
@@ -567,17 +568,18 @@ test('escrita editorial exige fixture integrada, versão e auditoria transaciona
   assert.match(writer, /await auditSecurity\(client, 'draft\.submit'/);
   const preflight = readFileSync(new URL('../../experiments/cms-identity/native-http-request.mts', import.meta.url), 'utf8');
   assert.match(preflight, /draft && !draftWriter/);
-  assert.match(boundary, /await readNativeHttpRequest\(request,/);
-  const draftStart = boundary.indexOf('if (draft) {');
-  const draftEnd = boundary.indexOf('const result = content', draftStart);
+  assert.match(boundary, /withValidatedNativeHttpRequest\(\s*request,/);
+  const dispatch = readFileSync(new URL('../../experiments/cms-identity/native-http-dispatch-core.mts', import.meta.url), 'utf8');
+  const draftStart = dispatch.indexOf('if (draft) {');
+  const draftEnd = dispatch.indexOf('if (content) {', draftStart);
   assert.ok(draftStart >= 0 && draftEnd > draftStart);
-  const draftBoundary = boundary.slice(draftStart, draftEnd);
+  const draftBoundary = dispatch.slice(draftStart, draftEnd);
   assert.match(draftBoundary, /mfa\.authorize\(token, action, undefined, \(client, actor, session\)/);
   assert.match(draftBoundary, /const expected = request\.headers\.get\('x-ntc-draft-session'\)/);
-  assert.match(draftBoundary, /draftSessionBinding\(\s*mfaContext\.admissionKey,\s*mfaContext\.scope,\s*actor,\s*session,/);
+  assert.match(draftBoundary, /draftSessionBinding\(\s*options\.admissionKey,\s*options\.scope,\s*actor,\s*session\)/);
   const mismatch = draftBoundary.indexOf('!matchesDraftSession(expected, binding)');
   const refusal = draftBoundary.indexOf("return { status: 403, body: { error: 'forbidden' } }", mismatch);
-  const execute = draftBoundary.indexOf('return draftWriter.run(client, actor, data)');
+  const execute = draftBoundary.indexOf('return service.run(client, actor, data)');
   assert.ok(mismatch >= 0 && refusal > mismatch && execute > refusal);
 });
 
@@ -1091,11 +1093,21 @@ test('validação HTTP tipada antecede admissão e integra gate obrigatório', (
   assert.equal(prepare.split("'native-http-request.mts'").length - 1, 2);
   const boundary = readFileSync(new URL('../../experiments/cms-identity/native-http-boundary.mjs', import.meta.url), 'utf8');
   assert.ok(boundary.includes("from './native-http-request.mts'"));
-  const validate = boundary.indexOf('await readNativeHttpRequest(request,');
-  const refusal = boundary.indexOf('if (!parsed.ok) return parsed.response;', validate);
-  const load = boundary.indexOf('payload = await getPayload', refusal);
-  const admission = boundary.indexOf('admitted = await admitNativeHttp', load);
-  assert.ok(validate >= 0 && refusal > validate && load > refusal && admission > load);
+  const request = readFileSync(new URL('../../experiments/cms-identity/native-http-request.mts', import.meta.url), 'utf8');
+  const dispatch = readFileSync(new URL('../../experiments/cms-identity/native-http-dispatch-core.mts', import.meta.url), 'utf8');
+  const validate = request.indexOf('await readNativeHttpRequest(request,');
+  const refusal = request.indexOf('if (!parsed.ok) return parsed.response;', validate);
+  const delegate = request.indexOf('return dispatch(parsed);', refusal);
+  assert.ok(validate >= 0 && refusal > validate && delegate > refusal);
+  const wrapper = boundary.indexOf('return withValidatedNativeHttpRequest(');
+  const callback = boundary.indexOf('(parsed) => dispatchNativeHttpCore(', wrapper);
+  const context = boundary.indexOf('mfaContext.admissionKey', callback);
+  const binding = boundary.indexOf('load: () => getPayload', context);
+  assert.ok(wrapper >= 0 && callback > wrapper && context > callback && binding > context);
+  const load = dispatch.indexOf('payload = await ports.load()');
+  const admission = dispatch.indexOf('admitted = await ports.admit', load);
+  assert.ok(load >= 0 && admission > load);
+  assert.ok(pkg.scripts['test:workflow-security'].includes('native-http-dispatch-core.test.mjs'));
 });
 
 
@@ -1570,9 +1582,10 @@ test('metadados de apresentação das coleções usam contrato TypeScript único
   assert.ok(!existsSync(new URL(root + 'collection-presentation.mjs', import.meta.url)));
   assert.equal(prepare.split("'collection-presentation.mts'").length, 3);
   assert.ok(!prepare.includes("'collection-presentation.mjs'"));
-  for (const name of ['admin-content-boundary.mjs', 'collection-presentation.test.mjs']) {
+  for (const name of ['admin-content-boundary-core.mts', 'collection-presentation.test.mjs']) {
     assert.ok(readFileSync(new URL(root + name, import.meta.url), 'utf8').includes("from './collection-presentation.mts'"));
   }
+  assert.ok(readFileSync(new URL(root + 'admin-content-boundary.mjs', import.meta.url), 'utf8').includes("from './admin-content-boundary-core.mts'"));
   const http = readFileSync(new URL('../../experiments/cms-identity/native-http-boundary.mjs', import.meta.url), 'utf8');
   assert.ok(http.includes("from './collection-presentation.mts'"));
   assert.ok(source.includes('Object.hasOwn(groups, slug)'));
