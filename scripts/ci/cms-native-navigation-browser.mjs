@@ -16,8 +16,8 @@ import {
 import {
   createEditorialVisibility,
   createRecoveryReader,
-  dropBeforeWrite,
-  createLostWriteProbe,
+  verifyInterruptedEditorialWrites,
+  verifyEditorialSessionRecovery,
 } from './cms-native-navigation-recovery.mts';
 import { verifyNativePrivateUpload } from './cms-native-navigation-upload.mts';
 import { verifyNativeNavigationAccess } from './cms-native-navigation-access.mts';
@@ -295,49 +295,13 @@ export async function verifyNativeNavigationBrowser({
     );
     await verifyCurrentPublicationAndWithdrawal(page, { editor, administrator, recoverySlug, publishedBody }, { useCookie, draftAction, setStage: (value) => { stage = value; } });
     stage = 'falha de gravação antes do envio e após commit';
-    const writePath = origin + '/api/ntc/admin/drafts';
     const readRecovery = createRecoveryReader(context.request, recoverySlug);
     const beforeFailure = await readRecovery();
     await verifyHistoricalPublication(page, { publishedBody, beforeFailure }, { withPublicationHistoryFixture, readRecovery, visibility, setStage: (value) => { stage = value; } });
-    stage = 'falha de gravação antes do envio e após commit';
-    const localAfterFailure = 'Edição sintética com resposta perdida';
-    await titleField.fill(localAfterFailure);
-    const dropBefore = dropBeforeWrite;
-    await page.route(writePath, dropBefore);
-    try {
-      await page.getByRole('button', { name: 'Salvar revisão', exact: true }).click();
-      await suspendedDraft.filter({ hasText: 'Não foi possível revalidar.' }).waitFor();
-      assert.equal(await titleField.count(), 0);
-    } finally {
-      await page.unroute(writePath, dropBefore);
-    }
-    assert.deepEqual(await readRecovery(), beforeFailure);
-    await page.getByRole('button', { name: 'Revalidar sessão editorial' }).click();
-    await draftStatus.filter({ hasText: 'Sessão revalidada.' }).waitFor();
-    assert.equal(await titleField.inputValue(), localAfterFailure);
-
-    let committed = null;
-    const lostWrite = createLostWriteProbe();
-    const { dropAfter } = lostWrite;
-    await page.route(writePath, dropAfter);
-    try {
-      await page.getByRole('button', { name: 'Salvar revisão', exact: true }).click();
-      await suspendedDraft.filter({ hasText: 'Não foi possível revalidar.' }).waitFor();
-      assert.equal(await titleField.count(), 0);
-      committed = lostWrite.confirm(beforeFailure, localAfterFailure);
-    } finally {
-      await page.unroute(writePath, dropAfter);
-    }
-    assert.deepEqual(await readRecovery(), committed);
-    await page.getByRole('button', { name: 'Revalidar sessão editorial' }).click();
-    await page.locator('[data-ntc-local-conflict]').waitFor({ state: 'visible' });
-    assert.match(await page.locator('[data-ntc-local-conflict]').innerText(), /Edição sintética com resposta perdida/);
-    await page.getByRole('button', { name: 'Aplicar escolhas ao formulário' }).click();
-    await draftStatus.filter({ hasText: 'Escolhas aplicadas ao formulário.' }).waitFor();
-    assert.equal(await titleField.inputValue(), localAfterFailure);
-    assert.deepEqual(await readRecovery(), committed);
-    await page.getByRole('button', { name: 'Limpar formulário', exact: true }).click();
-    console.log('OK: gravação não enviada e resposta perdida após commit, sem repetição automática.');
+    await verifyInterruptedEditorialWrites(page, beforeFailure, {
+      readRecovery,
+      setStage: (value) => { stage = value; },
+    });
     console.log('OK: retirada no Chromium, confirmação e reabertura do rascunho.');
     await useCookie(null);
     await inspectRights(401);
@@ -365,104 +329,17 @@ export async function verifyNativeNavigationBrowser({
       });
       assert.equal(denied.status(), 404);
     }
-    stage = 'novo rascunho, rede indisponível e retomada vinculada';
-    await useCookie(administrator);
-    await page.getByRole('button', { name: 'Iniciar novo rascunho', exact: true }).click();
-    await draftStatus.filter({ hasText: 'Sessão vinculada.' }).waitFor();
-    const localTitle = 'Edição privada sintética antes de gravar';
-    await titleField.fill(localTitle);
-    await page.getByLabel('Identificador estável').fill('managed-unsaved-ci');
-    await visibility(true);
-    await suspendedDraft.waitFor({ state: 'visible' });
-    assert.equal(await titleField.count(), 0);
-    const draftsPath = origin + '/api/ntc/admin/drafts';
-    const unavailable = dropBeforeWrite;
-    await page.route(draftsPath, unavailable);
-    try {
-      await visibility(false);
-      await suspendedDraft.filter({ hasText: 'Não foi possível revalidar.' }).waitFor();
-      assert.equal(await titleField.count(), 0);
-      assert.equal(await page.getByText(localTitle, { exact: true }).count(), 0);
-    } finally {
-      await page.unroute(draftsPath, unavailable);
-    }
-    await page.getByRole('button', { name: 'Revalidar sessão editorial' }).click();
-    await draftStatus.filter({ hasText: 'Novo rascunho preservado.' }).waitFor();
-    assert.equal(await titleField.inputValue(), localTitle);
-    assert.equal(await page.getByLabel('Identificador estável').inputValue(), 'managed-unsaved-ci');
-
-    stage = 'sessão MFA distinta da mesma conta não recupera edição';
-    assert.ok(administratorOther && administratorOther !== administrator);
-    const check = async () => context.request.post(draftsPath, {
-      headers: { Origin: origin },
-      data: { command: 'session-check' },
-    });
-    const primary = await check();
-    assert.equal(primary.status(), 200);
-    await visibility(true);
-    await suspendedDraft.waitFor({ state: 'visible' });
-    await useCookie(administratorOther);
-    const secondary = await check();
-    assert.equal(secondary.status(), 200);
-    assert.ok((await primary.json()).binding !== (await secondary.json()).binding);
-    const wrongSession = page.waitForResponse((result) => result.url() === draftsPath);
-    await visibility(false);
-    assert.equal((await wrongSession).status(), 403);
-    await draftStatus.filter({ hasText: 'Operação não confirmada.' }).waitFor();
-    assert.equal(await titleField.inputValue(), '');
-    assert.equal(await page.getByLabel('Identificador estável').inputValue(), '');
-
-    stage = 'logout real descarta novo rascunho oculto';
-    await page.getByRole('button', { name: 'Iniciar novo rascunho', exact: true }).click();
-    await draftStatus.filter({ hasText: 'Sessão vinculada.' }).waitFor();
-    await titleField.fill('Edição sintética antes do logout');
-    await visibility(true);
-    await suspendedDraft.waitFor({ state: 'visible' });
-    const logout = await context.request.post(origin + '/api/users/logout', {
-      headers: { Origin: origin },
-      data: {},
-    });
-    assert.equal(logout.status(), 200);
-    // Reapresentar o cookie antigo, não apenas remover o cookie do navegador.
-    await useCookie(administratorOther);
-    const revokedSession = page.waitForResponse((result) => result.url() === draftsPath);
-    await visibility(false);
-    assert.equal((await revokedSession).status(), 401);
-    await draftStatus.filter({ hasText: 'Operação não confirmada.' }).waitFor();
-    assert.equal(await titleField.inputValue(), '');
-    await useCookie(administrator);
-    assert.equal((await check()).status(), 200);
-    console.log('OK: rascunho novo, falha de rede, sessão distinta da mesma conta e logout real.');
-
-    stage = 'histórico real não reapresenta edição privada anterior';
-    await page.getByRole('button', { name: 'Iniciar novo rascunho', exact: true }).click();
-    await draftStatus.filter({ hasText: 'Sessão vinculada.' }).waitFor();
-    await titleField.fill('Edição sintética antes do histórico');
-    await page.goto(preview);
-    await page.goBack();
-    await page.waitForURL(nativeAdmin);
-    await page.locator('[data-ntc-native-dashboard]').waitFor({ state: 'visible' });
-    assert.equal(await titleField.inputValue(), '');
-    assert.equal(await titleField.isDisabled(), true);
-    console.log('OK: navegação real e retorno pelo histórico sem recuperar edição local.');
-
-    stage = 'expiração real por inatividade durante edição privada';
-    assert.ok(expiryCookie && typeof expireEditorialSession === 'function');
-    await useCookie(expiryCookie);
-    await page.getByRole('button', { name: 'Iniciar novo rascunho', exact: true }).click();
-    await draftStatus.filter({ hasText: 'Sessão vinculada.' }).waitFor();
-    await titleField.fill('Edição sintética antes da expiração');
-    await visibility(true);
-    await suspendedDraft.waitFor({ state: 'visible' });
-    await expireEditorialSession();
-    const expired = page.waitForResponse((result) => result.url() === draftsPath);
-    await visibility(false);
-    assert.equal((await expired).status(), 403);
-    await draftStatus.filter({ hasText: 'Operação não confirmada.' }).waitFor();
-    assert.equal(await titleField.inputValue(), '');
-    assert.equal(await titleField.isDisabled(), true);
-    assert.equal((await check()).status(), 401);
-    console.log('OK: sessão expirada por inatividade no banco, conteúdo descartado no Chromium.');
+    await verifyEditorialSessionRecovery(
+      page,
+      { administrator, administratorOther, expiryCookie, preview, nativeAdmin },
+      {
+        useCookie,
+        visibility,
+        expireEditorialSession,
+        post: (url, options) => context.request.post(url, options),
+        setStage: (value) => { stage = value; },
+      },
+    );
 
     stage = 'painel nativo após remover sessão';
     await useCookie(null);
