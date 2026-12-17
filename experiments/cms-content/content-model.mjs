@@ -1,17 +1,15 @@
 import { createNativeMfaBoundary } from './native-mfa-boundary.mts';
-import { createContentCollections } from './content-model-core.mts';
+import { composeContentBoundary } from './content-model.mts';
 
-export { createContentCollections };
 export {
+  createContentCollections,
   validContentSlug,
   validEditorialSlug,
   editorialPath,
   validContentLink,
-} from './editorial-routes.mts';
+} from './content-model.mts';
 
 // Modelo fechado até a integração de operações reais com MFA/RBAC.
 export function createContentBoundary() {
-  const boundary = createNativeMfaBoundary();
-  boundary.collections.push(...createContentCollections());
-  return boundary;
+  return composeContentBoundary(createNativeMfaBoundary());
 }
