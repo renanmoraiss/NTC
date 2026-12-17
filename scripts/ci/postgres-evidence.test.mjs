@@ -110,3 +110,16 @@ test('rejeita metadados de rastreabilidade inválidos', () => {
   }
   assert.throws(() => report(complete, 'unknown'));
 });
+
+test('metadados e resultado não textuais não são convertidos em evidências', () => {
+  for (const value of [undefined, null, 123, true, {}, ['success']]) {
+    assert.throws(
+      () => buildReport({ journal: complete, outcome: value, environment, nodeVersion: 'v24.23.0' }),
+      /Metadado de CI inválido/,
+    );
+    assert.throws(
+      () => report(complete, 'success', { ...environment, GITHUB_RUN_ID: value }),
+      /Metadado de CI inválido/,
+    );
+  }
+});

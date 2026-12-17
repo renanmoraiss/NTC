@@ -58,3 +58,10 @@ test('rejeita Markdown adulterado ou ausente', () => {
   assert.throws(() => verifyEvidence(json, '', environment, nodeVersion));
   assert.throws(() => verifyEvidence(json, markdown + 'extra', environment, nodeVersion));
 });
+
+test('a verificação exige representação textual exata, sem coerção', () => {
+  for (const value of [Buffer.from(json), JSON.parse(json), json.trimEnd()]) {
+    assert.throws(() => verifyEvidence(value, markdown, environment, nodeVersion));
+  }
+  assert.throws(() => verifyEvidence(json, Buffer.from(markdown), environment, nodeVersion));
+});
