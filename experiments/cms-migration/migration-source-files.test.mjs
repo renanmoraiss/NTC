@@ -114,3 +114,29 @@ test('rejects malformed nested infrastructure without rewriting valid records', 
   write(infrastructurePath, JSON.stringify(valid));
   assert.deepEqual(readMigrationInfrastructure(root), valid);
 }));
+
+test('validates known editorial attributes recursively without discarding historical keys', () =>
+  scratch((root, write) => {
+    const element = { type: 'element', tag: 'div', attrs: {}, children: [] };
+    const withAttributes = (attrs) => ({
+      pages: [{ ...page, nodes: [{ ...element, children: [{ ...element, attrs }] }] }],
+    });
+    const invalid = [
+      ...['href', 'src', 'alt', 'title', 'id', 'scope', 'dateTime'].map((key) => ({ [key]: 42 })),
+      ...['width', 'height', 'colSpan', 'rowSpan'].map((key) => ({ [key]: '42' })),
+      { 'data-layout': 'unknown' },
+      { 'data-layout': 42 },
+    ];
+    for (const attrs of invalid) {
+      write(catalogPath, JSON.stringify(withAttributes(attrs)));
+      assert.throws(() => readMigrationCatalog(root), /Invalid migration catalog envelope/);
+    }
+    const valid = withAttributes({
+      href: '/noticia/',
+      width: 320,
+      'data-layout': 'card',
+      historical: { kept: true },
+    });
+    write(catalogPath, JSON.stringify(valid));
+    assert.equal(JSON.stringify(readMigrationCatalog(root)), JSON.stringify(valid));
+  }));

@@ -1,9 +1,23 @@
 import { readFileSync } from 'node:fs';
 
 type Row = Record<string, unknown>;
+type MigrationAttributes = Row & {
+  href?: string;
+  src?: string;
+  alt?: string;
+  title?: string;
+  id?: string;
+  width?: number;
+  height?: number;
+  colSpan?: number;
+  rowSpan?: number;
+  scope?: string;
+  dateTime?: string;
+  'data-layout'?: (typeof layouts)[number];
+};
 export type MigrationNode = Row & (
   | { type: 'text'; text: string }
-  | { type: 'element'; tag: string; attrs: Row; children: MigrationNode[] }
+  | { type: 'element'; tag: string; attrs: MigrationAttributes; children: MigrationNode[] }
 );
 type FormField = Row & { name: string; type: string; label: string; required: boolean; options: string[] };
 type Form = Row & { id: string; kind: 'contact' | 'comments'; fields: FormField[] };
@@ -49,11 +63,36 @@ const text = (value: unknown): value is string => typeof value === 'string';
 const strings = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item: unknown) => typeof item === 'string');
 
+const layouts = [
+  'row',
+  'column',
+  'logos',
+  'publication',
+  'gallery',
+  'accordion',
+  'tab-panel',
+  'tabs',
+  'card',
+] as const;
+
+function attributes(value: unknown): value is MigrationAttributes {
+  return (
+    row(value) &&
+    ['href', 'src', 'alt', 'title', 'id', 'scope', 'dateTime'].every(
+      (key) => !Object.hasOwn(value, key) || text(value[key]),
+    ) &&
+    ['width', 'height', 'colSpan', 'rowSpan'].every(
+      (key) => !Object.hasOwn(value, key) || typeof value[key] === 'number',
+    ) &&
+    (!Object.hasOwn(value, 'data-layout') || layouts.some((layout) => layout === value['data-layout']))
+  );
+}
+
 function node(value: unknown): value is MigrationNode {
   if (!row(value)) return false;
   return value.type === 'text'
     ? text(value.text)
-    : value.type === 'element' && text(value.tag) && row(value.attrs) && items(value.children, node);
+    : value.type === 'element' && text(value.tag) && attributes(value.attrs) && items(value.children, node);
 }
 
 function formField(value: unknown): value is FormField {
@@ -123,7 +162,7 @@ function readJson(root: URL, path: string): unknown {
 }
 
 // Validate source structure without normalizing, filtering or replacing historical values.
-// Domain reviewers remain responsible for editorial semantics, attribute values and media integrity.
+// Domain reviewers remain responsible for editorial semantics and media integrity.
 export function readMigrationCatalog(root: URL): MigrationCatalog {
   const value = readJson(root, 'web/src/data/site-content.json');
   if (!row(value) || !Array.isArray(value.pages) || !value.pages.every(page))
