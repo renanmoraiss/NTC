@@ -25,6 +25,7 @@
     "catalog-check-input.mts",
     "check-coverage-2026.mts",
     "check-local-content.mts",
-    "check-site-independence.mts"
+    "check-site-independence.mts",
+    "check-format.mts"
   ]
 }
