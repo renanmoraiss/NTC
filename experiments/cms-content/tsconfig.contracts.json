@@ -35,6 +35,7 @@
     "../cms-native-next/native-dependency-expectation.mts",
     "../cms-native-next/native-historical-document-reader.mts",
     "../cms-native-next/native-content-read.mts",
-    "../cms-native-next/native-media-rights.mts"
+    "../cms-native-next/native-media-rights.mts",
+    "../cms-native-next/native-private-media.mts"
   ]
 }

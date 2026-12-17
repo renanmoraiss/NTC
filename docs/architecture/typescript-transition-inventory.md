@@ -190,3 +190,10 @@ No mesmo recorte do inventário inicial: 11 de 48 módulos candidatos convertido
 TS02B.17 integrada em 700be236a9174f5f21e0ae0d42d9a79e61a34a81, CI pós-merge [50151195322](https://github.com/renanmoraiss/NTC/actions/runs/50151195322) com seis jobs aprovados e sete artefatos. TS02B.18 substitui native-admission.mjs por TypeScript estrito. Tipam-se conexão, parâmetros, resultado e descarte da transação. Janela bigint continua em texto na passagem ao PostgreSQL, com validação da linha e dos contadores recebidos. Preservam-se as consultas, os limites por conta e origem, os registros de auditoria e o tratamento de commit ou rollback incerto. Quatro testes adicionais cobrem escopo, saturação, resultado incompatível e descarte da conexão. A preparação e a prova HTTP e PostgreSQL existentes importam o módulo tipado. R04–R06 e TS04 seguem antes da fase 08.
 
 No mesmo recorte do inventário inicial: 12 de 48 módulos candidatos convertidos integralmente (25%), 36 ainda em JavaScript e 23 entradas no typecheck estrito do CMS.
+
+
+## TS02B.19 — ingestão de mídia privada em TypeScript
+
+TS02B.18 integrada em 39f6678d4ab84062d9ad577ec58b29a568c3afa7, CI pós-merge [50154724728](https://github.com/renanmoraiss/NTC/actions/runs/50154724728) com seis jobs aprovados e sete artefatos. TS02B.19 substitui native-private-media.mjs por TypeScript estrito. Tipam-se normalização, projeção, parâmetros e retornos SQL. A cota usa bigint para comparar bytes sem arredondamento. Preservam-se o Sharp do lockfile, o digest, a idempotência por proprietário, os limites e a ordem de metadados, binário e auditoria na transação MFA. Resultados SQL incompatíveis são bloqueados antes da gravação seguinte. Quatro testes cobrem repetição, cota, sequência de escrita e falhas de confirmação. A prova PostgreSQL existente continua cobrindo concorrência, integridade e rollback. R04–R06 e TS04 seguem antes da fase 08.
+
+No mesmo recorte do inventário inicial: 13 de 48 módulos candidatos convertidos integralmente (27,08%), 35 ainda em JavaScript e 24 entradas no typecheck estrito do CMS.
