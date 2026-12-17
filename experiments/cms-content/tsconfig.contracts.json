@@ -88,6 +88,7 @@
     "../cms-identity/native-session-execution.mts",
     "../cms-identity/native-session-transaction-core.mts",
     "../cms-identity/native-bootstrap-core.mts",
+    "../cms-identity/native-totp-profile.mts",
     "../cms-identity/native-factor-writes.mts",
     "../cms-identity/native-mfa-session-writes.mts",
     "../cms-identity/native-totp-service.mts",
