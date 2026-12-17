@@ -53,6 +53,7 @@
     "../cms-migration/institutional-reconciliation.mts",
     "../cms-migration/effective-posts-core.mts",
     "../cms-migration/effective-pages.mts",
+    "../cms-migration/draft-compatibility-core.mts",
     "../cms-migration/specialized-pages.mts",
     "../cms-migration/media-integrity.mts",
     "../cms-migration/media-references.mts",
