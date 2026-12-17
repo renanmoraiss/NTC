@@ -47,6 +47,7 @@
     "../cms-migration/reconciliation.mts",
     "../cms-migration/route-reconciliation.mts",
     "../cms-migration/semantic-transformation.mts",
+    "../cms-migration/institutional-reconciliation.mts",
     "../cms-native-next/native-draft-structure-contract.mts",
     "../cms-identity/native-session-cookie.mts",
     "../cms-identity/native-auth-diagnostics.mts",
