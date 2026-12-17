@@ -5,6 +5,7 @@ import { dirname, join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { isContentCatalog } from '../../web/src/data/content-contract.ts';
+import { isInfrastructureReport } from '../../web/src/data/infrastructure-contract.ts';
 import {
   readMigrationCatalog,
   readMigrationInfrastructure,
@@ -151,3 +152,30 @@ test('shared editorial contract preserves identity and rejects invalid input', (
   assert.equal(isContentCatalog({ pages: [{ ...page, forms: [{}] }] }), false);
   assert.equal(isContentCatalog(null), false);
 });
+
+test('shared infrastructure contract preserves optional and historical fields', () =>
+  scratch((root, write) => {
+    const equipment = { item: 1, name: 'Equipment', photo: 1, year: 2000, notes: 'Kept' };
+    const photo = { id: 1, caption: 'Photo', historical: true };
+    const valid = {
+      ...infrastructure,
+      labs: [{ ...lab, pnipe: 'reference', equipment: [equipment], photos: [photo] }],
+      extra: { kept: true },
+    };
+    const before = JSON.stringify(valid);
+    assert.equal(isInfrastructureReport(valid), true);
+    assert.equal(JSON.stringify(valid), before);
+    write(infrastructurePath, before);
+    assert.equal(JSON.stringify(readMigrationInfrastructure(root)), before);
+    for (const invalid of [
+      null,
+      { ...valid, source: null },
+      { ...valid, labs: [{ ...lab, pnipe: 12 }] },
+      { ...valid, common: [{ ...equipment, year: 0 }] },
+      { ...valid, common: [{ ...equipment, brand: false }] },
+    ]) {
+      assert.equal(isInfrastructureReport(invalid), false);
+      write(infrastructurePath, JSON.stringify(invalid));
+      assert.throws(() => readMigrationInfrastructure(root), /Invalid migration infrastructure envelope/);
+    }
+  }));

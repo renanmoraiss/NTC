@@ -1,35 +1,29 @@
 import data from '../data/report-infrastructure.json' with { type: 'json' };
+import {
+  isInfrastructureReport,
+  type InfrastructureEquipment,
+  type InfrastructureLaboratory,
+  type InfrastructurePhoto,
+  type InfrastructureSoftware,
+} from '../data/infrastructure-contract.ts';
 
-export type ReportPhoto = Readonly<{ id: number; caption: string }>;
+export type ReportPhoto = Readonly<InfrastructurePhoto>;
+export type ReportEquipment = Readonly<InfrastructureEquipment>;
+export type ReportLaboratory = Readonly<
+  Omit<InfrastructureLaboratory, 'photos' | 'techniques' | 'equipment'> & {
+    photos: readonly ReportPhoto[];
+    techniques: readonly string[];
+    equipment: readonly ReportEquipment[];
+  }
+>;
 
-export type ReportEquipment = Readonly<{
-  item: number;
-  name: string;
-  brand?: string;
-  model?: string;
-  year?: number;
-  photo: number;
-  notes?: string;
-}>;
+const report: unknown = data;
+if (!isInfrastructureReport(report)) throw new Error('Invalid local infrastructure report');
 
-export type ReportLaboratory = Readonly<{
-  slug: string;
-  code: string;
-  name: string;
-  area: string;
-  description: string;
-  installations: string;
-  pnipe?: string;
-  pages: string;
-  photos: readonly ReportPhoto[];
-  techniques: readonly string[];
-  equipment: readonly ReportEquipment[];
-}>;
-
-export const physicalLaboratories: readonly ReportLaboratory[] = data.labs;
-export const commonEquipment: readonly ReportEquipment[] = data.common;
-export const hangarPhotos: readonly ReportPhoto[] = data.hangarPhotos;
-export const specificSoftware = data.software;
+export const physicalLaboratories: readonly ReportLaboratory[] = report.labs;
+export const commonEquipment: readonly ReportEquipment[] = report.common;
+export const hangarPhotos: readonly ReportPhoto[] = report.hangarPhotos;
+export const specificSoftware: InfrastructureSoftware[] = report.software;
 
 export function laboratoryTitle(lab: ReportLaboratory): string {
   return `${lab.code} — ${lab.name}`;
