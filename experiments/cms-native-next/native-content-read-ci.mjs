@@ -13,8 +13,8 @@ import { writeDraftStructure } from './native-draft-structure.mts';
 import { provePrivateMedia } from './native-private-media-ci.mjs';
 import { provePrivateUpload } from './native-media-upload-ci.mjs';
 import { proveMediaRights } from './native-media-rights-ci.mjs';
+import { proveContentReadHttp } from './native-content-read-http-ci.mts';
 
-const path = '/api/ntc/admin/content';
 
 export async function proveNativeContent({ request, sessions, authority }) {
   const { connectionString, secret } = readNativeNextEnvironment();
@@ -49,11 +49,6 @@ export async function proveNativeContent({ request, sessions, authority }) {
     created.push({ collection, id: doc.id });
     return { id: doc.id, title, status };
   }
-  const post = (cookie, collection, after = 0) =>
-    request(path, {
-      headers: cookie ? { Cookie: cookie } : {},
-      data: { collection, after },
-    });
   async function prepareEditorialBudget() {
     // Somente a fixture integrada; cada grupo mantém o limite real durante sua execução.
     const admission = await authority.db.pool.query(
@@ -385,82 +380,7 @@ export async function proveNativeContent({ request, sessions, authority }) {
       'Categoria de outro autor',
     );
 
-    assert.equal((await post(null, 'entries')).status, 401);
-    assert.equal((await post(sessions.password, 'entries')).status, 403);
-    const author = await post(sessions.author, 'entries');
-    assert.equal(author.status, 200);
-    assert.match(author.headers['cache-control'] ?? '', /no-store/i);
-    assert.ok(!author.headers['set-cookie']);
-    assert.deepEqual(author.json, { collection: 'entries', docs: [own, draft], next: null });
-    for (const cookie of [sessions.administrator, sessions.editor]) {
-      const result = await post(cookie, 'entries');
-      assert.equal(result.status, 200);
-      assert.deepEqual(result.json, {
-        collection: 'entries',
-        docs: [own, foreign, draft],
-        next: null,
-      });
-    }
-    const concurrent = await Promise.all([
-      post(sessions.author, 'entries'),
-      post(sessions.editor, 'entries'),
-      post(sessions.administrator, 'entries'),
-    ]);
-    assert.ok(concurrent.every((result) => result.status === 200));
-    assert.deepEqual(
-      concurrent.map((result) => result.json.docs.length),
-      [2, 3, 3],
-    );
-    for (const options of [
-      { method: 'GET', headers: { Cookie: sessions.administrator } },
-      { method: 'PATCH', headers: { Cookie: sessions.administrator } },
-    ]) {
-      assert.equal((await request(path, options)).status, 404);
-    }
-    const genericWrite = await request('/api/entries', {
-      headers: { Cookie: sessions.administrator },
-      data: { title: 'Escrita não autorizada' },
-    });
-    assert.equal(genericWrite.status, 404);
-
-    const first = await post(sessions.author, 'categories');
-    assert.equal(first.status, 200);
-    assert.deepEqual(first.json.docs, categories.slice(0, 20));
-    assert.equal(first.json.next, categories[19].id);
-    const last = await post(sessions.author, 'categories', first.json.next);
-    assert.equal(last.status, 200);
-    assert.deepEqual(last.json.docs, categories.slice(20));
-    assert.equal(last.json.next, null);
-
-    for (const collection of [
-      'laboratories',
-      'equipment',
-      'publications',
-      'projects',
-      'services',
-      'people',
-      'partners',
-      'media',
-    ]) {
-      const empty = await post(sessions.author, collection);
-      assert.equal(empty.status, 200);
-      assert.deepEqual(empty.json, { collection, docs: [], next: null });
-    }
-    for (const data of [
-      { collection: 'users', after: 0 },
-      { collection: 'entries; DROP TABLE users', after: 0 },
-      { collection: 'entries', after: -1 },
-      { collection: 'entries', after: '0' },
-      { collection: 'entries', after: 0, owner: owners.editor },
-      { collection: 'entries', after: 0, role: 'administrator' },
-    ]) {
-      const rejected = await request(path, {
-        headers: { Cookie: sessions.author },
-        data,
-      });
-      assert.equal(rejected.status, 400);
-      assert.ok(!Object.hasOwn(rejected.json ?? {}, 'docs'));
-    }
+    await proveContentReadHttp(request, sessions, { own, foreign, draft, categories });
     await provePrivateMedia({ payload, authority, sessions });
     await provePrivateUpload({ payload, request, sessions });
     await proveMediaRights({ payload, authority, request, sessions });
