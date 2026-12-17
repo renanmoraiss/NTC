@@ -55,3 +55,32 @@ test('validates native media metadata without granting file or publication autho
     assert.throws(() => project({ ...media, ...change }, 'media'), denied);
   }
 });
+
+test('rejects accessor-backed nested values before evaluating them', () => {
+  let reads = 0;
+  const accessor = (object, key, value) => Object.defineProperty(object, key, {
+    enumerable: true,
+    get() { reads++; return value; },
+  });
+  for (const [field, value] of [
+    ['related', accessor([2], '0', 2)],
+    ['body', accessor([{ blockType: 'image', media: 8 }], '0', { blockType: 'image', media: 8 })],
+    ...['id', 'blockType', 'blockName', 'media'].map((key) => [
+      'body', [accessor({ blockType: 'image', media: 8 }, key, { id: 'row-1', blockType: 'image', blockName: 'Image', media: 8 }[key])],
+    ]),
+  ]) {
+    assert.throws(() => project({ ...base, [field]: value }), denied);
+    assert.equal(reads, 0);
+  }
+});
+
+test('rejects non-index array properties and custom array prototypes', () => {
+  const hidden = Object.defineProperty([2], 'extra', { value: true });
+  const symbol = Object.assign([2], { [Symbol('extra')]: true });
+  const custom = Object.setPrototypeOf([2], Object.create(Array.prototype));
+  const nonEnumerable = Object.defineProperty([2], '0', { enumerable: false });
+  for (const related of [hidden, symbol, custom, nonEnumerable]) {
+    assert.throws(() => project({ ...base, related }), denied);
+  }
+  assert.deepEqual(project({ ...base, related: Object.freeze([2]) }).projectedData.related, [2]);
+});

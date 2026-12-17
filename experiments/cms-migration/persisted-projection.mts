@@ -67,6 +67,10 @@ function checkKeys(value: unknown, allowed: readonly string[]): asserts value is
     Reflect.ownKeys(value).some((key) => typeof key !== 'string' || !allowed.includes(key))
   )
     fail();
+  checkDataProperties(value);
+}
+
+function checkDataProperties(value: object) {
   for (const key of Reflect.ownKeys(value)) {
     const descriptor = Object.getOwnPropertyDescriptor(value, key);
     if (!descriptor || !own(descriptor, 'value')) fail();
@@ -77,16 +81,17 @@ function checkedArray(value: unknown, field: Field): unknown[] {
   if (value == null && !field.required) return [];
   if (
     !Array.isArray(value) ||
+    Object.getPrototypeOf(value) !== Array.prototype ||
     value.length < (field.minRows ?? (field.required ? 1 : 0)) ||
     value.length > (field.maxRows ?? Infinity)
   )
     fail();
   // Sparse arrays and non-index properties are not an admissible persisted snapshot.
-  if (
-    Object.keys(value).length !== value.length ||
-    Array.from({ length: value.length }, (_, i) => i).some((i) => !own(value, i))
-  )
-    fail();
+  if (Reflect.ownKeys(value).length !== value.length + 1) fail();
+  for (let index = 0; index < value.length; index++) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+    if (!descriptor || !descriptor.enumerable || !own(descriptor, 'value')) fail();
+  }
   return value;
 }
 
@@ -99,6 +104,7 @@ function rows(value: unknown, field: Field, project: (row: Row) => Row): Row[] {
   const ids = new Set<unknown>();
   return checkedArray(value, field).map((row) => {
     if (!plain(row)) fail();
+    checkDataProperties(row);
     validateRowId(row);
     if (own(row, 'id')) {
       if (ids.has(row.id)) fail();
