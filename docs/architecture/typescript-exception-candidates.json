@@ -1,0 +1,2175 @@
+{
+  "schemaVersion": 1,
+  "baselineCommit": "b9b05b43a83351ec34df5363c6f7b90299a4cf48",
+  "baselineTree": "ecee880d85ca15bd720db598b828a722c9e83a4d",
+  "scope": "All tracked JavaScript paths in the complete baseline tree, including tests; candidate dispositions, not approved exceptions or a reachability proof.",
+  "totalCodePaths": 509,
+  "typescript": 245,
+  "javascript": 264,
+  "approvedExceptions": 0,
+  "counts": {
+    "framework-adapter-pending": 11,
+    "operational-proof-candidate": 29,
+    "generated-map-pending": 1,
+    "test-candidate": 141,
+    "tool-config-candidate": 9,
+    "automation-candidate": 19,
+    "compatibility-candidate": 21,
+    "historical-pin-candidate": 5,
+    "logic-pending": 3,
+    "migration-tool-pending": 16,
+    "synthetic-proof-candidate": 9
+  },
+  "domainCounts": {
+    "experiments/cms-admin": {
+      "typescript": 9,
+      "javascript": 12
+    },
+    "experiments/cms-authority": {
+      "typescript": 2,
+      "javascript": 5
+    },
+    "experiments/cms-content": {
+      "typescript": 2,
+      "javascript": 5
+    },
+    "experiments/cms-foundation": {
+      "typescript": 3,
+      "javascript": 4
+    },
+    "experiments/cms-identity": {
+      "typescript": 39,
+      "javascript": 60
+    },
+    "experiments/cms-migration": {
+      "typescript": 32,
+      "javascript": 100
+    },
+    "experiments/cms-native-next": {
+      "typescript": 57,
+      "javascript": 53
+    },
+    "scripts": {
+      "typescript": 0,
+      "javascript": 24
+    },
+    "web": {
+      "typescript": 101,
+      "javascript": 1
+    }
+  },
+  "entries": [
+    {
+      "path": "experiments/cms-admin/admin-content-boundary.mjs",
+      "blob": "209e2d8ce8fa508c1f2e579d8d30f5dbacce11cc",
+      "bytes": 686,
+      "classification": "framework-adapter-pending",
+      "status": "pending",
+      "reason": "Integração com framework ou carregador: ainda há fronteira JavaScript; exigir prova com dependência real e decisão individual, sem exceção automática."
+    },
+    {
+      "path": "experiments/cms-admin/admin-content-ci.mjs",
+      "blob": "b72f37884a1b6c62abbc9ab95467a61c74a78219",
+      "bytes": 6264,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-admin/app/(payload)/admin/importMap.js",
+      "blob": "1a10467c1df731e7fdbcfe39265218f27acdd986",
+      "bytes": 146,
+      "classification": "generated-map-pending",
+      "status": "pending",
+      "reason": "Import map versionado: comprovar geração/reprodutibilidade ou converter se mantido manualmente."
+    },
+    {
+      "path": "experiments/cms-admin/ci-auth-smoke.mjs",
+      "blob": "ba9d87d3f31fe0bb81a9192dcce93365e8898f47",
+      "bytes": 5922,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-admin/ci-seed.mjs",
+      "blob": "5d4f6a4caeab63d11f53535763581df7643a84e9",
+      "bytes": 926,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-admin/collection-presentation.test.mjs",
+      "blob": "a01d6ef8db098583048ac775f6ed7bce05314d20",
+      "bytes": 5174,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-admin/environment.test.mjs",
+      "blob": "b208411fe0321aa81a4c3e048d3599c2cdf64cb0",
+      "bytes": 7745,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-admin/http-smoke.mjs",
+      "blob": "a908184ebb3bc4029aebbea0b4bc5c7589a0d9dc",
+      "bytes": 2968,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-admin/next.config.mjs",
+      "blob": "14bcf1ae41e0e2620d6ac7c3f2076548c3cbcdb3",
+      "bytes": 727,
+      "classification": "tool-config-candidate",
+      "status": "pending",
+      "reason": "Configuração de ferramenta ou framework; verificar compatibilidade de carregamento e dependências antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-admin/payload-cli.mjs",
+      "blob": "509dc346ac03d79f27aeb3f1d2fd8ef3198e7103",
+      "bytes": 825,
+      "classification": "automation-candidate",
+      "status": "pending",
+      "reason": "Automação de engenharia independente; revisar alcance, lógica de aplicação, segurança e gates sem retirar cobertura."
+    },
+    {
+      "path": "experiments/cms-admin/payload.config.js",
+      "blob": "360f76a2e180cf8da593e87d6d3d6b246874e445",
+      "bytes": 1504,
+      "classification": "tool-config-candidate",
+      "status": "pending",
+      "reason": "Configuração de ferramenta ou framework; verificar compatibilidade de carregamento e dependências antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-admin/start-admin.mjs",
+      "blob": "bc1712696764dcd883cb531099773375b5f401a0",
+      "bytes": 628,
+      "classification": "automation-candidate",
+      "status": "pending",
+      "reason": "Automação de engenharia independente; revisar alcance, lógica de aplicação, segurança e gates sem retirar cobertura."
+    },
+    {
+      "path": "experiments/cms-authority/authority-integration.mjs",
+      "blob": "f77f27c152df5fdf6efb08d66c0ebd35855e67a9",
+      "bytes": 18636,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-authority/authority.test.mjs",
+      "blob": "2983235efaf3ddfa4d17b8098834e438b4fa4b87",
+      "bytes": 6834,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-authority/mfa-key-provider-contract.test.mjs",
+      "blob": "cfb7e2ba7540ee175718fd7e0cbc1c64976d1d3d",
+      "bytes": 8465,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-authority/mfa-key-provider.test.mjs",
+      "blob": "ef0bfb5de7378abfcf13c91648c7b226121e7c97",
+      "bytes": 7241,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-authority/mfa-managed-operations.test.mjs",
+      "blob": "2a9153913130d155d56a7ad0d595672e82f828ab",
+      "bytes": 7073,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-content/content-model-ci.mjs",
+      "blob": "aaa096e24db4efcf8da71b9bde1126a61b17d498",
+      "bytes": 8627,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-content/content-model-core.test.mjs",
+      "blob": "bb568f40883da205a9e6ee0dbdc7a79437dc68d0",
+      "bytes": 3039,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-content/content-model.mjs",
+      "blob": "2b75c3803383bc7d5c02c1ab2806065cef247163",
+      "bytes": 540,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-content/content-model.test.mjs",
+      "blob": "d91098bf8ede47385ceab1571d1cdecd5a722c1c",
+      "bytes": 4805,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-content/editorial-routes.test.mjs",
+      "blob": "1cd5f87ac8acfc4440b5ce712733f372cd8d7574",
+      "bytes": 1519,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-foundation/ci-persistence.mjs",
+      "blob": "ab352f9c0c41f2da6ba8183515ffd08ae73823fe",
+      "bytes": 2319,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-foundation/environment.test.mjs",
+      "blob": "221246ec68e7d47f32bdd8a1590a4240e24d2501",
+      "bytes": 3557,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-foundation/payload.config.js",
+      "blob": "3f8751220225fb4531e115111c7b8edbb328e5fc",
+      "bytes": 1008,
+      "classification": "tool-config-candidate",
+      "status": "pending",
+      "reason": "Configuração de ferramenta ou framework; verificar compatibilidade de carregamento e dependências antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-foundation/smoke.mjs",
+      "blob": "2392d726c051f221c39450a6e14a73ff5a45bb2a",
+      "bytes": 1143,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-identity/authorization.test.mjs",
+      "blob": "c3236a1262f38fd909989c8fd8dbd9453d05879e",
+      "bytes": 3555,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/concurrency-transport.test.mjs",
+      "blob": "a11125da82942fc0885aaf7e87ee3ee9f65cea89",
+      "bytes": 5170,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/concurrency.mjs",
+      "blob": "7ad8d80f3ce10d1a1f42b8db860a544edfc7e4e0",
+      "bytes": 42108,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-identity/fixture-query.test.mjs",
+      "blob": "9429024397debbd73dcefb727d2c836434d9cc3e",
+      "bytes": 2089,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/invitation-token.test.mjs",
+      "blob": "774841a29adf8278dfaed0707d1f6f719dfc88dc",
+      "bytes": 1294,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/mfa-enrollment.test.mjs",
+      "blob": "07708740ecf002dd22c8185c5081d1996e0255ac",
+      "bytes": 7386,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/mfa-key-reconciliation.test.mjs",
+      "blob": "2dee6153ef14512ebdf491a663c3fcdae6ffb697",
+      "bytes": 7522,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/mfa-verifier-contract.test.mjs",
+      "blob": "4107a143e877bbaf0eb7e9046501a91db696935c",
+      "bytes": 6078,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/mfa-verifier.test.mjs",
+      "blob": "ef83d222b759949cb20438e7227f40d0b43303b9",
+      "bytes": 6973,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-access-policy.test.mjs",
+      "blob": "09d8666c7df39cbb0b5fba84074eef407f24e916",
+      "bytes": 3165,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-account-ci.mjs",
+      "blob": "852cd858c7eadb864201a0c3b0309393cedb3828",
+      "bytes": 10992,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-identity/native-account-service.test.mjs",
+      "blob": "3d504e1e1d5975146f5880364a6ad02eed248be5",
+      "bytes": 5147,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-account-transactions.test.mjs",
+      "blob": "3eb14924eec6e485624379f6513bddb25b555bf4",
+      "bytes": 2515,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-auth-ci.mjs",
+      "blob": "f7e832fb29c3b4257c5c09449c1772ccf5ba8f49",
+      "bytes": 7519,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-identity/native-auth-diagnostics.test.mjs",
+      "blob": "8df52c937938d341524c803d55d2ce0855cabbc7",
+      "bytes": 1322,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-backup-ci.mjs",
+      "blob": "26c89e50abcf9d6023650d38d3a1cb06a59b6660",
+      "bytes": 2984,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-identity/native-bootstrap-ci.mjs",
+      "blob": "e999bf3d30b86ada3abce3ee6fb525a77780edae",
+      "bytes": 7167,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-identity/native-bootstrap-core.test.mjs",
+      "blob": "841653ddbb1621ea3fc052c483cdd1678ee255e7",
+      "bytes": 4361,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-bootstrap.mjs",
+      "blob": "b272c3cd567a9be73858b5ced81dfef5065fcf5c",
+      "bytes": 3363,
+      "classification": "framework-adapter-pending",
+      "status": "pending",
+      "reason": "Integração com framework ou carregador: ainda há fronteira JavaScript; exigir prova com dependência real e decisão individual, sem exceção automática."
+    },
+    {
+      "path": "experiments/cms-identity/native-factor-writes.test.mjs",
+      "blob": "35cc1481a046b79d7691e624ee388044dfb42e5b",
+      "bytes": 3119,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-http-boundary.mjs",
+      "blob": "da0b13ccaa735d739489e9e0079fe61281fdc90c",
+      "bytes": 5130,
+      "classification": "framework-adapter-pending",
+      "status": "pending",
+      "reason": "Integração com framework ou carregador: ainda há fronteira JavaScript; exigir prova com dependência real e decisão individual, sem exceção automática."
+    },
+    {
+      "path": "experiments/cms-identity/native-http-ci.mjs",
+      "blob": "4eec760ad3c7a09d802524a54466b29286840a3f",
+      "bytes": 11538,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-identity/native-http-dispatch-core.test.mjs",
+      "blob": "6d81c646fcfe2e3eae341261843241e477951504",
+      "bytes": 5700,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-http-mfa-ci.mjs",
+      "blob": "9d0cb6d2925f83d5b74d37741c005fba363ac39c",
+      "bytes": 21142,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-identity/native-http-mfa-dispatch.test.mjs",
+      "blob": "c2265061243efc8f2a47b643574e87f93eba64d0",
+      "bytes": 4182,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-http-request.test.mjs",
+      "blob": "8edd97675675ffa6a6bde150bcc7f8476136df6e",
+      "bytes": 4700,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-http-session-ci.mjs",
+      "blob": "06db50479f79221630357c50143c81bd7be071a7",
+      "bytes": 6253,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-identity/native-identity-boundary.test.mjs",
+      "blob": "8652b3283d4b5d8fe6f7d8aa32eedd083121ac7d",
+      "bytes": 6655,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-identity-config.test.mjs",
+      "blob": "fd0884029cf989bfe099c5feac62bb51f44ee7d5",
+      "bytes": 2705,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-identity-inputs.test.mjs",
+      "blob": "0452cb5f3927cf9682b08cc2c6f15adb18bf73fe",
+      "bytes": 2094,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-mfa-binding-boundary.test.mjs",
+      "blob": "454cfcc89ad17354d096f93cd63e7f1ff118c460",
+      "bytes": 1612,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-mfa-binding-ci.mjs",
+      "blob": "465b7c275eafee105c52a137d9d114927e4484b7",
+      "bytes": 8497,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-identity/native-mfa-rows.test.mjs",
+      "blob": "74e1938683dd3c9c24cdedc3336f59ebe70f0725",
+      "bytes": 2799,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-mfa-service-core.test.mjs",
+      "blob": "bc907cc19fe7e5362545a6b320e1277a8e5cb301",
+      "bytes": 7004,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-mfa-service.mjs",
+      "blob": "f82c0515cd808895c0a1aafa33412128a80b9900",
+      "bytes": 1079,
+      "classification": "framework-adapter-pending",
+      "status": "pending",
+      "reason": "Integração com framework ou carregador: ainda há fronteira JavaScript; exigir prova com dependência real e decisão individual, sem exceção automática."
+    },
+    {
+      "path": "experiments/cms-identity/native-mfa-session-writes.test.mjs",
+      "blob": "558f82bf8c8990b226e9b473a994264d13d5586c",
+      "bytes": 3049,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-operational-http-ci.mjs",
+      "blob": "6e30f4e38b14719f265c961cb3939490ac803da9",
+      "bytes": 7524,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-identity/native-recovery.test.mjs",
+      "blob": "823d2640e87c2a1f7e5acca7e8ddca826aadec95",
+      "bytes": 2690,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-security-contracts.test.mjs",
+      "blob": "a55ba4c70617dd03860b977d6c69687df2e4c5b6",
+      "bytes": 5944,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-security.test.mjs",
+      "blob": "798d435f7af7a4503f232502ffd1b7994b966448",
+      "bytes": 2574,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-session-ci.mjs",
+      "blob": "ae69573a3a6f24669a74a90ed796a0c9b9e3bb8b",
+      "bytes": 10131,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-identity/native-session-cookie.test.mjs",
+      "blob": "892a14788692cd3837d0143cb87d8fa857204cf3",
+      "bytes": 1584,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-session-execution.test.mjs",
+      "blob": "75f80c500fcecb0571bab76a0ce2c13e5290dd94",
+      "bytes": 4016,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-session-lock.test.mjs",
+      "blob": "232b929e59915ddc4a148bae19cd8b45b59e0819",
+      "bytes": 4773,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-session-service.test.mjs",
+      "blob": "5d9db744262f2adee4c2af98c94ea8a6a11f0736",
+      "bytes": 4638,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-session-transaction-core.test.mjs",
+      "blob": "98a877c77836cace00e51bd1990d60461e847751",
+      "bytes": 3529,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-session-transactions.mjs",
+      "blob": "182e42e91cd381200ba1d60fe2e052d533dc3b56",
+      "bytes": 6758,
+      "classification": "framework-adapter-pending",
+      "status": "pending",
+      "reason": "Integração com framework ou carregador: ainda há fronteira JavaScript; exigir prova com dependência real e decisão individual, sem exceção automática."
+    },
+    {
+      "path": "experiments/cms-identity/native-totp-ci.mjs",
+      "blob": "67ee31f5b370e3b31f857525dfb4499ed48ff31b",
+      "bytes": 11540,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-identity/native-totp-enrollment.mjs",
+      "blob": "3b7ec2c5b3966af7aecf8eb9c32ad8a5bdfabbbe",
+      "bytes": 673,
+      "classification": "framework-adapter-pending",
+      "status": "pending",
+      "reason": "Integração com framework ou carregador: ainda há fronteira JavaScript; exigir prova com dependência real e decisão individual, sem exceção automática."
+    },
+    {
+      "path": "experiments/cms-identity/native-totp-envelope.test.mjs",
+      "blob": "95d8e0a6ab7d964e08c772af6f1876df4d402886",
+      "bytes": 7226,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-totp-profile.test.mjs",
+      "blob": "b9e9e7dd14b71d972eaa94c3dd100a23bede9a55",
+      "bytes": 3452,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-totp-service.test.mjs",
+      "blob": "cae851b7a53cfb3494fd7dc7047ead783f3eb919",
+      "bytes": 5837,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/native-totp.mjs",
+      "blob": "7c2ff797d8d94a63d7cab82045d481baf10971e6",
+      "bytes": 341,
+      "classification": "framework-adapter-pending",
+      "status": "pending",
+      "reason": "Integração com framework ou carregador: ainda há fronteira JavaScript; exigir prova com dependência real e decisão individual, sem exceção automática."
+    },
+    {
+      "path": "experiments/cms-identity/native-totp.test.mjs",
+      "blob": "da546c1440b140e6ea2f2f71d090c81fe8fd0ed8",
+      "bytes": 3838,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/payload-authorization-contract.test.mjs",
+      "blob": "d1a2c68bf51e3d3001757b3bf92dd2a00502330f",
+      "bytes": 6425,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/payload-authorization.test.mjs",
+      "blob": "580dc1ced38f2ce60fe65d2a1c0350224342cd9d",
+      "bytes": 7340,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/payload-closed-boundary.test.mjs",
+      "blob": "944d6ebbd7fa6042792782313e77b9a4a927ef41",
+      "bytes": 3450,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/payload-framework.test.mjs",
+      "blob": "ca126f879001ffec5b1ebcd769a9fe7212384bd8",
+      "bytes": 9977,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/totp-envelope.test.mjs",
+      "blob": "3034b8e15af239ed52c0936d153e1482d0eed9a9",
+      "bytes": 3422,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-identity/totp.test.mjs",
+      "blob": "74c25287c45f99b6e0d2b0b45a330433e4495c96",
+      "bytes": 5311,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/adopt-reviewed-migration.mjs",
+      "blob": "b723ce5c501e7ab0e69c612117a9b48575e3e069",
+      "bytes": 3707,
+      "classification": "historical-pin-candidate",
+      "status": "pending",
+      "reason": "Ferramenta de prova/adopção vinculada à revisão histórica; preservar pins e não desativar guardas para executar na branch atual."
+    },
+    {
+      "path": "experiments/cms-migration/adopt-reviewed-provenance.mjs",
+      "blob": "16b73f55b282c2adbb30fa43a7e0bb803682d99e",
+      "bytes": 7012,
+      "classification": "historical-pin-candidate",
+      "status": "pending",
+      "reason": "Ferramenta de prova/adopção vinculada à revisão histórica; preservar pins e não desativar guardas para executar na branch atual."
+    },
+    {
+      "path": "experiments/cms-migration/adoption-import-evidence.mjs",
+      "blob": "6b0e2afbb9c8f6f7da2b0736dc133137586c496d",
+      "bytes": 3368,
+      "classification": "logic-pending",
+      "status": "pending",
+      "reason": "Lógica de revisão reutilizável ainda em JavaScript; priorizar tipagem, validar fingerprints e preservar condição authorized:false."
+    },
+    {
+      "path": "experiments/cms-migration/adoption-import-evidence.test.mjs",
+      "blob": "eacc03b3381a4b8bdf2cfaf539b212d71e5bac00",
+      "bytes": 4104,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/canonical-fingerprint.test.mjs",
+      "blob": "01e7c2a27bfd8924c3f7c8a8bfdf693d5c820579",
+      "bytes": 2386,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/draft-compatibility-cli.mjs",
+      "blob": "eabdf98dd62ac229d10eab3f0e50ba955c0f3564",
+      "bytes": 151,
+      "classification": "migration-tool-pending",
+      "status": "pending",
+      "reason": "Ferramenta ou carregador de migração: revisar consumidores, alcance e dependências; não é exceção automática."
+    },
+    {
+      "path": "experiments/cms-migration/draft-compatibility.mjs",
+      "blob": "5622825c8144b658d5495aa3406496da4c5bd9b2",
+      "bytes": 6923,
+      "classification": "logic-pending",
+      "status": "pending",
+      "reason": "Lógica de revisão reutilizável ainda em JavaScript; priorizar tipagem, validar fingerprints e preservar condição authorized:false."
+    },
+    {
+      "path": "experiments/cms-migration/draft-compatibility.test.mjs",
+      "blob": "77bd626e546ba51bd9e5d2c29d085566df6c44ff",
+      "bytes": 3223,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/effective-pages-cli.mjs",
+      "blob": "224416562fbe2dbaa24c1a0adc40d7df0d24f12d",
+      "bytes": 225,
+      "classification": "migration-tool-pending",
+      "status": "pending",
+      "reason": "Ferramenta ou carregador de migração: revisar consumidores, alcance e dependências; não é exceção automática."
+    },
+    {
+      "path": "experiments/cms-migration/effective-pages-core.test.mjs",
+      "blob": "93c946d6c0ada72d8db9e360c8e7a64e0388083f",
+      "bytes": 8552,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/effective-pages-sources.mjs",
+      "blob": "b1317f8b1c60202fddb9ef10d88a1cf6bbdd704a",
+      "bytes": 1449,
+      "classification": "migration-tool-pending",
+      "status": "pending",
+      "reason": "Ferramenta ou carregador de migração: revisar consumidores, alcance e dependências; não é exceção automática."
+    },
+    {
+      "path": "experiments/cms-migration/effective-pages.mjs",
+      "blob": "ac81da8de77e7b823b3e1237812fe377e9dc747a",
+      "bytes": 118,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/effective-pages.test.mjs",
+      "blob": "5d1e227ae0bbb4273a67e4a3fc95e46ad49629d9",
+      "bytes": 4681,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/effective-posts-cli.mjs",
+      "blob": "2e9c0c8903f1bbe059b9c0ff3be7ca6f9cdc8bf9",
+      "bytes": 408,
+      "classification": "migration-tool-pending",
+      "status": "pending",
+      "reason": "Ferramenta ou carregador de migração: revisar consumidores, alcance e dependências; não é exceção automática."
+    },
+    {
+      "path": "experiments/cms-migration/effective-posts-core.test.mjs",
+      "blob": "8128b5ae18bf6e1b849bca90dab8be7c1864c91d",
+      "bytes": 2809,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/effective-posts.mjs",
+      "blob": "b0915802ad70fa37fafe84ecad42fac35805f39c",
+      "bytes": 304,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/effective-posts.test.mjs",
+      "blob": "d051c1c88ee85e5df051aee5e69ff02152f12ee6",
+      "bytes": 5571,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/identity-graph.test.mjs",
+      "blob": "daec8858a52ccd1597a8dd71cda7d89ee281f375",
+      "bytes": 2313,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/identity-plan-cli.mjs",
+      "blob": "f186fd4a253d1f4edde4597178963be8406285af",
+      "bytes": 1578,
+      "classification": "migration-tool-pending",
+      "status": "pending",
+      "reason": "Ferramenta ou carregador de migração: revisar consumidores, alcance e dependências; não é exceção automática."
+    },
+    {
+      "path": "experiments/cms-migration/identity-plan-core.test.mjs",
+      "blob": "e9cdb5e5c87d13ef4aa1467caf3f5a0568ff671c",
+      "bytes": 3733,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/identity-plan.mjs",
+      "blob": "6c042f50c36cc30be5d754e3cbf221e4f45c928c",
+      "bytes": 436,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/identity-plan.test.mjs",
+      "blob": "197d71a6f9b1afab94d71828a5a629abb778a428",
+      "bytes": 5118,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/import-authorization-core.test.mjs",
+      "blob": "34ec39451978de18eb85dd54229fd202f4e0d5d3",
+      "bytes": 4618,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/import-authorization.mjs",
+      "blob": "2509abe81e85503b3c5f812ef1119ecbac0e4d6f",
+      "bytes": 686,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/import-authorization.test.mjs",
+      "blob": "5a6d5fe1f636efa4227f93032726ed80b6c0f437",
+      "bytes": 8453,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/import-batch-proof.config.mjs",
+      "blob": "4c2b2d6f7552346edb47d71edde1dd9f0f7d241e",
+      "bytes": 2781,
+      "classification": "tool-config-candidate",
+      "status": "pending",
+      "reason": "Configuração de ferramenta ou framework; verificar compatibilidade de carregamento e dependências antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/import-media-proof.config.mjs",
+      "blob": "3d433bf9121c7734c366789b1275de7fcb756a1e",
+      "bytes": 2844,
+      "classification": "tool-config-candidate",
+      "status": "pending",
+      "reason": "Configuração de ferramenta ou framework; verificar compatibilidade de carregamento e dependências antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/import-preflight.mjs",
+      "blob": "7fc1084fcf2b092f7d97955128b8bac276190f8e",
+      "bytes": 119,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/import-preflight.test.mjs",
+      "blob": "31fccd2ad2c48e3d4bad7e0d7edf8ce87c2361e4",
+      "bytes": 6736,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/import-proof.config.mjs",
+      "blob": "0179d45cf1e8ee8598719624496a5ef65d8b5c2f",
+      "bytes": 2722,
+      "classification": "tool-config-candidate",
+      "status": "pending",
+      "reason": "Configuração de ferramenta ou framework; verificar compatibilidade de carregamento e dependências antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/import-provenance-proof.config.mjs",
+      "blob": "b068d4a502f8b4993b923be860900bb76237741d",
+      "bytes": 3090,
+      "classification": "tool-config-candidate",
+      "status": "pending",
+      "reason": "Configuração de ferramenta ou framework; verificar compatibilidade de carregamento e dependências antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/import-review-cli.mjs",
+      "blob": "320d81f1e7a6af1bedee857065e9e9c427b063ff",
+      "bytes": 1540,
+      "classification": "migration-tool-pending",
+      "status": "pending",
+      "reason": "Ferramenta ou carregador de migração: revisar consumidores, alcance e dependências; não é exceção automática."
+    },
+    {
+      "path": "experiments/cms-migration/import-review-intent.test.mjs",
+      "blob": "fc041bb645cf71cb72b23daed21f327e3e7dacec",
+      "bytes": 2337,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/import-review.mjs",
+      "blob": "cb56f1041b8e76260e030810e26eaf37c85e9d3d",
+      "bytes": 151,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/import-review.test.mjs",
+      "blob": "e163c744e8202907fbed7ba40f243a3546d2c5c2",
+      "bytes": 5426,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/institutional-import-core.test.mjs",
+      "blob": "46447fe41ff0be398c172f7a08f053ba1e9d486c",
+      "bytes": 7787,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/institutional-import.mjs",
+      "blob": "3041ac18903e84603dd6fc77e52f5416d15f6d36",
+      "bytes": 150,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/institutional-import.test.mjs",
+      "blob": "fbdd48bb550ce9da59e44daa0cdd048039217f3b",
+      "bytes": 6401,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/institutional-reconciliation-cli.mjs",
+      "blob": "e36c1fd6fa7b4c8a3053fc9f218fe5ae47e3c7ed",
+      "bytes": 1924,
+      "classification": "migration-tool-pending",
+      "status": "pending",
+      "reason": "Ferramenta ou carregador de migração: revisar consumidores, alcance e dependências; não é exceção automática."
+    },
+    {
+      "path": "experiments/cms-migration/institutional-reconciliation.mjs",
+      "blob": "9bb3928951de38beaecb0b36c8294220483ccb0d",
+      "bytes": 133,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/institutional-reconciliation.test.mjs",
+      "blob": "d52315754b6d3372b71d6f57f2554b37d9d4711f",
+      "bytes": 4291,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/local-review.mjs",
+      "blob": "2fce05349bad127389f387dc71ee08febe23776d",
+      "bytes": 8645,
+      "classification": "migration-tool-pending",
+      "status": "pending",
+      "reason": "Ferramenta ou carregador de migração: revisar consumidores, alcance e dependências; não é exceção automática."
+    },
+    {
+      "path": "experiments/cms-migration/media-decode-cli.mjs",
+      "blob": "62616408b0b6fbc288d42dd2d140d9053d1010ab",
+      "bytes": 1851,
+      "classification": "migration-tool-pending",
+      "status": "pending",
+      "reason": "Ferramenta ou carregador de migração: revisar consumidores, alcance e dependências; não é exceção automática."
+    },
+    {
+      "path": "experiments/cms-migration/media-integrity-cli.mjs",
+      "blob": "2f0251719675d8272b9f93ec995d772683755b8e",
+      "bytes": 1142,
+      "classification": "migration-tool-pending",
+      "status": "pending",
+      "reason": "Ferramenta ou carregador de migração: revisar consumidores, alcance e dependências; não é exceção automática."
+    },
+    {
+      "path": "experiments/cms-migration/media-integrity.mjs",
+      "blob": "a56ea43fad48710103fa5f1b03fcce0a0317dc69",
+      "bytes": 131,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/media-integrity.test.mjs",
+      "blob": "71da732cb9412f78d4fef4f3cab5ea4a4b60444b",
+      "bytes": 4529,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/media-references.mjs",
+      "blob": "fe5d845ad8f6632c6de73f6e34b607e412503002",
+      "bytes": 121,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/media-references.test.mjs",
+      "blob": "ceb920a06da5088805d217e59c83b3ea9f1319fc",
+      "bytes": 4197,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/media-storage-proof.mjs",
+      "blob": "5f35b4d0023f46316279204d91d74112d7211ac4",
+      "bytes": 151,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/media-storage-proof.test.mjs",
+      "blob": "2357396b07e919cf9e85ad1f496469876020f338",
+      "bytes": 5090,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/native-import-validation.test.mjs",
+      "blob": "a4566e7208833f10a3fa824b284e18c78a288064",
+      "bytes": 4601,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/native-import.integration.mjs",
+      "blob": "e8a0d5f1df40a03a6594b3ed5d5478f49e5432f0",
+      "bytes": 10848,
+      "classification": "synthetic-proof-candidate",
+      "status": "pending",
+      "reason": "Fixture/prova de migração sintética; confirmar escopo exclusivo de teste e conservar cenários de persistência/rollback."
+    },
+    {
+      "path": "experiments/cms-migration/native-import.mjs",
+      "blob": "e3e7b638090c016add77715909f5f8a08be63b4a",
+      "bytes": 115,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/native-import.test.mjs",
+      "blob": "3b2d31dbb55dbe1d82f68bc6d0dfdcf52d2df2cd",
+      "bytes": 5209,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/owner-assignment-review.mjs",
+      "blob": "c91d6753b014f9b7f187db8adaf69eea9d0a6ae5",
+      "bytes": 8932,
+      "classification": "logic-pending",
+      "status": "pending",
+      "reason": "Lógica de revisão reutilizável ainda em JavaScript; priorizar tipagem, validar fingerprints e preservar condição authorized:false."
+    },
+    {
+      "path": "experiments/cms-migration/owner-assignment-review.test.mjs",
+      "blob": "8341ae964811e43c6dbf9eeb36910990f6a0c3d1",
+      "bytes": 11199,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/payload-contract-cli.mjs",
+      "blob": "86769f76a62b2e99b662f7c119238f7e6d9862a5",
+      "bytes": 4044,
+      "classification": "migration-tool-pending",
+      "status": "pending",
+      "reason": "Ferramenta ou carregador de migração: revisar consumidores, alcance e dependências; não é exceção automática."
+    },
+    {
+      "path": "experiments/cms-migration/payload-contract-core.test.mjs",
+      "blob": "8f87143fffe44fb6c0ee7602b2c7b101299dd090",
+      "bytes": 5220,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/payload-contract-schema.mjs",
+      "blob": "51a7c1efb415c53660d5f1f4e4ebd135abe0c040",
+      "bytes": 1018,
+      "classification": "framework-adapter-pending",
+      "status": "pending",
+      "reason": "Integração com framework ou carregador: ainda há fronteira JavaScript; exigir prova com dependência real e decisão individual, sem exceção automática."
+    },
+    {
+      "path": "experiments/cms-migration/payload-contract-validation.test.mjs",
+      "blob": "a2ca93aaec700b243dc59edb566b5137d6e89b0a",
+      "bytes": 3400,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/payload-contract.mjs",
+      "blob": "b8a412d8464f479ec93edcbda85fcd11db704ea1",
+      "bytes": 505,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/payload-contract.test.mjs",
+      "blob": "ae6a83ff77796565d8c6f247cf8b3dcc5c5d130d",
+      "bytes": 5280,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/persisted-projection-core.test.mjs",
+      "blob": "36917034f56ef99865a486d553ce096031e10f9d",
+      "bytes": 3423,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/persisted-projection.mjs",
+      "blob": "ba7c7a0e44cbd75ba6856dea3f4c5841159787be",
+      "bytes": 127,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/persisted-projection.test.mjs",
+      "blob": "4de554cbdb7eb252d5850e97638044574e8a5d1a",
+      "bytes": 9498,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/persistent-identities-contract.test.mjs",
+      "blob": "c2b4b3dc98a162fe6dcff92b714801d3e061e73e",
+      "bytes": 5767,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/persistent-identities.test.mjs",
+      "blob": "f32110e54950fe5dd4f91eb5a1d7db1f0476df7b",
+      "bytes": 4805,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/prepare-batch-proof.mjs",
+      "blob": "92568b8234067c07138a6cc622cf439288ce1f15",
+      "bytes": 3409,
+      "classification": "historical-pin-candidate",
+      "status": "pending",
+      "reason": "Ferramenta de prova/adopção vinculada à revisão histórica; preservar pins e não desativar guardas para executar na branch atual."
+    },
+    {
+      "path": "experiments/cms-migration/prepare-import-proof.mjs",
+      "blob": "06d71ddc6601bf976d9a4494932d5b760ec158f3",
+      "bytes": 1570,
+      "classification": "migration-tool-pending",
+      "status": "pending",
+      "reason": "Ferramenta ou carregador de migração: revisar consumidores, alcance e dependências; não é exceção automática."
+    },
+    {
+      "path": "experiments/cms-migration/prepare-media-proof.mjs",
+      "blob": "d15713beee0b73d9bc3f73947f4ad9a6f62976ab",
+      "bytes": 3523,
+      "classification": "historical-pin-candidate",
+      "status": "pending",
+      "reason": "Ferramenta de prova/adopção vinculada à revisão histórica; preservar pins e não desativar guardas para executar na branch atual."
+    },
+    {
+      "path": "experiments/cms-migration/prepare-provenance-proof.mjs",
+      "blob": "4217348c88b95c41597caa1aaca1ceb006f018a8",
+      "bytes": 3711,
+      "classification": "historical-pin-candidate",
+      "status": "pending",
+      "reason": "Ferramenta de prova/adopção vinculada à revisão histórica; preservar pins e não desativar guardas para executar na branch atual."
+    },
+    {
+      "path": "experiments/cms-migration/provenance-proof.mjs",
+      "blob": "359815c44d50431a18e43bd02f0c682108ead05e",
+      "bytes": 167,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/provenance-proof.test.mjs",
+      "blob": "ec160934abd8d07146e1f06ad3d21c809fa03ce0",
+      "bytes": 5802,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/reconciliation-cli.mjs",
+      "blob": "de9c7b942c83b8240fb56e53634bfdcafc6df2ae",
+      "bytes": 861,
+      "classification": "migration-tool-pending",
+      "status": "pending",
+      "reason": "Ferramenta ou carregador de migração: revisar consumidores, alcance e dependências; não é exceção automática."
+    },
+    {
+      "path": "experiments/cms-migration/reconciliation.mjs",
+      "blob": "1184c653e8049ac7a9d45309023a7d467777e0fa",
+      "bytes": 106,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/reconciliation.test.mjs",
+      "blob": "f561ff38c2436ca16865867ebecbcc020dc68475",
+      "bytes": 2896,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/relation-resolution-core.test.mjs",
+      "blob": "23e9859a6a721553fd1e439266b66313576dbea2",
+      "bytes": 6429,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/relation-resolution.mjs",
+      "blob": "5935534bcd90a04d9d2dba99fa8a4ae10c418d6d",
+      "bytes": 888,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/relation-resolution.test.mjs",
+      "blob": "f562d29b78e2ca5fe447b96432a58cbba5f3098d",
+      "bytes": 8237,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/review-decision-ledger-fixture.mjs",
+      "blob": "5867ea6f1eb7f188bf5450e68579ed76ce0b7643",
+      "bytes": 3214,
+      "classification": "synthetic-proof-candidate",
+      "status": "pending",
+      "reason": "Fixture/prova de migração sintética; confirmar escopo exclusivo de teste e conservar cenários de persistência/rollback."
+    },
+    {
+      "path": "experiments/cms-migration/route-reconciliation.mjs",
+      "blob": "8062c16f81e996e05040db9f5558a48592fb3ca0",
+      "bytes": 141,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/route-reconciliation.test.mjs",
+      "blob": "64e83470e801ab852608acfaeb14e57465d9025b",
+      "bytes": 2940,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/semantic-transformation-cli.mjs",
+      "blob": "5b1be843d5eea92b231fcf0c871025b547403fa4",
+      "bytes": 508,
+      "classification": "migration-tool-pending",
+      "status": "pending",
+      "reason": "Ferramenta ou carregador de migração: revisar consumidores, alcance e dependências; não é exceção automática."
+    },
+    {
+      "path": "experiments/cms-migration/semantic-transformation.mjs",
+      "blob": "c4a4c2e8672a2f00605ab5456849f5086e432c41",
+      "bytes": 138,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/semantic-transformation.test.mjs",
+      "blob": "006f0ec3a2014d8d966baa468e03fdf7fbc841bd",
+      "bytes": 4594,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/source-resolution.test.mjs",
+      "blob": "85d08aea548c27b31e359cb66937735dcf71fc58",
+      "bytes": 6698,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/specialized-pages-cli.mjs",
+      "blob": "8f28cfc6f298e50c92c4902f161817a036323e5f",
+      "bytes": 243,
+      "classification": "migration-tool-pending",
+      "status": "pending",
+      "reason": "Ferramenta ou carregador de migração: revisar consumidores, alcance e dependências; não é exceção automática."
+    },
+    {
+      "path": "experiments/cms-migration/specialized-pages-core.test.mjs",
+      "blob": "da0e6975f58c3383da53e2f9f28afac9ef178be6",
+      "bytes": 5482,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/specialized-pages-sources.mjs",
+      "blob": "7886881ecdec8b7dd0d11259bfe65422be61f185",
+      "bytes": 2073,
+      "classification": "migration-tool-pending",
+      "status": "pending",
+      "reason": "Ferramenta ou carregador de migração: revisar consumidores, alcance e dependências; não é exceção automática."
+    },
+    {
+      "path": "experiments/cms-migration/specialized-pages.mjs",
+      "blob": "7858b9e5d918bf4c94fe14ff5d044cae52d322c2",
+      "bytes": 122,
+      "classification": "compatibility-candidate",
+      "status": "pending",
+      "reason": "Fachada/ligação com núcleo TypeScript conforme revisão anterior; confirmar ausência de regras duplicadas e todos os consumidores antes de aprovar."
+    },
+    {
+      "path": "experiments/cms-migration/specialized-pages.test.mjs",
+      "blob": "ddb97f485927c2085b0006ac323fa8732a255080",
+      "bytes": 5195,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/synthetic-batch-fake.mjs",
+      "blob": "cc1b6bbedb86ec7d046dc6d820555226c59ff602",
+      "bytes": 2966,
+      "classification": "synthetic-proof-candidate",
+      "status": "pending",
+      "reason": "Fixture/prova de migração sintética; confirmar escopo exclusivo de teste e conservar cenários de persistência/rollback."
+    },
+    {
+      "path": "experiments/cms-migration/synthetic-batch-proof.mjs",
+      "blob": "1270c98e6001e7f2564a1ed30001ff6cd94748fe",
+      "bytes": 4432,
+      "classification": "synthetic-proof-candidate",
+      "status": "pending",
+      "reason": "Fixture/prova de migração sintética; confirmar escopo exclusivo de teste e conservar cenários de persistência/rollback."
+    },
+    {
+      "path": "experiments/cms-migration/synthetic-batch.mjs",
+      "blob": "d0e789f66a06cd4692680ea9d4a689617d4a1e0d",
+      "bytes": 8044,
+      "classification": "synthetic-proof-candidate",
+      "status": "pending",
+      "reason": "Fixture/prova de migração sintética; confirmar escopo exclusivo de teste e conservar cenários de persistência/rollback."
+    },
+    {
+      "path": "experiments/cms-migration/synthetic-batch.test.mjs",
+      "blob": "8318184807b2a16e0073981f519ac25bfe9e1d97",
+      "bytes": 6192,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/synthetic-import-proof.mjs",
+      "blob": "2f90e483028e285ea686b176a076a8c0a14a7bdc",
+      "bytes": 4625,
+      "classification": "synthetic-proof-candidate",
+      "status": "pending",
+      "reason": "Fixture/prova de migração sintética; confirmar escopo exclusivo de teste e conservar cenários de persistência/rollback."
+    },
+    {
+      "path": "experiments/cms-migration/synthetic-import.mjs",
+      "blob": "9571be2d9405aab4bc551a5a1cdd9bef3df0355b",
+      "bytes": 4943,
+      "classification": "synthetic-proof-candidate",
+      "status": "pending",
+      "reason": "Fixture/prova de migração sintética; confirmar escopo exclusivo de teste e conservar cenários de persistência/rollback."
+    },
+    {
+      "path": "experiments/cms-migration/synthetic-import.test.mjs",
+      "blob": "7b036f5aa01b370363d564727af354bbea1abda5",
+      "bytes": 6312,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-migration/synthetic-media-proof.mjs",
+      "blob": "ea9b80194d5b4867745a0a4d8cea0bee7726a92e",
+      "bytes": 8987,
+      "classification": "synthetic-proof-candidate",
+      "status": "pending",
+      "reason": "Fixture/prova de migração sintética; confirmar escopo exclusivo de teste e conservar cenários de persistência/rollback."
+    },
+    {
+      "path": "experiments/cms-migration/synthetic-provenance-proof.mjs",
+      "blob": "96b1e120b015d145fdbd8ebcce8fca458424a982",
+      "bytes": 4431,
+      "classification": "synthetic-proof-candidate",
+      "status": "pending",
+      "reason": "Fixture/prova de migração sintética; confirmar escopo exclusivo de teste e conservar cenários de persistência/rollback."
+    },
+    {
+      "path": "experiments/cms-native-next/app/ntc-native-admin/draft-block-fields.test.mjs",
+      "blob": "28241ee6b204f73d8f363fc3a684ab2a14133d64",
+      "bytes": 2160,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/app/ntc-native-admin/draft-conflict.test.mjs",
+      "blob": "b62fba62e5b908302b389026a83dcaa25a42bc6c",
+      "bytes": 2434,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/app/ntc-native-admin/draft-editor-contract.test.mjs",
+      "blob": "ba92e0d4f9d03e90141c14f4bc8bb840990bf504",
+      "bytes": 5145,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/app/ntc-native-admin/draft-editor-session.test.mjs",
+      "blob": "ecad26f2fda4ba4824196fa7a99986e4437aef07",
+      "bytes": 1575,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/app/ntc-native-admin/media-contract.test.mjs",
+      "blob": "73a346271aa2ddfc7540551ba0734545c6e38722",
+      "bytes": 2414,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-admin-config-core.test.mjs",
+      "blob": "586599d6dc78296c24d6c4bccb4f7fd6b18a8176",
+      "bytes": 3367,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-admin-config.mjs",
+      "blob": "1ed10f4de8cefa4c36e0ab940c0c1e38728fddb2",
+      "bytes": 1269,
+      "classification": "framework-adapter-pending",
+      "status": "pending",
+      "reason": "Integração com framework ou carregador: ainda há fronteira JavaScript; exigir prova com dependência real e decisão individual, sem exceção automática."
+    },
+    {
+      "path": "experiments/cms-native-next/native-admin-identity.test.mjs",
+      "blob": "7a0a4d77661054f11752fec6f27e6c348201a21e",
+      "bytes": 1900,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-admin-presentation-access.test.mjs",
+      "blob": "c3dee18d1eb7fd0153ca152eca59e464a563dbac",
+      "bytes": 2434,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-admin-session-core.test.mjs",
+      "blob": "dfd505c813fb80349462cec7de8cf92513c52eee",
+      "bytes": 2999,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-admin-session-headers.test.mjs",
+      "blob": "7b790cef00192930802b90128f7199844ba6f31f",
+      "bytes": 1578,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-admin-session.mjs",
+      "blob": "cdb06052c245d9767e1aced063b2ce9de802b22a",
+      "bytes": 1457,
+      "classification": "framework-adapter-pending",
+      "status": "pending",
+      "reason": "Integração com framework ou carregador: ainda há fronteira JavaScript; exigir prova com dependência real e decisão individual, sem exceção automática."
+    },
+    {
+      "path": "experiments/cms-native-next/native-admin-ui-contract.test.mjs",
+      "blob": "dbcbae53f385bf4d3c735a6d961b4ed18affc71f",
+      "bytes": 3165,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-adoption-digest.test.mjs",
+      "blob": "1077e74628d8e0228804894b12cb7ff0a531874f",
+      "bytes": 2598,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-adoption-pin.test.mjs",
+      "blob": "5a3d68cef07640b441cdd0557c1b3ba3cc5588f5",
+      "bytes": 1787,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-adoption-preflight.test.mjs",
+      "blob": "45705947bf7a739221ebbfad899cb2d6cf412fb3",
+      "bytes": 4059,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-adoption-provenance-ci.mjs",
+      "blob": "b60a997e20684c5b05e69800a4fb83afb0687b55",
+      "bytes": 23083,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-native-next/native-adoption-provenance-core.test.mjs",
+      "blob": "2d3f4cc034ac2270c4621ae1830aa34f692bb380",
+      "bytes": 8455,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-consistent-read.test.mjs",
+      "blob": "d432a1079677779d41e2f978b33b5087ecec6c30",
+      "bytes": 1820,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-content-read-ci.mjs",
+      "blob": "5d9f4b73920353fc58519589e47a96ad999ba163",
+      "bytes": 28399,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-native-next/native-content-read.test.mjs",
+      "blob": "de88d249d1c51fa1ea547bc3cbd1225ad83590f4",
+      "bytes": 3709,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-content-setup-ci.mjs",
+      "blob": "f54e6f3a767de0471d7e0989382657d0e48cc102",
+      "bytes": 5395,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-native-next/native-dependency-expectation.test.mjs",
+      "blob": "261e3a010431d7a981f229a89d7ed20446be24cc",
+      "bytes": 3889,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-dependency-rows.test.mjs",
+      "blob": "7cca7518a6800dce394b8be9371e737c7b35949c",
+      "bytes": 2602,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-draft-command.test.mjs",
+      "blob": "8f7396e267b5c19fc475d085251fde509a304ea4",
+      "bytes": 5411,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-draft-history.test.mjs",
+      "blob": "c42c29d98913f26d6b56782828db911016b97592",
+      "bytes": 3979,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-draft-structure-ci.mjs",
+      "blob": "23bf09600236aa3ce55919c7b6a499af8038b9c0",
+      "bytes": 24643,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-native-next/native-draft-structure-contract.test.mjs",
+      "blob": "c9ba14418e7516d8b132566be3b67548a9099dc4",
+      "bytes": 3033,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-draft-structure-reader.test.mjs",
+      "blob": "e26f79b95b8f1dbd2981ed6bfdce328938641767",
+      "bytes": 3794,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-draft-structure-writer.test.mjs",
+      "blob": "33a9b5d7086a437bdc3389d695b07aa562b122c5",
+      "bytes": 4179,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-draft-structure.test.mjs",
+      "blob": "2af8947a535ad2eb1d25a09c3eb474b78ead63c0",
+      "bytes": 3832,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-drafts-ci.mjs",
+      "blob": "ef3e3576e96da99b12537ac1505bc31c430640a2",
+      "bytes": 47525,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-native-next/native-drafts.test.mjs",
+      "blob": "35a0af03558123fc926e9923417a53ab986cdc58",
+      "bytes": 9983,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-historical-adapter-contract.test.mjs",
+      "blob": "c7b0a6b7351f75b587c69977085ff32de227daf8",
+      "bytes": 2621,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-import-projection-core.test.mjs",
+      "blob": "2dec6a1f59027b557d36cd4e905ed24732141928",
+      "bytes": 4762,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-import-sql-reader.test.mjs",
+      "blob": "6bada7e470c20395f30a170cf4e8b43cc8ecfe42",
+      "bytes": 4417,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-media-rights-ci.mjs",
+      "blob": "26abfb7113cfeaa4c415a28ba8f9a9b901d54e3d",
+      "bytes": 19945,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-native-next/native-media-rights.test.mjs",
+      "blob": "2e20ba0ca4c69c3d48bd4bdad503eebc2d019764",
+      "bytes": 4837,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-media-upload-authority.test.mjs",
+      "blob": "91bdca96f78aed3a21a053f308c67e1532b68b63",
+      "bytes": 2501,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-media-upload-ci.mjs",
+      "blob": "e291819a49c806495572a9445ec39b35000e16aa",
+      "bytes": 5513,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-native-next/native-media-upload-core.test.mjs",
+      "blob": "fdcab3b1601b9a48ea29543b69fd1c819f04d14b",
+      "bytes": 5420,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-media-upload.mjs",
+      "blob": "f2929a642eddcf4d56dc07dffc51592938d9f984",
+      "bytes": 1562,
+      "classification": "framework-adapter-pending",
+      "status": "pending",
+      "reason": "Integração com framework ou carregador: ainda há fronteira JavaScript; exigir prova com dependência real e decisão individual, sem exceção automática."
+    },
+    {
+      "path": "experiments/cms-native-next/native-next-ci.mjs",
+      "blob": "fac3a088978cc1a29943b94b518ead298e021c7c",
+      "bytes": 11301,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-native-next/native-next-environment.test.mjs",
+      "blob": "9d2c15500e7cb01219e086621c0981845648487d",
+      "bytes": 5073,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-next-request.test.mjs",
+      "blob": "39d75a6fbce8639334d68c26954d3b250a922047",
+      "bytes": 4458,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-private-media-ci.mjs",
+      "blob": "ba28b53b64e912b06bad6ac1d993c0001cb7d8f7",
+      "bytes": 7034,
+      "classification": "operational-proof-candidate",
+      "status": "pending",
+      "reason": "Executor de prova de integração/CI; manter cenários e controles reais; não constitui serviço de produção por si só."
+    },
+    {
+      "path": "experiments/cms-native-next/native-private-media.test.mjs",
+      "blob": "277b6d36e4cecc2d92d759ca5d07f8ce19fc3c95",
+      "bytes": 5155,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-provenance-reader.test.mjs",
+      "blob": "1395671c19d39bff54b20321a2ee0c0e3b0bcec0",
+      "bytes": 3838,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-publication-evidence.test.mjs",
+      "blob": "a24fb95aaae40a27c69a6accf8dcc1103c33ed00",
+      "bytes": 5324,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-publication-read.test.mjs",
+      "blob": "b42efd69b371e09c71d1ad90170b951524663036",
+      "bytes": 6476,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-publication-workflow.test.mjs",
+      "blob": "8a413b78bc122f059a2dca9b119eb82d69360086",
+      "bytes": 8237,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/native-sql-numeric-contract.test.mjs",
+      "blob": "9e07f81b43f2da52fc1fc2e14b2d7a5c7baf4757",
+      "bytes": 780,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "experiments/cms-native-next/next.config.mjs",
+      "blob": "7e67dbf33eff7817d9d24986a2ff68f57c1a306d",
+      "bytes": 904,
+      "classification": "tool-config-candidate",
+      "status": "pending",
+      "reason": "Configuração de ferramenta ou framework; verificar compatibilidade de carregamento e dependências antes de aprovar."
+    },
+    {
+      "path": "scripts/audit-dependencies.mjs",
+      "blob": "0b4eb2f6316828eff2962510316f77f5ee6a5b46",
+      "bytes": 1898,
+      "classification": "automation-candidate",
+      "status": "pending",
+      "reason": "Automação de engenharia independente; revisar alcance, lógica de aplicação, segurança e gates sem retirar cobertura."
+    },
+    {
+      "path": "scripts/check-coverage-2026.mjs",
+      "blob": "2795a3668bc974802bcf48de605b3535d9844132",
+      "bytes": 2215,
+      "classification": "automation-candidate",
+      "status": "pending",
+      "reason": "Automação de engenharia independente; revisar alcance, lógica de aplicação, segurança e gates sem retirar cobertura."
+    },
+    {
+      "path": "scripts/check-format.mjs",
+      "blob": "6a443145a0ebec1886b131ece99920b104ab4db4",
+      "bytes": 1802,
+      "classification": "automation-candidate",
+      "status": "pending",
+      "reason": "Automação de engenharia independente; revisar alcance, lógica de aplicação, segurança e gates sem retirar cobertura."
+    },
+    {
+      "path": "scripts/check-format.test.mjs",
+      "blob": "d1fdab8b2813e5f9fac39ddefaca1a4daaabc950",
+      "bytes": 940,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "scripts/check-local-content.mjs",
+      "blob": "56c336ee236711d5dc8af87caeeee8aaa26a8d20",
+      "bytes": 2346,
+      "classification": "automation-candidate",
+      "status": "pending",
+      "reason": "Automação de engenharia independente; revisar alcance, lógica de aplicação, segurança e gates sem retirar cobertura."
+    },
+    {
+      "path": "scripts/check-secrets.mjs",
+      "blob": "63391fb086a9db8400f5d6805a18ae5d3775904d",
+      "bytes": 2441,
+      "classification": "automation-candidate",
+      "status": "pending",
+      "reason": "Automação de engenharia independente; revisar alcance, lógica de aplicação, segurança e gates sem retirar cobertura."
+    },
+    {
+      "path": "scripts/check-site-independence.mjs",
+      "blob": "05c098a1c95e694bc052889ec178ba8c8596d341",
+      "bytes": 7164,
+      "classification": "automation-candidate",
+      "status": "pending",
+      "reason": "Automação de engenharia independente; revisar alcance, lógica de aplicação, segurança e gates sem retirar cobertura."
+    },
+    {
+      "path": "scripts/ci/cms-admin-browser.mjs",
+      "blob": "4d4d34736c6e72e1c1f62148e9edc50a165adf72",
+      "bytes": 3558,
+      "classification": "automation-candidate",
+      "status": "pending",
+      "reason": "Automação de engenharia independente; revisar alcance, lógica de aplicação, segurança e gates sem retirar cobertura."
+    },
+    {
+      "path": "scripts/ci/cms-native-navigation-browser.mjs",
+      "blob": "cbe6845ffa9ea588e069ca6430475c34610f1c10",
+      "bytes": 61345,
+      "classification": "automation-candidate",
+      "status": "pending",
+      "reason": "Automação de engenharia independente; revisar alcance, lógica de aplicação, segurança e gates sem retirar cobertura."
+    },
+    {
+      "path": "scripts/ci/mandatory-quality-gate.mjs",
+      "blob": "724c0c5ff503d5060a10d29b750d5843dd850120",
+      "bytes": 2416,
+      "classification": "automation-candidate",
+      "status": "pending",
+      "reason": "Automação de engenharia independente; revisar alcance, lógica de aplicação, segurança e gates sem retirar cobertura."
+    },
+    {
+      "path": "scripts/ci/mandatory-quality-gate.test.mjs",
+      "blob": "4c3d40a5d1599c8476f799c97c09a940399337e5",
+      "bytes": 1989,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "scripts/ci/postgres-evidence.mjs",
+      "blob": "ac5f2c6f8702c3a9d33e37e7c0a4a8602e3be9d8",
+      "bytes": 9250,
+      "classification": "automation-candidate",
+      "status": "pending",
+      "reason": "Automação de engenharia independente; revisar alcance, lógica de aplicação, segurança e gates sem retirar cobertura."
+    },
+    {
+      "path": "scripts/ci/postgres-evidence.test.mjs",
+      "blob": "cf0431fbbcd647bca15b888c10179ceaa8f67b18",
+      "bytes": 4113,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "scripts/ci/verify-postgres-evidence.mjs",
+      "blob": "7cf57fcc7119739d9f5c9206664288159367c1f5",
+      "bytes": 1527,
+      "classification": "automation-candidate",
+      "status": "pending",
+      "reason": "Automação de engenharia independente; revisar alcance, lógica de aplicação, segurança e gates sem retirar cobertura."
+    },
+    {
+      "path": "scripts/ci/verify-postgres-evidence.test.mjs",
+      "blob": "c2f7d5ca7b1f5d74e7158e1d38de02e46bdab2b8",
+      "bytes": 2050,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "scripts/clear-stale-next-dev-types.mjs",
+      "blob": "33eaad74095c69cef233d393c10c8f1ee23186aa",
+      "bytes": 399,
+      "classification": "automation-candidate",
+      "status": "pending",
+      "reason": "Automação de engenharia independente; revisar alcance, lógica de aplicação, segurança e gates sem retirar cobertura."
+    },
+    {
+      "path": "scripts/format-diagnostics.mjs",
+      "blob": "e411ef9b57e60eaa3843d41d9b6e1c0c1f9434df",
+      "bytes": 1308,
+      "classification": "automation-candidate",
+      "status": "pending",
+      "reason": "Automação de engenharia independente; revisar alcance, lógica de aplicação, segurança e gates sem retirar cobertura."
+    },
+    {
+      "path": "scripts/prepare-cms-admin.mjs",
+      "blob": "781a3909dd4522d1347deb6c121e97f9b1a68df6",
+      "bytes": 2236,
+      "classification": "automation-candidate",
+      "status": "pending",
+      "reason": "Automação de engenharia independente; revisar alcance, lógica de aplicação, segurança e gates sem retirar cobertura."
+    },
+    {
+      "path": "scripts/prepare-cms-foundation.mjs",
+      "blob": "c3fb92a7318072a6e4187b76515b2bba3c31d56f",
+      "bytes": 9831,
+      "classification": "automation-candidate",
+      "status": "pending",
+      "reason": "Automação de engenharia independente; revisar alcance, lógica de aplicação, segurança e gates sem retirar cobertura."
+    },
+    {
+      "path": "scripts/prepare-cms-foundation.test.mjs",
+      "blob": "8626f3158db79e8dd1fcdd26ecf0a8c241c54442",
+      "bytes": 1593,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "scripts/security/audit-policy.mjs",
+      "blob": "556ceca721a62d7596397a05cd37124474edfcd1",
+      "bytes": 1269,
+      "classification": "automation-candidate",
+      "status": "pending",
+      "reason": "Automação de engenharia independente; revisar alcance, lógica de aplicação, segurança e gates sem retirar cobertura."
+    },
+    {
+      "path": "scripts/security/audit-policy.test.mjs",
+      "blob": "b53400c0dcf5723b06d5bebbf9b0973ed84256b4",
+      "bytes": 3000,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "scripts/security/github-actions-guard.mjs",
+      "blob": "95e21c493430846f2476541765505e9fc6dc56ca",
+      "bytes": 3534,
+      "classification": "automation-candidate",
+      "status": "pending",
+      "reason": "Automação de engenharia independente; revisar alcance, lógica de aplicação, segurança e gates sem retirar cobertura."
+    },
+    {
+      "path": "scripts/security/github-actions-guard.test.mjs",
+      "blob": "e93bdb8a04661f62c487bca77a43b2c288b3e2e9",
+      "bytes": 130256,
+      "classification": "test-candidate",
+      "status": "pending",
+      "reason": "Teste/spec identificado pelo caminho; conservar cobertura e verificar execução na toolchain fixada; não é isenção de validação."
+    },
+    {
+      "path": "web/eslint.config.mjs",
+      "blob": "4993ec4ecb71b43c460b9cdf35fa5f92cb8567ee",
+      "bytes": 330,
+      "classification": "tool-config-candidate",
+      "status": "pending",
+      "reason": "Configuração de ferramenta ou framework; verificar compatibilidade de carregamento e dependências antes de aprovar."
+    }
+  ]
+}
