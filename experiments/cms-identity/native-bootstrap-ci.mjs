@@ -5,7 +5,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig, getPayload } from 'payload';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mts';
 import { createNativeIdentityBoundary } from './native-identity-boundary.mts';
-import { bootstrapNativeAdministrator, BootstrapClosed } from './native-bootstrap.mjs';
+import { bootstrapNativeAdministrator, BootstrapClosed } from './native-bootstrap.mts';
 import { describeNativeFailure } from './native-auth-diagnostics.mts';
 
 if (process.argv.length !== 2 || !isPersistenceFixtureAllowed()) {

@@ -7,7 +7,7 @@ import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment
 import { createNativeIdentityBoundary } from './native-identity-boundary.mts';
 import { createContentCollections } from './content-model.mts';
 import { createProvenanceCollection } from './cms-migration/provenance-proof.mjs';
-import { bootstrapNativeAdministrator } from './native-bootstrap.mjs';
+import { bootstrapNativeAdministrator } from './native-bootstrap.mts';
 import { describeNativeFailure } from './native-auth-diagnostics.mts';
 
 const mode = process.argv[2];
