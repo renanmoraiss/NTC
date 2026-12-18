@@ -315,3 +315,8 @@ TS02B.21 integrada em abc8961a817716afd5f5c65eb27b2cba552c21ff, CI pós-merge [5
 ## TS02B.23 — composição administrativa em TypeScript
 
 TS02B.22 integrada em 70f60758d88faf6fdfadeb603ab15308e6714daf, CI pós-merge [50169972923](https://github.com/renanmoraiss/NTC/actions/runs/50169972923) com seis jobs aprovados e sete artefatos. TS02B.23 migra a composição administrativa do modelo de conteúdo para TypeScript estrito. O tipo oficial do Payload verifica a configuração de idioma, os metadados do painel, as coleções e a configuração de GraphQL. A composição preserva o português como idioma padrão, a geração automática do mapa de imports desabilitada e as regras de acesso do modelo. A foundation e o Next nativo usam o módulo tipado na configuração e nas provas existentes. R04–R06 e TS04 seguem antes da fase 08.
+
+
+## TS02B.24 — validação TOTP e envelope do fator em TypeScript
+
+TS02B.23 integrada em 4833de5f41d1a110684e8a721bed5719f4dc52a5, CI pós-merge [50211701588](https://github.com/renanmoraiss/NTC/actions/runs/50211701588) com seis jobs aprovados e sete artefatos. TS02B.24 tipa a validação TOTP com a API oficial do `otplib` fixado e o envelope do fator com os tipos de `node:crypto`. A conversão preserva os passos aceitos, a recusa de reutilização ou coincidência de códigos, o formato do envelope, a autenticação do contexto e o descarte dos buffers temporários. A foundation e o Next usam as mesmas fontes tipadas. Os testes existentes cobrem os vetores públicos, o controle de janelas e a interoperabilidade com Web Crypto. R04–R06 e TS04 seguem antes da fase 08.

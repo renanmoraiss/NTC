@@ -5,7 +5,7 @@ import { getPayload } from 'payload';
 import { buildNativeHttpConfig } from './native-http-boundary.mjs';
 import { loginNativeSession } from './native-session-transactions.mjs';
 import { createNativeMfaService } from './native-mfa-service.mjs';
-import { matchNativeTotpStep } from './native-totp.mjs';
+import { matchNativeTotpStep } from './native-totp.mts';
 import { describeNativeFailure } from './native-auth-diagnostics.mts';
 
 let payload;

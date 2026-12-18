@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { generateSync, ScureBase32Plugin, verifySync } from 'otplib';
-import { matchNativeTotpStep, nativeTotpUri } from './native-totp.mjs';
+import { matchNativeTotpStep, nativeTotpUri } from './native-totp.mts';
 
 const seed = Buffer.from('12345678901234567890', 'ascii');
 const base = { secret: seed, algorithm: 'sha1', digits: 6, period: 30 };

@@ -4,8 +4,8 @@ import {
   generateNativeTotpSeed,
   openNativeTotpSeed,
   sealNativeTotpSeed,
-} from './native-totp-envelope.mjs';
-import { matchNativeTotpStep, nativeTotpUri } from './native-totp.mjs';
+} from './native-totp-envelope.mts';
+import { matchNativeTotpStep, nativeTotpUri } from './native-totp.mts';
 
 export async function readFactor(client, id) {
   const result = await client.query(

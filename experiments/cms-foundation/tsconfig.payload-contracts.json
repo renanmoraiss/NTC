@@ -16,9 +16,10 @@
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
     "skipLibCheck": true,
-    "types": []
+    "types": ["node"]
   },
   "files": [
-    "native-payload-types.mts"
+    "native-payload-types.mts",
+    "native-totp.mts"
   ]
 }

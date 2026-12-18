@@ -6,7 +6,7 @@ import { changeNativeAccount } from './native-account-transactions.mjs';
 import { createNativeMfaService } from './native-mfa-service.mjs';
 import { recoveryDigest } from './native-recovery.mjs';
 import { SessionDenied } from './native-session-transactions.mjs';
-import { matchNativeTotpStep } from './native-totp.mjs';
+import { matchNativeTotpStep } from './native-totp.mts';
 import { proveOperationalHttp } from './native-operational-http-ci.mjs';
 
 const loginPath = '/api/users/login';
