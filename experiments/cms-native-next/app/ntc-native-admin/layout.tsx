@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import config from '../../native-admin-config.mts';
 import { resolveNativeAdminUser } from '../../native-admin-session.mts';
-import { importMap } from './importMap.js';
+import { importMap } from './importMap.ts';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';

@@ -388,3 +388,9 @@ O conjunto inicial `integrated-app-convert` alcança 48 de 48 módulos convertid
 ## TS04.A — inventário residual
 
 TS02B.46 integrada em `aeed4a5d428768fd4e84726721e3dd847b9af29c`. O [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50376343144/attempts/2) aprovou os seis jobs e disponibilizou sete artefatos após a reexecução do gate, cuja primeira tentativa falhou no checkout do runner. O [inventário residual da TS04](typescript-residual-review.md) registra 210 arquivos JavaScript, 140 com uso identificado no CI, com classificação por caminho e cobertura do typecheck. O mapa manual do painel nativo é o primeiro candidato de conversão identificado por esta revisão.
+
+## TS04.B.1 — mapa de imports do painel nativo em TypeScript
+
+TS04.A integrada em `6b2f59ec10bb6f8da685de928b105fc64490ba77`, com seis jobs e sete artefatos aprovados no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50387166322). O mapa manual do painel nativo passa a `importMap.ts` e usa o tipo oficial `ImportMap` do Payload, com inferência dos três componentes registrados. O layout e a página passam a importar a fonte TypeScript. As chaves de resolução do Payload, o vínculo com os componentes e a configuração de geração manual são preservados.
+
+Na comparação com o manifesto TS04.A, esta entrega retira um caminho JavaScript e acrescenta um TypeScript. O recorte passa a 209 arquivos JavaScript, dos quais 139 têm uso identificado no CI pelos mesmos fluxos do levantamento. A revisão das provas, das configurações e das exceções segue na TS04.

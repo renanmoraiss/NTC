@@ -4,7 +4,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import config from '../../native-admin-config.mts';
 import { resolveNativeAdminUser } from '../../native-admin-session.mts';
-import { importMap } from './importMap.js';
+import { importMap } from './importMap.ts';
 
 export const metadata = { title: 'Painel de Controle | NTC / UNIFEI' } satisfies Metadata;
 
