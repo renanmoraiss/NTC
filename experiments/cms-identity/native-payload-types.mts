@@ -1,6 +1,7 @@
 // Compile-only proof. Resolved from the real, lockfile-installed Payload
 // package in the prepared foundation. No database, secrets or side effects.
 import type { buildConfig, CollectionConfig } from 'payload';
+import type { createAdminContentBoundary } from './admin-content-boundary.mts';
 import type { withAdminCollectionPresentation } from './collection-presentation.mts';
 import type { createContentBoundary, createContentCollections } from './content-model.mts';
 import type { createNativeIdentityBoundary } from './native-identity-boundary.mts';
@@ -21,6 +22,7 @@ type Identity = ReturnType<typeof createNativeIdentityBoundary>;
 type Mfa = ReturnType<typeof createNativeMfaBoundary>;
 type ContentBoundary = ReturnType<typeof createContentBoundary>;
 type ContentCollection = ReturnType<typeof createContentCollections>[number];
+type AdminContent = ReturnType<typeof createAdminContentBoundary>;
 type OfficialAuth = Extract<NonNullable<CollectionConfig['auth']>, object>;
 type PresentedCollection = ReturnType<typeof withAdminCollectionPresentation<CollectionConfig>>;
 type PresentedIdentity = ReturnType<
@@ -36,6 +38,7 @@ export type PayloadAssignmentDiagnostics = [
   RequireAssignable<CollectionConfig, PresentedIdentity>,
   RequireAssignable<IdentityInput, ContentBoundary>,
   RequireAssignable<CollectionConfig, ContentCollection>,
+  RequireAssignable<Pick<ConfigInput, keyof AdminContent>, AdminContent>,
 ];
 
 // The returned configurations themselves must be assignable to the official
@@ -54,6 +57,7 @@ export type PayloadIdentityProof = [
   Assert<Not<IsAny<ContentBoundary>>>,
   Assert<Not<IsAny<ContentCollection>>>,
   Assert<Not<IsAny<ContentCollection['fields'][number]>>>,
+  Assert<Not<IsAny<AdminContent>>>,
   Assert<Assignable<Identity, IdentityInput>>,
   Assert<Assignable<Mfa, IdentityInput>>,
   Assert<Assignable<Identity['collections'][number], CollectionConfig>>,

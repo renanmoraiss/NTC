@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import pg from 'pg';
 import { buildConfig, executeAccess, getPayload } from 'payload';
-import { createAdminContentBoundary } from './admin-content-boundary.mjs';
+import { createAdminContentBoundary } from './admin-content-boundary.mts';
 import { createContentBoundary } from './content-model.mts';
 import {
   isLocalPersistenceAllowed,
