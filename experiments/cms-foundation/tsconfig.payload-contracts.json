@@ -25,6 +25,7 @@
     "native-account-transactions.mts",
     "native-session-transactions.mts",
     "native-totp-enrollment.mts",
-    "native-mfa-service.mts"
+    "native-mfa-service.mts",
+    "native-next/native-media-upload.mts"
   ]
 }

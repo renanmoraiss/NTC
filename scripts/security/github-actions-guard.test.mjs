@@ -590,10 +590,11 @@ test('upload privado tem transporte exclusivo e revalidação antes da escrita',
     'utf8',
   );
   const upload = readFileSync(
-    new URL('../../experiments/cms-native-next/native-media-upload.mjs', import.meta.url),
+    new URL('../../experiments/cms-native-next/native-media-upload.mts', import.meta.url),
     'utf8',
   );
   const branch = handler.indexOf('if (upload) {');
+  assert.ok(handler.includes("from './native-media-upload.mts'"));
   const jsonLimit = handler.indexOf('Number(length) > limit');
   assert.ok(branch > handler.indexOf("headers.get('origin') !== origin"));
   assert.ok(jsonLimit > branch);
@@ -628,7 +629,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.allowJs, false);
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts', 'native-mfa-service.mts']);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts', 'native-mfa-service.mts', 'native-next/native-media-upload.mts']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
   assert.match(proof, /Assert<Assignable<Identity, IdentityInput>>/);
@@ -716,7 +717,7 @@ test('transações de sessão tipadas chegam às fixtures e aos consumidores de 
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-session-transactions.mts'").length - 1, 2);
   const root = new URL('../../experiments/', import.meta.url);
-  for (const name of ['cms-identity/native-session-ci.mjs', 'cms-identity/native-mfa-service.mts', 'cms-native-next/native-media-upload.mjs']) {
+  for (const name of ['cms-identity/native-session-ci.mjs', 'cms-identity/native-mfa-service.mts', 'cms-native-next/native-media-upload.mts']) {
     assert.ok(readFileSync(new URL(name, root), 'utf8').includes("from './native-session-transactions.mts'"));
   }
 });
@@ -725,7 +726,7 @@ test('serviço MFA tipado integra ambas as fixtures e os consumidores HTTP', () 
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-mfa-service.mts'").length - 1, 2);
   const root = new URL('../../experiments/', import.meta.url);
-  for (const name of ['cms-identity/native-http-boundary.mjs', 'cms-identity/native-http-mfa-ci.mjs', 'cms-native-next/native-admin-session.mjs', 'cms-native-next/native-media-upload.mjs']) {
+  for (const name of ['cms-identity/native-http-boundary.mjs', 'cms-identity/native-http-mfa-ci.mjs', 'cms-native-next/native-admin-session.mjs', 'cms-native-next/native-media-upload.mts']) {
     assert.ok(readFileSync(new URL(name, root), 'utf8').includes("from './native-mfa-service.mts'"));
   }
 });
@@ -938,8 +939,9 @@ test('ingestão privada tipada preserva upload, prova e preparação', () => {
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-private-media.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-private-media.mts'"));
+  assert.ok(prepare.includes("'native-media-upload.mts'"));
   assert.ok(!prepare.includes("'native-private-media.mjs'"));
-  for (const file of ['native-media-upload.mjs', 'native-private-media-ci.mjs']) {
+  for (const file of ['native-media-upload.mts', 'native-private-media-ci.mjs']) {
     const consumer = readFileSync(new URL('../../experiments/cms-native-next/' + file, import.meta.url), 'utf8');
     assert.ok(consumer.includes("from './native-private-media.mts'"));
   }

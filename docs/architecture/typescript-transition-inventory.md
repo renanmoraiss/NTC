@@ -274,3 +274,10 @@ No recorte do inventário inicial, 26 de 48 módulos candidatos foram convertido
 TS02B.29 integrada em e3bae42e02d32e4d2093d22de7cf422f9af01417, CI pós-merge [50252156102](https://github.com/renanmoraiss/NTC/actions/runs/50252156102) com seis jobs aprovados e sete artefatos. TS02B.30 migra o serviço de MFA para TypeScript estrito e reutiliza os contratos de sessão, TOTP, recuperação e auditoria. Valida as linhas de sessão e a configuração de expiração do Payload antes da emissão, com tipagem do retorno do trabalho autorizado. Preserva a rotação de SID, o limite da sessão original, a recência do MFA, a recuperação de uso único, a revogação e os locks existentes. As provas de HTTP, Next e persistência continuam no CI. R04–R06 e TS04 seguem antes da fase 08.
 
 No recorte do inventário inicial, 27 de 48 módulos candidatos foram convertidos integralmente (56,25%) e 21 continuam em JavaScript. O serviço de MFA integra o typecheck estrito da foundation com as dependências oficiais.
+
+
+## TS02B.31 — transporte de upload privado em TypeScript
+
+TS02B.30 integrada em 37d6ec25e060fa00a0498ca574e4e512be7d881d, CI pós-merge [50255001312](https://github.com/renanmoraiss/NTC/actions/runs/50255001312) com seis jobs aprovados e sete artefatos. TS02B.31 tipa o transporte do upload privado, incluindo a requisição, os retornos HTTP, a leitura binária e o contexto MFA. O cliente transacional declara o suporte a buffers já usado pela ingestão PostgreSQL. Preserva os limites de tamanho e de concorrência, o prazo de leitura, a admissão e a revalidação de MFA antes da gravação. A prova sem banco verifica que entradas inválidas são recusadas antes de inicializar o Payload. R04–R06 e TS04 seguem antes da fase 08.
+
+No recorte do inventário inicial, 28 de 48 módulos candidatos foram convertidos integralmente (58,33%) e 20 continuam em JavaScript. O transporte de upload integra o typecheck estrito da fixture Next com as dependências oficiais.
