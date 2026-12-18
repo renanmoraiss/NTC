@@ -634,6 +634,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.match(proof, /RequireAssignable<CollectionConfig, PresentedIdentity>/);
   assert.match(proof, /RequireAssignable<IdentityInput, ContentBoundary>/);
   assert.match(proof, /RequireAssignable<CollectionConfig, ContentCollection>/);
+  assert.match(proof, /RequireAssignable<Pick<ConfigInput, keyof AdminContent>, AdminContent>/);
   assert.match(proof, /Assert<Not<Assignable<InvalidField, CollectionConfig\['fields'\]\[number\]>>>/);
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'tsconfig.payload-contracts.json'"));
@@ -663,9 +664,13 @@ test('modelo de conteúdo tipado chega à foundation, à fixture Next e às prov
 test('apresentação tipada chega à composição administrativa e à navegação nativa', () => {
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.equal(prepare.match(/^  'collection-presentation\.mts',$/gm)?.length, 2);
+  assert.equal(prepare.match(/^  'admin-content-boundary\.mts',$/gm)?.length, 2);
   const root = new URL('../../experiments/', import.meta.url);
-  for (const name of ['cms-admin/admin-content-boundary.mjs', 'cms-identity/native-http-boundary.mjs']) {
+  for (const name of ['cms-admin/admin-content-boundary.mts', 'cms-identity/native-http-boundary.mjs']) {
     assert.ok(readFileSync(new URL(name, root), 'utf8').includes("from './collection-presentation.mts'"));
+  }
+  for (const name of ['cms-admin/admin-content-ci.mjs', 'cms-native-next/native-admin-config.mjs', 'cms-native-next/native-content-read-ci.mjs']) {
+    assert.ok(readFileSync(new URL(name, root), 'utf8').includes("from './admin-content-boundary.mts'"));
   }
 });
 

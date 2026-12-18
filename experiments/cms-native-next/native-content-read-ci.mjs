@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig, getPayload } from 'payload';
-import { createAdminContentBoundary } from './admin-content-boundary.mjs';
+import { createAdminContentBoundary } from './admin-content-boundary.mts';
 import { createContentCollections } from './content-model.mts';
 import { readNativeNextEnvironment } from './native-next-environment.mts';
 import { verifyNativeNavigationBrowser } from './cms-native-navigation-browser.mjs';

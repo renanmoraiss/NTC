@@ -1,4 +1,5 @@
 import { pt } from '@payloadcms/translations/languages/pt';
+import type { Config } from 'payload';
 import { createContentBoundary } from './content-model.mts';
 import { withAdminCollectionPresentation } from './collection-presentation.mts';
 
@@ -14,5 +15,5 @@ export function createAdminContentBoundary() {
       importMap: { autoGenerate: false },
     },
     collections: boundary.collections.map(withAdminCollectionPresentation),
-  };
+  } satisfies Pick<Config, 'admin' | 'collections' | 'graphQL' | 'i18n'>;
 }

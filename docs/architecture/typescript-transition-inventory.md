@@ -218,3 +218,10 @@ No mesmo recorte do inventário inicial, 16 de 48 módulos candidatos foram conv
 TS02B.21 integrada em abc8961a817716afd5f5c65eb27b2cba552c21ff, CI pós-merge [50166340850](https://github.com/renanmoraiss/NTC/actions/runs/50166340850) com seis jobs aprovados e sete artefatos. TS02B.22 migra o modelo de conteúdo para TypeScript estrito com os tipos oficiais do Payload instalados pelo lockfile. O modelo preserva os campos, slugs, relações, limites, versões e regras de acesso, com `users` na primeira posição da composição. As fixtures da foundation, do Next e da preparação local de importação usam a mesma fonte tipada. As provas históricas usam os commits revisados em seus scripts. O gate de contratos do Payload verifica a composição e os campos em Linux e Windows. R04–R06 e TS04 seguem antes da fase 08.
 
 No mesmo recorte do inventário inicial, 17 de 48 módulos candidatos foram convertidos integralmente (35,42%) e 31 continuam em JavaScript. O typecheck geral do CMS tem 27 entradas. O modelo de conteúdo é verificado pelo typecheck estrito da foundation com os tipos oficiais do Payload.
+
+
+## TS02B.23 — composição administrativa em TypeScript
+
+TS02B.22 integrada em 70f60758d88faf6fdfadeb603ab15308e6714daf, CI pós-merge [50169972923](https://github.com/renanmoraiss/NTC/actions/runs/50169972923) com seis jobs aprovados e sete artefatos. TS02B.23 migra a composição administrativa do modelo de conteúdo para TypeScript estrito. O tipo oficial do Payload verifica a configuração de idioma, os metadados do painel, as coleções e a configuração de GraphQL. A composição preserva o português como idioma padrão, a geração automática do mapa de imports desabilitada e as regras de acesso do modelo. A foundation e o Next nativo usam o módulo tipado na configuração e nas provas existentes. R04–R06 e TS04 seguem antes da fase 08.
+
+No mesmo recorte do inventário inicial, 18 de 48 módulos candidatos foram convertidos integralmente (37,5%) e 30 continuam em JavaScript. A composição administrativa e o modelo de conteúdo integram o typecheck estrito da foundation com os tipos oficiais do Payload.
