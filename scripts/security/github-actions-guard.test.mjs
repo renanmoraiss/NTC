@@ -628,7 +628,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.allowJs, false);
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts']);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
   assert.match(proof, /Assert<Assignable<Identity, IdentityInput>>/);
@@ -687,6 +687,15 @@ test('TOTP tipado chega à inscrição, às duas fixtures e à prova de framewor
     assert.equal(prepare.split(`'${name}.mts'`).length - 1, 2);
     assert.ok(enrollment.includes(`from './${name}.mts'`));
     assert.ok(framework.includes(`import './${name}.test.mjs'`));
+  }
+});
+
+test('bootstrap nativo tipado integra as duas fixtures e as provas existentes', () => {
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.equal(prepare.split("'native-bootstrap.mts'").length - 1, 2);
+  const root = new URL('../../experiments/', import.meta.url);
+  for (const name of ['cms-identity/native-bootstrap-ci.mjs', 'cms-identity/payload-framework.test.mjs', 'cms-native-next/native-content-setup-ci.mjs']) {
+    assert.ok(readFileSync(new URL(name, root), 'utf8').includes("from './native-bootstrap.mts'"));
   }
 });
 

@@ -239,3 +239,10 @@ No mesmo recorte do inventário inicial, 20 de 48 módulos candidatos foram conv
 TS02B.24 integrada em c7eca988376143a924eeecdb954f08dab46fa5e2, CI pós-merge [50236467618](https://github.com/renanmoraiss/NTC/actions/runs/50236467618) com seis jobs aprovados e sete artefatos. TS02B.25 tipa os códigos de recuperação e a configuração do marcador usado na prova de vínculo MFA. A recuperação preserva o formato, o lote de oito códigos, a validação e o digest vinculado ao fator. Uma amostra fixa verifica a compatibilidade com os digests persistidos. O marcador reaproveita o contrato nativo verificado com os tipos oficiais do Payload e conserva as restrições de acesso. As duas suítes integram o check do repositório. R04–R06 e TS04 seguem antes da fase 08.
 
 No mesmo recorte do inventário inicial, 22 de 48 módulos candidatos foram convertidos integralmente (45,83%) e 26 continuam em JavaScript. O typecheck estrito geral do CMS lista 30 entradas.
+
+
+## TS02B.26 — criação inicial do administrador em TypeScript
+
+TS02B.25 integrada em 4c4a1c3a2666b7ceabb1530afb87dcec57bdf169, CI pós-merge [50239662241](https://github.com/renanmoraiss/NTC/actions/runs/50239662241) com seis jobs aprovados e sete artefatos. TS02B.26 migra a rotina de criação inicial do administrador para TypeScript estrito com os tipos oficiais do Payload e do adaptador PostgreSQL. A rotina valida as credenciais sintéticas, exige a mesma transação ativa para o SQL e confirma o commit em outra conexão. Mantém o uso único e a prova concorrente. O teste sem banco cobre entrada inválida e rollback após um resultado incompatível do adaptador. As fixtures da foundation e do Next usam a mesma fonte tipada. R04–R06 e TS04 seguem antes da fase 08.
+
+No recorte do inventário inicial, 23 de 48 módulos candidatos foram convertidos integralmente (47,92%) e 25 continuam em JavaScript. A criação inicial do administrador integra o typecheck estrito da foundation com os tipos oficiais do Payload.

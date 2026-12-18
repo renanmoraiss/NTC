@@ -233,7 +233,7 @@ test('primitivas internas compartilham autorização local e CI sem abrir banco'
   };
   const program = `
     import assert from 'node:assert/strict';
-    import { bootstrapNativeAdministrator } from './native-bootstrap.mjs';
+    import { bootstrapNativeAdministrator } from './native-bootstrap.mts';
     import { changeNativeAccount, AccountChangeDenied } from './native-account-transactions.mjs';
     import { inspectNativeSession } from './native-session-transactions.mjs';
     const noDatabase = () => { throw new Error('DB_ACCESS_FORBIDDEN'); };
@@ -248,6 +248,26 @@ test('primitivas internas compartilham autorização local e CI sem abrir banco'
     };
     if (process.argv[1] === 'allow') {
       await assert.rejects(bootstrapNativeAdministrator(payload, null), { message: 'Credencial sintética inválida.' });
+      const credentials = { email: 'bootstrap-probe@example.invalid', password: 'a'.repeat(64) };
+      for (const input of [credentials.email, { ...credentials, role: 'author' }, { ...credentials, password: 1 }]) {
+        await assert.rejects(bootstrapNativeAdministrator(payload, input), { message: 'Credencial sintética inválida.' });
+      }
+      let rolledBack;
+      const invalidAdapter = {
+        ...payload,
+        create: noDatabase,
+        db: {
+          ...payload.db,
+          beginTransaction: async () => 'fixture-tx',
+          sessions: { 'fixture-tx': { db: { execute: noDatabase } } },
+          execute: async () => ({ rows: [] }),
+          rollbackTransaction: async (id) => { rolledBack = id; },
+        },
+      };
+      await assert.rejects(bootstrapNativeAdministrator(invalidAdapter, credentials), {
+        message: 'Resultado PostgreSQL incompatível.',
+      });
+      assert.equal(rolledBack, 'fixture-tx');
       await assert.rejects(changeNativeAccount(payload, null), AccountChangeDenied);
       assert.equal(await inspectNativeSession(payload, 'invalid'), null);
     } else {
