@@ -330,3 +330,8 @@ TS02B.24 integrada em c7eca988376143a924eeecdb954f08dab46fa5e2, CI pós-merge [5
 ## TS02B.26 — criação inicial do administrador em TypeScript
 
 TS02B.25 integrada em 4c4a1c3a2666b7ceabb1530afb87dcec57bdf169, CI pós-merge [50239662241](https://github.com/renanmoraiss/NTC/actions/runs/50239662241) com seis jobs aprovados e sete artefatos. TS02B.26 migra a rotina de criação inicial do administrador para TypeScript estrito com os tipos oficiais do Payload e do adaptador PostgreSQL. A rotina valida as credenciais sintéticas, exige a mesma transação ativa para o SQL e confirma o commit em outra conexão. Mantém o uso único e a prova concorrente. O teste sem banco cobre entrada inválida e rollback após um resultado incompatível do adaptador. As fixtures da foundation e do Next usam a mesma fonte tipada. R04–R06 e TS04 seguem antes da fase 08.
+
+
+## TS02B.27 — transações de alteração de conta em TypeScript
+
+TS02B.26 integrada em 979c4fcb15f778f9972bf7b6eb52b9cd144ade56, CI pós-merge [50242557161](https://github.com/renanmoraiss/NTC/actions/runs/50242557161) com seis jobs aprovados e sete artefatos. TS02B.27 tipa as alterações de papel e status de contas da fixture com os tipos oficiais do Payload e os tipos da política nativa. A rotina valida as linhas do PostgreSQL e a contagem de sessões revogadas antes do commit. Preserva os locks, a proteção do último administrador, a auditoria no mesmo cliente e o descarte do cliente quando o commit ou rollback é incerto. O teste sem banco cobre contas com verificação nula, revogação de zero sessões e rollback quando a contagem não é confirmada. R04–R06 e TS04 seguem antes da fase 08.

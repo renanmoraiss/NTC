@@ -1,9 +1,54 @@
+import type { Payload } from 'payload';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mts';
+import { isNativeRole, nativeStates } from './native-access-policy.mts';
+import type { NativeAccountState, NativeRole } from './native-access-policy.mts';
 import { auditSecurity } from './native-security-events.mts';
 
-const roles = new Set(['administrator', 'editor', 'author']);
-const states = new Set(['active', 'suspended']);
-const validId = (id) => Number.isSafeInteger(id) && id > 0 && id <= 2147483647;
+type AccountChange = { actorId: number; targetId: number } & (
+  { field: 'role'; value: NativeRole } | { field: 'status'; value: NativeAccountState }
+);
+type AccountRow = {
+  id: number;
+  role: NativeRole;
+  status: NativeAccountState;
+  _verified: boolean | null;
+};
+type AccountChangeResult = { changed: boolean; revokedSessions: number };
+type AccountClient = {
+  query(
+    sql: string,
+    values?: (number | number[] | string | null)[],
+  ): Promise<{ rows: unknown[]; rowCount: number | null }>;
+  release(discard: boolean): void;
+};
+
+const isRow = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+const validId = (id: unknown): id is number =>
+  typeof id === 'number' && Number.isSafeInteger(id) && id > 0 && id <= 2147483647;
+const isNativeState = (value: unknown): value is NativeAccountState =>
+  nativeStates.some((state) => state === value);
+
+function isAccountChange(input: unknown): input is AccountChange {
+  return (
+    isRow(input) &&
+    Object.keys(input).sort().join(',') === 'actorId,field,targetId,value' &&
+    validId(input.actorId) &&
+    validId(input.targetId) &&
+    ((input.field === 'role' && isNativeRole(input.value)) ||
+      (input.field === 'status' && isNativeState(input.value)))
+  );
+}
+
+function isAccountRow(row: unknown): row is AccountRow {
+  return (
+    isRow(row) &&
+    validId(row.id) &&
+    isNativeRole(row.role) &&
+    isNativeState(row.status) &&
+    (row._verified === null || typeof row._verified === 'boolean')
+  );
+}
 
 export class AccountChangeDenied extends Error {
   constructor() {
@@ -12,13 +57,17 @@ export class AccountChangeDenied extends Error {
   }
 }
 
-function isEligible(row) {
+function isEligible(row: AccountRow | undefined): boolean {
   return row?.role === 'administrator' && row.status === 'active' && row._verified === true;
 }
 
 // Primitiva de persistência da prova CI. actorId NÃO autentica uma pessoa.
 // Não importar em HTTP, Server Actions ou runtime até existir autoridade MFA.
-export async function changeNativeAccount(payload, input, audit = false) {
+export async function changeNativeAccount(
+  payload: Payload,
+  input: unknown,
+  audit = false,
+): Promise<AccountChangeResult> {
   const { connectionString } = readProbeEnvironment();
   const db = payload.db;
   const users = payload.collections.users?.config;
@@ -34,20 +83,11 @@ export async function changeNativeAccount(payload, input, audit = false) {
     throw new Error('Alteração experimental não autorizada.');
   }
 
-  if (
-    !input ||
-    Object.keys(input).sort().join(',') !== 'actorId,field,targetId,value' ||
-    !validId(input.actorId) ||
-    !validId(input.targetId) ||
-    !(
-      (input.field === 'role' && roles.has(input.value)) ||
-      (input.field === 'status' && states.has(input.value))
-    )
-  ) {
+  if (!isAccountChange(input)) {
     throw new AccountChangeDenied();
   }
   const { actorId, targetId, field, value } = input;
-  const client = await db.pool.connect();
+  const client: AccountClient = await db.pool.connect();
   let commitStarted = false;
   let discard = false;
   try {
@@ -57,14 +97,16 @@ export async function changeNativeAccount(payload, input, audit = false) {
     const identity = await client.query(
       "SELECT current_database() = 'ntc_cms_poc' AND current_user = 'ntc_cms_poc' AS allowed",
     );
-    if (identity.rows[0]?.allowed !== true) throw new AccountChangeDenied();
+    const identityRow = identity.rows[0];
+    if (!isRow(identityRow) || identityRow.allowed !== true) throw new AccountChangeDenied();
 
     // O singleton existente serializa TODAS as alterações desta primitiva.
     // Ler papel/estado novamente depois do lock, nunca confiar no JWT antigo.
     const marker = await client.query(
       'SELECT consumed FROM public.ntc_identity_bootstrap WHERE singleton = 1 FOR UPDATE',
     );
-    if (marker.rows.length !== 1 || marker.rows[0].consumed !== true) {
+    const markerRow = marker.rows[0];
+    if (marker.rows.length !== 1 || !isRow(markerRow) || markerRow.consumed !== true) {
       throw new AccountChangeDenied();
     }
     const accounts = await client.query(
@@ -72,8 +114,10 @@ export async function changeNativeAccount(payload, input, audit = false) {
         'WHERE id = ANY($1::integer[]) ORDER BY id FOR UPDATE',
       [[actorId, targetId]],
     );
-    const actor = accounts.rows.find((row) => row.id === actorId);
-    const target = accounts.rows.find((row) => row.id === targetId);
+    const rows = accounts.rows;
+    if (!rows.every(isAccountRow)) throw new AccountChangeDenied();
+    const actor = rows.find((row) => row.id === actorId);
+    const target = rows.find((row) => row.id === targetId);
     if (!isEligible(actor) || !target) throw new AccountChangeDenied();
 
     let result = { changed: false, revokedSessions: 0 };
@@ -85,7 +129,8 @@ export async function changeNativeAccount(payload, input, audit = false) {
             "AND status = 'active' AND _verified IS TRUE) AS present",
           [targetId],
         );
-        if (remaining.rows[0]?.present !== true) throw new AccountChangeDenied();
+        const remainingRow = remaining.rows[0];
+        if (!isRow(remainingRow) || remainingRow.present !== true) throw new AccountChangeDenied();
       }
       // SQL parametrizado e coluna escolhida de duas constantes, não de texto do cliente.
       const update =
@@ -96,8 +141,16 @@ export async function changeNativeAccount(payload, input, audit = false) {
       if (updated.rowCount !== 1) throw new Error('Alteração não confirmada.');
       const revokeSQL = 'DELETE FROM public.users_sessions WHERE _parent_id = $1';
       const revoked = await client.query(revokeSQL, [targetId]);
-      if (audit) await auditSecurity(client, 'account.' + field, 'accepted', actorId, targetId);
-      result = { changed: true, revokedSessions: revoked.rowCount };
+      const revokedSessions = revoked.rowCount;
+      if (
+        revokedSessions === null ||
+        !Number.isSafeInteger(revokedSessions) ||
+        revokedSessions < 0
+      ) {
+        throw new Error('Revogação de sessões não confirmada.');
+      }
+      if (audit) await auditSecurity(client, `account.${field}`, 'accepted', actorId, targetId);
+      result = { changed: true, revokedSessions };
     }
     // Usar o COMMIT do mesmo cliente pg: não suprimir erro do adapter.
     commitStarted = true;

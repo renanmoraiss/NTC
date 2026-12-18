@@ -4,7 +4,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres';
 import { buildConfig, getPayload } from 'payload';
 import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment.mts';
 import { createNativeMfaProbeBoundary } from './native-mfa-binding-boundary.mts';
-import { changeNativeAccount } from './native-account-transactions.mjs';
+import { changeNativeAccount } from './native-account-transactions.mts';
 import {
   inspectNativeSession,
   loginNativeSession,

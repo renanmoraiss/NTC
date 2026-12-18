@@ -21,6 +21,7 @@
   "files": [
     "native-payload-types.mts",
     "native-totp.mts",
-    "native-bootstrap.mts"
+    "native-bootstrap.mts",
+    "native-account-transactions.mts"
   ]
 }
