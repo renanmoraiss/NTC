@@ -5,6 +5,7 @@ import type { createAdminContentBoundary } from './admin-content-boundary.mts';
 import type { withAdminCollectionPresentation } from './collection-presentation.mts';
 import type { createContentBoundary, createContentCollections } from './content-model.mts';
 import type { createNativeIdentityBoundary } from './native-identity-boundary.mts';
+import type { createNativeMfaProbeBoundary } from './native-mfa-binding-boundary.mts';
 import type { createNativeMfaBoundary } from './native-mfa-boundary.mts';
 
 type Assert<T extends true> = T;
@@ -20,6 +21,7 @@ type ConfigInput = Parameters<typeof buildConfig>[0];
 type IdentityInput = Pick<ConfigInput, 'admin' | 'graphQL' | 'collections'>;
 type Identity = ReturnType<typeof createNativeIdentityBoundary>;
 type Mfa = ReturnType<typeof createNativeMfaBoundary>;
+type MfaProbe = ReturnType<typeof createNativeMfaProbeBoundary>;
 type ContentBoundary = ReturnType<typeof createContentBoundary>;
 type ContentCollection = ReturnType<typeof createContentCollections>[number];
 type AdminContent = ReturnType<typeof createAdminContentBoundary>;
@@ -34,6 +36,7 @@ export type PayloadAssignmentDiagnostics = [
   RequireAssignable<CollectionConfig, Mfa['collections'][number]>,
   RequireAssignable<IdentityInput, Identity>,
   RequireAssignable<IdentityInput, Mfa>,
+  RequireAssignable<IdentityInput, MfaProbe>,
   RequireAssignable<CollectionConfig, PresentedCollection>,
   RequireAssignable<CollectionConfig, PresentedIdentity>,
   RequireAssignable<IdentityInput, ContentBoundary>,
@@ -52,6 +55,7 @@ export type PayloadIdentityProof = [
   Assert<Not<IsNever<CollectionConfig>>>,
   Assert<Not<IsAny<Identity>>>,
   Assert<Not<IsAny<Mfa>>>,
+  Assert<Not<IsAny<MfaProbe>>>,
   Assert<Not<IsAny<PresentedCollection>>>,
   Assert<Not<IsAny<PresentedIdentity>>>,
   Assert<Not<IsAny<ContentBoundary>>>,

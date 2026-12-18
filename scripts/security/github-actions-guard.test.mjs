@@ -111,6 +111,8 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-native-next/native-next-environment.mts',
     '../cms-admin/collection-presentation.mts',
     '../cms-identity/native-totp-envelope.mts',
+    '../cms-identity/native-recovery.mts',
+    '../cms-identity/native-mfa-binding-boundary.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -631,6 +633,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
   assert.match(proof, /Assert<Assignable<Identity, IdentityInput>>/);
   assert.match(proof, /Assert<Assignable<Mfa, IdentityInput>>/);
+  assert.match(proof, /RequireAssignable<IdentityInput, MfaProbe>/);
   assert.match(proof, /RequireAssignable<CollectionConfig, PresentedCollection>/);
   assert.match(proof, /RequireAssignable<CollectionConfig, PresentedIdentity>/);
   assert.match(proof, /RequireAssignable<IdentityInput, ContentBoundary>/);
@@ -684,6 +687,21 @@ test('TOTP tipado chega à inscrição, às duas fixtures e à prova de framewor
     assert.equal(prepare.split(`'${name}.mts'`).length - 1, 2);
     assert.ok(enrollment.includes(`from './${name}.mts'`));
     assert.ok(framework.includes(`import './${name}.test.mjs'`));
+  }
+});
+
+test('recuperação e marcador MFA tipados integram a preparação e o check', () => {
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  const identity = new URL('../../experiments/cms-identity/', import.meta.url);
+  const recovery = readFileSync(new URL('native-mfa-service.mjs', identity), 'utf8');
+  const probe = readFileSync(new URL('native-mfa-binding-ci.mjs', identity), 'utf8');
+  assert.equal(prepare.split("'native-recovery.mts'").length - 1, 2);
+  assert.equal(prepare.split("'native-mfa-binding-boundary.mts'").length - 1, 1);
+  assert.ok(recovery.includes("from './native-recovery.mts'"));
+  assert.ok(probe.includes("from './native-mfa-binding-boundary.mts'"));
+  for (const suite of ['native-recovery', 'native-mfa-binding-boundary']) {
+    assert.ok(pkg.scripts['test:cms-identity'].includes(`/cms-identity/${suite}.test.mjs`));
   }
 });
 
