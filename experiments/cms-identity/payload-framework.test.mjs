@@ -17,6 +17,7 @@ import {
 } from 'payload';
 import { createClosedPayloadBoundary } from './payload-closed-boundary.mjs';
 import { readFactor } from './native-totp-enrollment.mts';
+import { dispatchPrivateUpload, privateUploadPath } from './native-next/native-media-upload.mts';
 import './native-identity-boundary.test.mjs';
 import './native-session-cookie.test.mjs';
 import './native-mfa-binding-boundary.test.mjs';
@@ -66,6 +67,42 @@ test('leitura de fator preserva bigint, campos nulos e recusa resultados incompa
     client([{ ...factor, locked: 'false' }]),
   ]) {
     await assert.rejects(readFactor(result, 1), { message: 'Fator TOTP persistido incompatível.' });
+  }
+});
+
+test('upload privado recusa transporte inválido antes de inicializar o Payload', async () => {
+  const originalFlag = process.env.NTC_CMS_INTEGRATED_FIXTURE;
+  const options = { config: { then: noDatabase }, cacheKey: 'upload-no-database', mfaContext: {} };
+  const headers = {
+    'content-type': 'application/octet-stream',
+    'content-length': '1',
+    'x-ntc-media-title': 'Teste',
+    'x-ntc-media-alt': 'Imagem',
+  };
+  const request = (overrides = {}) =>
+    new Request('http://127.0.0.1:3201' + privateUploadPath, {
+      method: 'POST',
+      headers: { ...headers, ...overrides },
+    });
+  try {
+    delete process.env.NTC_CMS_INTEGRATED_FIXTURE;
+    assert.equal((await dispatchPrivateUpload(request(), options)).status, 404);
+    process.env.NTC_CMS_INTEGRATED_FIXTURE = '1';
+    for (const [overrides, status, error] of [
+      [{ 'content-type': 'application/json' }, 415, 'unsupported_media_type'],
+      [{ 'content-encoding': 'gzip' }, 415, 'unsupported_media_type'],
+      [{ 'content-length': '5242881' }, 413, 'too_large'],
+      [{ 'content-length': '0' }, 413, 'too_large'],
+      [{ 'x-ntc-media-alt': '%00' }, 400, 'invalid_media'],
+    ]) {
+      const response = await dispatchPrivateUpload(request(overrides), options);
+      assert.equal(response.status, status);
+      assert.deepEqual(await response.json(), { error });
+      assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    }
+  } finally {
+    if (originalFlag === undefined) delete process.env.NTC_CMS_INTEGRATED_FIXTURE;
+    else process.env.NTC_CMS_INTEGRATED_FIXTURE = originalFlag;
   }
 });
 

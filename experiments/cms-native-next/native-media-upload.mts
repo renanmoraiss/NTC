@@ -1,16 +1,36 @@
 import { getPayload } from 'payload';
+import type { Payload } from 'payload';
 import { admitNativeHttp } from './native-admission.mts';
 import { createNativeMfaService } from './native-mfa-service.mts';
 import { readSessionCookie } from './native-session-cookie.mts';
 import { SessionDenied } from './native-session-transactions.mts';
 import { auditSecurity } from './native-security-events.mts';
 import { ingestPrivateMedia } from './native-private-media.mts';
+import type { readNativeNextMfaContext } from './native-next-environment.mts';
+
+type UploadOptions = {
+  config: Parameters<typeof getPayload>[0]['config'];
+  cacheKey: string;
+  mfaContext: ReturnType<typeof readNativeNextMfaContext>;
+};
+type UploadRejection =
+  | 'not_found'
+  | 'unsupported_media_type'
+  | 'too_large'
+  | 'invalid_media'
+  | 'rate_limited'
+  | 'forbidden'
+  | 'authentication_failed';
+type IngestionResponse = Exclude<Awaited<ReturnType<typeof ingestPrivateMedia>>, false>;
 
 export const privateUploadPath = '/api/ntc/admin/media/upload';
 const maxBytes = 5 * 1024 * 1024;
 let activeUploads = 0;
 
-function response(status, data) {
+function response(
+  status: number,
+  data: IngestionResponse['body'] | { error: UploadRejection },
+): Response {
   return Response.json(data, {
     status,
     headers: {
@@ -22,11 +42,11 @@ function response(status, data) {
   });
 }
 
-function reject(status, error) {
+function reject(status: number, error: UploadRejection): Response {
   return response(status, { error });
 }
 
-function label(headers, name, max) {
+function label(headers: Headers, name: string, max: number): string | null {
   const encoded = headers.get(name);
   if (!encoded || encoded.length > max * 9) return null;
   try {
@@ -45,13 +65,13 @@ function label(headers, name, max) {
   }
 }
 
-async function readBoundedBody(request, length) {
+async function readBoundedBody(request: Request, length: number): Promise<Buffer | null> {
   const reader = request.body?.getReader();
   if (!reader) return null;
-  let timer;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const bytes = Buffer.alloc(length);
   let offset = 0;
-  const deadline = new Promise((_, rejectDeadline) => {
+  const deadline = new Promise<never>((_, rejectDeadline) => {
     timer = setTimeout(() => rejectDeadline(new Error('Prazo de leitura excedido.')), 10000);
   });
   try {
@@ -74,7 +94,10 @@ async function readBoundedBody(request, length) {
 }
 
 // Chamada somente após as verificações de origem, host, método e caminho do Next.
-export async function dispatchPrivateUpload(request, { config, cacheKey, mfaContext }) {
+export async function dispatchPrivateUpload(
+  request: Request,
+  { config, cacheKey, mfaContext }: UploadOptions,
+): Promise<Response> {
   if (process.env.NTC_CMS_INTEGRATED_FIXTURE !== '1') return reject(404, 'not_found');
   if (request.headers.get('content-type') !== 'application/octet-stream') {
     return reject(415, 'unsupported_media_type');
@@ -93,7 +116,7 @@ export async function dispatchPrivateUpload(request, { config, cacheKey, mfaCont
   if (!title || !alt) return reject(400, 'invalid_media');
   if (activeUploads >= 2) return reject(429, 'rate_limited');
   activeUploads += 1;
-  let payload;
+  let payload: Payload | undefined;
   let admitted = false;
   try {
     payload = await getPayload({ config, key: cacheKey });

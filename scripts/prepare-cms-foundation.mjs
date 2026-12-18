@@ -141,7 +141,7 @@ for (const name of [
   'native-draft-structure-contract.mts',
   'native-draft-structure-ci.mjs',
   'native-private-media.mts',
-  'native-media-upload.mjs',
+  'native-media-upload.mts',
   'native-media-upload-ci.mjs',
   'native-media-rights.mts',
   'native-media-rights-ci.mjs',

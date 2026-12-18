@@ -8,7 +8,7 @@ import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-ne
 import { readNativeContent, validContentRead } from './native-content-read.mts';
 import { runDraftCommand, validDraftCommand } from './native-drafts.mjs';
 import { DRAFT_REQUEST_MAX_BYTES } from './native-draft-structure-contract.mts';
-import { dispatchPrivateUpload, privateUploadPath } from './native-media-upload.mjs';
+import { dispatchPrivateUpload, privateUploadPath } from './native-media-upload.mts';
 import { runMediaRights, validMediaRights } from './native-media-rights.mts';
 
 const { origin, secret } = readNativeNextEnvironment();
