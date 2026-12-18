@@ -337,3 +337,10 @@ No recorte do inventário inicial, 36 de 48 módulos candidatos foram convertido
 TS02B.38 integrada em dced0ae6285538f6d61aff1b9322aef8dbe0274f, CI pós-merge [50304443349](https://github.com/renanmoraiss/NTC/actions/runs/50304443349) com seis jobs aprovados e sete artefatos. TS02B.39 migra para TSX estrito os quatro componentes da marca institucional dos painéis. As duas fixtures usam a mesma fonte e a mesma folha de estilo. O painel administrativo gera seu mapa de imports com os quatro componentes tipados. O painel nativo usa o ícone pelo mapa já mantido no repositório e importa a apresentação do painel pela mesma fonte. R04–R06 e TS04 seguem antes da fase 08.
 
 No recorte do inventário inicial, 37 de 48 módulos candidatos foram convertidos integralmente (77,08%) e 11 continuam em JavaScript. O módulo de marca integra o typecheck estrito da foundation com os tipos do React.
+
+
+## TS02B.40 — rota de prévia administrativa em TSX
+
+TS02B.39 integrada em 9ee1de5b457ceff932a6404578c58e4548d269d6, CI pós-merge [50307767153](https://github.com/renanmoraiss/NTC/actions/runs/50307767153) com seis jobs aprovados e sete artefatos. TS02B.40 migra a página e o layout da prévia administrativa para TSX e usa os tipos do Next e do React. A fixture do App Router recebe um tsconfig próprio que estende o contrato estrito e inclui os tipos de rota gerados pelo Next. A configuração do App Router resolve também as rotas JavaScript ainda em migração. O typecheck obrigatório da foundation mantém `allowJs: false` e verifica os dois arquivos TSX. O tsconfig das migrations permanece separado. A prova no Chromium confere localização, metadados, ausência de registros no HTML inicial e o fluxo de consulta da prévia. R04–R06 e TS04 seguem antes da fase 08.
+
+No recorte do inventário inicial, 39 de 48 módulos candidatos foram convertidos integralmente (81,25%) e 9 continuam em JavaScript.

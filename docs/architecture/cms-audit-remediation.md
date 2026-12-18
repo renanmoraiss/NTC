@@ -395,3 +395,8 @@ TS02B.37 integrada em df3c7a8c7c35137b0d4c319dcda5e3ea345ec0b1, CI pós-merge [5
 ## TS02B.39 — marca institucional dos painéis em TSX
 
 TS02B.38 integrada em dced0ae6285538f6d61aff1b9322aef8dbe0274f, CI pós-merge [50304443349](https://github.com/renanmoraiss/NTC/actions/runs/50304443349) com seis jobs aprovados e sete artefatos. TS02B.39 tipa os componentes compartilhados de identidade visual e atualiza sua resolução pelos dois painéis. Preserva textos, marcação, SVG, estilos e a referência ao logo local. A prova HTTP confere os quatro registros no mapa gerado pelo Payload. A prova integrada do Next continua verificando a renderização do painel nativo. R04–R06 e TS04 seguem antes da fase 08.
+
+
+## TS02B.40 — rota de prévia administrativa em TSX
+
+TS02B.39 integrada em 9ee1de5b457ceff932a6404578c58e4548d269d6, CI pós-merge [50307767153](https://github.com/renanmoraiss/NTC/actions/runs/50307767153) com seis jobs aprovados e sete artefatos. TS02B.40 migra o layout e a página da prévia, preservando a rota, os estilos, os metadados e a consulta de coleções. A preparação fornece ao App Router uma configuração que estende o contrato estrito do CMS. O teste de persistência exige as configurações da foundation e do Next antes da inicialização. R04–R06 e TS04 seguem antes da fase 08.

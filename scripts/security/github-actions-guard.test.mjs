@@ -630,7 +630,11 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(config.compilerOptions.jsx, 'react-jsx');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts', 'native-mfa-service.mts', 'native-http-boundary.mts', 'native-next/native-admin-session.mts', 'native-next/native-admin-config.mts', 'native-next/native-media-upload.mts', 'native-next/components/AdminNavigation.tsx', 'native-next/components/ContentRecords.tsx', 'native-next/components/PrivateMediaUpload.tsx', 'native-next/components/MediaRights.tsx', 'native-next/components/DraftBlocks.tsx', 'native-next/branding/Brand.tsx']);
+  const nextConfig = JSON.parse(readFileSync(new URL('../../experiments/cms-native-next/tsconfig.template.json', import.meta.url), 'utf8'));
+  assert.equal(nextConfig.extends, '../tsconfig.payload-contracts.json');
+  assert.equal(nextConfig.compilerOptions.moduleResolution, 'bundler');
+  assert.equal(nextConfig.compilerOptions.strict ?? config.compilerOptions.strict, true);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts', 'native-mfa-service.mts', 'native-http-boundary.mts', 'native-next/native-admin-session.mts', 'native-next/native-admin-config.mts', 'native-next/native-media-upload.mts', 'native-next/components/AdminNavigation.tsx', 'native-next/components/ContentRecords.tsx', 'native-next/components/PrivateMediaUpload.tsx', 'native-next/components/MediaRights.tsx', 'native-next/components/DraftBlocks.tsx', 'native-next/branding/Brand.tsx', 'native-next/app/ntc-admin-preview/layout.tsx', 'native-next/app/ntc-admin-preview/page.tsx']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
   assert.match(proof, /Assert<Assignable<Identity, IdentityInput>>/);
@@ -644,6 +648,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.match(proof, /Assert<Not<Assignable<InvalidField, CollectionConfig\['fields'\]\[number\]>>>/);
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'tsconfig.payload-contracts.json'"));
+  assert.match(prepare, /copyFileSync\(join\(nativeNext, 'tsconfig\.template\.json'\), join\(nativeNextTarget, 'tsconfig\.json'\)\)/);
   assert.ok(prepare.includes("'native-payload-types.mts'"));
   const install = '- run: npm ci --engine-strict --strict-peer-deps --strict-allow-scripts --workspaces=false\n        working-directory: .local/cms-foundation';
   const check = '- name: Verificar contratos TypeScript com tipos oficiais do Payload\n        run: npm run typecheck:cms:payload --workspace web';
