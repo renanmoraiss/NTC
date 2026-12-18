@@ -12,7 +12,7 @@ import {
   loginNativeSession,
   logoutNativeSession,
   SessionDenied,
-} from './native-session-transactions.mjs';
+} from './native-session-transactions.mts';
 import { createNativeTotpService } from './native-totp-enrollment.mjs';
 import { describeNativeFailure } from './native-auth-diagnostics.mts';
 

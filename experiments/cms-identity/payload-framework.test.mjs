@@ -235,7 +235,7 @@ test('primitivas internas compartilham autorização local e CI sem abrir banco'
     import assert from 'node:assert/strict';
     import { bootstrapNativeAdministrator } from './native-bootstrap.mts';
     import { changeNativeAccount, AccountChangeDenied } from './native-account-transactions.mts';
-    import { inspectNativeSession } from './native-session-transactions.mjs';
+    import { inspectNativeSession, loginNativeSession } from './native-session-transactions.mts';
     const noDatabase = () => { throw new Error('DB_ACCESS_FORBIDDEN'); };
     const payload = {
       db: {
@@ -310,6 +310,11 @@ test('primitivas internas compartilham autorização local e CI sem abrir banco'
         assert.equal(results.length, 0);
       }
       assert.equal(await inspectNativeSession(payload, 'invalid'), null);
+      rolledBack = undefined;
+      await assert.rejects(loginNativeSession(invalidAdapter, credentials), {
+        message: 'Resultado PostgreSQL incompatível.',
+      });
+      assert.equal(rolledBack, 'fixture-tx');
     } else {
       const denied = (error) => /não autorizad[ao]/.test(error.message);
       await assert.rejects(bootstrapNativeAdministrator(payload, null), denied);

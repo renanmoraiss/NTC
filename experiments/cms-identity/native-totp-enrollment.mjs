@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { withNativeSessionLock } from './native-session-transactions.mjs';
+import { withNativeSessionLock } from './native-session-transactions.mts';
 import {
   generateNativeTotpSeed,
   openNativeTotpSeed,

@@ -9,7 +9,7 @@ import {
   inspectNativeSession,
   loginNativeSession,
   logoutNativeSession,
-} from './native-session-transactions.mjs';
+} from './native-session-transactions.mts';
 import { describeNativeFailure } from './native-auth-diagnostics.mts';
 
 if (process.argv.length !== 2 || !isPersistenceFixtureAllowed()) {

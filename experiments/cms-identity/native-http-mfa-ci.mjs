@@ -5,7 +5,7 @@ import { generateSync, ScureBase32Plugin } from 'otplib';
 import { changeNativeAccount } from './native-account-transactions.mts';
 import { createNativeMfaService } from './native-mfa-service.mjs';
 import { recoveryDigest } from './native-recovery.mts';
-import { SessionDenied } from './native-session-transactions.mjs';
+import { SessionDenied } from './native-session-transactions.mts';
 import { matchNativeTotpStep } from './native-totp.mts';
 import { proveOperationalHttp } from './native-operational-http-ci.mjs';
 
