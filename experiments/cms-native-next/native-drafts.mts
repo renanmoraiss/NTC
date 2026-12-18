@@ -1,8 +1,15 @@
 import { isDeepStrictEqual } from 'node:util';
-import { editorialPath } from './content-model.mts';
-import { permitsNativeAction } from './native-identity-boundary.mts';
-import { auditSecurity } from './native-security-events.mts';
-import { DRAFT_MAX_BLOCKS, DRAFT_MAX_CATEGORIES, validDraftStructure } from './native-draft-structure-contract.mts';
+import { validEditorialSlug as validSlug } from '../cms-content/editorial-routes.mts';
+import { permitsNativeAction } from '../cms-identity/native-access-policy.mts';
+import type { NativeAction, NativeMfaActor } from '../cms-identity/native-access-policy.mts';
+import { auditSecurity } from '../cms-identity/native-security-events.mts';
+import {
+  DRAFT_MAX_BLOCKS,
+  DRAFT_MAX_CATEGORIES,
+  validDraftStructure,
+  validReferenceId as validId,
+} from './native-draft-structure-contract.mts';
+import type { DraftStructure } from './native-draft-structure-contract.mts';
 import {
   currentDraftStructure,
   publicationMedia,
@@ -13,9 +20,91 @@ import {
   writeDraftStructure,
 } from './native-draft-structure.mts';
 
-const validId = (id) => Number.isSafeInteger(id) && id > 0 && id <= 2147483647;
-const fields = (value, keys) => Object.keys(value).sort().join(',') === keys;
-const text = (value, max, required = false) =>
+type Client = {
+  query(
+    sql: string,
+    values: (number | string | null | number[])[],
+  ): Promise<{
+    rowCount: number | null;
+    rows: unknown[];
+  }>;
+};
+type Actor = NativeMfaActor & { id: number };
+type EntryKind = 'page' | 'post';
+type ReviewState = 'editing' | 'submitted' | 'approved' | 'rejected';
+type Revision = { id: number; revision: number };
+type Cycle = Revision & { round: number };
+type WriteFields = { title: string; summary: string } & (
+  DraftStructure | { body?: never; categories?: never }
+);
+type DraftCommand =
+  | { command: 'session-check' }
+  | { command: 'get'; slug: string }
+  | { command: 'repair-check'; slug: string }
+  | { command: 'publish-check'; slug: string }
+  | { command: 'publication'; slug: string }
+  | { command: 'unpublish-check'; slug: string }
+  | { command: 'return-check'; slug: string }
+  | ({ command: 'publish'; confirmed: true } & Cycle)
+  | ({ command: 'return'; confirmed: true } & Cycle)
+  | ({ command: 'unpublish'; confirmed: true; publishedRevision: number } & Cycle)
+  | ({
+      command: 'repair';
+      confirmed: true;
+      positions: number[];
+      categoryPositions: number[];
+    } & Cycle)
+  | { command: 'publication-history'; id: number; before: number }
+  | { command: 'publication-provenance'; id: number; target: number }
+  | ({ command: 'history' } & Revision)
+  | ({ command: 'media'; after: number } & Cycle)
+  | ({ command: 'preview' | 'submit' } & Cycle)
+  | ({ command: 'decide'; decision: 'approve' | 'reject' } & Cycle)
+  | ({ command: 'compare' | 'restore'; target: number } & Revision)
+  | ({ command: 'create'; slug: string; kind: EntryKind } & WriteFields)
+  | ({ command: 'update' } & Revision & WriteFields);
+type Failure = {
+  status: 400 | 404 | 409;
+  body: { error: 'invalid_reference' | 'not_found' | 'conflict' };
+};
+type EditorialResult = Failure | { status: 200; body: object };
+type DraftResult = EditorialResult | { status: 201; body: object } | false;
+type EntryRow = {
+  id: number;
+  slug: string;
+  title: string;
+  kind: EntryKind;
+  summary: string | null;
+};
+type ReviewRow = { review_state?: ReviewState; review_round?: number };
+type PublicationHead = {
+  id: number;
+  owner_id: number;
+  revision: number;
+  review_round: number;
+  published_revision: number | null;
+};
+type DraftRow = EntryRow &
+  Omit<PublicationHead, 'published_revision'> & {
+    review_state: ReviewState;
+    review_revision: number | null;
+    approval_media: unknown;
+  };
+type PublishedRow = EntryRow &
+  PublicationHead & { published_revision: number; approval_media: unknown };
+type MediaEvidence = NonNullable<Awaited<ReturnType<typeof publicationMedia>>>;
+type PublicationProof =
+  | { classification: 'not_found' | 'indeterminate' | 'inconsistent' }
+  | { classification: 'verified'; media: MediaEvidence };
+
+const isRow = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+const fields = (value: Record<string, unknown>, keys: string) =>
+  Object.keys(value).sort().join(',') === keys;
+const validKind = (value: unknown): value is EntryKind => value === 'page' || value === 'post';
+const validRound = (value: unknown): value is number => value === 0 || validId(value);
+
+const text = (value: unknown, max: number, required = false): value is string =>
   typeof value === 'string' &&
   value === value.trim() &&
   value.length <= max &&
@@ -25,46 +114,44 @@ const text = (value, max, required = false) =>
     return code < 32 || code === 127;
   });
 
-const emptyStructure = () => ({ body: [], categories: [] });
-
-function commandStructure(data) {
-  if (!Object.hasOwn(data, 'body') && !Object.hasOwn(data, 'categories')) return null;
-  return { body: data.body, categories: data.categories };
+function commandStructure(data: WriteFields): DraftStructure | null {
+  return data.body && data.categories ? { body: data.body, categories: data.categories } : null;
 }
 
-function fieldsWithStructure(data, keys) {
-  const structure = commandStructure(data);
-  return structure
-    ? fields(data, 'body,categories,' + keys) && validDraftStructure(structure)
-    : fields(data, keys);
-}
-
-function validSlug(slug) {
-  try {
-    editorialPath(slug);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function validPositions(positions, max) {
+function fieldsWithStructure(data: Record<string, unknown>, keys: string): boolean {
+  if (!Object.hasOwn(data, 'body') && !Object.hasOwn(data, 'categories')) return fields(data, keys);
   return (
-    Array.isArray(positions) &&
-    positions.length <= max &&
-    positions.every(
-      (position, index) =>
-        validId(position) && position <= max && (index === 0 || position > positions[index - 1]),
-    )
+    fields(data, 'body,categories,' + keys) &&
+    validDraftStructure({ body: data.body, categories: data.categories })
   );
 }
 
-export function validDraftCommand(data) {
-  if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+function validPositions(positions: unknown, max: number): positions is number[] {
+  if (!Array.isArray(positions) || positions.length > max) return false;
+  const values: unknown[] = positions;
+  return values.every((position, index) => {
+    const previous = values[index - 1];
+    return (
+      validId(position) &&
+      position <= max &&
+      (index === 0 || (typeof previous === 'number' && position > previous))
+    );
+  });
+}
+
+export function validDraftCommand(data: unknown): data is DraftCommand {
+  if (!isRow(data)) return false;
   // Respondido exclusivamente pela fronteira HTTP, sob autorização e lock de sessão.
   if (data.command === 'session-check') return fields(data, 'command');
-  const bySlug = ['get', 'repair-check', 'publish-check', 'publication', 'unpublish-check'];
-  if (bySlug.includes(data.command) || data.command === 'return-check') {
+  const bySlug = [
+    'get',
+    'repair-check',
+    'publish-check',
+    'publication',
+    'unpublish-check',
+    'return-check',
+  ];
+  if (bySlug.some((command) => command === data.command)) {
     return fields(data, 'command,slug') && validSlug(data.slug);
   }
   if (data.command === 'unpublish') {
@@ -93,15 +180,14 @@ export function validDraftCommand(data) {
       data.confirmed === true &&
       validId(data.id) &&
       validId(data.revision) &&
-      (data.round === 0 || validId(data.round)) &&
+      validRound(data.round) &&
       validPositions(data.positions, DRAFT_MAX_BLOCKS) &&
       validPositions(data.categoryPositions, DRAFT_MAX_CATEGORIES) &&
       data.positions.length + data.categoryPositions.length > 0
     );
   }
   if (data.command === 'publication-history') {
-    return fields(data, 'before,command,id') && validId(data.id) &&
-      (data.before === 0 || validId(data.before));
+    return fields(data, 'before,command,id') && validId(data.id) && validRound(data.before);
   }
   if (data.command === 'publication-provenance') {
     return fields(data, 'command,id,target') && validId(data.id) && validId(data.target);
@@ -114,19 +200,20 @@ export function validDraftCommand(data) {
       fields(data, 'after,command,id,revision,round') &&
       validId(data.id) &&
       validId(data.revision) &&
-      (data.round === 0 || validId(data.round)) &&
-      (data.after === 0 || validId(data.after))
+      validRound(data.round) &&
+      validRound(data.after)
     );
   }
-  if (['preview', 'submit', 'decide'].includes(data.command)) {
+  if (data.command === 'preview' || data.command === 'submit' || data.command === 'decide') {
     const deciding = data.command === 'decide';
     const keys = deciding ? 'command,decision,id,revision,round' : 'command,id,revision,round';
     return (
       fields(data, keys) &&
       validId(data.id) &&
       validId(data.revision) &&
-      (data.round === 0 || validId(data.round)) &&
-      (!deciding || (validId(data.round) && ['approve', 'reject'].includes(data.decision)))
+      validRound(data.round) &&
+      (!deciding ||
+        (validId(data.round) && (data.decision === 'approve' || data.decision === 'reject')))
     );
   }
   if (data.command === 'compare' || data.command === 'restore') {
@@ -143,7 +230,7 @@ export function validDraftCommand(data) {
     return (
       fieldsWithStructure(data, 'command,kind,slug,summary,title') &&
       validSlug(data.slug) &&
-      ['page', 'post'].includes(data.kind)
+      validKind(data.kind)
     );
   }
   return (
@@ -154,9 +241,52 @@ export function validDraftCommand(data) {
   );
 }
 
-const failure = (status, error) => ({ status, body: { error } });
+const failure = (status: Failure['status'], error: Failure['body']['error']): Failure => ({
+  status,
+  body: { error },
+});
 
-function reviewInfo(row, actor) {
+function isEntry(row: unknown): row is EntryRow & Record<string, unknown> {
+  return (
+    isRow(row) &&
+    validId(row.id) &&
+    typeof row.slug === 'string' &&
+    typeof row.title === 'string' &&
+    validKind(row.kind) &&
+    (row.summary === null || typeof row.summary === 'string')
+  );
+}
+
+function isHead(row: unknown): row is PublicationHead & Record<string, unknown> {
+  return (
+    isRow(row) &&
+    validId(row.id) &&
+    validId(row.owner_id) &&
+    validId(row.revision) &&
+    validRound(row.review_round) &&
+    (row.published_revision === null || validId(row.published_revision))
+  );
+}
+
+function isDraftRow(row: unknown): row is DraftRow {
+  return (
+    isEntry(row) &&
+    validId(row.owner_id) &&
+    validId(row.revision) &&
+    validRound(row.review_round) &&
+    (row.review_revision === null || validId(row.review_revision)) &&
+    (row.review_state === 'editing' ||
+      row.review_state === 'submitted' ||
+      row.review_state === 'approved' ||
+      row.review_state === 'rejected')
+  );
+}
+
+function isPublishedRow(row: unknown): row is PublishedRow {
+  return isEntry(row) && isHead(row) && validId(row.published_revision);
+}
+
+function reviewInfo(row: ReviewRow, actor?: Actor) {
   return {
     reviewState: row.review_state ?? 'editing',
     reviewRound: row.review_round ?? 0,
@@ -164,7 +294,12 @@ function reviewInfo(row, actor) {
   };
 }
 
-function project(row, structure, revision = row.revision, actor) {
+function project(
+  row: EntryRow & ReviewRow,
+  structure: DraftStructure,
+  revision: number,
+  actor?: Actor,
+) {
   if (!validId(row.id) || !validId(revision)) throw new Error('Revisão editorial incompatível.');
   return {
     id: row.id,
@@ -173,7 +308,7 @@ function project(row, structure, revision = row.revision, actor) {
     title: row.title,
     summary: row.summary ?? '',
     kind: row.kind,
-    status: 'draft',
+    status: 'draft' as const,
     ...reviewInfo(row, actor),
     ...structure,
   };
@@ -210,7 +345,7 @@ const load = `SELECT e.id, e.owner_id, e.slug, e.title, e.kind, e.summary,
     )`;
 
 // Janela de trabalho limitada; evidência de publicação não concorre com a poda.
-async function pruneDraftVersions(client, id) {
+async function pruneDraftVersions(client: Client, id: number) {
   await client.query(
     `DELETE FROM public._entries_v v
     WHERE v.parent_id = $1 AND v.id IN (
@@ -232,51 +367,68 @@ async function pruneDraftVersions(client, id) {
   );
 }
 
-async function readHistory(client, row, actor) {
+async function readHistory(client: Client, row: DraftRow, actor?: Actor) {
   const result = await client.query(
     `SELECT id, version_title AS title, latest, version_owner_id AS owner_id,
       version_slug AS slug, version_kind AS kind
     FROM public._entries_v WHERE parent_id = $1 ORDER BY id DESC LIMIT 10 FOR SHARE`,
     [row.id],
   );
-  const versions = result.rows;
-  if (
-    versions.length === 0 ||
-    versions.length > 10 ||
-    versions[0].id !== row.revision ||
-    versions.some(
-      (version, index) =>
-        !validId(version.id) ||
-        version.owner_id !== row.owner_id ||
-        version.slug !== row.slug ||
-        version.kind !== row.kind ||
-        !text(version.title, 300, true) ||
-        (index === 0 ? version.latest !== true : version.latest === true),
-    )
-  ) {
+  if (result.rows.length === 0 || result.rows.length > 10) {
     throw new Error('Histórico editorial incompatível.');
   }
+  const versions = result.rows.map((version, index) => {
+    if (
+      !isRow(version) ||
+      !validId(version.id) ||
+      version.owner_id !== row.owner_id ||
+      version.slug !== row.slug ||
+      version.kind !== row.kind ||
+      !text(version.title, 300, true) ||
+      (index === 0
+        ? version.id !== row.revision || version.latest !== true
+        : version.latest === true)
+    )
+      throw new Error('Histórico editorial incompatível.');
+    return { revision: version.id, title: version.title };
+  });
   return {
     id: row.id,
     revision: row.revision,
     ...reviewInfo(row, actor),
-    versions: versions.map(({ id, title }) => ({ revision: id, title })),
+    versions,
   };
 }
 
-async function readComparison(client, row, current, target, actor) {
+async function readComparison(
+  client: Client,
+  row: DraftRow,
+  current: DraftStructure,
+  target: number,
+  actor?: Actor,
+) {
   const history = await readHistory(client, row, actor);
   const recent = history.versions.some((item) => item.revision === target);
   const version = await evidenceVersion(client, row.id, target);
-  if (!version || version.latest !== false || version.owner_id !== row.owner_id ||
-    version.slug !== row.slug || version.kind !== row.kind ||
-    version.cover !== null || version.source_date !== null || version.source_modified !== null ||
-    !text(version.title, 300, true)) return failure(404, 'not_found');
+  if (
+    !version ||
+    version.latest !== false ||
+    version.owner_id !== row.owner_id ||
+    version.slug !== row.slug ||
+    version.kind !== row.kind ||
+    version.cover !== null ||
+    version.source_date !== null ||
+    version.source_modified !== null ||
+    !text(version.title, 300, true)
+  )
+    return failure(404, 'not_found');
   // Fora da janela, somente publicação efetivamente comprovada pode ser recuperada.
   if (!recent && version.status !== 'published') return failure(404, 'not_found');
   const proof = await classifyPublication(client, row, target);
-  if ((version.status === 'published' || proof.classification !== 'not_found') &&
-    proof.classification !== 'verified') {
+  if (
+    (version.status === 'published' || proof.classification !== 'not_found') &&
+    proof.classification !== 'verified'
+  ) {
     return failure(404, 'not_found');
   }
   const summary = version.summary ?? '';
@@ -288,7 +440,7 @@ async function readComparison(client, row, current, target, actor) {
     return failure(404, 'not_found');
   }
   return {
-    status: 200,
+    status: 200 as const,
     body: {
       current: project(row, current, row.revision, actor),
       previous: project(
@@ -300,7 +452,7 @@ async function readComparison(client, row, current, target, actor) {
   };
 }
 
-async function snapshot(client, id) {
+async function snapshot(client: Client, id: number) {
   const result = await client.query(
     `INSERT INTO public._entries_v (
       parent_id, version_owner_id, version_slug, version_title, version_kind,
@@ -310,7 +462,8 @@ async function snapshot(client, id) {
     FROM public.entries WHERE id = $1 AND _status = 'draft' RETURNING id`,
     [id],
   );
-  const revision = result.rows[0]?.id;
+  const row = result.rows[0];
+  const revision = isRow(row) ? row.id : undefined;
   if (result.rowCount !== 1 || !validId(revision)) {
     throw new Error('Versão editorial não confirmada.');
   }
@@ -319,7 +472,11 @@ async function snapshot(client, id) {
 
 // Perfil versionado: representação jsonb textual UTF-8 do PostgreSQL, não JSON arbitrário do cliente.
 // Não inclui timestamps mutáveis nem a identidade da versão; estes são colunas do recibo.
-function publicationEvidence(row, current, media) {
+function publicationEvidence(
+  row: Omit<EntryRow, 'id'> & { owner_id: number },
+  current: DraftStructure,
+  media: MediaEvidence,
+) {
   return {
     content: {
       owner: row.owner_id,
@@ -334,8 +491,30 @@ function publicationEvidence(row, current, media) {
   };
 }
 
+function validMediaEvidence(media: unknown): media is MediaEvidence {
+  if (!Array.isArray(media)) return false;
+  const items: unknown[] = media;
+  let previous = 0;
+  return items.every((item) => {
+    if (
+      !isRow(item) ||
+      !validId(item.id) ||
+      item.id <= previous ||
+      typeof item.sha256 !== 'string' ||
+      !/^[a-f0-9]{64}$/.test(item.sha256)
+    )
+      return false;
+    previous = item.id;
+    return true;
+  });
+}
+
 // Verificação de evidência histórica; não confunde proveniência com disponibilidade atual.
-async function evidenceVersion(client, id, revision) {
+async function evidenceVersion(
+  client: Client,
+  id: number,
+  revision: number,
+): Promise<(Record<string, unknown> & { id: number }) | undefined> {
   const result = await client.query(
     `SELECT id, version_owner_id AS owner_id, version_slug AS slug,
       version_kind AS kind, version_title AS title, version_summary AS summary,
@@ -345,10 +524,17 @@ async function evidenceVersion(client, id, revision) {
     FROM public._entries_v WHERE parent_id = $1 AND id = $2 FOR SHARE`,
     [id, revision],
   );
-  return result.rows[0];
+  const row = result.rows[0];
+  if (row === undefined) return undefined;
+  if (!isRow(row) || !validId(row.id)) throw new Error('Versão editorial incompatível.');
+  return { ...row, id: row.id };
 }
 
-async function classifyPublication(client, row, target) {
+async function classifyPublication(
+  client: Client,
+  row: PublicationHead | DraftRow,
+  target: number,
+): Promise<PublicationProof> {
   const version = await evidenceVersion(client, row.id, target);
   const result = await client.query(
     `SELECT r.round, r.approved_revision, r.published_revision, r.digest_profile,
@@ -361,54 +547,100 @@ async function classifyPublication(client, row, target) {
     [row.id, target],
   );
   const receipt = result.rows[0];
-  if (!receipt) return { classification: version?.status === 'published' ? 'indeterminate' : 'not_found' };
+  if (!receipt)
+    return { classification: version?.status === 'published' ? 'indeterminate' : 'not_found' };
   if (!version) return { classification: 'indeterminate' };
   if (version.status !== 'published') return { classification: 'inconsistent' };
-  const active = row.published_revision === target;
-  const inconsistent = { classification: 'inconsistent' };
+  const active = 'published_revision' in row && row.published_revision === target;
+  const inconsistent = { classification: 'inconsistent' } as const;
   if (
+    !isRow(receipt) ||
+    !validId(receipt.approved_revision) ||
     receipt.digest_profile !== 'ntc-publication-jsonb-v1' ||
     (active
-      ? receipt.round !== row.review_round || receipt.approved_revision !== row.revision ||
-        receipt.reopened_revision !== null || version.latest !== true
+      ? receipt.round !== row.review_round ||
+        receipt.approved_revision !== row.revision ||
+        receipt.reopened_revision !== null ||
+        version.latest !== true
       : !validId(receipt.reopened_revision) || version.latest !== false)
-  ) return inconsistent;
+  )
+    return inconsistent;
   const approved = await evidenceVersion(client, row.id, receipt.approved_revision);
   if (!approved) return { classification: 'indeterminate' };
-  if (approved.status !== 'draft' || approved.published_at !== null ||
-    approved.latest !== false || !version.published_at) return inconsistent;
-  const media = receipt.dependencies?.media;
-  if (!Array.isArray(media) || media.some((item, index) =>
-    !validId(item?.id) || !/^[a-f0-9]{64}$/.test(item.sha256 ?? '') ||
-    (index > 0 && media[index - 1].id >= item.id))) return inconsistent;
+  if (
+    approved.status !== 'draft' ||
+    approved.published_at !== null ||
+    approved.latest !== false ||
+    !version.published_at
+  )
+    return inconsistent;
+  if (!isRow(receipt.dependencies) || !validMediaEvidence(receipt.dependencies.media))
+    return inconsistent;
+  const media = receipt.dependencies.media;
   for (const snapshot of [version, approved]) {
-    if (snapshot.owner_id !== row.owner_id || snapshot.slug !== version.slug ||
-      snapshot.kind !== version.kind || snapshot.cover !== null ||
-      snapshot.source_date !== null || snapshot.source_modified !== null ||
-      !text(snapshot.title, 300, true) || !text(snapshot.summary ?? '', 600)) return inconsistent;
+    const summary = snapshot.summary ?? '';
+    if (
+      snapshot.owner_id !== row.owner_id ||
+      typeof snapshot.slug !== 'string' ||
+      snapshot.slug !== version.slug ||
+      !validKind(snapshot.kind) ||
+      snapshot.kind !== version.kind ||
+      snapshot.cover !== null ||
+      snapshot.source_date !== null ||
+      snapshot.source_modified !== null ||
+      !text(snapshot.title, 300, true) ||
+      !text(summary, 600)
+    )
+      return inconsistent;
     let structure;
     try {
       structure = await readDraftStructure(client, snapshot.id, true);
     } catch (error) {
-      if (error.message === 'Estrutura editorial incompatível.') return inconsistent;
+      if (error instanceof Error && error.message === 'Estrutura editorial incompatível.')
+        return inconsistent;
       throw error;
     }
-    const ids = [...new Set(structure.body.filter((block) => block.blockType === 'image')
-      .map((block) => block.media))].sort((a, b) => a - b);
-    if (!isDeepStrictEqual(ids, media.map((item) => item.id))) return inconsistent;
-    const evidence = publicationEvidence(snapshot, structure, media);
+    const ids = [
+      ...new Set(
+        structure.body.filter((block) => block.blockType === 'image').map((block) => block.media),
+      ),
+    ].sort((a, b) => a - b);
+    if (
+      !isDeepStrictEqual(
+        ids,
+        media.map((item) => item.id),
+      )
+    )
+      return inconsistent;
+    const evidence = publicationEvidence(
+      {
+        owner_id: row.owner_id,
+        slug: snapshot.slug,
+        kind: snapshot.kind,
+        title: snapshot.title,
+        summary,
+      },
+      structure,
+      media,
+    );
     if (!isDeepStrictEqual(evidence.dependencies, receipt.dependencies)) return inconsistent;
     const digest = await client.query(
       "SELECT encode(sha256(convert_to(($1::jsonb)::text, 'UTF8')), 'hex') AS digest",
       [JSON.stringify(evidence.content)],
     );
-    if (digest.rows[0].digest !== receipt.digest) return inconsistent;
+    const computed = digest.rows[0];
+    if (!isRow(computed)) throw new Error('Digest de publicação não confirmado.');
+    if (computed.digest !== receipt.digest) return inconsistent;
   }
-  return { classification: 'verified', receipt };
+  return { classification: 'verified', media };
 }
 
 // Cursor descendente por ID da versão: zero inicia uma consulta; próximos IDs são estritamente menores.
-async function readPublicationHistory(client, actor, data) {
+async function readPublicationHistory(
+  client: Client,
+  actor: Actor,
+  data: { id: number; before: number },
+): Promise<EditorialResult> {
   const result = await client.query(
     `SELECT e.id, e.owner_id, h.revision, h.review_round, h.published_revision
     FROM public.entries e JOIN ntc_security.draft_heads h ON h.entry_id = e.id
@@ -416,7 +648,7 @@ async function readPublicationHistory(client, actor, data) {
     [data.id],
   );
   const row = result.rows[0];
-  if (!row || !permitsNativeAction(actor, 'draft.read', { ownerId: row.owner_id })) {
+  if (!isHead(row) || !permitsNativeAction(actor, 'draft.read', { ownerId: row.owner_id })) {
     return failure(404, 'not_found');
   }
   // Incluir versões publicadas sem recibo e recibos cuja versão já não existe.
@@ -432,7 +664,10 @@ async function readPublicationHistory(client, actor, data) {
     [row.id, data.before],
   );
   const docs = [];
-  for (const { id } of candidates.rows.slice(0, 5)) {
+  for (const candidate of candidates.rows.slice(0, 5)) {
+    if (!isRow(candidate) || !validId(candidate.id))
+      throw new Error('Histórico de publicações incompatível.');
+    const { id } = candidate;
     const proof = await classifyPublication(client, row, id);
     docs.push({
       publishedRevision: id,
@@ -440,14 +675,21 @@ async function readPublicationHistory(client, actor, data) {
       current: row.published_revision === id,
     });
   }
-  return { status: 200, body: {
-    id: row.id,
-    docs,
-    next: candidates.rows.length > 5 ? docs[4].publishedRevision : null,
-  } };
+  return {
+    status: 200,
+    body: {
+      id: row.id,
+      docs,
+      next: candidates.rows.length > 5 ? (docs[4]?.publishedRevision ?? null) : null,
+    },
+  };
 }
 
-async function readProvenance(client, actor, data) {
+async function readProvenance(
+  client: Client,
+  actor: Actor,
+  data: { id: number; target: number },
+): Promise<EditorialResult> {
   const result = await client.query(
     `SELECT e.id, e.owner_id, h.revision, h.review_round, h.published_revision
     FROM public.entries e JOIN ntc_security.draft_heads h ON h.entry_id = e.id
@@ -455,7 +697,7 @@ async function readProvenance(client, actor, data) {
     [data.id],
   );
   const row = result.rows[0];
-  if (!row || !permitsNativeAction(actor, 'draft.read', { ownerId: row.owner_id })) {
+  if (!isHead(row) || !permitsNativeAction(actor, 'draft.read', { ownerId: row.owner_id })) {
     return failure(404, 'not_found');
   }
   const { classification } = await classifyPublication(client, row, data.target);
@@ -463,18 +705,33 @@ async function readProvenance(client, actor, data) {
   return { status: 200, body: { id: row.id, publishedRevision: data.target, classification } };
 }
 
-async function recordPublication(client, actor, row, revision, current, media) {
+async function recordPublication(
+  client: Client,
+  actor: Actor,
+  row: DraftRow,
+  revision: number,
+  current: DraftStructure,
+  media: MediaEvidence,
+) {
   const { content, dependencies } = publicationEvidence(row, current, media);
   const inserted = await client.query(
     `INSERT INTO ntc_security.publication_receipts
       (entry_id, round, approved_revision, published_revision, publisher_id, content_digest, dependencies)
     VALUES ($1, $2, $3, $4, $5, sha256(convert_to(($6::jsonb)::text, 'UTF8')), $7::jsonb)`,
-    [row.id, row.review_round, row.revision, revision, actor.id, JSON.stringify(content), JSON.stringify(dependencies)],
+    [
+      row.id,
+      row.review_round,
+      row.revision,
+      revision,
+      actor.id,
+      JSON.stringify(content),
+      JSON.stringify(dependencies),
+    ],
   );
   if (inserted.rowCount !== 1) throw new Error('Recibo de publicação não confirmado.');
 }
 
-async function recordWithdrawal(client, actor, row, revision) {
+async function recordWithdrawal(client: Client, actor: Actor, row: PublishedRow, revision: number) {
   const inserted = await client.query(
     `INSERT INTO ntc_security.publication_withdrawals
       (entry_id, round, published_revision, reopened_revision, actor_id)
@@ -484,10 +741,17 @@ async function recordWithdrawal(client, actor, row, revision) {
     [row.id, row.review_round, row.published_revision, revision, actor.id],
   );
   // Legado sem recibo não ganha evidência retroativa; a retirada segura continua possível.
-  if (inserted.rowCount > 1) throw new Error('Recibo de retirada incompatível.');
+  if (inserted.rowCount !== null && inserted.rowCount > 1)
+    throw new Error('Recibo de retirada incompatível.');
 }
 
-async function publishDraft(client, actor, row, current, data) {
+async function publishDraft(
+  client: Client,
+  actor: Actor,
+  row: DraftRow,
+  current: DraftStructure,
+  data: { command: 'publish-check' } | { command: 'publish'; round: number },
+): Promise<EditorialResult> {
   if (
     !validSlug(row.slug) ||
     row.review_state !== 'approved' ||
@@ -528,7 +792,8 @@ async function publishDraft(client, actor, row, current, data) {
     FROM public.entries WHERE id = $1 AND _status = 'published' RETURNING id`,
     [row.id],
   );
-  const revision = version.rows[0]?.id;
+  const published = version.rows[0];
+  const revision = isRow(published) ? published.id : undefined;
   if (version.rowCount !== 1 || !validId(revision) || revision <= row.revision) {
     throw new Error('Versão publicada não confirmada.');
   }
@@ -546,7 +811,7 @@ async function publishDraft(client, actor, row, current, data) {
 }
 
 // Carregar a publicação mesmo se uma referência estiver indisponível, para permitir retirada.
-async function loadPublication(client, key, bySlug) {
+async function loadPublication(client: Client, key: string | number, bySlug: boolean) {
   const result = await client.query(
     `SELECT e.id, e.owner_id, e.slug, e.title, e.summary, e.kind,
       h.revision, h.review_round, h.published_revision,
@@ -583,11 +848,18 @@ async function loadPublication(client, key, bySlug) {
     FOR UPDATE OF e, h, v, a`,
     [key],
   );
-  return result.rows[0];
+  const row = result.rows[0];
+  if (row === undefined) return undefined;
+  if (!isPublishedRow(row)) throw new Error('Publicação incompatível.');
+  return row;
 }
 
 // Recibo administrativo, nunca leitura pública.
-async function readPublication(client, actor, slug) {
+async function readPublication(
+  client: Client,
+  actor: Actor,
+  slug: string,
+): Promise<EditorialResult> {
   const row = await loadPublication(client, slug, true);
   if (!row || !permitsNativeAction(actor, 'draft.read', { ownerId: row.owner_id })) {
     return failure(404, 'not_found');
@@ -605,8 +877,7 @@ async function readPublication(client, actor, slug) {
     return failure(404, 'not_found');
   }
   const proof = await classifyPublication(client, row, row.published_revision);
-  if (proof.classification !== 'verified' ||
-    !isDeepStrictEqual(proof.receipt.dependencies.media, media)) {
+  if (proof.classification !== 'verified' || !isDeepStrictEqual(proof.media, media)) {
     return failure(404, 'not_found');
   }
   return {
@@ -623,7 +894,13 @@ async function readPublication(client, actor, slug) {
 }
 
 // Retirada preserva o snapshot histórico e não depende da disponibilidade das mídias.
-async function withdrawPublication(client, actor, data) {
+async function withdrawPublication(
+  client: Client,
+  actor: Actor,
+  data:
+    | { command: 'unpublish-check'; slug: string }
+    | ({ command: 'unpublish'; publishedRevision: number } & Cycle),
+): Promise<EditorialResult> {
   if (!permitsNativeAction(actor, 'content.publish')) return failure(404, 'not_found');
   const checking = data.command === 'unpublish-check';
   const row = await loadPublication(client, checking ? data.slug : data.id, checking);
@@ -684,11 +961,16 @@ async function withdrawPublication(client, actor, data) {
   };
 }
 
-export async function runDraftCommand(client, actor, data) {
+export async function runDraftCommand(
+  client: Client,
+  actor: Actor,
+  data: unknown,
+): Promise<DraftResult> {
   if (!validDraftCommand(data) || !permitsNativeAction(actor, 'admin.access')) return false;
+  if (data.command === 'session-check') return failure(404, 'not_found');
   if (data.command === 'create') {
     if (!permitsNativeAction(actor, 'draft.create')) return false;
-    const structure = commandStructure(data) ?? emptyStructure();
+    const structure = commandStructure(data) ?? { body: [], categories: [] };
     if (!(await referencesAllowed(client, actor.id, structure))) {
       return failure(400, 'invalid_reference');
     }
@@ -700,6 +982,7 @@ export async function runDraftCommand(client, actor, data) {
     );
     if (result.rowCount === 0) return failure(409, 'conflict');
     const row = result.rows[0];
+    if (!isEntry(row)) throw new Error('Rascunho não confirmado.');
     const revision = await snapshot(client, row.id);
     await writeDraftStructure(client, row.id, revision, structure);
     const marked = await client.query(
@@ -714,10 +997,14 @@ export async function runDraftCommand(client, actor, data) {
   if (data.command === 'publication-history') return readPublicationHistory(client, actor, data);
   if (data.command === 'publication-provenance') return readProvenance(client, actor, data);
   if (data.command === 'publication') return readPublication(client, actor, data.slug);
-  if (['unpublish-check', 'unpublish'].includes(data.command)) {
+  if (data.command === 'unpublish-check' || data.command === 'unpublish') {
     return withdrawPublication(client, actor, data);
   }
-  const bySlug = ['get', 'repair-check', 'publish-check', 'return-check'].includes(data.command);
+  const bySlug =
+    data.command === 'get' ||
+    data.command === 'repair-check' ||
+    data.command === 'publish-check' ||
+    data.command === 'return-check';
   const repairing = data.command === 'repair';
   const checkingRepair = data.command === 'repair-check';
   const lookup = bySlug ? 'e.slug = $1' : 'e.id = $1';
@@ -725,20 +1012,21 @@ export async function runDraftCommand(client, actor, data) {
   const result = await client.query(load + ' AND ' + lookup + ' FOR UPDATE OF e, h, v', [key]);
   const row = result.rows[0];
   const restoring = data.command === 'restore';
-  let action = 'draft.read';
+  let action: NativeAction = 'draft.read';
   if (['update', 'media', 'repair', 'repair-check'].includes(data.command) || restoring) {
     action = 'draft.update';
   }
   if (data.command === 'submit') action = 'draft.submit';
   if (['decide', 'return-check', 'return'].includes(data.command)) action = 'review.decide';
   if (['publish', 'publish-check'].includes(data.command)) action = 'content.publish';
-  if (!row || !permitsNativeAction(actor, action, { ownerId: row.owner_id })) {
+  if (!isRow(row) || !permitsNativeAction(actor, action, { ownerId: row.owner_id })) {
     return failure(404, 'not_found');
   }
+  if (!isDraftRow(row)) throw new Error('Rascunho incompatível.');
   if (!bySlug && row.revision !== data.revision) {
     return failure(409, 'conflict');
   }
-  if (['return-check', 'return'].includes(data.command)) {
+  if (data.command === 'return-check' || data.command === 'return') {
     if (row.review_state !== 'approved' || row.review_revision !== row.revision) {
       return failure(409, 'conflict');
     }
@@ -763,7 +1051,7 @@ export async function runDraftCommand(client, actor, data) {
       return failure(409, 'conflict');
     }
     const approving = data.decision === 'approve';
-    let approvalMedia = null;
+    let approvalMedia: MediaEvidence | null = null;
     if (approving) {
       const current = await currentDraftStructure(client, row.id, row.revision);
       if (!(await referencesAllowed(client, row.owner_id, current))) {
@@ -827,7 +1115,7 @@ export async function runDraftCommand(client, actor, data) {
   } else if (!(await referencesAllowed(client, row.owner_id, current))) {
     return failure(404, 'not_found');
   }
-  if (['publish-check', 'publish'].includes(data.command)) {
+  if (data.command === 'publish-check' || data.command === 'publish') {
     return publishDraft(client, actor, row, current, data);
   }
   if (data.command === 'get' || data.command === 'preview') {
@@ -871,24 +1159,29 @@ export async function runDraftCommand(client, actor, data) {
     );
     if (submitted.rowCount !== 1) throw new Error('Submissão editorial não confirmada.');
     await auditSecurity(client, 'draft.submit', 'accepted', actor.id, row.id);
-    const next = { ...row, review_state: 'submitted', review_round: row.review_round + 1 };
+    const next = { ...row, review_state: 'submitted' as const, review_round: row.review_round + 1 };
     return { status: 200, body: project(next, current, row.revision, actor) };
   }
-  let structure = repaired?.structure ?? commandStructure(data) ?? current;
-  let { title, summary } = data;
-  if (repairing) {
+  let structure = data.command === 'update' ? (commandStructure(data) ?? current) : current;
+  let title: string;
+  let summary: string;
+  if (repairing && repaired) {
+    structure = repaired.structure;
     title = row.title;
     summary = row.summary ?? '';
     if (!text(title, 300, true) || !text(summary, 600)) {
       throw new Error('Rascunho incompatível.');
     }
-  }
-  if (restoring) {
+  } else if (restoring) {
     const comparison = await readComparison(client, row, current, data.target);
     if (comparison.status !== 200) return comparison;
     const previous = comparison.body.previous;
     ({ title, summary } = previous);
     structure = { body: previous.body, categories: previous.categories };
+  } else if (data.command === 'update') {
+    ({ title, summary } = data);
+  } else {
+    throw new Error('Alteração editorial não confirmada.');
   }
   if (!(await referencesAllowed(client, row.owner_id, structure))) {
     return failure(400, 'invalid_reference');
@@ -929,6 +1222,8 @@ export async function runDraftCommand(client, actor, data) {
   } else {
     await auditSecurity(client, 'draft.update', 'accepted', actor.id, row.id);
   }
-  const next = { ...changed.rows[0], review_round: row.review_round };
+  const entry = changed.rows[0];
+  if (!isEntry(entry)) throw new Error('Alteração editorial não confirmada.');
+  const next = { ...entry, review_round: row.review_round };
   return { status: 200, body: project(next, structure, revision) };
 }

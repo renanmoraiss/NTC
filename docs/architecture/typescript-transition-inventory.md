@@ -378,3 +378,9 @@ No recorte do inventário inicial, 46 de 48 módulos candidatos foram convertido
 TS02B.44 integrada em 4b4f32af0a4d7c3545e28fa92d47ce56a68b8a89, CI pós-merge [50367729412](https://github.com/renanmoraiss/NTC/actions/runs/50367729412) com seis jobs aprovados e sete artefatos. TS02B.45 migra o editor do painel nativo para TSX sob o typecheck estrito do App Router. Tipifica os comandos, a edição local, os estados do painel e as respostas HTTP validadas a partir de `unknown`. Reutiliza o contrato de blocos salvos e o tipo dos blocos em edição, incluindo referências de imagem ainda vazias. Preserva formatos HTTP, vínculo de sessão, revalidação, revisão editorial, operações de publicação e apresentação.
 
 No recorte do inventário inicial, 47 de 48 módulos candidatos foram convertidos integralmente (97,92%). Resta o serviço de rascunhos (`native-drafts.mjs`).
+
+## TS02B.46 — serviço de rascunhos em TypeScript
+
+TS02B.45 integrada em add9ef255db0f970bf8e9664738c4d52d7ef11ef, CI pós-merge [50371698117](https://github.com/renanmoraiss/NTC/actions/runs/50371698117) com seis jobs aprovados e sete artefatos. TS02B.46 migra o serviço de rascunhos para `.mts`, com comandos discriminados, validação de entradas e linhas SQL a partir de `unknown` e reaproveitamento dos contratos editoriais existentes. O typecheck estrito verifica a fonte Node e a rota Next do CMS. Permanecem os contratos HTTP, SQL, transações, auditoria e cálculo de proveniência.
+
+O conjunto inicial `integrated-app-convert` alcança 48 de 48 módulos convertidos (100%). A homologação TS04 ainda exige inventário residual atualizado, revisão das provas ativas e das exceções por caminho e a evidência do commit exato.

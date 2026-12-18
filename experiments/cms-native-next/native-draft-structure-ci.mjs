@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import { createNativeMfaService } from './native-mfa-service.mts';
 import { readNativeNextMfaContext } from './native-next-environment.mts';
-import { runDraftCommand } from './native-drafts.mjs';
+import { runDraftCommand } from './native-drafts.mts';
 import {
   DRAFT_STRUCTURE_MAX_BYTES,
   DRAFT_REQUEST_MAX_BYTES,
