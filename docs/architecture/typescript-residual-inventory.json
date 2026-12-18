@@ -1,0 +1,1391 @@
+{
+  "schemaVersion": 1,
+  "base": {
+    "commit": "aeed4a5d428768fd4e84726721e3dd847b9af29c",
+    "tree": "695f13607273da8c8961c21b5f9841d47f7fd478",
+    "ci": "https://github.com/renanmoraiss/NTC/actions/runs/50376343144/attempts/2"
+  },
+  "totais": {
+    "javascript": 210,
+    "typescript": 168,
+    "comUsoIdentificadoNoCI": 140,
+    "foraDasEntradasDoCIExaminadas": 70
+  },
+  "excecoesAprovadas": [],
+  "fluxos": {
+    "check": {
+      "origem": ["package.json", "web/package.json", ".github/workflows/ci.yml"],
+      "uso": "npm run check e npm run audit:policy nos jobs Linux e Windows, incluindo o lint do workspace."
+    },
+    "prettier-ci": {
+      "origem": ["package.json", ".github/workflows/ci.yml"],
+      "uso": "npm run format:check na etapa informativa do Linux."
+    },
+    "preparo-ci": {
+      "origem": [".github/workflows/ci.yml"],
+      "uso": "Preparação das fixtures da foundation e do painel anterior."
+    },
+    "gate": {
+      "origem": [".github/workflows/ci.yml"],
+      "uso": "Verificação obrigatória dos cinco jobs de origem e dos sete artefatos."
+    },
+    "postgres": {
+      "origem": [".github/workflows/ci.yml", "scripts/ci/postgres-infrastructure.sh"],
+      "uso": "Provas de concorrência e validação dos relatórios PostgreSQL."
+    },
+    "foundation": {
+      "origem": [
+        ".github/workflows/ci.yml",
+        "scripts/prepare-cms-foundation.mjs",
+        "scripts/ci/cms-persistence.sh"
+      ],
+      "uso": "Migration original, persistência, identidade e fronteira do framework na fixture preparada."
+    },
+    "next-app": {
+      "origem": [
+        "scripts/ci/cms-persistence.sh",
+        "scripts/prepare-cms-foundation.mjs",
+        "experiments/cms-native-next/app"
+      ],
+      "uso": "Configuração e rotas administrativas do servidor Next da fixture integrada."
+    },
+    "next-provas": {
+      "origem": [
+        "scripts/ci/cms-persistence.sh",
+        "experiments/cms-native-next/native-content-setup-ci.mjs",
+        "experiments/cms-native-next/native-next-ci.mjs"
+      ],
+      "uso": "Preparação do modelo e provas HTTP e Chromium da fixture integrada, incluindo evidência de migração."
+    },
+    "admin-http": {
+      "origem": ["scripts/ci/cms-admin-http.sh", "scripts/prepare-cms-admin.mjs"],
+      "uso": "Preparação, geração Payload, servidor Next, testes HTTP e apresentação do painel anterior."
+    },
+    "revisao-migracao": {
+      "origem": ["package.json"],
+      "uso": "Comando local npm run review:cms-draft-compatibility."
+    },
+    "testes-locais-de-migracao": {
+      "origem": [
+        "docs/architecture/cms-migration-reconciliation.md",
+        "experiments/cms-migration/local-review.mjs"
+      ],
+      "uso": "Suítes de migração com entrada local de node --test."
+    },
+    "ferramentas-de-migracao": {
+      "origem": [
+        "docs/architecture/cms-migration-reconciliation.md",
+        "experiments/cms-migration/local-review.mjs"
+      ],
+      "uso": "Ferramentas locais de diagnóstico, revisão, reconciliação e integridade."
+    },
+    "preparo-de-provas-de-migracao": {
+      "origem": ["experiments/cms-migration", "docs/architecture/cms-import-local-review.md"],
+      "uso": "Montagem de provas locais e adoção revisada de artefatos. Batch, mídia e proveniência usam insumos fixados pelo preparador. A prova inicial de importação usa fontes atuais."
+    },
+    "runtime-provas-de-migracao": {
+      "origem": ["experiments/cms-migration", "docs/architecture/cms-import-local-review.md"],
+      "uso": "Código e configuração das montagens locais das provas de importação."
+    },
+    "prova-historica-de-importacao": {
+      "origem": ["experiments/cms-migration/native-import.integration.mjs"],
+      "uso": "Executor e implementação histórica identificados por import, sem entrada nos preparadores examinados."
+    }
+  },
+  "grupos": {
+    "painelNativo": {
+      "papel": "Mapa de imports mantido manualmente e configuração avaliada pelo servidor Next da fixture integrada.",
+      "encaminhamento": "Converter o mapa manual. Validar uma configuração Next em TypeScript na fixture antes de propor exceção.",
+      "arquivos": [
+        {
+          "caminho": "experiments/cms-native-next/app/ntc-native-admin/importMap.js",
+          "ci": {
+            "next-app": "experiments/cms-native-next/app/ntc-native-admin/layout.tsx"
+          },
+          "listadoNoTypecheckNext": true
+        },
+        {
+          "caminho": "experiments/cms-native-next/next.config.mjs",
+          "ci": {
+            "next-app": "experiments/cms-native-next/next.config.mjs"
+          }
+        }
+      ]
+    },
+    "painelAnterior": {
+      "papel": "Rotas, layout, proxy e configuração exercitados pela fixture HTTP do painel anterior.",
+      "encaminhamento": "Preservar a prova vigente. Validar equivalência para substituição ou conversão em PR próprio.",
+      "arquivos": [
+        {
+          "caminho": "experiments/cms-admin/app/(payload)/admin/[[...segments]]/not-found.jsx",
+          "ci": {
+            "admin-http": "experiments/cms-admin/app/(payload)/admin/[[...segments]]/not-found.jsx"
+          }
+        },
+        {
+          "caminho": "experiments/cms-admin/app/(payload)/admin/[[...segments]]/page.jsx",
+          "ci": {
+            "admin-http": "experiments/cms-admin/app/(payload)/admin/[[...segments]]/page.jsx"
+          }
+        },
+        {
+          "caminho": "experiments/cms-admin/app/(payload)/api/[...slug]/route.js",
+          "ci": {
+            "admin-http": "experiments/cms-admin/app/(payload)/api/[...slug]/route.js"
+          }
+        },
+        {
+          "caminho": "experiments/cms-admin/app/(payload)/layout.jsx",
+          "ci": {
+            "admin-http": "experiments/cms-admin/app/(payload)/layout.jsx"
+          }
+        },
+        {
+          "caminho": "experiments/cms-admin/environment.mjs",
+          "ci": {
+            "admin-http": "experiments/cms-admin/payload-cli.mjs",
+            "check": "experiments/cms-admin/environment.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-admin/next.config.mjs",
+          "ci": {
+            "admin-http": "experiments/cms-admin/next.config.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-admin/payload-cli.mjs",
+          "ci": {
+            "admin-http": "experiments/cms-admin/payload-cli.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-admin/payload.config.js",
+          "ci": {
+            "admin-http": "experiments/cms-admin/ci-seed.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-admin/proxy.js",
+          "ci": {
+            "admin-http": "experiments/cms-admin/proxy.js"
+          }
+        },
+        {
+          "caminho": "experiments/cms-admin/start-admin.mjs",
+          "ci": {
+            "admin-http": "experiments/cms-admin/start-admin.mjs"
+          }
+        }
+      ]
+    },
+    "mapaPainelAnterior": {
+      "papel": "Mapa inicial versionado. A prova HTTP gera o mapa efetivo com o CLI do Payload.",
+      "encaminhamento": "Candidato a exceção como insumo da geração. Revisar reprodução e conteúdo antes de aprovar.",
+      "arquivos": [
+        {
+          "caminho": "experiments/cms-admin/app/(payload)/admin/importMap.js",
+          "ci": {
+            "admin-http": "experiments/cms-admin/app/(payload)/admin/[[...segments]]/not-found.jsx"
+          }
+        }
+      ]
+    },
+    "configuracaoFoundation": {
+      "papel": "Configuração Payload usada na migration e nos smokes da foundation original.",
+      "encaminhamento": "Avaliar a compatibilidade de um ponto de entrada TypeScript com Payload CLI e migrations.",
+      "arquivos": [
+        {
+          "caminho": "experiments/cms-foundation/payload.config.js",
+          "ci": {
+            "foundation": "experiments/cms-foundation/smoke.mjs"
+          }
+        }
+      ]
+    },
+    "codigoHistoricoEmProva": {
+      "papel": "Código da linha anterior de identidade e autoridade ainda importado por provas obrigatórias.",
+      "encaminhamento": "Converter dependências mantidas ou substituir a prova com equivalência demonstrada.",
+      "arquivos": [
+        {
+          "caminho": "experiments/cms-authority/authority.mjs",
+          "ci": {
+            "check": "experiments/cms-authority/authority.test.mjs",
+            "postgres": "experiments/cms-authority/authority-integration.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-authority/mfa-key-provider.mjs",
+          "ci": {
+            "check": "experiments/cms-authority/mfa-key-provider.test.mjs",
+            "postgres": "experiments/cms-authority/authority-integration.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/authorization.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/authorization.test.mjs",
+            "foundation": "experiments/cms-identity/payload-authorization.mjs"
+          },
+          "local": ["ferramentas-de-migracao", "testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-identity/concurrency-transport.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/concurrency-transport.test.mjs",
+            "postgres": "experiments/cms-identity/concurrency-transport.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/invitation-token.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/invitation-token.test.mjs",
+            "postgres": "experiments/cms-identity/concurrency.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/mfa-enrollment.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/mfa-enrollment.test.mjs",
+            "postgres": "experiments/cms-identity/concurrency.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/mfa-key-reconciliation.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/mfa-key-reconciliation.test.mjs",
+            "postgres": "experiments/cms-identity/concurrency.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/mfa-verifier.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/mfa-verifier.test.mjs",
+            "postgres": "experiments/cms-identity/concurrency.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/payload-authorization.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/payload-authorization.test.mjs",
+            "foundation": "experiments/cms-identity/payload-closed-boundary.mjs"
+          },
+          "local": ["ferramentas-de-migracao", "testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-identity/payload-closed-boundary.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/payload-authorization.test.mjs",
+            "foundation": "experiments/cms-identity/payload-framework.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/totp-envelope.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/totp-envelope.test.mjs",
+            "postgres": "experiments/cms-identity/mfa-verifier.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/totp.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/totp.test.mjs",
+            "postgres": "experiments/cms-identity/mfa-verifier.mjs"
+          }
+        }
+      ]
+    },
+    "provasCI": {
+      "papel": "Testes de unidade, scripts de prova e auxiliares de teste acionados pelo CI.",
+      "encaminhamento": "Avaliar conversão por domínio e conservar as verificações obrigatórias.",
+      "arquivos": [
+        {
+          "caminho": "experiments/cms-admin/admin-content-ci.mjs",
+          "ci": {
+            "foundation": "experiments/cms-admin/admin-content-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-admin/ci-auth-smoke.mjs",
+          "ci": {
+            "admin-http": "experiments/cms-admin/ci-auth-smoke.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-admin/ci-seed.mjs",
+          "ci": {
+            "admin-http": "experiments/cms-admin/ci-seed.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-admin/collection-presentation.test.mjs",
+          "ci": {
+            "check": "experiments/cms-admin/collection-presentation.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-admin/cookie-attributes.mjs",
+          "ci": {
+            "admin-http": "experiments/cms-admin/ci-auth-smoke.mjs",
+            "check": "experiments/cms-admin/environment.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-admin/environment.test.mjs",
+          "ci": {
+            "admin-http": "experiments/cms-admin/environment.test.mjs",
+            "check": "experiments/cms-admin/environment.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-admin/http-smoke.mjs",
+          "ci": {
+            "admin-http": "experiments/cms-admin/http-smoke.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-authority/authority-integration.mjs",
+          "ci": {
+            "postgres": "experiments/cms-authority/authority-integration.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-authority/authority.test.mjs",
+          "ci": {
+            "check": "experiments/cms-authority/authority.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-authority/mfa-key-provider.test.mjs",
+          "ci": {
+            "check": "experiments/cms-authority/mfa-key-provider.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-authority/mfa-managed-operations.test.mjs",
+          "ci": {
+            "check": "experiments/cms-authority/mfa-managed-operations.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-content/content-model-ci.mjs",
+          "ci": {
+            "foundation": "experiments/cms-content/content-model-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-content/content-model.test.mjs",
+          "ci": {
+            "foundation": "experiments/cms-identity/payload-framework.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-content/editorial-routes.test.mjs",
+          "ci": {
+            "check": "experiments/cms-content/editorial-routes.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-foundation/ci-persistence.mjs",
+          "ci": {
+            "foundation": "experiments/cms-foundation/ci-persistence.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-foundation/environment.test.mjs",
+          "ci": {
+            "check": "experiments/cms-foundation/environment.test.mjs",
+            "foundation": "experiments/cms-foundation/environment.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-foundation/smoke.mjs",
+          "ci": {
+            "foundation": "experiments/cms-foundation/smoke.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/authorization.test.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/authorization.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/concurrency-transport.test.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/concurrency-transport.test.mjs",
+            "postgres": "experiments/cms-identity/concurrency-transport.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/concurrency.mjs",
+          "ci": {
+            "postgres": "experiments/cms-identity/concurrency.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/invitation-token.test.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/invitation-token.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/mfa-enrollment.test.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/mfa-enrollment.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/mfa-key-reconciliation.test.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/mfa-key-reconciliation.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/mfa-verifier.test.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/mfa-verifier.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-access-policy.test.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/native-access-policy.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-account-ci.mjs",
+          "ci": {
+            "foundation": "experiments/cms-identity/native-account-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-auth-ci.mjs",
+          "ci": {
+            "foundation": "experiments/cms-identity/native-auth-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-auth-diagnostics.test.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/native-auth-diagnostics.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-backup-ci.mjs",
+          "ci": {
+            "foundation": "experiments/cms-identity/native-backup-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-bootstrap-ci.mjs",
+          "ci": {
+            "foundation": "experiments/cms-identity/native-bootstrap-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-http-ci.mjs",
+          "ci": {
+            "foundation": "experiments/cms-identity/native-http-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-http-mfa-ci.mjs",
+          "ci": {
+            "foundation": "experiments/cms-identity/native-http-ci.mjs",
+            "next-provas": "experiments/cms-native-next/native-next-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-http-session-ci.mjs",
+          "ci": {
+            "foundation": "experiments/cms-identity/native-http-ci.mjs",
+            "next-provas": "experiments/cms-native-next/native-next-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-identity-boundary.test.mjs",
+          "ci": {
+            "foundation": "experiments/cms-identity/payload-framework.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-identity-config.test.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/native-identity-config.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-mfa-binding-boundary.test.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/native-mfa-binding-boundary.test.mjs",
+            "foundation": "experiments/cms-identity/payload-framework.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-mfa-binding-ci.mjs",
+          "ci": {
+            "foundation": "experiments/cms-identity/native-mfa-binding-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-operational-http-ci.mjs",
+          "ci": {
+            "foundation": "experiments/cms-identity/native-http-mfa-ci.mjs",
+            "next-provas": "experiments/cms-identity/native-http-mfa-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-recovery.test.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/native-recovery.test.mjs",
+            "foundation": "experiments/cms-identity/payload-framework.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-security.test.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/native-security.test.mjs",
+            "foundation": "experiments/cms-identity/payload-framework.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-session-ci.mjs",
+          "ci": {
+            "foundation": "experiments/cms-identity/native-session-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-session-cookie.test.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/native-session-cookie.test.mjs",
+            "foundation": "experiments/cms-identity/payload-framework.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-totp-ci.mjs",
+          "ci": {
+            "foundation": "experiments/cms-identity/native-totp-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-totp-envelope.test.mjs",
+          "ci": {
+            "foundation": "experiments/cms-identity/payload-framework.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/native-totp.test.mjs",
+          "ci": {
+            "foundation": "experiments/cms-identity/payload-framework.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/payload-authorization.test.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/payload-authorization.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/payload-framework.test.mjs",
+          "ci": {
+            "foundation": "experiments/cms-identity/payload-framework.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/totp-envelope.test.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/totp-envelope.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-identity/totp.test.mjs",
+          "ci": {
+            "check": "experiments/cms-identity/totp.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-migration/adoption-import-evidence.test.mjs",
+          "ci": {
+            "check": "experiments/cms-migration/adoption-import-evidence.test.mjs"
+          },
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/draft-compatibility.test.mjs",
+          "ci": {
+            "check": "experiments/cms-migration/draft-compatibility.test.mjs"
+          },
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-adoption-digest.test.mjs",
+          "ci": {
+            "check": "experiments/cms-native-next/native-adoption-digest.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-adoption-pin.test.mjs",
+          "ci": {
+            "check": "experiments/cms-native-next/native-adoption-pin.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-adoption-preflight.test.mjs",
+          "ci": {
+            "check": "experiments/cms-native-next/native-adoption-preflight.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-adoption-provenance-ci.mjs",
+          "ci": {
+            "next-provas": "experiments/cms-native-next/native-content-read-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-consistent-read.test.mjs",
+          "ci": {
+            "check": "experiments/cms-native-next/native-consistent-read.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-content-read-ci.mjs",
+          "ci": {
+            "next-provas": "experiments/cms-native-next/native-next-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-content-read.test.mjs",
+          "ci": {
+            "check": "experiments/cms-native-next/native-content-read.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-content-setup-ci.mjs",
+          "ci": {
+            "next-provas": "experiments/cms-native-next/native-content-setup-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-dependency-expectation.test.mjs",
+          "ci": {
+            "check": "experiments/cms-native-next/native-dependency-expectation.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-dependency-rows.test.mjs",
+          "ci": {
+            "check": "experiments/cms-native-next/native-dependency-rows.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-draft-structure-ci.mjs",
+          "ci": {
+            "next-provas": "experiments/cms-native-next/native-content-read-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-draft-structure-contract.test.mjs",
+          "ci": {
+            "check": "experiments/cms-native-next/native-draft-structure-contract.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-draft-structure-reader.test.mjs",
+          "ci": {
+            "check": "experiments/cms-native-next/native-draft-structure-reader.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-draft-structure-writer.test.mjs",
+          "ci": {
+            "check": "experiments/cms-native-next/native-draft-structure-writer.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-draft-structure.test.mjs",
+          "ci": {
+            "check": "experiments/cms-native-next/native-draft-structure.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-drafts-ci.mjs",
+          "ci": {
+            "next-provas": "experiments/cms-native-next/native-content-read-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-historical-document-reader.test.mjs",
+          "ci": {
+            "check": "experiments/cms-native-next/native-historical-document-reader.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-media-rights-ci.mjs",
+          "ci": {
+            "next-provas": "experiments/cms-native-next/native-content-read-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-media-rights.test.mjs",
+          "ci": {
+            "check": "experiments/cms-native-next/native-media-rights.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-media-upload-ci.mjs",
+          "ci": {
+            "next-provas": "experiments/cms-native-next/native-content-read-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-next-ci.mjs",
+          "ci": {
+            "next-provas": "experiments/cms-native-next/native-next-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-next-environment.test.mjs",
+          "ci": {
+            "check": "experiments/cms-native-next/native-next-environment.test.mjs",
+            "foundation": "experiments/cms-identity/payload-framework.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-private-media-ci.mjs",
+          "ci": {
+            "next-provas": "experiments/cms-native-next/native-content-read-ci.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-private-media.test.mjs",
+          "ci": {
+            "check": "experiments/cms-native-next/native-private-media.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-provenance-reader.test.mjs",
+          "ci": {
+            "check": "experiments/cms-native-next/native-provenance-reader.test.mjs"
+          }
+        },
+        {
+          "caminho": "experiments/cms-native-next/native-sql-numeric-contract.test.mjs",
+          "ci": {
+            "check": "experiments/cms-native-next/native-sql-numeric-contract.test.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/check-format.test.mjs",
+          "ci": {
+            "check": "scripts/check-format.test.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/ci/cms-admin-browser.mjs",
+          "ci": {
+            "admin-http": "experiments/cms-admin/ci-auth-smoke.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/ci/cms-native-navigation-browser.mjs",
+          "ci": {
+            "next-provas": "experiments/cms-native-next/native-content-read-ci.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/ci/mandatory-quality-gate.test.mjs",
+          "ci": {
+            "check": "scripts/ci/mandatory-quality-gate.test.mjs",
+            "gate": "scripts/ci/mandatory-quality-gate.test.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/ci/postgres-evidence.test.mjs",
+          "ci": {
+            "check": "scripts/ci/postgres-evidence.test.mjs",
+            "postgres": "scripts/ci/postgres-evidence.test.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/ci/verify-postgres-evidence.test.mjs",
+          "ci": {
+            "check": "scripts/ci/verify-postgres-evidence.test.mjs",
+            "postgres": "scripts/ci/verify-postgres-evidence.test.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/security/audit-policy.test.mjs",
+          "ci": {
+            "check": "scripts/security/audit-policy.test.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/security/github-actions-guard.test.mjs",
+          "ci": {
+            "check": "scripts/security/github-actions-guard.test.mjs"
+          }
+        }
+      ]
+    },
+    "migracaoEmCI": {
+      "papel": "Módulos de migração ou diagnóstico usados por testes obrigatórios ou pela prova integrada.",
+      "encaminhamento": "Priorizar a tipagem por contrato e preservar parâmetros, ordenação, projeções e fingerprints.",
+      "arquivos": [
+        {
+          "caminho": "experiments/cms-migration/adoption-import-evidence.mjs",
+          "ci": {
+            "check": "experiments/cms-migration/adoption-import-evidence.test.mjs",
+            "next-provas": "experiments/cms-native-next/native-adoption-provenance-ci.mjs"
+          },
+          "local": ["testes-locais-de-migracao"],
+          "listadoNoTypecheckNext": true
+        },
+        {
+          "caminho": "experiments/cms-migration/draft-compatibility.mjs",
+          "ci": {
+            "check": "experiments/cms-migration/draft-compatibility.test.mjs"
+          },
+          "local": ["ferramentas-de-migracao", "revisao-migracao", "testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/effective-pages-sources.mjs",
+          "ci": {
+            "check": "experiments/cms-migration/draft-compatibility.mjs"
+          },
+          "local": ["ferramentas-de-migracao", "revisao-migracao", "testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/effective-pages.mjs",
+          "ci": {
+            "check": "experiments/cms-migration/draft-compatibility.mjs"
+          },
+          "local": ["ferramentas-de-migracao", "revisao-migracao", "testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/effective-posts.mjs",
+          "ci": {
+            "check": "experiments/cms-migration/draft-compatibility.mjs"
+          },
+          "local": ["ferramentas-de-migracao", "revisao-migracao", "testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/identity-plan.mjs",
+          "ci": {
+            "check": "experiments/cms-migration/payload-contract.mjs",
+            "next-provas": "experiments/cms-migration/payload-contract.mjs"
+          },
+          "local": [
+            "ferramentas-de-migracao",
+            "prova-historica-de-importacao",
+            "runtime-provas-de-migracao",
+            "testes-locais-de-migracao"
+          ],
+          "listadoNoTypecheckNext": true
+        },
+        {
+          "caminho": "experiments/cms-migration/import-review.mjs",
+          "ci": {
+            "check": "scripts/security/github-actions-guard.test.mjs",
+            "next-provas": "experiments/cms-migration/identity-plan.mjs"
+          },
+          "local": [
+            "ferramentas-de-migracao",
+            "prova-historica-de-importacao",
+            "runtime-provas-de-migracao",
+            "testes-locais-de-migracao"
+          ],
+          "listadoNoTypecheckNext": true
+        },
+        {
+          "caminho": "experiments/cms-migration/institutional-import.mjs",
+          "ci": {
+            "check": "experiments/cms-migration/adoption-import-evidence.mjs",
+            "next-provas": "experiments/cms-migration/provenance-proof.mjs"
+          },
+          "local": [
+            "ferramentas-de-migracao",
+            "prova-historica-de-importacao",
+            "runtime-provas-de-migracao",
+            "testes-locais-de-migracao"
+          ],
+          "listadoNoTypecheckNext": true
+        },
+        {
+          "caminho": "experiments/cms-migration/payload-contract-schema.mjs",
+          "ci": {
+            "check": "scripts/security/github-actions-guard.test.mjs"
+          },
+          "local": ["ferramentas-de-migracao", "revisao-migracao", "testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/payload-contract.mjs",
+          "ci": {
+            "check": "experiments/cms-migration/adoption-import-evidence.test.mjs",
+            "next-provas": "experiments/cms-migration/provenance-proof.mjs"
+          },
+          "local": [
+            "ferramentas-de-migracao",
+            "prova-historica-de-importacao",
+            "runtime-provas-de-migracao",
+            "testes-locais-de-migracao"
+          ],
+          "listadoNoTypecheckNext": true
+        },
+        {
+          "caminho": "experiments/cms-migration/persisted-projection.mjs",
+          "ci": {
+            "check": "experiments/cms-migration/adoption-import-evidence.test.mjs",
+            "next-provas": "experiments/cms-native-next/native-adoption-provenance-ci.mjs"
+          },
+          "local": ["prova-historica-de-importacao", "testes-locais-de-migracao"],
+          "listadoNoTypecheckNext": true
+        },
+        {
+          "caminho": "experiments/cms-migration/provenance-proof.mjs",
+          "ci": {
+            "next-provas": "experiments/cms-native-next/native-content-setup-ci.mjs"
+          },
+          "local": [
+            "prova-historica-de-importacao",
+            "runtime-provas-de-migracao",
+            "testes-locais-de-migracao"
+          ]
+        },
+        {
+          "caminho": "experiments/cms-migration/semantic-transformation.mjs",
+          "ci": {
+            "check": "experiments/cms-migration/effective-posts.mjs"
+          },
+          "local": ["ferramentas-de-migracao", "revisao-migracao", "testes-locais-de-migracao"]
+        }
+      ]
+    },
+    "automacaoCI": {
+      "papel": "Preparação de fixtures, comandos de qualidade, auditoria e verificação de evidências.",
+      "encaminhamento": "Avaliar compatibilidade das ferramentas e propor exceções específicas para scripts auxiliares justificados.",
+      "arquivos": [
+        {
+          "caminho": "scripts/audit-dependencies.mjs",
+          "ci": {
+            "check": "scripts/audit-dependencies.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/check-coverage-2026.mjs",
+          "ci": {
+            "check": "scripts/check-coverage-2026.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/check-format.mjs",
+          "ci": {
+            "prettier-ci": "scripts/check-format.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/check-local-content.mjs",
+          "ci": {
+            "check": "scripts/check-local-content.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/check-secrets.mjs",
+          "ci": {
+            "check": "scripts/check-secrets.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/check-site-independence.mjs",
+          "ci": {
+            "check": "scripts/check-site-independence.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/ci/mandatory-quality-gate.mjs",
+          "ci": {
+            "check": "scripts/ci/mandatory-quality-gate.test.mjs",
+            "gate": "scripts/ci/mandatory-quality-gate.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/ci/postgres-evidence.mjs",
+          "ci": {
+            "check": "scripts/ci/postgres-evidence.test.mjs",
+            "postgres": "scripts/ci/postgres-evidence.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/ci/verify-postgres-evidence.mjs",
+          "ci": {
+            "check": "scripts/ci/verify-postgres-evidence.test.mjs",
+            "postgres": "scripts/ci/verify-postgres-evidence.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/clear-stale-next-dev-types.mjs",
+          "ci": {
+            "check": "scripts/clear-stale-next-dev-types.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/format-diagnostics.mjs",
+          "ci": {
+            "check": "scripts/check-format.test.mjs",
+            "prettier-ci": "scripts/check-format.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/prepare-cms-admin.mjs",
+          "ci": {
+            "preparo-ci": "scripts/prepare-cms-admin.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/prepare-cms-foundation.mjs",
+          "ci": {
+            "preparo-ci": "scripts/prepare-cms-foundation.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/security/audit-policy.mjs",
+          "ci": {
+            "check": "scripts/security/audit-policy.test.mjs"
+          }
+        },
+        {
+          "caminho": "scripts/security/github-actions-guard.mjs",
+          "ci": {
+            "check": "scripts/security/github-actions-guard.test.mjs"
+          }
+        }
+      ]
+    },
+    "configuracaoSite": {
+      "papel": "Configuração ESLint do workspace público.",
+      "encaminhamento": "Revisar como configuração de ferramenta, com comprovação de compatibilidade antes da decisão.",
+      "arquivos": [
+        {
+          "caminho": "web/eslint.config.mjs",
+          "ci": {
+            "check": "web/eslint.config.mjs"
+          }
+        }
+      ]
+    },
+    "testesLocais": {
+      "papel": "Testes de migração com entrada local identificada.",
+      "encaminhamento": "Rever quais provas locais se tornam obrigatórias com a adoção definitiva e preservar a cobertura documentada.",
+      "arquivos": [
+        {
+          "caminho": "experiments/cms-migration/effective-pages.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/effective-posts.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/identity-plan.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/import-authorization.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/import-preflight.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/import-review.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/institutional-import.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/institutional-reconciliation.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/media-integrity.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/media-storage-proof.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/owner-assignment-review.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/payload-contract.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/persisted-projection.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/persistent-identities.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/provenance-proof.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/reconciliation.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/relation-resolution.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/route-reconciliation.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/semantic-transformation.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/source-resolution.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/specialized-pages.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/synthetic-batch.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/synthetic-import.test.mjs",
+          "local": ["testes-locais-de-migracao"]
+        }
+      ]
+    },
+    "migracaoLocal": {
+      "papel": "CLI, biblioteca de revisão ou prova descartável de migração fora das entradas obrigatórias examinadas.",
+      "encaminhamento": "Rever por caminho a adoção pela aplicação ou pelo CI. Priorizar dependências reaproveitadas.",
+      "arquivos": [
+        {
+          "caminho": "experiments/cms-migration/draft-compatibility-cli.mjs",
+          "local": ["ferramentas-de-migracao", "revisao-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/effective-pages-cli.mjs",
+          "local": ["ferramentas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/effective-posts-cli.mjs",
+          "local": ["ferramentas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/identity-plan-cli.mjs",
+          "local": ["ferramentas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/import-authorization.mjs",
+          "local": ["ferramentas-de-migracao", "testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/import-preflight.mjs",
+          "local": ["ferramentas-de-migracao", "testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/import-proof.config.mjs",
+          "local": ["runtime-provas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/import-review-cli.mjs",
+          "local": ["ferramentas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/institutional-reconciliation-cli.mjs",
+          "local": ["ferramentas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/institutional-reconciliation.mjs",
+          "local": ["ferramentas-de-migracao", "testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/local-review.mjs",
+          "local": ["ferramentas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/media-decode-cli.mjs",
+          "local": ["ferramentas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/media-integrity-cli.mjs",
+          "local": ["ferramentas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/media-integrity.mjs",
+          "local": [
+            "ferramentas-de-migracao",
+            "prova-historica-de-importacao",
+            "runtime-provas-de-migracao",
+            "testes-locais-de-migracao"
+          ]
+        },
+        {
+          "caminho": "experiments/cms-migration/media-references.mjs",
+          "local": ["ferramentas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/media-storage-proof.mjs",
+          "local": [
+            "ferramentas-de-migracao",
+            "prova-historica-de-importacao",
+            "runtime-provas-de-migracao",
+            "testes-locais-de-migracao"
+          ]
+        },
+        {
+          "caminho": "experiments/cms-migration/owner-assignment-review.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/payload-contract-cli.mjs",
+          "local": ["ferramentas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/persistent-identities.mjs",
+          "local": ["ferramentas-de-migracao", "testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/prepare-import-proof.mjs",
+          "local": ["preparo-de-provas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/reconciliation-cli.mjs",
+          "local": ["ferramentas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/reconciliation.mjs",
+          "local": ["ferramentas-de-migracao", "testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/relation-resolution.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/review-decision-ledger-fixture.mjs",
+          "local": ["ferramentas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/route-reconciliation.mjs",
+          "local": ["ferramentas-de-migracao", "testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/semantic-transformation-cli.mjs",
+          "local": ["ferramentas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/source-resolution.mjs",
+          "local": ["ferramentas-de-migracao", "testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/specialized-pages-cli.mjs",
+          "local": ["ferramentas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/specialized-pages-sources.mjs",
+          "local": ["ferramentas-de-migracao", "testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/specialized-pages.mjs",
+          "local": ["ferramentas-de-migracao", "testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/synthetic-batch-fake.mjs",
+          "local": ["testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/synthetic-batch.mjs",
+          "local": ["runtime-provas-de-migracao", "testes-locais-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/synthetic-import-proof.mjs",
+          "local": ["runtime-provas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/synthetic-import.mjs",
+          "local": ["runtime-provas-de-migracao", "testes-locais-de-migracao"]
+        }
+      ]
+    },
+    "provasFixadas": {
+      "papel": "Preparadores, configurações e executores ligados a provas locais com insumos vinculados a revisões históricas.",
+      "encaminhamento": "Preservar revisões, hashes e migrations. Tratar substituição por prova equivalente em entrega própria.",
+      "arquivos": [
+        {
+          "caminho": "experiments/cms-migration/adopt-reviewed-migration.mjs",
+          "local": ["preparo-de-provas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/adopt-reviewed-provenance.mjs",
+          "local": ["preparo-de-provas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/import-batch-proof.config.mjs",
+          "local": ["runtime-provas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/import-media-proof.config.mjs",
+          "local": ["runtime-provas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/import-provenance-proof.config.mjs",
+          "local": ["runtime-provas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/prepare-batch-proof.mjs",
+          "local": ["preparo-de-provas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/prepare-media-proof.mjs",
+          "local": ["preparo-de-provas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/prepare-provenance-proof.mjs",
+          "local": ["preparo-de-provas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/synthetic-batch-proof.mjs",
+          "local": ["runtime-provas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/synthetic-media-proof.mjs",
+          "local": ["runtime-provas-de-migracao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/synthetic-provenance-proof.mjs",
+          "local": ["runtime-provas-de-migracao"]
+        }
+      ]
+    },
+    "provaHistorica": {
+      "papel": "Implementação e executor da prova histórica de importação fora dos preparadores atuais e das entradas obrigatórias examinadas.",
+      "encaminhamento": "Confirmar o uso e a cobertura equivalente antes de propor arquivamento.",
+      "arquivos": [
+        {
+          "caminho": "experiments/cms-migration/native-import.integration.mjs",
+          "local": ["prova-historica-de-importacao"]
+        },
+        {
+          "caminho": "experiments/cms-migration/native-import.mjs",
+          "local": ["prova-historica-de-importacao"]
+        }
+      ]
+    }
+  }
+}
