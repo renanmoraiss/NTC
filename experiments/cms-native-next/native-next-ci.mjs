@@ -68,6 +68,14 @@ try {
   assert.deepEqual(readiness.json, { error: 'not_found' });
   assert.match(readiness.headers['cache-control'] ?? '', /no-store/i);
   assert.ok(!readiness.headers['set-cookie']);
+  for (const method of ['HEAD', 'OPTIONS', 'PUT']) {
+    const result = await request('/api/users/login', { method });
+    assert.equal(result.status, 404);
+    assert.match(result.headers['cache-control'] ?? '', /no-store/i);
+    assert.ok(!result.headers['set-cookie']);
+    assert.deepEqual(result.json, method === 'HEAD' ? null : { error: 'not_found' });
+  }
+  console.log('OK: App Router manteve a recusa de HEAD, OPTIONS e PUT pelo manipulador HTTP.');
   console.log('OK: App Router compilado e fronteira fechada respondeu via HTTP.');
   stage = 'inicialização da fixture';
   const config = await buildNativeHttpConfig({ origin, secret });

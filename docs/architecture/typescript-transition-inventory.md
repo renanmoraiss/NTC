@@ -351,3 +351,10 @@ No recorte do inventário inicial, 39 de 48 módulos candidatos foram convertido
 TS02B.40 integrada em 8b99c9360c1aaf9bd2a5e0356af7f6e40638e8d3, CI pós-merge [50311418834](https://github.com/renanmoraiss/NTC/actions/runs/50311418834) com seis jobs aprovados e sete artefatos. TS02B.41 migra a página e o layout do painel nativo para TSX, com os tipos do Next, do React e das entradas de apresentação do Payload. Preserva a verificação de sessão, o redirecionamento para a prévia e a recusa das ações genéricas do Payload. A prova no Chromium verifica o redirecionamento de uma consulta com parâmetros mesmo sob sessão MFA. Linux e Windows executam também o typecheck estrito da configuração do App Router. Essa configuração resolve os módulos JavaScript ainda em migração. O typecheck estrito da foundation mantém `allowJs: false`. R04–R06 e TS04 seguem antes da fase 08.
 
 No recorte do inventário inicial, 41 de 48 módulos candidatos foram convertidos integralmente (85,42%) e 7 continuam em JavaScript.
+
+
+## TS02B.42 — transporte HTTP do App Router em TypeScript
+
+TS02B.41 integrada em 20c73df170987a10835c1879d61680287b523958, CI pós-merge [50314566514](https://github.com/renanmoraiss/NTC/actions/runs/50314566514) com seis jobs aprovados e sete artefatos. TS02B.42 migra a rota HTTP e seu manipulador para TypeScript estrito. O manipulador usa os tipos de requisição, resposta, configuração e da operação de rascunhos fornecida à fronteira HTTP. Preserva os métodos, os limites de corpo, as respostas de recusa e o encaminhamento separado do upload binário. A prova integrada confere também as respostas a HEAD, OPTIONS e PUT. Os dois arquivos integram o typecheck obrigatório do App Router em Linux e Windows. R04–R06 e TS04 seguem antes da fase 08.
+
+No recorte do inventário inicial, 43 de 48 módulos candidatos foram convertidos integralmente (89,58%) e 5 continuam em JavaScript.

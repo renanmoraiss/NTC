@@ -405,3 +405,8 @@ TS02B.39 integrada em 9ee1de5b457ceff932a6404578c58e4548d269d6, CI pós-merge [5
 ## TS02B.41 — rota do painel administrativo nativo em TSX
 
 TS02B.40 integrada em 8b99c9360c1aaf9bd2a5e0356af7f6e40638e8d3, CI pós-merge [50311418834](https://github.com/renanmoraiss/NTC/actions/runs/50311418834) com seis jobs aprovados e sete artefatos. TS02B.41 tipa a página e o layout do painel autenticado e acrescenta a configuração do App Router à verificação obrigatória de contratos no CI. Mantém o encaminhamento da sessão para a autoridade nativa, o redirecionamento para a prévia e o bloqueio das ações genéricas do Payload. A prova integrada cobre também o redirecionamento de consulta com parâmetros sob MFA. R04–R06 e TS04 seguem antes da fase 08.
+
+
+## TS02B.42 — transporte HTTP do App Router em TypeScript
+
+TS02B.41 integrada em 20c73df170987a10835c1879d61680287b523958, CI pós-merge [50314566514](https://github.com/renanmoraiss/NTC/actions/runs/50314566514) com seis jobs aprovados e sete artefatos. TS02B.42 tipa a rota e o manipulador HTTP nativo. Preserva as recusas de requisição, o limite e a reconstrução do corpo JSON e o caminho separado de upload binário. A prova local e o CI usam o App Router da fixture, e os testes existentes continuam cobrindo a integração com sessão e operações autorizadas. R04–R06 e TS04 seguem antes da fase 08.

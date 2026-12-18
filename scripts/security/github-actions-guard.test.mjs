@@ -501,7 +501,7 @@ test('fixture integrada protege a migration histórica e restringe a consulta', 
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-content-read.mts'"));
   assert.ok(!prepare.includes("'native-content-read.mjs'"));
-  const handler = readFileSync(new URL('../../experiments/cms-native-next/native-next-handler.mjs', import.meta.url), 'utf8');
+  const handler = readFileSync(new URL('../../experiments/cms-native-next/native-next-handler.mts', import.meta.url), 'utf8');
   assert.ok(handler.includes("from './native-content-read.mts'"));
   const boundary = readFileSync(
     new URL('../../experiments/cms-identity/native-http-boundary.mts', import.meta.url),
@@ -586,7 +586,7 @@ test('auditoria editorial é conferida uma única vez no banco integrado, antes 
 
 test('upload privado tem transporte exclusivo e revalidação antes da escrita', () => {
   const handler = readFileSync(
-    new URL('../../experiments/cms-native-next/native-next-handler.mjs', import.meta.url),
+    new URL('../../experiments/cms-native-next/native-next-handler.mts', import.meta.url),
     'utf8',
   );
   const upload = readFileSync(
@@ -924,7 +924,7 @@ test('decisões de mídia tipadas preservam entrada HTTP, prova e preparação',
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-media-rights.mts'"));
   assert.ok(!prepare.includes("'native-media-rights.mjs'"));
-  for (const file of ['native-next-handler.mjs', 'native-media-rights-ci.mjs']) {
+  for (const file of ['native-next-handler.mts', 'native-media-rights-ci.mjs']) {
     const consumer = readFileSync(new URL('../../experiments/cms-native-next/' + file, import.meta.url), 'utf8');
     assert.ok(consumer.includes("from './native-media-rights.mts'"));
   }
