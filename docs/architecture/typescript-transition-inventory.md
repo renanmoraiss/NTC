@@ -372,3 +372,9 @@ No recorte do inventário inicial, 45 de 48 módulos candidatos foram convertido
 TS02B.43 integrada em ffa48bb144fb620e7459a655ab3dae4e2a494a49, CI pós-merge [50321707065](https://github.com/renanmoraiss/NTC/actions/runs/50321707065) com seis jobs aprovados e sete artefatos. TS02B.44 migra o componente de composição do painel nativo para TSX. Atualiza a referência na configuração e no mapa de imports do Payload e preserva a marca, a ordem das seções e os componentes que o painel apresenta após a autorização. O componente integra o typecheck estrito do App Router em Linux e Windows. R04–R06 e TS04 seguem antes da fase 08.
 
 No recorte do inventário inicial, 46 de 48 módulos candidatos foram convertidos integralmente (95,83%). Os dois restantes são o editor de rascunhos (`DraftEditor.jsx`) e o serviço de rascunhos (`native-drafts.mjs`).
+
+## TS02B.45 — editor de rascunhos em TSX
+
+TS02B.44 integrada em 4b4f32af0a4d7c3545e28fa92d47ce56a68b8a89, CI pós-merge [50367729412](https://github.com/renanmoraiss/NTC/actions/runs/50367729412) com seis jobs aprovados e sete artefatos. TS02B.45 migra o editor do painel nativo para TSX sob o typecheck estrito do App Router. Tipifica os comandos, a edição local, os estados do painel e as respostas HTTP validadas a partir de `unknown`. Reutiliza o contrato de blocos salvos e o tipo dos blocos em edição, incluindo referências de imagem ainda vazias. Preserva formatos HTTP, vínculo de sessão, revalidação, revisão editorial, operações de publicação e apresentação.
+
+No recorte do inventário inicial, 47 de 48 módulos candidatos foram convertidos integralmente (97,92%). Resta o serviço de rascunhos (`native-drafts.mjs`).

@@ -420,3 +420,7 @@ TS02B.42 integrada em 9f46796520bf3de2cc8d4f2da9ce2bab6f34ac99, CI pós-merge [5
 ## TS02B.44 — composição do painel nativo em TSX
 
 TS02B.43 integrada em ffa48bb144fb620e7459a655ab3dae4e2a494a49, CI pós-merge [50321707065](https://github.com/renanmoraiss/NTC/actions/runs/50321707065) com seis jobs aprovados e sete artefatos. TS02B.44 tipa o componente de composição do painel e atualiza sua resolução pelo Payload. A prova integrada continua verificando a apresentação do painel com sessão MFA para os três papéis e o fluxo de consulta, edição e mídia. R04–R06 e TS04 seguem antes da fase 08.
+
+## TS02B.45 — editor de rascunhos em TSX
+
+TS02B.44 integrada em 4b4f32af0a4d7c3545e28fa92d47ce56a68b8a89, CI pós-merge [50367729412](https://github.com/renanmoraiss/NTC/actions/runs/50367729412) com seis jobs aprovados e sete artefatos. TS02B.45 tipa o editor cliente e as suas fronteiras HTTP. A prova integrada continua a verificar a edição estruturada, a revalidação da sessão ao retornar à aba, o tratamento de conflitos, o histórico e as operações editoriais. R04–R06 e TS04 seguem antes da fase 08.
