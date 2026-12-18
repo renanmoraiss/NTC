@@ -23,6 +23,8 @@
     "native-totp-enrollment.mts",
     "native-mfa-service.mts",
     "native-http-boundary.mts",
+    "native-next/native-admin-session.mts",
+    "native-next/native-admin-config.mts",
     "native-next/native-media-upload.mts"
   ]
 }

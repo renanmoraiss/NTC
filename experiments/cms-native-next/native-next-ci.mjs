@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import http from 'node:http';
 import { executeAuthStrategies, getPayload } from 'payload';
-import nativeAdminConfig from './native-admin-config.mjs';
+import nativeAdminConfig from './native-admin-config.mts';
 import { buildNativeHttpConfig } from './native-http-boundary.mts';
 import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-next-environment.mts';
 import { describeNativeFailure } from './native-auth-diagnostics.mts';

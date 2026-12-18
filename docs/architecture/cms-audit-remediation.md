@@ -360,3 +360,8 @@ TS02B.30 integrada em 37d6ec25e060fa00a0498ca574e4e512be7d881d, CI pós-merge [5
 ## TS02B.32 — fronteira HTTP nativa em TypeScript
 
 TS02B.31 integrada em ee7d4bde36a56714a43091632c4665517955c12c, CI pós-merge [50258710146](https://github.com/renanmoraiss/NTC/actions/runs/50258710146) com seis jobs aprovados e sete artefatos. TS02B.32 migra para TypeScript estrito o despacho HTTP da fixture nativa, incluindo a configuração do Payload, a validação de JSON, os callbacks autorizados por MFA e a emissão de cookies. Preserva a admissão, a autorização, a auditoria e o vínculo de rascunhos à sessão. A Local API usa a configuração padrão do Payload para disponibilizar o token necessário à emissão dos cookies. As provas de HTTP, Next e persistência continuam no CI. R04–R06 e TS04 seguem antes da fase 08.
+
+
+## TS02B.33 — sessão e configuração do painel nativo em TypeScript
+
+TS02B.32 integrada em 4adf4416e9d446541f900d69bcbc166cc5663363, CI pós-merge [50261738817](https://github.com/renanmoraiss/NTC/actions/runs/50261738817) com seis jobs aprovados e sete artefatos. TS02B.33 migra para TypeScript estrito o vínculo entre a sessão nativa com MFA e a configuração de apresentação do painel. Reutiliza a autoridade de sessão existente, valida o e-mail lido sob o lock e tipa a estratégia de autenticação e o callback de acesso do Payload. A configuração preserva a conexão somente leitura, a estratégia MFA como única opção e as restrições administrativas existentes. A prova integrada continua verificando a autenticação no Next e o contrato do painel. R04–R06 e TS04 seguem antes da fase 08.
