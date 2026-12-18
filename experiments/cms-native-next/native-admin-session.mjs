@@ -1,6 +1,6 @@
 import { cache } from 'react';
 import { getPayload } from 'payload';
-import { buildNativeHttpConfig } from './native-http-boundary.mjs';
+import { buildNativeHttpConfig } from './native-http-boundary.mts';
 import { createNativeMfaService } from './native-mfa-service.mts';
 import { readSessionCookie } from './native-session-cookie.mts';
 import { admitNativeHttp } from './native-admission.mts';

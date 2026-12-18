@@ -504,7 +504,7 @@ test('fixture integrada protege a migration histórica e restringe a consulta', 
   const handler = readFileSync(new URL('../../experiments/cms-native-next/native-next-handler.mjs', import.meta.url), 'utf8');
   assert.ok(handler.includes("from './native-content-read.mts'"));
   const boundary = readFileSync(
-    new URL('../../experiments/cms-identity/native-http-boundary.mjs', import.meta.url),
+    new URL('../../experiments/cms-identity/native-http-boundary.mts', import.meta.url),
     'utf8',
   );
   assert.match(boundary, /content && !contentReader/);
@@ -518,7 +518,7 @@ test('escrita editorial exige fixture integrada, versão e auditoria transaciona
     'utf8',
   );
   const boundary = readFileSync(
-    new URL('../../experiments/cms-identity/native-http-boundary.mjs', import.meta.url),
+    new URL('../../experiments/cms-identity/native-http-boundary.mts', import.meta.url),
     'utf8',
   );
   const setup = script.indexOf('admin_sql < native-next/native-drafts-ci.sql');
@@ -531,11 +531,11 @@ test('escrita editorial exige fixture integrada, versão e auditoria transaciona
   assert.match(writer, /await auditSecurity\(client, 'draft\.restore'/);
   assert.match(writer, /await auditSecurity\(client, 'draft\.submit'/);
   assert.match(boundary, /draft && !draftWriter/);
-  const draftStart = boundary.indexOf('if (draft) {');
-  const draftEnd = boundary.indexOf('const result = content', draftStart);
+  const draftStart = boundary.indexOf('if (draft && draftWriter) {');
+  const draftEnd = boundary.indexOf('if (content && contentReader) {', draftStart);
   assert.ok(draftStart >= 0 && draftEnd > draftStart);
   const draftBoundary = boundary.slice(draftStart, draftEnd);
-  assert.match(draftBoundary, /mfa\.authorize\(token, action, undefined, \(client, actor, session\)/);
+  assert.match(draftBoundary, /mfa\.authorize(?:<[^>]+>)?\(\s*token,\s*action,\s*undefined,\s*\(client, actor, session\)/);
   assert.match(draftBoundary, /const expected = request\.headers\.get\('x-ntc-draft-session'\)/);
   assert.match(draftBoundary, /draftSessionBinding\(\s*mfaContext\.admissionKey,\s*mfaContext\.scope,\s*actor,\s*session,/);
   const mismatch = draftBoundary.indexOf('!matchesDraftSession(expected, binding)');
@@ -629,7 +629,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.allowJs, false);
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts', 'native-mfa-service.mts', 'native-next/native-media-upload.mts']);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts', 'native-mfa-service.mts', 'native-http-boundary.mts', 'native-next/native-media-upload.mts']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
   assert.match(proof, /Assert<Assignable<Identity, IdentityInput>>/);
@@ -671,7 +671,7 @@ test('apresentação tipada chega à composição administrativa e à navegaçã
   assert.equal(prepare.match(/^  'collection-presentation\.mts',$/gm)?.length, 2);
   assert.equal(prepare.match(/^  'admin-content-boundary\.mts',$/gm)?.length, 2);
   const root = new URL('../../experiments/', import.meta.url);
-  for (const name of ['cms-admin/admin-content-boundary.mts', 'cms-identity/native-http-boundary.mjs']) {
+  for (const name of ['cms-admin/admin-content-boundary.mts', 'cms-identity/native-http-boundary.mts']) {
     assert.ok(readFileSync(new URL(name, root), 'utf8').includes("from './collection-presentation.mts'"));
   }
   for (const name of ['cms-admin/admin-content-ci.mjs', 'cms-native-next/native-admin-config.mjs', 'cms-native-next/native-content-read-ci.mjs']) {
@@ -726,7 +726,7 @@ test('serviço MFA tipado integra ambas as fixtures e os consumidores HTTP', () 
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-mfa-service.mts'").length - 1, 2);
   const root = new URL('../../experiments/', import.meta.url);
-  for (const name of ['cms-identity/native-http-boundary.mjs', 'cms-identity/native-http-mfa-ci.mjs', 'cms-native-next/native-admin-session.mjs', 'cms-native-next/native-media-upload.mts']) {
+  for (const name of ['cms-identity/native-http-boundary.mts', 'cms-identity/native-http-mfa-ci.mjs', 'cms-native-next/native-admin-session.mjs', 'cms-native-next/native-media-upload.mts']) {
     assert.ok(readFileSync(new URL(name, root), 'utf8').includes("from './native-mfa-service.mts'"));
   }
 });
@@ -928,7 +928,7 @@ test('admissão tipada preserva a entrada HTTP, a prova e as duas fixtures', () 
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.equal(prepare.match(/^  'native-admission\.mts',$/gm)?.length, 2);
   assert.ok(!prepare.includes("'native-admission.mjs'"));
-  for (const file of ['native-http-boundary.mjs', 'native-operational-http-ci.mjs', 'native-security.test.mjs']) {
+  for (const file of ['native-http-boundary.mts', 'native-operational-http-ci.mjs', 'native-security.test.mjs']) {
     const consumer = readFileSync(new URL('../../experiments/cms-identity/' + file, import.meta.url), 'utf8');
     assert.ok(consumer.includes("from './native-admission.mts'"));
   }

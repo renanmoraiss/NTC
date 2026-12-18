@@ -2,7 +2,7 @@ import {
   buildNativeHttpConfig,
   dispatchNativeHttp,
   isNativeHttpPath,
-} from './native-http-boundary.mjs';
+} from './native-http-boundary.mts';
 import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-next-environment.mts';
 
 import { readNativeContent, validContentRead } from './native-content-read.mts';
