@@ -1,6 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { readNativeContent } from '../native-content-read.mts';
+
+type ContentPage = Exclude<Awaited<ReturnType<typeof readNativeContent>>, false>;
+type ContentCollection = ContentPage['collection'];
+type ContentRecord = ContentPage['docs'][number];
+type LoadStatus = 'initializing' | 'idle' | 'loading' | 'ready' | 'denied';
 
 const labels = {
   entries: 'Páginas e notícias',
@@ -13,32 +19,53 @@ const labels = {
   people: 'Equipe e pesquisadores',
   partners: 'Parceiros',
   media: 'Mídias',
-};
+} satisfies Record<ContentCollection, string>;
 const states = { draft: 'Rascunho', published: 'Publicado' };
+const pageSize = 20;
 
-function validResult(data, collection, after) {
+function isObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isContentCollection(value: string): value is ContentCollection {
+  return Object.hasOwn(labels, value);
+}
+
+function validRecord(value: unknown): value is ContentRecord {
   return (
-    data?.collection === collection &&
-    Array.isArray(data.docs) &&
-    data.docs.length <= 20 &&
-    data.docs.every(
-      (doc, index) =>
-        Number.isSafeInteger(doc?.id) &&
-        doc.id > (index === 0 ? after : data.docs[index - 1].id) &&
-        (doc.title === null || (typeof doc.title === 'string' && doc.title.length <= 300)) &&
-        [null, 'draft', 'published'].includes(doc.status),
-    ) &&
-    (data.next === null || (data.docs.length === 20 && data.next === data.docs.at(-1).id))
+    isObject(value) &&
+    typeof value.id === 'number' &&
+    Number.isSafeInteger(value.id) &&
+    (value.title === null || (typeof value.title === 'string' && value.title.length <= 300)) &&
+    (value.status === null || value.status === 'draft' || value.status === 'published')
   );
 }
 
+function validResult(
+  data: unknown,
+  collection: ContentCollection,
+  after: number,
+): data is ContentPage {
+  if (!isObject(data) || data.collection !== collection || !Array.isArray(data.docs)) {
+    return false;
+  }
+  const docs: unknown[] = data.docs;
+  if (docs.length > pageSize) return false;
+  let lastId = after;
+  for (const doc of docs) {
+    if (!validRecord(doc) || doc.id <= lastId) return false;
+    lastId = doc.id;
+  }
+  return data.next === null || (docs.length === pageSize && data.next === lastId);
+}
+
 export function ContentRecords() {
-  const [collection, setCollection] = useState('entries');
-  const [docs, setDocs] = useState([]);
-  const [next, setNext] = useState(null);
+  const [collection, setCollection] = useState<ContentCollection>('entries');
+  const [docs, setDocs] = useState<ContentRecord[]>([]);
+  const [next, setNext] = useState<number | null>(null);
   const [after, setAfter] = useState(0);
-  const [status, setStatus] = useState('initializing');
-  const pending = useRef(null);
+  const [status, setStatus] = useState<LoadStatus>('initializing');
+  const pending = useRef<AbortController | null>(null);
 
   const clear = useCallback(() => {
     pending.current?.abort();
@@ -82,7 +109,7 @@ export function ContentRecords() {
         signal: controller.signal,
       });
       if (!response.ok) throw new Error('content_denied');
-      const data = await response.json();
+      const data: unknown = await response.json();
       if (!validResult(data, collection, cursor)) throw new Error('content_invalid');
       if (pending.current !== controller) return;
       setDocs(data.docs);
@@ -111,8 +138,10 @@ export function ContentRecords() {
           value={collection}
           disabled={status === 'initializing'}
           onChange={(event) => {
+            const selected = event.currentTarget.value;
+            if (!isContentCollection(selected)) return;
             clear();
-            setCollection(event.target.value);
+            setCollection(selected);
           }}
         >
           {Object.entries(labels).map(([slug, label]) => (
@@ -153,7 +182,7 @@ export function ContentRecords() {
                 <tr key={doc.id} data-ntc-record={doc.id}>
                   <td>{doc.id}</td>
                   <td>{doc.title || 'Sem título'}</td>
-                  <td>{states[doc.status] ?? 'Não definida'}</td>
+                  <td>{doc.status === null ? 'Não definida' : states[doc.status]}</td>
                 </tr>
               ))}
             </tbody>

@@ -79,14 +79,16 @@ export async function verifyNativeNavigationBrowser({
       await status.filter({ hasText: message }).waitFor({ state: 'visible' });
     }
 
-    async function readRecords(expected) {
+    async function readRecords(
+      expected,
+      message = expected === 200 ? 'Registros disponíveis' : 'Consulta indisponível',
+    ) {
       const response = page.waitForResponse(
         (result) => result.url() === origin + '/api/ntc/admin/content',
       );
       await page.getByRole('button', { name: 'Consultar', exact: true }).click();
       assert.equal((await response).status(), expected);
       const status = page.locator('[data-ntc-content-status]');
-      const message = expected === 200 ? 'Registros disponíveis' : 'Consulta indisponível';
       await status.filter({ hasText: message }).waitFor({ state: 'visible' });
     }
 
@@ -175,6 +177,26 @@ export async function verifyNativeNavigationBrowser({
       const other = page.locator('[data-ntc-record="' + content.foreign.id + '"]');
       assert.equal(await other.count(), cookie === author ? 0 : 1);
     }
+
+    stage = 'cursor inválido da consulta de registros';
+    const docs = Array.from({ length: 20 }, (_, index) => ({
+      id: index + 1,
+      title: null,
+      status: null,
+    }));
+    await page.route(
+      origin + '/api/ntc/admin/content',
+      (route) => route.fulfill({ json: { collection: 'entries', docs, next: 19 } }),
+      { times: 1 },
+    );
+    const records = page.locator('[data-ntc-record]');
+    await readRecords(200, 'Consulta indisponível');
+    assert.equal(await records.count(), 0);
+    assert.equal(await page.getByRole('button', { name: 'Próxima página', exact: true }).count(), 0);
+    await readRecords(200);
+    assert.equal(await records.count(), 2);
+    console.log('OK: consulta recusou cursor inválido e recuperou os registros autorizados.');
+
     stage = 'editorial real pelo navegador';
     const draftStatus = page.locator('[data-ntc-draft-status]');
     async function draftAction(button, expected, message) {
