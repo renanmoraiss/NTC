@@ -384,3 +384,7 @@ No recorte do inventário inicial, 47 de 48 módulos candidatos foram convertido
 TS02B.45 integrada em add9ef255db0f970bf8e9664738c4d52d7ef11ef, CI pós-merge [50371698117](https://github.com/renanmoraiss/NTC/actions/runs/50371698117) com seis jobs aprovados e sete artefatos. TS02B.46 migra o serviço de rascunhos para `.mts`, com comandos discriminados, validação de entradas e linhas SQL a partir de `unknown` e reaproveitamento dos contratos editoriais existentes. O typecheck estrito verifica a fonte Node e a rota Next do CMS. Permanecem os contratos HTTP, SQL, transações, auditoria e cálculo de proveniência.
 
 O conjunto inicial `integrated-app-convert` alcança 48 de 48 módulos convertidos (100%). A homologação TS04 ainda exige inventário residual atualizado, revisão das provas ativas e das exceções por caminho e a evidência do commit exato.
+
+## TS04.A — inventário residual
+
+TS02B.46 integrada em `aeed4a5d428768fd4e84726721e3dd847b9af29c`. O [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50376343144/attempts/2) aprovou os seis jobs e disponibilizou sete artefatos após a reexecução do gate, cuja primeira tentativa falhou no checkout do runner. O [inventário residual da TS04](typescript-residual-review.md) registra 210 arquivos JavaScript, 140 com uso identificado no CI, com classificação por caminho e cobertura do typecheck. O mapa manual do painel nativo é o primeiro candidato de conversão identificado por esta revisão.
