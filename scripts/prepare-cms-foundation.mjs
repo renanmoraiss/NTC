@@ -199,11 +199,7 @@ for (const name of [
 }
 cpSync(join(nativeNext, 'app'), join(nativeNextTarget, 'app'), { recursive: true });
 cpSync(join(nativeNext, 'components'), join(nativeNextTarget, 'components'), { recursive: true });
-cpSync(
-  join(admin, 'app', '(payload)', 'branding'),
-  join(nativeNextTarget, 'app', 'ntc-native-admin', 'branding'),
-  { recursive: true },
-);
+cpSync(join(admin, 'branding'), join(nativeNextTarget, 'branding'), { recursive: true });
 copyFileSync(join(source, 'package.template.json'), join(target, 'package.json'));
 copyFileSync(join(source, 'package-lock.json'), join(target, 'package-lock.json'));
 cpSync(join(source, 'migrations'), join(target, 'migrations'), { recursive: true });

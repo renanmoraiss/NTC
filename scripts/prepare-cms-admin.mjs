@@ -43,6 +43,7 @@ for (const name of [
   copyFileSync(join(source, name), join(target, name));
 }
 cpSync(join(source, 'app'), join(target, 'app'), { recursive: true });
+cpSync(join(source, 'branding'), join(target, 'branding'), { recursive: true });
 const branding = join(target, 'public', 'ntc-brand');
 mkdirSync(branding, { recursive: true });
 copyFileSync(join(root, 'web', 'public', 'images', 'ntc-logo.png'), join(branding, 'ntc-logo.png'));

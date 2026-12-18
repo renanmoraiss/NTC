@@ -20,11 +20,11 @@ export default buildConfig({
     meta: { titleSuffix: ' | NTC / UNIFEI' },
     components: {
       graphics: {
-        Logo: '/app/(payload)/branding/Brand.jsx#Logo',
-        Icon: '/app/(payload)/branding/Brand.jsx#Icon',
+        Logo: '/branding/Brand.tsx#Logo',
+        Icon: '/branding/Brand.tsx#Icon',
       },
-      beforeLogin: ['/app/(payload)/branding/Brand.jsx#LoginIntro'],
-      beforeDashboard: ['/app/(payload)/branding/Brand.jsx#DashboardIntro'],
+      beforeLogin: ['/branding/Brand.tsx#LoginIntro'],
+      beforeDashboard: ['/branding/Brand.tsx#DashboardIntro'],
     },
     importMap: { baseDir: process.cwd() },
   },
