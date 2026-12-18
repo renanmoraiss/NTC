@@ -358,3 +358,10 @@ No recorte do inventário inicial, 41 de 48 módulos candidatos foram convertido
 TS02B.41 integrada em 20c73df170987a10835c1879d61680287b523958, CI pós-merge [50314566514](https://github.com/renanmoraiss/NTC/actions/runs/50314566514) com seis jobs aprovados e sete artefatos. TS02B.42 migra a rota HTTP e seu manipulador para TypeScript estrito. O manipulador usa os tipos de requisição, resposta, configuração e da operação de rascunhos fornecida à fronteira HTTP. Preserva os métodos, os limites de corpo, as respostas de recusa e o encaminhamento separado do upload binário. A prova integrada confere também as respostas a HEAD, OPTIONS e PUT. Os dois arquivos integram o typecheck obrigatório do App Router em Linux e Windows. R04–R06 e TS04 seguem antes da fase 08.
 
 No recorte do inventário inicial, 43 de 48 módulos candidatos foram convertidos integralmente (89,58%) e 5 continuam em JavaScript.
+
+
+## TS02B.43 — projeção e procedência da importação histórica em TypeScript
+
+TS02B.42 integrada em 9f46796520bf3de2cc8d4f2da9ce2bab6f34ac99, CI pós-merge [50318549103](https://github.com/renanmoraiss/NTC/actions/runs/50318549103) com seis jobs aprovados e sete artefatos. TS02B.43 migra a projeção histórica e a verificação da procedência das dependências importadas para TypeScript estrito. Usa os contratos dos leitores SQL, valida os limites vindos da configuração e conserva o leitor em snapshot somente leitura. A comparação reutiliza os normalizadores e verificadores históricos, preserva a ordem e a nulidade dos dados e mantém `authorized: false` nas classificações. Os dois módulos integram a compilação obrigatória da fixture em Linux e Windows. R04–R06 e TS04 seguem antes da fase 08.
+
+No recorte do inventário inicial, 45 de 48 módulos candidatos foram convertidos integralmente (93,75%) e 3 continuam em JavaScript.

@@ -634,6 +634,8 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(nextConfig.extends, '../tsconfig.payload-contracts.json');
   assert.equal(nextConfig.compilerOptions.moduleResolution, 'bundler');
   assert.equal(nextConfig.compilerOptions.strict ?? config.compilerOptions.strict, true);
+  assert.ok(nextConfig.include.includes('native-import-projection.mts'));
+  assert.ok(nextConfig.include.includes('native-adoption-provenance.mts'));
   assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts', 'native-mfa-service.mts', 'native-http-boundary.mts', 'native-next/native-admin-session.mts', 'native-next/native-admin-config.mts', 'native-next/native-media-upload.mts', 'native-next/components/AdminNavigation.tsx', 'native-next/components/ContentRecords.tsx', 'native-next/components/PrivateMediaUpload.tsx', 'native-next/components/MediaRights.tsx', 'native-next/components/DraftBlocks.tsx', 'native-next/branding/Brand.tsx', 'native-next/app/ntc-admin-preview/layout.tsx', 'native-next/app/ntc-admin-preview/page.tsx']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
@@ -758,7 +760,7 @@ test('contrato numeric SQL integra typecheck, teste obrigatório e preparação 
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-sql-numeric-contract.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-sql-numeric-contract.mts'"));
-  const provenance = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mjs', import.meta.url), 'utf8');
+  const provenance = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mts', import.meta.url), 'utf8');
   const dependencyRows = readFileSync(new URL('../../experiments/cms-native-next/native-dependency-rows.mts', import.meta.url), 'utf8');
   assert.match(dependencyRows, /import \{ parseSqlPositiveSafeInteger \} from '\.\/native-sql-numeric-contract\.mts'/);
   assert.ok(provenance.includes("from './native-dependency-rows.mts'"));
@@ -787,7 +789,7 @@ test('snapshot consistente usa contrato tipado único nos três leitores histór
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-consistent-read.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-consistent-read.mts'"));
-  for (const name of ['native-provenance-reader.mts', 'native-adoption-preflight.mts', 'native-import-projection.mjs']) {
+  for (const name of ['native-provenance-reader.mts', 'native-adoption-preflight.mts', 'native-import-projection.mts']) {
     const source = readFileSync(new URL('../../experiments/cms-native-next/' + name, import.meta.url), 'utf8');
     assert.ok(source.includes("import { hasConsistentReadSnapshot } from './native-consistent-read.mts'"));
     assert.equal(source.split('await hasConsistentReadSnapshot(client)').length, 2);
@@ -875,7 +877,7 @@ test('lotes de dependências históricas usam fronteira SQL tipada e obrigatóri
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-dependency-rows.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-dependency-rows.mts'"));
-  const source = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mjs', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mts', import.meta.url), 'utf8');
   assert.ok(source.includes('indexDependencyLinks(links, dependencies.length)'));
   assert.ok(source.includes('indexDependencyDocuments(categories, categoryIds)'));
   assert.ok(source.includes('indexDependencyDocuments(media, mediaIds)'));
@@ -888,12 +890,12 @@ test('projeção histórica usa o leitor tipado e preserva a prova integrada', (
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-historical-document-reader.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-historical-document-reader.mts'"));
-  const source = readFileSync(new URL('../../experiments/cms-native-next/native-import-projection.mjs', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../../experiments/cms-native-next/native-import-projection.mts', import.meta.url), 'utf8');
   assert.ok(source.includes("from './native-historical-document-reader.mts'"));
   assert.ok(source.includes("projectPersistedDocument('entries', doc, definitions)"));
-  assert.ok(source.includes("return inspectHistoricalRevisionPair(client, id, limits, projectEntry);"));
+  assert.ok(source.includes("return inspectHistoricalRevisionPair(client, documentId, limits, projectEntry);"));
   const proof = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance-ci.mjs', import.meta.url), 'utf8');
-  assert.ok(proof.includes("from './native-import-projection.mjs'"));
+  assert.ok(proof.includes("from './native-import-projection.mts'"));
 });
 
 test('relações esperadas usam contrato tipado antes da normalização e da leitura SQL', () => {
@@ -901,7 +903,7 @@ test('relações esperadas usam contrato tipado antes da normalização e da lei
   assert.ok(pkg.scripts['test:workflow-security'].includes('experiments/cms-native-next/native-dependency-expectation.test.mjs'));
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-dependency-expectation.mts'"));
-  const source = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mjs', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../../experiments/cms-native-next/native-adoption-provenance.mts', import.meta.url), 'utf8');
   assert.ok(source.includes("from './native-dependency-expectation.mts'"));
   const validation = source.indexOf('const expectation = prepareDependencyExpectation(input)');
   const normalization = source.indexOf("projectPersistedDocument('entries', intended, definitions)");
