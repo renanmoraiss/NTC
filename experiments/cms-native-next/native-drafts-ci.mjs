@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createNativeMfaService } from './native-mfa-service.mjs';
+import { createNativeMfaService } from './native-mfa-service.mts';
 import { readNativeNextMfaContext } from './native-next-environment.mts';
 import { runDraftCommand } from './native-drafts.mjs';
 

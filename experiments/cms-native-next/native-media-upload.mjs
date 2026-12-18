@@ -1,6 +1,6 @@
 import { getPayload } from 'payload';
 import { admitNativeHttp } from './native-admission.mts';
-import { createNativeMfaService } from './native-mfa-service.mjs';
+import { createNativeMfaService } from './native-mfa-service.mts';
 import { readSessionCookie } from './native-session-cookie.mts';
 import { SessionDenied } from './native-session-transactions.mts';
 import { auditSecurity } from './native-security-events.mts';

@@ -1,12 +1,56 @@
 import { randomUUID } from 'node:crypto';
 import { getFieldsToSign, jwtSign } from 'payload';
-import { permitsNativeAction } from './native-identity-boundary.mts';
+import type { Payload } from 'payload';
+import { isNativeRole, permitsNativeAction } from './native-access-policy.mts';
+import type { NativeAction, NativeMfaActor, NativeRole } from './native-access-policy.mts';
 import { withNativeSessionLock } from './native-session-transactions.mts';
+import type { Session, SessionClient } from './native-session-transactions.mts';
 import { createNativeTotpService, readFactor, recordFailure } from './native-totp-enrollment.mts';
+import type { TotpKey } from './native-totp-enrollment.mts';
 import { generateRecoveryBatch, recoveryDigest } from './native-recovery.mts';
 import { auditSecurity } from './native-security-events.mts';
+import type { NativeSecurityAction, NativeSecurityOutcome } from './native-security-events.mts';
 
-async function readSession(client, session) {
+type SessionRow = {
+  email: string;
+  role: NativeRole;
+  mfa_factor: string | null;
+  expires_at: Date;
+  recent: boolean | null;
+};
+type FactorRef = { factor_id: string };
+type Rotation = { token: string; tokenExpiration: number; sid: string };
+type RecoveryRotation = Rotation & { recoveryCodes: string[] };
+type Actor = NativeMfaActor & { id: number };
+type AuthorizedWork<Result> = (
+  client: SessionClient,
+  actor: Actor,
+  session: Session,
+) => Result | Promise<Result>;
+
+function isSessionRow(value: unknown): value is SessionRow {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    'email' in value &&
+    typeof value.email === 'string' &&
+    'role' in value &&
+    isNativeRole(value.role) &&
+    'mfa_factor' in value &&
+    (value.mfa_factor === null || typeof value.mfa_factor === 'string') &&
+    'expires_at' in value &&
+    value.expires_at instanceof Date &&
+    Number.isFinite(value.expires_at.getTime()) &&
+    'recent' in value &&
+    (value.recent === null || typeof value.recent === 'boolean')
+  );
+}
+
+async function readSession(
+  client: SessionClient,
+  session: Session,
+): Promise<SessionRow | undefined> {
   const result = await client.query(
     `SELECT u.email, u.role, s.mfa_factor, s.expires_at,
       s.mfa_seen > clock_timestamp() - interval '30 minutes'
@@ -15,16 +59,21 @@ async function readSession(client, session) {
     WHERE u.id = $1 AND s.id = $2 AND s.expires_at > clock_timestamp()`,
     [session.id, session.sid],
   );
-  return result.rows[0];
+  if (result.rowCount === 0 && result.rows.length === 0) return undefined;
+  const row = result.rows[0];
+  if (result.rowCount !== 1 || result.rows.length !== 1 || !isSessionRow(row)) {
+    throw new Error('Sessão MFA persistida incompatível.');
+  }
+  return row;
 }
 
-async function passwordChallenge(client, session) {
+async function passwordChallenge(client: SessionClient, session: Session): Promise<boolean> {
   if (!session.fresh) return false;
   const row = await readSession(client, session);
   return row?.mfa_factor === null;
 }
 
-async function replaceRecovery(client, factorId) {
+async function replaceRecovery(client: SessionClient, factorId: string): Promise<string[]> {
   const batch = generateRecoveryBatch(factorId);
   await client.query('DELETE FROM public.ntc_native_recovery WHERE factor_id = $1', [factorId]);
   for (const { digest } of batch) {
@@ -35,7 +84,12 @@ async function replaceRecovery(client, factorId) {
 }
 
 // Rotacionar SID, não elevar JWT de senha já emitido. Não estender a sessão.
-async function rotate(payload, client, session, factor) {
+async function rotate(
+  payload: Payload,
+  client: SessionClient,
+  session: Session,
+  factor: FactorRef,
+): Promise<Rotation> {
   const row = await readSession(client, session);
   if (row?.mfa_factor !== null) throw new Error('Sessão de senha indisponível.');
   const sid = randomUUID();
@@ -47,31 +101,50 @@ async function rotate(payload, client, session, factor) {
     [session.id, session.sid, sid, factor.factor_id],
   );
   if (updated.rowCount !== 1) throw new Error('Rotação de sessão não confirmada.');
-  const collectionConfig = payload.collections.users.config;
+  const collectionConfig = payload.collections.users?.config;
+  const configuredExpiration = collectionConfig?.auth?.tokenExpiration;
+  if (
+    !collectionConfig ||
+    typeof configuredExpiration !== 'number' ||
+    !Number.isSafeInteger(configuredExpiration) ||
+    configuredExpiration < 1
+  ) {
+    throw new Error('Configuração de sessão incompatível.');
+  }
   const email = row.email;
   const user = { id: session.id, email, collection: 'users' };
   const fieldsToSign = getFieldsToSign({ collectionConfig, email, user, sid });
   const remaining = Math.floor((row.expires_at.getTime() - Date.now()) / 1000) - 1;
-  const tokenExpiration = Math.min(collectionConfig.auth.tokenExpiration, remaining);
+  const tokenExpiration = Math.min(configuredExpiration, remaining);
   if (tokenExpiration < 1) throw new Error('Sessão expirada durante rotação.');
   const signed = await jwtSign({ fieldsToSign, secret: payload.secret, tokenExpiration });
   return { token: signed.token, tokenExpiration, sid };
 }
 
 // Serviço interno da prova CI; chave confiável e callbacks não vêm do transporte.
-export function createNativeMfaService(payload, context) {
+export function createNativeMfaService(payload: Payload, context: TotpKey) {
   const event =
-    (action, outcome = 'accepted') =>
-    (client, session) =>
+    (action: NativeSecurityAction, outcome: NativeSecurityOutcome = 'accepted') =>
+    (client: SessionClient, session: Session) =>
       auditSecurity(client, action, outcome, session.id, session.id);
 
-  async function complete(client, session, factor, action) {
+  async function complete(
+    client: SessionClient,
+    session: Session,
+    factor: FactorRef,
+    action: NativeSecurityAction,
+  ): Promise<Rotation> {
     const result = await rotate(payload, client, session, factor);
     await event(action)(client, session);
     return result;
   }
 
-  async function issueBatch(client, session, factor, action) {
+  async function issueBatch(
+    client: SessionClient,
+    session: Session,
+    factor: FactorRef,
+    action: NativeSecurityAction,
+  ): Promise<RecoveryRotation> {
     const recoveryCodes = await replaceRecovery(client, factor.factor_id);
     const result = await complete(client, session, factor, action);
     return { ...result, recoveryCodes };
@@ -95,7 +168,7 @@ export function createNativeMfaService(payload, context) {
     },
   });
 
-  async function recover(token, code) {
+  async function recover(token: unknown, code: unknown): Promise<Rotation | false> {
     return withNativeSessionLock(payload, token, async (client, session) => {
       if (!(await passwordChallenge(client, session))) return false;
       const factor = await readFactor(client, session.id);
@@ -123,7 +196,19 @@ export function createNativeMfaService(payload, context) {
   }
 
   // Ação e recurso são definidos pelo servidor; o efeito ocorre sob o mesmo lock.
-  async function authorize(token, action, resource, work = () => true) {
+  function authorize(token: unknown, action: NativeAction, resource?: unknown): Promise<boolean>;
+  function authorize<T>(
+    token: unknown,
+    action: NativeAction,
+    resource: unknown,
+    work: AuthorizedWork<T>,
+  ): Promise<T | false>;
+  async function authorize<T>(
+    token: unknown,
+    action: NativeAction,
+    resource?: unknown,
+    work?: AuthorizedWork<T>,
+  ): Promise<T | boolean> {
     return withNativeSessionLock(payload, token, async (client, session) => {
       const row = await readSession(client, session);
       const factor = await readFactor(client, session.id);
@@ -137,7 +222,7 @@ export function createNativeMfaService(payload, context) {
         await event('authorize', 'denied')(client, session);
         return false;
       }
-      const actor = { id: session.id, role: row.role, status: 'active', assurance: 'mfa' };
+      const actor: Actor = { id: session.id, role: row.role, status: 'active', assurance: 'mfa' };
       if (!permitsNativeAction(actor, action, resource)) {
         await event('authorize', 'denied')(client, session);
         return false;
@@ -146,13 +231,13 @@ export function createNativeMfaService(payload, context) {
         'UPDATE public.users_sessions SET mfa_seen = clock_timestamp() WHERE _parent_id = $1 AND id = $2';
       const updated = await client.query(update, [session.id, session.sid]);
       if (updated.rowCount !== 1) throw new Error('Atividade de sessão não confirmada.');
-      const result = await work(client, actor, session);
+      const result = work === undefined ? true : await work(client, actor, session);
       await event('authorize')(client, session);
       return result;
     });
   }
 
-  async function revokeOthers(token) {
+  async function revokeOthers(token: unknown): Promise<{ revoked: number | null } | false> {
     return authorize(token, 'admin.access', undefined, async (client, actor, session) => {
       const query = 'DELETE FROM public.users_sessions WHERE _parent_id = $1 AND id <> $2';
       const result = await client.query(query, [actor.id, session.sid]);

@@ -23,7 +23,7 @@ type Factor = {
   last_step: SqlStep | null;
   attempts: number;
 };
-type TotpKey = Pick<NativeTotpEnvelopeContext, 'key' | 'keyId' | 'scope'>;
+export type TotpKey = Pick<NativeTotpEnvelopeContext, 'key' | 'keyId' | 'scope'>;
 type Enrollment = { uri: string; expiresAt: string };
 type SessionHook<Result> = (client: SessionClient, session: Session) => Result | Promise<Result>;
 type FactorHook<Result> = (
