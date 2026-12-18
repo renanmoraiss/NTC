@@ -365,3 +365,10 @@ No recorte do inventário inicial, 43 de 48 módulos candidatos foram convertido
 TS02B.42 integrada em 9f46796520bf3de2cc8d4f2da9ce2bab6f34ac99, CI pós-merge [50318549103](https://github.com/renanmoraiss/NTC/actions/runs/50318549103) com seis jobs aprovados e sete artefatos. TS02B.43 migra a projeção histórica e a verificação da procedência das dependências importadas para TypeScript estrito. Usa os contratos dos leitores SQL, valida os limites vindos da configuração e conserva o leitor em snapshot somente leitura. A comparação reutiliza os normalizadores e verificadores históricos, preserva a ordem e a nulidade dos dados e mantém `authorized: false` nas classificações. Os dois módulos integram a compilação obrigatória da fixture em Linux e Windows. R04–R06 e TS04 seguem antes da fase 08.
 
 No recorte do inventário inicial, 45 de 48 módulos candidatos foram convertidos integralmente (93,75%) e 3 continuam em JavaScript.
+
+
+## TS02B.44 — composição do painel nativo em TSX
+
+TS02B.43 integrada em ffa48bb144fb620e7459a655ab3dae4e2a494a49, CI pós-merge [50321707065](https://github.com/renanmoraiss/NTC/actions/runs/50321707065) com seis jobs aprovados e sete artefatos. TS02B.44 migra o componente de composição do painel nativo para TSX. Atualiza a referência na configuração e no mapa de imports do Payload e preserva a marca, a ordem das seções e os componentes que o painel apresenta após a autorização. O componente integra o typecheck estrito do App Router em Linux e Windows. R04–R06 e TS04 seguem antes da fase 08.
+
+No recorte do inventário inicial, 46 de 48 módulos candidatos foram convertidos integralmente (95,83%). Os dois restantes são o editor de rascunhos (`DraftEditor.jsx`) e o serviço de rascunhos (`native-drafts.mjs`).

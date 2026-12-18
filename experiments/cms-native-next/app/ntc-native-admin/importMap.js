@@ -1,9 +1,9 @@
 import { CollectionCards } from '@payloadcms/next/rsc';
-import { Dashboard } from './Dashboard.jsx';
+import { Dashboard } from './Dashboard.tsx';
 import { Icon } from '../../branding/Brand.tsx';
 
 export const importMap = {
   '@payloadcms/next/rsc#CollectionCards': CollectionCards,
-  '/app/ntc-native-admin/Dashboard.jsx#Dashboard': Dashboard,
+  '/app/ntc-native-admin/Dashboard.tsx#Dashboard': Dashboard,
   '/branding/Brand.tsx#Icon': Icon,
 };

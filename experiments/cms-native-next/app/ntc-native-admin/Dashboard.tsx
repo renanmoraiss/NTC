@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import { AdminNavigation } from '../../components/AdminNavigation.tsx';
 import { ContentRecords } from '../../components/ContentRecords.tsx';
 import { DraftEditor } from './DraftEditor.jsx';
@@ -6,7 +7,7 @@ import { MediaRights } from '../../components/MediaRights.tsx';
 import { DashboardIntro } from '../../branding/Brand.tsx';
 import '../ntc-admin-preview/navigation.css';
 
-export function Dashboard() {
+export function Dashboard(): JSX.Element {
   return (
     <div className="ntc-navigation-page" data-ntc-native-dashboard="true">
       <DashboardIntro />
