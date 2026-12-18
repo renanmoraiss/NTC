@@ -245,6 +245,7 @@ export async function verifyNativeNavigationBrowser({
       await page.getByLabel('Texto do bloco 1 — trecho 1').inputValue(),
       'Parágrafo visual',
     );
+    await block(0).getByLabel('Formatação').selectOption('strong');
     stage = 'limites coerentes da estrutura e da solicitação';
     for (let index = 3; index <= 17; index += 1) {
       await page.getByRole('button', { name: 'Adicionar parágrafo', exact: true }).press('Enter');
@@ -278,6 +279,8 @@ export async function verifyNativeNavigationBrowser({
     await page.getByLabel('Identificador estável').fill('managed-ui-ci');
     stage = 'gravação e releitura do editor estruturado';
     const firstDraft = await (await draftAction('Criar rascunho', 201, 'Rascunho salvo.')).json();
+    assert.equal(firstDraft.body[0].runs[0].format, 'strong');
+    console.log('OK: editor persistiu a formatação escolhida após mover o bloco pelo teclado.');
     stage = 'seleção de imagem autorizada no navegador';
     const libraryResponse = page.waitForResponse(
       (result) => result.url() === origin + '/api/ntc/admin/drafts',

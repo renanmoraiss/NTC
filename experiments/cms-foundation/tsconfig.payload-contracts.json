@@ -30,6 +30,7 @@
     "native-next/components/AdminNavigation.tsx",
     "native-next/components/ContentRecords.tsx",
     "native-next/components/PrivateMediaUpload.tsx",
-    "native-next/components/MediaRights.tsx"
+    "native-next/components/MediaRights.tsx",
+    "native-next/components/DraftBlocks.tsx"
   ]
 }
