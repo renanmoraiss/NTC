@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
-import { changeNativeAccount } from './native-account-transactions.mjs';
+import { changeNativeAccount } from './native-account-transactions.mts';
 
 const loginPath = '/api/users/login';
 const logoutPath = '/api/users/logout';

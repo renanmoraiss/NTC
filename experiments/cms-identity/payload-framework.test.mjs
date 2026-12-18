@@ -234,7 +234,7 @@ test('primitivas internas compartilham autorização local e CI sem abrir banco'
   const program = `
     import assert from 'node:assert/strict';
     import { bootstrapNativeAdministrator } from './native-bootstrap.mts';
-    import { changeNativeAccount, AccountChangeDenied } from './native-account-transactions.mjs';
+    import { changeNativeAccount, AccountChangeDenied } from './native-account-transactions.mts';
     import { inspectNativeSession } from './native-session-transactions.mjs';
     const noDatabase = () => { throw new Error('DB_ACCESS_FORBIDDEN'); };
     const payload = {
@@ -269,6 +269,46 @@ test('primitivas internas compartilham autorização local e CI sem abrir banco'
       });
       assert.equal(rolledBack, 'fixture-tx');
       await assert.rejects(changeNativeAccount(payload, null), AccountChangeDenied);
+      const change = { actorId: 1, targetId: 2, field: 'role', value: 'author' };
+      for (const revokedSessions of [0, null]) {
+        const results = [
+          { rows: [], rowCount: null },
+          { rows: [], rowCount: null },
+          { rows: [], rowCount: null },
+          { rows: [{ allowed: true }], rowCount: 1 },
+          { rows: [{ consumed: true }], rowCount: 1 },
+          { rows: [
+            { id: 1, role: 'administrator', status: 'active', _verified: true },
+            { id: 2, role: 'editor', status: 'active', _verified: null },
+          ], rowCount: 2 },
+          { rows: [], rowCount: 1 },
+          { rows: [], rowCount: revokedSessions },
+        ];
+        const terminal = [];
+        const accountClient = {
+          query: async (sql) => {
+            if (sql === 'COMMIT' || sql === 'ROLLBACK') {
+              terminal.push(sql);
+              return { rows: [], rowCount: null };
+            }
+            const result = results.shift();
+            assert.ok(result);
+            return result;
+          },
+          release: (discard) => terminal.push(discard),
+        };
+        const fixture = { ...payload, db: { ...payload.db, pool: { connect: async () => accountClient } } };
+        if (revokedSessions === null) {
+          await assert.rejects(changeNativeAccount(fixture, change, true), {
+            message: 'Revogação de sessões não confirmada.',
+          });
+          assert.deepEqual(terminal, ['ROLLBACK', false]);
+        } else {
+          assert.deepEqual(await changeNativeAccount(fixture, change), { changed: true, revokedSessions });
+          assert.deepEqual(terminal, ['COMMIT', false]);
+        }
+        assert.equal(results.length, 0);
+      }
       assert.equal(await inspectNativeSession(payload, 'invalid'), null);
     } else {
       const denied = (error) => /não autorizad[ao]/.test(error.message);
