@@ -390,3 +390,8 @@ TS02B.36 integrada em a57ffa263e1f630c584d22c933bcceab9044ea7d, CI pós-merge [5
 ## TS02B.38 — blocos do editor de rascunhos em TSX
 
 TS02B.37 integrada em df3c7a8c7c35137b0d4c319dcda5e3ea345ec0b1, CI pós-merge [50301386612](https://github.com/renanmoraiss/NTC/actions/runs/50301386612) com seis jobs aprovados e sete artefatos. TS02B.38 tipa os blocos, os trechos de texto e as mudanças disparadas pelo formulário. Conserva a edição de parágrafos, títulos, listas e imagens, incluindo o foco após incluir, mover ou remover blocos. O editor continua validando a estrutura completa antes da gravação. A prova integrada confirma a gravação da formatação aplicada a um trecho depois de mover o bloco pelo teclado. R04–R06 e TS04 seguem antes da fase 08.
+
+
+## TS02B.39 — marca institucional dos painéis em TSX
+
+TS02B.38 integrada em dced0ae6285538f6d61aff1b9322aef8dbe0274f, CI pós-merge [50304443349](https://github.com/renanmoraiss/NTC/actions/runs/50304443349) com seis jobs aprovados e sete artefatos. TS02B.39 tipa os componentes compartilhados de identidade visual e atualiza sua resolução pelos dois painéis. Preserva textos, marcação, SVG, estilos e a referência ao logo local. A prova HTTP confere os quatro registros no mapa gerado pelo Payload. A prova integrada do Next continua verificando a renderização do painel nativo. R04–R06 e TS04 seguem antes da fase 08.

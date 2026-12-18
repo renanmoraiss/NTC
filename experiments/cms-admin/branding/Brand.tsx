@@ -1,6 +1,7 @@
+import type { JSX } from 'react';
 import './brand.css';
 
-export function Logo() {
+export function Logo(): JSX.Element {
   return (
     <div className="ntc-admin-brand" data-ntc-brand="logo">
       <span className="ntc-admin-brand__plate">
@@ -10,7 +11,7 @@ export function Logo() {
   );
 }
 
-export function LoginIntro() {
+export function LoginIntro(): JSX.Element {
   return (
     <div className="ntc-admin-brand" data-ntc-brand="login">
       <span className="ntc-admin-brand__name">NTC / UNIFEI</span>
@@ -19,7 +20,7 @@ export function LoginIntro() {
   );
 }
 
-export function Icon() {
+export function Icon(): JSX.Element {
   return (
     <svg
       className="ntc-admin-brand__icon"
@@ -49,7 +50,7 @@ export function Icon() {
   );
 }
 
-export function DashboardIntro() {
+export function DashboardIntro(): JSX.Element {
   return (
     <section className="ntc-admin-intro" aria-labelledby="ntc-admin-intro-heading">
       <p className="ntc-admin-intro__eyebrow">NTC / UNIFEI</p>

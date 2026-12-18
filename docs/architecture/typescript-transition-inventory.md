@@ -330,3 +330,10 @@ No recorte do inventário inicial, 35 de 48 módulos candidatos foram convertido
 TS02B.37 integrada em df3c7a8c7c35137b0d4c319dcda5e3ea345ec0b1, CI pós-merge [50301386612](https://github.com/renanmoraiss/NTC/actions/runs/50301386612) com seis jobs aprovados e sete artefatos. TS02B.38 migra o componente de blocos do editor para TSX estrito. Usa o contrato de rascunho para os quatro tipos de bloco e representa o ID de mídia vazio durante o preenchimento. Preserva os limites, a edição de trechos, a ordenação e o foco pelo teclado. A prova no Chromium verifica a persistência da formatação escolhida após mover o bloco. R04–R06 e TS04 seguem antes da fase 08.
 
 No recorte do inventário inicial, 36 de 48 módulos candidatos foram convertidos integralmente (75%) e 12 continuam em JavaScript. O componente de blocos integra o typecheck estrito da foundation com os tipos do React.
+
+
+## TS02B.39 — marca institucional dos painéis em TSX
+
+TS02B.38 integrada em dced0ae6285538f6d61aff1b9322aef8dbe0274f, CI pós-merge [50304443349](https://github.com/renanmoraiss/NTC/actions/runs/50304443349) com seis jobs aprovados e sete artefatos. TS02B.39 migra para TSX estrito os quatro componentes da marca institucional dos painéis. As duas fixtures usam a mesma fonte e a mesma folha de estilo. O painel administrativo gera seu mapa de imports com os quatro componentes tipados. O painel nativo usa o ícone pelo mapa já mantido no repositório e importa a apresentação do painel pela mesma fonte. R04–R06 e TS04 seguem antes da fase 08.
+
+No recorte do inventário inicial, 37 de 48 módulos candidatos foram convertidos integralmente (77,08%) e 11 continuam em JavaScript. O módulo de marca integra o typecheck estrito da foundation com os tipos do React.
