@@ -117,7 +117,7 @@ for (const name of [
   'next.config.mjs',
   'native-next-environment.mts',
   'native-next-environment.test.mjs',
-  'native-next-handler.mjs',
+  'native-next-handler.mts',
   'native-admin-session.mts',
   'native-admin-config.mts',
   'native-content-setup-ci.mjs',

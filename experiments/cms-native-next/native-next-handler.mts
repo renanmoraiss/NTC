@@ -11,12 +11,21 @@ import { DRAFT_REQUEST_MAX_BYTES } from './native-draft-structure-contract.mts';
 import { dispatchPrivateUpload, privateUploadPath } from './native-media-upload.mts';
 import { runMediaRights, validMediaRights } from './native-media-rights.mts';
 
+type DispatchOptions = Parameters<typeof dispatchNativeHttp>[1];
+type HttpRejection =
+  | 'forbidden'
+  | 'not_found'
+  | 'unsupported_media_type'
+  | 'too_large'
+  | 'invalid_request'
+  | 'internal_error';
+
 const { origin, secret } = readNativeNextEnvironment();
 const contentReader =
   process.env.NTC_CMS_INTEGRATED_FIXTURE === '1'
     ? { validate: validContentRead, read: readNativeContent }
     : undefined;
-const draftWriter =
+const draftWriter: DispatchOptions['draftWriter'] =
   process.env.NTC_CMS_INTEGRATED_FIXTURE === '1'
     ? { validate: validDraftCommand, run: runDraftCommand, maxBodyBytes: DRAFT_REQUEST_MAX_BYTES }
     : undefined;
@@ -26,9 +35,9 @@ const mediaRights =
     : undefined;
 const host = new URL(origin).host;
 const mfaContext = readNativeNextMfaContext();
-let config;
+let config: ReturnType<typeof buildNativeHttpConfig> | undefined;
 
-function reject(status, error) {
+function reject(status: number, error: HttpRejection): Response {
   return Response.json(
     { error },
     {
@@ -43,7 +52,7 @@ function reject(status, error) {
   );
 }
 
-export async function nativeNextHandler(request) {
+export async function nativeNextHandler(request: Request): Promise<Response> {
   const headers = new Headers(request.headers);
   // Next adiciona forwarded headers ao Request. Aceitar somente valores locais
   // esperados, nunca utilizá-los para decidir identidade ou origem autorizada.
@@ -58,11 +67,12 @@ export async function nativeNextHandler(request) {
   ) {
     return reject(403, 'forbidden');
   }
-  for (const [name, expected] of [
+  const forwardedHeaders = [
     ['x-forwarded-host', host],
     ['x-forwarded-proto', 'http'],
     ['x-forwarded-port', '3201'],
-  ]) {
+  ] as const;
+  for (const [name, expected] of forwardedHeaders) {
     if (headers.has(name) && headers.get(name) !== expected) {
       return reject(403, 'forbidden');
     }
@@ -81,14 +91,15 @@ export async function nativeNextHandler(request) {
   if (headers.get('content-type') !== 'application/json') {
     return reject(415, 'unsupported_media_type');
   }
-  const limit = url.pathname === '/api/ntc/admin/drafts' && draftWriter ? DRAFT_REQUEST_MAX_BYTES : 4096;
+  const limit =
+    url.pathname === '/api/ntc/admin/drafts' && draftWriter ? DRAFT_REQUEST_MAX_BYTES : 4096;
   const length = headers.get('content-length') ?? '';
   if (!/^\d{1,5}$/.test(length) || Number(length) > limit || headers.has('transfer-encoding')) {
     return reject(413, 'too_large');
   }
   const reader = request.body?.getReader();
   if (!reader) return reject(400, 'invalid_request');
-  const chunks = [];
+  const chunks: Buffer[] = [];
   let size = 0;
   try {
     for (;;) {
