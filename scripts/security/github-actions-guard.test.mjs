@@ -622,7 +622,7 @@ test('fixture de direitos conserva expressão documental completa e ancorada', (
 
 test('contratos oficiais do Payload exigem instalação fixada e typecheck em Linux e Windows', () => {
   const webPkg = JSON.parse(readFileSync(new URL('../../web/package.json', import.meta.url), 'utf8'));
-  assert.equal(webPkg.scripts['typecheck:cms:payload'], 'tsc --project ../.local/cms-foundation/tsconfig.payload-contracts.json');
+  assert.equal(webPkg.scripts['typecheck:cms:payload'], 'tsc --project ../.local/cms-foundation/tsconfig.payload-contracts.json && tsc --project ../.local/cms-foundation/native-next/tsconfig.json');
   const config = JSON.parse(readFileSync(new URL('../../experiments/cms-foundation/tsconfig.payload-contracts.json', import.meta.url), 'utf8'));
   for (const key of ['strict', 'noUncheckedIndexedAccess', 'noEmit', 'erasableSyntaxOnly', 'allowImportingTsExtensions'])
     assert.equal(config.compilerOptions[key], true);
