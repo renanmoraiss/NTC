@@ -320,3 +320,8 @@ TS02B.22 integrada em 70f60758d88faf6fdfadeb603ab15308e6714daf, CI pós-merge [5
 ## TS02B.24 — validação TOTP e envelope do fator em TypeScript
 
 TS02B.23 integrada em 4833de5f41d1a110684e8a721bed5719f4dc52a5, CI pós-merge [50211701588](https://github.com/renanmoraiss/NTC/actions/runs/50211701588) com seis jobs aprovados e sete artefatos. TS02B.24 tipa a validação TOTP com a API oficial do `otplib` fixado e o envelope do fator com os tipos de `node:crypto`. A conversão preserva os passos aceitos, a recusa de reutilização ou coincidência de códigos, o formato do envelope, a autenticação do contexto e o descarte dos buffers temporários. A foundation e o Next usam as mesmas fontes tipadas. Os testes existentes cobrem os vetores públicos, o controle de janelas e a interoperabilidade com Web Crypto. R04–R06 e TS04 seguem antes da fase 08.
+
+
+## TS02B.25 — recuperação e marcador de prova MFA em TypeScript
+
+TS02B.24 integrada em c7eca988376143a924eeecdb954f08dab46fa5e2, CI pós-merge [50236467618](https://github.com/renanmoraiss/NTC/actions/runs/50236467618) com seis jobs aprovados e sete artefatos. TS02B.25 tipa os códigos de recuperação e a configuração do marcador usado na prova de vínculo MFA. A recuperação preserva o formato, o lote de oito códigos, a validação e o digest vinculado ao fator. Uma amostra fixa verifica a compatibilidade com os digests persistidos. O marcador reaproveita o contrato nativo verificado com os tipos oficiais do Payload e conserva as restrições de acesso. As duas suítes integram o check do repositório. R04–R06 e TS04 seguem antes da fase 08.

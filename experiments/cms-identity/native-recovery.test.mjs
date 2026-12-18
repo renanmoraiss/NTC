@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 import { createNativeIdentityBoundary } from './native-identity-boundary.mts';
 import { createNativeMfaBoundary } from './native-mfa-boundary.mts';
-import { generateRecoveryBatch, recoveryDigest } from './native-recovery.mjs';
+import { generateRecoveryBatch, recoveryDigest } from './native-recovery.mts';
 
 test('lote de oito códigos de recuperação usa 128 bits e hashes distintos', () => {
   const factorId = randomUUID();
@@ -27,6 +27,15 @@ test('hash de recuperação é vinculado ao fator e estável para o mesmo códig
   assert.notEqual(recoveryDigest(randomUUID(), code), digest);
   const changed = (code[0] === '0' ? '1' : '0') + code.slice(1);
   assert.notEqual(recoveryDigest(id, changed), digest);
+});
+
+test('digest de recuperação permanece compatível com o formato persistido', () => {
+  const factorId = '9cdd18c5-1c10-4453-ac5e-7ed082ff8840';
+  const code = '0123456789abcdef'.repeat(2);
+  assert.equal(
+    recoveryDigest(factorId, code),
+    '3bad64d59fa4929b4ae3e3bd15154e60218c22cec4cd8dd7846f4bda5e3e82b9',
+  );
 });
 
 test('recusa entradas malformadas, sem normalização ou truncamento', () => {

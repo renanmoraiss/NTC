@@ -40,6 +40,8 @@
     "../cms-foundation/environment.mts",
     "../cms-native-next/native-next-environment.mts",
     "../cms-admin/collection-presentation.mts",
-    "../cms-identity/native-totp-envelope.mts"
+    "../cms-identity/native-totp-envelope.mts",
+    "../cms-identity/native-recovery.mts",
+    "../cms-identity/native-mfa-binding-boundary.mts"
   ]
 }

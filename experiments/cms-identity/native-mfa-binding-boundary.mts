@@ -1,9 +1,10 @@
 import { createNativeIdentityBoundary } from './native-identity-boundary.mts';
+import type { NativeIdentityBoundary } from './native-identity-boundary.mts';
 
-const deny = () => false;
+const deny = (): false => false;
 
 // Somente marcador sintético; nunca representa uma confirmação MFA.
-export function createNativeMfaProbeBoundary() {
+export function createNativeMfaProbeBoundary(): NativeIdentityBoundary {
   const boundary = createNativeIdentityBoundary();
   boundary.collections[0].fields.push({
     name: 'sessions',
