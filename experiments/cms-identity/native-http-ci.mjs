@@ -6,7 +6,7 @@ import { isPersistenceFixtureAllowed, readProbeEnvironment } from './environment
 import { describeNativeFailure } from './native-auth-diagnostics.mts';
 import { proveHttpSessions } from './native-http-session-ci.mjs';
 import { proveHttpMfa } from './native-http-mfa-ci.mjs';
-import { buildNativeHttpConfig, dispatchNativeHttp } from './native-http-boundary.mjs';
+import { buildNativeHttpConfig, dispatchNativeHttp } from './native-http-boundary.mts';
 
 if (process.argv.length !== 2 || !isPersistenceFixtureAllowed()) {
   throw new Error('Prova HTTP nativa exclusiva do CI hospedado.');

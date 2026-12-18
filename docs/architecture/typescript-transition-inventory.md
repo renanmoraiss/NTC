@@ -281,3 +281,10 @@ No recorte do inventário inicial, 27 de 48 módulos candidatos foram convertido
 TS02B.30 integrada em 37d6ec25e060fa00a0498ca574e4e512be7d881d, CI pós-merge [50255001312](https://github.com/renanmoraiss/NTC/actions/runs/50255001312) com seis jobs aprovados e sete artefatos. TS02B.31 tipa o transporte do upload privado, incluindo a requisição, os retornos HTTP, a leitura binária e o contexto MFA. O cliente transacional declara o suporte a buffers já usado pela ingestão PostgreSQL. Preserva os limites de tamanho e de concorrência, o prazo de leitura, a admissão e a revalidação de MFA antes da gravação. A prova sem banco verifica que entradas inválidas são recusadas antes de inicializar o Payload. R04–R06 e TS04 seguem antes da fase 08.
 
 No recorte do inventário inicial, 28 de 48 módulos candidatos foram convertidos integralmente (58,33%) e 20 continuam em JavaScript. O transporte de upload integra o typecheck estrito da fixture Next com as dependências oficiais.
+
+
+## TS02B.32 — fronteira HTTP nativa em TypeScript
+
+TS02B.31 integrada em ee7d4bde36a56714a43091632c4665517955c12c, CI pós-merge [50258710146](https://github.com/renanmoraiss/NTC/actions/runs/50258710146) com seis jobs aprovados e sete artefatos. TS02B.32 tipa a configuração do Payload, o despacho das requisições JSON, os callbacks autorizados por MFA e a emissão de cookies. O módulo mantém as regras de admissão, autorização e auditoria, o vínculo do rascunho à sessão e os formatos de resposta. A configuração usa o padrão do Payload para manter o token disponível à Local API. Foundation e Next usam a mesma fonte tipada. R04–R06 e TS04 seguem antes da fase 08.
+
+No recorte do inventário inicial, 29 de 48 módulos candidatos foram convertidos integralmente (60,42%) e 19 continuam em JavaScript. A fronteira HTTP integra o typecheck estrito da foundation com os tipos oficiais do Payload.

@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import http from 'node:http';
 import { executeAuthStrategies, getPayload } from 'payload';
 import nativeAdminConfig from './native-admin-config.mjs';
-import { buildNativeHttpConfig } from './native-http-boundary.mjs';
+import { buildNativeHttpConfig } from './native-http-boundary.mts';
 import { readNativeNextEnvironment, readNativeNextMfaContext } from './native-next-environment.mts';
 import { describeNativeFailure } from './native-auth-diagnostics.mts';
 import { proveHttpSessions } from './native-http-session-ci.mjs';

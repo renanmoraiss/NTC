@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createSecretKey, randomBytes, randomUUID } from 'node:crypto';
 import { generateSync, ScureBase32Plugin } from 'otplib';
 import { getPayload } from 'payload';
-import { buildNativeHttpConfig } from './native-http-boundary.mjs';
+import { buildNativeHttpConfig } from './native-http-boundary.mts';
 import { loginNativeSession } from './native-session-transactions.mts';
 import { createNativeMfaService } from './native-mfa-service.mts';
 import { matchNativeTotpStep } from './native-totp.mts';

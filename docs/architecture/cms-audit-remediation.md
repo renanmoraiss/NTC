@@ -355,3 +355,8 @@ TS02B.29 integrada em e3bae42e02d32e4d2093d22de7cf422f9af01417, CI pós-merge [5
 ## TS02B.31 — transporte de upload privado em TypeScript
 
 TS02B.30 integrada em 37d6ec25e060fa00a0498ca574e4e512be7d881d, CI pós-merge [50255001312](https://github.com/renanmoraiss/NTC/actions/runs/50255001312) com seis jobs aprovados e sete artefatos. TS02B.31 tipa o transporte do upload privado, incluindo a requisição, os retornos HTTP, a leitura binária e o contexto MFA. O cliente transacional declara o suporte a buffers já usado pela ingestão PostgreSQL. Preserva os limites de tamanho e de concorrência, o prazo de leitura, a admissão e a revalidação de MFA antes da gravação. A prova sem banco verifica que entradas inválidas são recusadas antes de inicializar o Payload. R04–R06 e TS04 seguem antes da fase 08.
+
+
+## TS02B.32 — fronteira HTTP nativa em TypeScript
+
+TS02B.31 integrada em ee7d4bde36a56714a43091632c4665517955c12c, CI pós-merge [50258710146](https://github.com/renanmoraiss/NTC/actions/runs/50258710146) com seis jobs aprovados e sete artefatos. TS02B.32 migra para TypeScript estrito o despacho HTTP da fixture nativa, incluindo a configuração do Payload, a validação de JSON, os callbacks autorizados por MFA e a emissão de cookies. Preserva a admissão, a autorização, a auditoria e o vínculo de rascunhos à sessão. A Local API usa a configuração padrão do Payload para disponibilizar o token necessário à emissão dos cookies. As provas de HTTP, Next e persistência continuam no CI. R04–R06 e TS04 seguem antes da fase 08.
