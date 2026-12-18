@@ -13,7 +13,10 @@ type QueryResult = { rows: unknown[]; rowCount: number | null };
 type Execute = (statement: ReturnType<typeof sql>) => Promise<QueryResult>;
 type SessionTransaction = { id: TransactionId; execute: Execute };
 export type SessionClient = {
-  query(sql: string, values?: (string | number | boolean | null | Date | Buffer)[]): Promise<QueryResult>;
+  query(
+    sql: string,
+    values?: (string | number | boolean | null | Date | Buffer)[],
+  ): Promise<QueryResult>;
   release(discard: boolean): void;
 };
 export type Session = { id: number; sid: string; fresh: boolean | null };

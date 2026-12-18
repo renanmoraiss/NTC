@@ -79,9 +79,11 @@ test('upload privado recusa transporte inválido antes de inicializar o Payload'
     'x-ntc-media-title': 'Teste',
     'x-ntc-media-alt': 'Imagem',
   };
-  const request = (overrides = {}) => new Request('http://127.0.0.1:3201' + privateUploadPath, {
-    method: 'POST', headers: { ...headers, ...overrides },
-  });
+  const request = (overrides = {}) =>
+    new Request('http://127.0.0.1:3201' + privateUploadPath, {
+      method: 'POST',
+      headers: { ...headers, ...overrides },
+    });
   try {
     delete process.env.NTC_CMS_INTEGRATED_FIXTURE;
     assert.equal((await dispatchPrivateUpload(request(), options)).status, 404);
