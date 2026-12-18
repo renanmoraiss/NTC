@@ -649,6 +649,24 @@ export async function verifyNativeNavigationBrowser({
     assert.match(await receipt.innerText(), /disponível para utilização editorial/);
     assert.equal(await uploadFile.inputValue(), '');
     assert.equal(await uploadTitle.inputValue(), '');
+
+    stage = 'comprovante inválido de upload privado';
+    await page.route(
+      uploadPath,
+      (route) => route.fulfill({ status: 201, json: { ...savedImage, sha256: [savedImage.sha256] } }),
+      { times: 1 },
+    );
+    await fillUpload();
+    const invalidReceipt = page.waitForResponse((result) => result.url() === uploadPath);
+    await uploadButton.click();
+    assert.equal((await invalidReceipt).status(), 201);
+    await uploadStatus.filter({ hasText: 'Envio não confirmado.' }).waitFor();
+    assert.equal(await receipt.count(), 0);
+    assert.equal(await uploadFile.inputValue(), '');
+    assert.equal(await uploadTitle.inputValue(), '');
+    console.log('OK: formulário recusou comprovante de upload com digest de tipo inválido.');
+
+    stage = 'upload privado sem sessão';
     await useCookie(null);
     await fillUpload();
     const deniedUpload = page.waitForResponse((result) => result.url() === uploadPath);

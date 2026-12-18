@@ -1,28 +1,56 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { SubmitEvent } from 'react';
+import type { ingestPrivateMedia } from '../native-private-media.mts';
+
+type UploadSuccess = Extract<Awaited<ReturnType<typeof ingestPrivateMedia>>, { status: 200 | 201 }>;
+type UploadReceipt = Pick<
+  UploadSuccess['body'],
+  'id' | 'status' | 'rights' | 'mimeType' | 'size' | 'sha256'
+>;
+type UploadStatus =
+  | 'initializing'
+  | 'idle'
+  | 'loading'
+  | 'saved'
+  | 'repeated'
+  | 'invalid'
+  | 'conflict'
+  | 'limited'
+  | 'denied';
 
 const maxBytes = 5 * 1024 * 1024;
 
-function validReceipt(data) {
+function validReceipt(data: unknown): data is UploadReceipt {
+  if (data === null || typeof data !== 'object' || Array.isArray(data)) return false;
   return (
-    Number.isSafeInteger(data?.id) &&
+    'id' in data &&
+    typeof data.id === 'number' &&
+    Number.isSafeInteger(data.id) &&
     data.id > 0 &&
+    'status' in data &&
     data.status === 'published' &&
+    'rights' in data &&
     data.rights === 'authorized' &&
+    'mimeType' in data &&
     data.mimeType === 'image/png' &&
+    'size' in data &&
+    typeof data.size === 'number' &&
     Number.isSafeInteger(data.size) &&
     data.size > 0 &&
     data.size <= maxBytes &&
+    'sha256' in data &&
+    typeof data.sha256 === 'string' &&
     /^[a-f0-9]{64}$/.test(data.sha256)
   );
 }
 
 export function PrivateMediaUpload() {
-  const form = useRef(null);
-  const pending = useRef(null);
-  const [status, setStatus] = useState('initializing');
-  const [receipt, setReceipt] = useState(null);
+  const form = useRef<HTMLFormElement | null>(null);
+  const pending = useRef<AbortController | null>(null);
+  const [status, setStatus] = useState<UploadStatus>('initializing');
+  const [receipt, setReceipt] = useState<UploadReceipt | null>(null);
   const clear = useCallback(() => {
     pending.current?.abort();
     pending.current = null;
@@ -46,14 +74,16 @@ export function PrivateMediaUpload() {
     };
   }, [clear]);
 
-  async function submit(event) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending.current) return;
     setReceipt(null);
     const data = new FormData(event.currentTarget);
     const file = data.get('image');
-    const title = data.get('title')?.trim();
-    const alt = data.get('alt')?.trim();
+    const rawTitle = data.get('title');
+    const rawAlt = data.get('alt');
+    const title = typeof rawTitle === 'string' ? rawTitle.trim() : '';
+    const alt = typeof rawAlt === 'string' ? rawAlt.trim() : '';
     if (!(file instanceof File) || file.size === 0 || file.size > maxBytes || !title || !alt) {
       setStatus('invalid');
       return;
@@ -89,7 +119,7 @@ export function PrivateMediaUpload() {
         return;
       }
       if (![200, 201].includes(response.status)) throw new Error('upload_denied');
-      const result = await response.json();
+      const result: unknown = await response.json();
       if (pending.current !== controller) return;
       if (!validReceipt(result)) throw new Error('upload_invalid');
       setReceipt(result);
