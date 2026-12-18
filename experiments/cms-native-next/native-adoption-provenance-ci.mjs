@@ -3,8 +3,8 @@ import { createContentCollections } from './content-model.mts';
 import { fingerprint } from './cms-migration/payload-contract.mjs';
 import { projectPersistedDocument } from './cms-migration/persisted-projection.mjs';
 import { verifyAdoptionImportEvidence } from './cms-migration/adoption-import-evidence.mjs';
-import { readAdoptionProvenanceRows, inspectImportedDependencies } from './native-adoption-provenance.mjs';
-import { readImportedEntry, inspectImportedRevisionPair } from './native-import-projection.mjs';
+import { readAdoptionProvenanceRows, inspectImportedDependencies } from './native-adoption-provenance.mts';
+import { readImportedEntry, inspectImportedRevisionPair } from './native-import-projection.mts';
 
 // Real SQL, disposable integrated database only. No institutional records.
 export async function proveAdoptionProvenance(pool, owner) {
