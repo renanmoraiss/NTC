@@ -629,7 +629,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.allowJs, false);
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts', 'native-mfa-service.mts', 'native-http-boundary.mts', 'native-next/native-media-upload.mts']);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts', 'native-mfa-service.mts', 'native-http-boundary.mts', 'native-next/native-admin-session.mts', 'native-next/native-admin-config.mts', 'native-next/native-media-upload.mts']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
   assert.match(proof, /Assert<Assignable<Identity, IdentityInput>>/);
@@ -674,7 +674,7 @@ test('apresentação tipada chega à composição administrativa e à navegaçã
   for (const name of ['cms-admin/admin-content-boundary.mts', 'cms-identity/native-http-boundary.mts']) {
     assert.ok(readFileSync(new URL(name, root), 'utf8').includes("from './collection-presentation.mts'"));
   }
-  for (const name of ['cms-admin/admin-content-ci.mjs', 'cms-native-next/native-admin-config.mjs', 'cms-native-next/native-content-read-ci.mjs']) {
+  for (const name of ['cms-admin/admin-content-ci.mjs', 'cms-native-next/native-admin-config.mts', 'cms-native-next/native-content-read-ci.mjs']) {
     assert.ok(readFileSync(new URL(name, root), 'utf8').includes("from './admin-content-boundary.mts'"));
   }
 });
@@ -726,7 +726,7 @@ test('serviço MFA tipado integra ambas as fixtures e os consumidores HTTP', () 
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-mfa-service.mts'").length - 1, 2);
   const root = new URL('../../experiments/', import.meta.url);
-  for (const name of ['cms-identity/native-http-boundary.mts', 'cms-identity/native-http-mfa-ci.mjs', 'cms-native-next/native-admin-session.mjs', 'cms-native-next/native-media-upload.mts']) {
+  for (const name of ['cms-identity/native-http-boundary.mts', 'cms-identity/native-http-mfa-ci.mjs', 'cms-native-next/native-admin-session.mts', 'cms-native-next/native-media-upload.mts']) {
     assert.ok(readFileSync(new URL(name, root), 'utf8').includes("from './native-mfa-service.mts'"));
   }
 });

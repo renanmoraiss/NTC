@@ -1,8 +1,8 @@
 import { RootPage } from '@payloadcms/next/views';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import config from '../../native-admin-config.mjs';
-import { resolveNativeAdminUser } from '../../native-admin-session.mjs';
+import config from '../../native-admin-config.mts';
+import { resolveNativeAdminUser } from '../../native-admin-session.mts';
 import { importMap } from './importMap.js';
 
 export const metadata = { title: 'Painel de Controle | NTC / UNIFEI' };
