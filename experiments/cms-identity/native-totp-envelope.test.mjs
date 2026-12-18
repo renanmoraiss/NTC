@@ -6,7 +6,7 @@ import {
   NativeTotpEnvelopeError,
   openNativeTotpSeed,
   sealNativeTotpSeed,
-} from './native-totp-envelope.mjs';
+} from './native-totp-envelope.mts';
 
 function fixture() {
   return {

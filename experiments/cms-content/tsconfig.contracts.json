@@ -39,6 +39,7 @@
     "../cms-native-next/native-private-media.mts",
     "../cms-foundation/environment.mts",
     "../cms-native-next/native-next-environment.mts",
-    "../cms-admin/collection-presentation.mts"
+    "../cms-admin/collection-presentation.mts",
+    "../cms-identity/native-totp-envelope.mts"
   ]
 }
