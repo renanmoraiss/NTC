@@ -5,7 +5,7 @@ import { DRAFT_MAX_BLOCKS } from '../native-draft-structure-contract.mts';
 import type { DraftBlock, DraftRun } from '../native-draft-structure-contract.mts';
 
 type ImageBlock = Extract<DraftBlock, { blockType: 'image' }>;
-type EditableBlock =
+export type EditableBlock =
   Exclude<DraftBlock, ImageBlock> | (Omit<ImageBlock, 'media'> & { media: number | '' });
 type BlockType = EditableBlock['blockType'];
 type DraftBlocksProps = {

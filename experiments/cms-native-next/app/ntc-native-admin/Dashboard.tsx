@@ -1,7 +1,7 @@
 import type { JSX } from 'react';
 import { AdminNavigation } from '../../components/AdminNavigation.tsx';
 import { ContentRecords } from '../../components/ContentRecords.tsx';
-import { DraftEditor } from './DraftEditor.jsx';
+import { DraftEditor } from './DraftEditor.tsx';
 import { PrivateMediaUpload } from '../../components/PrivateMediaUpload.tsx';
 import { MediaRights } from '../../components/MediaRights.tsx';
 import { DashboardIntro } from '../../branding/Brand.tsx';
