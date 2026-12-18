@@ -5,7 +5,7 @@ import { validReferenceId } from './native-draft-structure-contract.mts';
 
 type Actor = NativeMfaActor & { id: number };
 type Decision = 'authorize' | 'revoke';
-type Command =
+export type MediaRightsCommand =
   | { command: 'get'; id: number }
   | {
       command: 'decide';
@@ -46,7 +46,7 @@ const failure = (status: Failure['status'], error: Failure['body']['error']): Fa
   body: { error },
 });
 
-export function validMediaRights(data: unknown): data is Command {
+export function validMediaRights(data: unknown): data is MediaRightsCommand {
   if (!isRow(data) || !validReferenceId(data.id)) return false;
   const fields = Object.keys(data).sort().join(',');
   if (data.command === 'get') return fields === 'command,id';

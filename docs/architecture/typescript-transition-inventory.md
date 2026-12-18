@@ -316,3 +316,10 @@ No recorte do inventário inicial, 33 de 48 módulos candidatos foram convertido
 TS02B.35 integrada em 9e49c4a47114c779345b56a1b547f708eb67ff12, CI pós-merge [50282768178](https://github.com/renanmoraiss/NTC/actions/runs/50282768178) com seis jobs aprovados e sete artefatos. TS02B.36 migra o formulário de envio de imagens privadas para TSX estrito e usa os tipos da resposta da ingestão. Preserva o envio binário, os limites de entrada, o cancelamento, as mensagens e o reset do formulário. O comprovante exige um digest textual no formato SHA-256. A prova no Chromium verifica a recusa de uma resposta HTTP 201 com digest de tipo inválido. R04–R06 e TS04 seguem antes da fase 08.
 
 No recorte do inventário inicial, 34 de 48 módulos candidatos foram convertidos integralmente (70,83%) e 14 continuam em JavaScript. O formulário integra o typecheck estrito da foundation com os tipos do React.
+
+
+## TS02B.37 — disponibilidade de imagens em TSX
+
+TS02B.36 integrada em a57ffa263e1f630c584d22c933bcceab9044ea7d, CI pós-merge [50298671875](https://github.com/renanmoraiss/NTC/actions/runs/50298671875) com seis jobs aprovados e sete artefatos. TS02B.37 migra o formulário de consulta e alteração de disponibilidade de imagens para TSX estrito. Usa os tipos dos comandos e da resposta da API. Preserva a confirmação explícita, a validação de ID, digest e rodada e a limpeza de estado após recusa. A prova no Chromium verifica a recusa de uma resposta HTTP 200 com rodada inconsistente e a recuperação da consulta. R04–R06 e TS04 seguem antes da fase 08.
+
+No recorte do inventário inicial, 35 de 48 módulos candidatos foram convertidos integralmente (72,92%) e 13 continuam em JavaScript. O formulário integra o typecheck estrito da foundation com os tipos do React.

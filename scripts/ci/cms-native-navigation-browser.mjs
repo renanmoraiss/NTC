@@ -688,8 +688,10 @@ export async function verifyNativeNavigationBrowser({
       await rightsId.fill(String(savedImage.id));
       const response = page.waitForResponse((result) => result.url() === rightsPath);
       await page.getByRole('button', { name: 'Consultar imagem' }).click();
-      assert.equal((await response).status(), expected);
+      const result = await response;
+      assert.equal(result.status(), expected);
       if (expected === 200) await rightsRecord.waitFor({ state: 'visible' });
+      return result;
     }
     await useCookie(editor);
     await inspectRights(200);
@@ -700,8 +702,26 @@ export async function verifyNativeNavigationBrowser({
     await rightsStatus.filter({ hasText: 'Alteração de mídia não confirmada.' }).waitFor();
     assert.equal(await rightsRecord.count(), 0);
     await useCookie(administrator);
-    await inspectRights(200);
+    const inspectedRights = await (await inspectRights(200)).json();
     assert.ok((await rightsRecord.innerText()).includes(savedImage.sha256));
+
+    stage = 'resposta inconsistente à retirada de mídia';
+    await page.route(
+      rightsPath,
+      (route) => route.fulfill({ json: { ...inspectedRights, rights: 'restricted' } }),
+      { times: 1 },
+    );
+    await page.getByLabel('Confirmo a alteração da disponibilidade desta imagem.').check();
+    const inconsistentDecision = page.waitForResponse((result) => result.url() === rightsPath);
+    await page.getByRole('button', { name: 'Retirar da biblioteca', exact: true }).click();
+    assert.equal((await inconsistentDecision).status(), 200);
+    await rightsStatus.filter({ hasText: 'Alteração de mídia não confirmada.' }).waitFor();
+    assert.equal(await rightsRecord.count(), 0);
+    assert.equal(await rightsId.inputValue(), '');
+    await inspectRights(200);
+    assert.match(await rightsRecord.innerText(), /Disponível na biblioteca/);
+    console.log('OK: painel recusou decisão com rodada inconsistente e recuperou a consulta de mídia.');
+
     async function decideRights(name, expected) {
       const button = page.getByRole('button', { name, exact: true });
       assert.equal(await button.isDisabled(), true);

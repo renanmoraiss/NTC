@@ -1,28 +1,46 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { SubmitEvent } from 'react';
+import type { MediaRightsCommand, runMediaRights } from '../native-media-rights.mts';
 
-function validRecord(data, id) {
+type MediaRightsRecord = Extract<
+  Awaited<ReturnType<typeof runMediaRights>>,
+  { status: 200 }
+>['body'];
+type DisplayedMedia = MediaRightsRecord & { title: string; alt: string };
+type FormStatus = 'initializing' | 'idle' | 'loading' | 'loaded' | 'decided' | 'invalid' | 'denied';
+
+function validRecord(data: unknown, id: number): data is DisplayedMedia {
+  if (data === null || typeof data !== 'object' || Array.isArray(data)) return false;
   return (
-    data?.id === id &&
+    'id' in data &&
+    data.id === id &&
+    'title' in data &&
     typeof data.title === 'string' &&
+    'alt' in data &&
     typeof data.alt === 'string' &&
+    'sha256' in data &&
     typeof data.sha256 === 'string' &&
     /^[a-f0-9]{64}$/.test(data.sha256) &&
-    ['authorized', 'restricted'].includes(data.rights) &&
+    'rights' in data &&
+    (data.rights === 'authorized' || data.rights === 'restricted') &&
+    'round' in data &&
+    typeof data.round === 'number' &&
     Number.isSafeInteger(data.round) &&
     data.round >= 0 &&
     data.round <= 2147483647 &&
+    'decisionAllowed' in data &&
     typeof data.decisionAllowed === 'boolean'
   );
 }
 
 export function MediaRights() {
   const [id, setId] = useState('');
-  const [record, setRecord] = useState(null);
+  const [record, setRecord] = useState<DisplayedMedia | null>(null);
   const [confirmed, setConfirmed] = useState(false);
-  const [status, setStatus] = useState('initializing');
-  const pending = useRef(null);
+  const [status, setStatus] = useState<FormStatus>('initializing');
+  const pending = useRef<AbortController | null>(null);
   const clear = useCallback(() => {
     pending.current?.abort();
     pending.current = null;
@@ -47,7 +65,7 @@ export function MediaRights() {
     };
   }, [clear]);
 
-  async function submit(data) {
+  async function submit(data: MediaRightsCommand) {
     if (pending.current) return;
     const controller = new AbortController();
     pending.current = controller;
@@ -66,7 +84,7 @@ export function MediaRights() {
       });
       if (pending.current !== controller) return;
       if (response.status !== 200) throw new Error('rights_denied');
-      const result = await response.json();
+      const result: unknown = await response.json();
       if (pending.current !== controller) return;
       if (!validRecord(result, data.id)) throw new Error('rights_invalid');
       if (
@@ -89,7 +107,7 @@ export function MediaRights() {
     }
   }
 
-  function inspect(event) {
+  function inspect(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const target = Number(id);
     if (!/^[1-9][0-9]*$/.test(id) || !Number.isSafeInteger(target) || target > 2147483647) {
@@ -100,7 +118,7 @@ export function MediaRights() {
     void submit({ command: 'get', id: target });
   }
 
-  function decide(event) {
+  function decide(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!record?.decisionAllowed || !confirmed) {
       return;
