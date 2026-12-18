@@ -385,3 +385,8 @@ TS02B.35 integrada em 9e49c4a47114c779345b56a1b547f708eb67ff12, CI pós-merge [5
 ## TS02B.37 — disponibilidade de imagens em TSX
 
 TS02B.36 integrada em a57ffa263e1f630c584d22c933bcceab9044ea7d, CI pós-merge [50298671875](https://github.com/renanmoraiss/NTC/actions/runs/50298671875) com seis jobs aprovados e sete artefatos. TS02B.37 usa os tipos da API de direitos de mídia na consulta e nos pedidos de retirada e restauração da imagem. A interface mantém a confirmação explícita, a validação da resposta e a limpeza do registro após recusa. A prova integrada mantém as decisões reais e verifica que o formulário recusa uma resposta com rodada inconsistente antes de exibir a alteração. R04–R06 e TS04 seguem antes da fase 08.
+
+
+## TS02B.38 — blocos do editor de rascunhos em TSX
+
+TS02B.37 integrada em df3c7a8c7c35137b0d4c319dcda5e3ea345ec0b1, CI pós-merge [50301386612](https://github.com/renanmoraiss/NTC/actions/runs/50301386612) com seis jobs aprovados e sete artefatos. TS02B.38 tipa os blocos, os trechos de texto e as mudanças disparadas pelo formulário. Conserva a edição de parágrafos, títulos, listas e imagens, incluindo o foco após incluir, mover ou remover blocos. O editor continua validando a estrutura completa antes da gravação. A prova integrada confirma a gravação da formatação aplicada a um trecho depois de mover o bloco pelo teclado. R04–R06 e TS04 seguem antes da fase 08.

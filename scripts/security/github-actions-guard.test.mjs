@@ -630,7 +630,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(config.compilerOptions.jsx, 'react-jsx');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts', 'native-mfa-service.mts', 'native-http-boundary.mts', 'native-next/native-admin-session.mts', 'native-next/native-admin-config.mts', 'native-next/native-media-upload.mts', 'native-next/components/AdminNavigation.tsx', 'native-next/components/ContentRecords.tsx', 'native-next/components/PrivateMediaUpload.tsx', 'native-next/components/MediaRights.tsx']);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts', 'native-mfa-service.mts', 'native-http-boundary.mts', 'native-next/native-admin-session.mts', 'native-next/native-admin-config.mts', 'native-next/native-media-upload.mts', 'native-next/components/AdminNavigation.tsx', 'native-next/components/ContentRecords.tsx', 'native-next/components/PrivateMediaUpload.tsx', 'native-next/components/MediaRights.tsx', 'native-next/components/DraftBlocks.tsx']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
   assert.match(proof, /Assert<Assignable<Identity, IdentityInput>>/);

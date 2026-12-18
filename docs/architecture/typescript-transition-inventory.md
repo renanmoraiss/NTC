@@ -323,3 +323,10 @@ No recorte do inventário inicial, 34 de 48 módulos candidatos foram convertido
 TS02B.36 integrada em a57ffa263e1f630c584d22c933bcceab9044ea7d, CI pós-merge [50298671875](https://github.com/renanmoraiss/NTC/actions/runs/50298671875) com seis jobs aprovados e sete artefatos. TS02B.37 migra o formulário de consulta e alteração de disponibilidade de imagens para TSX estrito. Usa os tipos dos comandos e da resposta da API. Preserva a confirmação explícita, a validação de ID, digest e rodada e a limpeza de estado após recusa. A prova no Chromium verifica a recusa de uma resposta HTTP 200 com rodada inconsistente e a recuperação da consulta. R04–R06 e TS04 seguem antes da fase 08.
 
 No recorte do inventário inicial, 35 de 48 módulos candidatos foram convertidos integralmente (72,92%) e 13 continuam em JavaScript. O formulário integra o typecheck estrito da foundation com os tipos do React.
+
+
+## TS02B.38 — blocos do editor de rascunhos em TSX
+
+TS02B.37 integrada em df3c7a8c7c35137b0d4c319dcda5e3ea345ec0b1, CI pós-merge [50301386612](https://github.com/renanmoraiss/NTC/actions/runs/50301386612) com seis jobs aprovados e sete artefatos. TS02B.38 migra o componente de blocos do editor para TSX estrito. Usa o contrato de rascunho para os quatro tipos de bloco e representa o ID de mídia vazio durante o preenchimento. Preserva os limites, a edição de trechos, a ordenação e o foco pelo teclado. A prova no Chromium verifica a persistência da formatação escolhida após mover o bloco. R04–R06 e TS04 seguem antes da fase 08.
+
+No recorte do inventário inicial, 36 de 48 módulos candidatos foram convertidos integralmente (75%) e 12 continuam em JavaScript. O componente de blocos integra o typecheck estrito da foundation com os tipos do React.
