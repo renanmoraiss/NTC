@@ -15,7 +15,7 @@ type SessionTransaction = { id: TransactionId; execute: Execute };
 export type SessionClient = {
   query(
     sql: string,
-    values?: (string | number | boolean | null | Date | Buffer)[],
+    values?: (string | number | boolean | null | Date | Buffer | number[])[],
   ): Promise<QueryResult>;
   release(discard: boolean): void;
 };

@@ -101,6 +101,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-native-next/native-adoption-preflight.mts',
     '../cms-native-next/native-draft-structure-writer.mts',
     '../cms-native-next/native-draft-structure.mts',
+    '../cms-native-next/native-drafts.mts',
     '../cms-native-next/native-dependency-rows.mts',
     '../cms-native-next/native-dependency-expectation.mts',
     '../cms-native-next/native-historical-document-reader.mts',
@@ -514,7 +515,7 @@ test('fixture integrada protege a migration histórica e restringe a consulta', 
 test('escrita editorial exige fixture integrada, versão e auditoria transacional', () => {
   const script = readFileSync(new URL('../ci/cms-persistence.sh', import.meta.url), 'utf8');
   const writer = readFileSync(
-    new URL('../../experiments/cms-native-next/native-drafts.mjs', import.meta.url),
+    new URL('../../experiments/cms-native-next/native-drafts.mts', import.meta.url),
     'utf8',
   );
   const boundary = readFileSync(
@@ -524,6 +525,14 @@ test('escrita editorial exige fixture integrada, versão e auditoria transaciona
   const setup = script.indexOf('admin_sql < native-next/native-drafts-ci.sql');
   const integrated = script.indexOf('export NTC_CMS_INTEGRATED_FIXTURE=1');
   assert.ok(integrated >= 0 && setup > integrated);
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'native-drafts.mts'"));
+  assert.ok(!prepare.includes("'native-drafts.mjs'"));
+  const runtime = new URL('../../experiments/cms-native-next/', import.meta.url);
+  for (const name of ['native-next-handler.mts', 'native-drafts-ci.mjs', 'native-draft-structure-ci.mjs', 'native-media-rights-ci.mjs']) {
+    const consumer = readFileSync(new URL(name, runtime), 'utf8');
+    assert.ok(consumer.includes("from './native-drafts.mts'"), name);
+  }
   assert.match(writer, /ON CONFLICT \(slug\) DO NOTHING/);
   assert.match(writer, /row\.revision !== data\.revision/);
   assert.match(writer, /FOR UPDATE OF e, h, v/);
@@ -861,7 +870,7 @@ test('referências editoriais tipadas preservam integração e verificação obr
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'native-draft-structure.mts'"));
   assert.ok(!prepare.includes("'native-draft-structure.mjs'"));
-  for (const name of ['native-drafts.mjs', 'native-content-read-ci.mjs']) {
+  for (const name of ['native-drafts.mts', 'native-content-read-ci.mjs']) {
     const consumer = readFileSync(new URL('../../experiments/cms-native-next/' + name, import.meta.url), 'utf8');
     assert.ok(consumer.includes("from './native-draft-structure.mts'"));
   }

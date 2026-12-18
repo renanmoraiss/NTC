@@ -424,3 +424,7 @@ TS02B.43 integrada em ffa48bb144fb620e7459a655ab3dae4e2a494a49, CI pós-merge [5
 ## TS02B.45 — editor de rascunhos em TSX
 
 TS02B.44 integrada em 4b4f32af0a4d7c3545e28fa92d47ce56a68b8a89, CI pós-merge [50367729412](https://github.com/renanmoraiss/NTC/actions/runs/50367729412) com seis jobs aprovados e sete artefatos. TS02B.45 tipa o editor cliente e as suas fronteiras HTTP. A prova integrada continua a verificar a edição estruturada, a revalidação da sessão ao retornar à aba, o tratamento de conflitos, o histórico e as operações editoriais. R04–R06 e TS04 seguem antes da fase 08.
+
+## TS02B.46 — serviço de rascunhos em TypeScript
+
+TS02B.45 integrada em add9ef255db0f970bf8e9664738c4d52d7ef11ef, CI pós-merge [50371698117](https://github.com/renanmoraiss/NTC/actions/runs/50371698117) com seis jobs aprovados e sete artefatos. TS02B.46 tipa a fronteira dos comandos editoriais e as projeções SQL do serviço de rascunhos. A prova integrada mantém controle de concorrência, edição e revisão, rollback, restauração, publicação, retirada e proveniência histórica. R04–R06 e TS04 seguem antes da fase 08.
