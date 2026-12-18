@@ -1,7 +1,7 @@
 import { AdminNavigation } from '../../components/AdminNavigation.tsx';
 import { ContentRecords } from '../../components/ContentRecords.tsx';
 import { DraftEditor } from './DraftEditor.jsx';
-import { PrivateMediaUpload } from './PrivateMediaUpload.jsx';
+import { PrivateMediaUpload } from '../../components/PrivateMediaUpload.tsx';
 import { MediaRights } from './MediaRights.jsx';
 import { DashboardIntro } from './branding/Brand.jsx';
 import '../ntc-admin-preview/navigation.css';

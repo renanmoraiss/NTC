@@ -375,3 +375,8 @@ TS02B.33 integrada em a775846c5c5b1eda94c42e8e2dbaf4ee3a0da234, CI pós-merge [5
 ## TS02B.35 — consulta de registros administrativos em TSX
 
 TS02B.34 integrada em fa02f1a8a42ec5fb5e0de6415e4fa7cfae6ea76e, CI pós-merge [50267666954](https://github.com/renanmoraiss/NTC/actions/runs/50267666954) com seis jobs aprovados e sete artefatos. TS02B.35 tipa o componente de consulta do painel com o contrato da API de leitura. Preserva as validações de coleção, conteúdo, paginação e cancelamento da requisição. O servidor continua responsável pela autorização e pelo recorte por proprietário. A prova de navegador combina a leitura autorizada para os três papéis com a recusa de um cursor que diverge do último ID da página. R04–R06 e TS04 seguem antes da fase 08.
+
+
+## TS02B.36 — formulário de upload privado em TSX
+
+TS02B.35 integrada em 9e49c4a47114c779345b56a1b547f708eb67ff12, CI pós-merge [50282768178](https://github.com/renanmoraiss/NTC/actions/runs/50282768178) com seis jobs aprovados e sete artefatos. TS02B.36 tipa o formulário de upload privado e valida os campos relevantes do comprovante antes de exibi-lo. A prova de navegador mantém o envio real, a disponibilidade editorial e a recusa sem sessão e acrescenta a recusa de um comprovante com digest de tipo inválido. R04–R06 e TS04 seguem antes da fase 08.
