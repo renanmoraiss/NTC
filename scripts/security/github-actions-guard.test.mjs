@@ -628,7 +628,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.allowJs, false);
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts']);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts', 'native-mfa-service.mts']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
   assert.match(proof, /Assert<Assignable<Identity, IdentityInput>>/);
@@ -684,7 +684,7 @@ test('TOTP tipado chega à inscrição, às duas fixtures e à prova de framewor
   const enrollment = readFileSync(new URL('native-totp-enrollment.mts', identity), 'utf8');
   const framework = readFileSync(new URL('payload-framework.test.mjs', identity), 'utf8');
   assert.equal(prepare.split("'native-totp-enrollment.mts'").length - 1, 2);
-  for (const name of ['native-totp-ci.mjs', 'native-mfa-service.mjs', 'payload-framework.test.mjs']) {
+  for (const name of ['native-totp-ci.mjs', 'native-mfa-service.mts', 'payload-framework.test.mjs']) {
     assert.ok(readFileSync(new URL(name, identity), 'utf8').includes("from './native-totp-enrollment.mts'"));
   }
   for (const name of ['native-totp', 'native-totp-envelope']) {
@@ -716,8 +716,17 @@ test('transações de sessão tipadas chegam às fixtures e aos consumidores de 
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.equal(prepare.split("'native-session-transactions.mts'").length - 1, 2);
   const root = new URL('../../experiments/', import.meta.url);
-  for (const name of ['cms-identity/native-session-ci.mjs', 'cms-identity/native-mfa-service.mjs', 'cms-native-next/native-media-upload.mjs']) {
+  for (const name of ['cms-identity/native-session-ci.mjs', 'cms-identity/native-mfa-service.mts', 'cms-native-next/native-media-upload.mjs']) {
     assert.ok(readFileSync(new URL(name, root), 'utf8').includes("from './native-session-transactions.mts'"));
+  }
+});
+
+test('serviço MFA tipado integra ambas as fixtures e os consumidores HTTP', () => {
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.equal(prepare.split("'native-mfa-service.mts'").length - 1, 2);
+  const root = new URL('../../experiments/', import.meta.url);
+  for (const name of ['cms-identity/native-http-boundary.mjs', 'cms-identity/native-http-mfa-ci.mjs', 'cms-native-next/native-admin-session.mjs', 'cms-native-next/native-media-upload.mjs']) {
+    assert.ok(readFileSync(new URL(name, root), 'utf8').includes("from './native-mfa-service.mts'"));
   }
 });
 
@@ -725,7 +734,7 @@ test('recuperação e marcador MFA tipados integram a preparação e o check', (
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   const identity = new URL('../../experiments/cms-identity/', import.meta.url);
-  const recovery = readFileSync(new URL('native-mfa-service.mjs', identity), 'utf8');
+  const recovery = readFileSync(new URL('native-mfa-service.mts', identity), 'utf8');
   const probe = readFileSync(new URL('native-mfa-binding-ci.mjs', identity), 'utf8');
   assert.equal(prepare.split("'native-recovery.mts'").length - 1, 2);
   assert.equal(prepare.split("'native-mfa-binding-boundary.mts'").length - 1, 1);

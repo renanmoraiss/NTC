@@ -267,3 +267,10 @@ No recorte do inventário inicial, 25 de 48 módulos candidatos foram convertido
 TS02B.28 integrada em c06627e14f64c8bfc64db5ba96d407a00f339975, CI pós-merge [50249839318](https://github.com/renanmoraiss/NTC/actions/runs/50249839318) com seis jobs aprovados e sete artefatos. TS02B.29 migra a inscrição, ativação e confirmação de fatores TOTP para TypeScript estrito, reutilizando os contratos de sessão e do envelope criptográfico. Valida os resultados do adaptador PostgreSQL, incluindo contagem, campos nulos e inteiros bigint seguros, antes de consumir o passo. Preserva o vínculo à sessão, a expiração, as tentativas, o bloqueio e os callbacks de MFA. A prova sem banco verifica a leitura de fatores válidos e a recusa de resultados incompatíveis. R04–R06 e TS04 seguem antes da fase 08.
 
 No recorte do inventário inicial, 26 de 48 módulos candidatos foram convertidos integralmente (54,17%) e 22 continuam em JavaScript. A inscrição TOTP integra o typecheck estrito da foundation com as dependências oficiais.
+
+
+## TS02B.30 — serviço de MFA nativo em TypeScript
+
+TS02B.29 integrada em e3bae42e02d32e4d2093d22de7cf422f9af01417, CI pós-merge [50252156102](https://github.com/renanmoraiss/NTC/actions/runs/50252156102) com seis jobs aprovados e sete artefatos. TS02B.30 migra o serviço de MFA para TypeScript estrito e reutiliza os contratos de sessão, TOTP, recuperação e auditoria. Valida as linhas de sessão e a configuração de expiração do Payload antes da emissão, com tipagem do retorno do trabalho autorizado. Preserva a rotação de SID, o limite da sessão original, a recência do MFA, a recuperação de uso único, a revogação e os locks existentes. As provas de HTTP, Next e persistência continuam no CI. R04–R06 e TS04 seguem antes da fase 08.
+
+No recorte do inventário inicial, 27 de 48 módulos candidatos foram convertidos integralmente (56,25%) e 21 continuam em JavaScript. O serviço de MFA integra o typecheck estrito da foundation com as dependências oficiais.

@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { generateSync, ScureBase32Plugin } from 'otplib';
 import { changeNativeAccount } from './native-account-transactions.mts';
-import { createNativeMfaService } from './native-mfa-service.mjs';
+import { createNativeMfaService } from './native-mfa-service.mts';
 import { recoveryDigest } from './native-recovery.mts';
 import { SessionDenied } from './native-session-transactions.mts';
 import { matchNativeTotpStep } from './native-totp.mts';
