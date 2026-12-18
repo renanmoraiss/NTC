@@ -198,6 +198,7 @@ for (const name of [
   copyFileSync(join(root, 'experiments', 'cms-migration', name), join(migrationTarget, name));
 }
 cpSync(join(nativeNext, 'app'), join(nativeNextTarget, 'app'), { recursive: true });
+cpSync(join(nativeNext, 'components'), join(nativeNextTarget, 'components'), { recursive: true });
 cpSync(
   join(admin, 'app', '(payload)', 'branding'),
   join(nativeNextTarget, 'app', 'ntc-native-admin', 'branding'),

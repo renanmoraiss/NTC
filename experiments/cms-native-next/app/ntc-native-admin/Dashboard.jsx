@@ -1,4 +1,4 @@
-import { AdminNavigation } from '../ntc-admin-preview/AdminNavigation.jsx';
+import { AdminNavigation } from '../../components/AdminNavigation.tsx';
 import { ContentRecords } from './ContentRecords.jsx';
 import { DraftEditor } from './DraftEditor.jsx';
 import { PrivateMediaUpload } from './PrivateMediaUpload.jsx';

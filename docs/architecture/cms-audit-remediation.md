@@ -365,3 +365,8 @@ TS02B.31 integrada em ee7d4bde36a56714a43091632c4665517955c12c, CI pós-merge [5
 ## TS02B.33 — sessão e configuração do painel nativo em TypeScript
 
 TS02B.32 integrada em 4adf4416e9d446541f900d69bcbc166cc5663363, CI pós-merge [50261738817](https://github.com/renanmoraiss/NTC/actions/runs/50261738817) com seis jobs aprovados e sete artefatos. TS02B.33 migra para TypeScript estrito o vínculo entre a sessão nativa com MFA e a configuração de apresentação do painel. Reutiliza a autoridade de sessão existente, valida o e-mail lido sob o lock e tipa a estratégia de autenticação e o callback de acesso do Payload. A configuração preserva a conexão somente leitura, a estratégia MFA como única opção e as restrições administrativas existentes. A prova integrada continua verificando a autenticação no Next e o contrato do painel. R04–R06 e TS04 seguem antes da fase 08.
+
+
+## TS02B.34 — navegação administrativa em TSX
+
+TS02B.33 integrada em a775846c5c5b1eda94c42e8e2dbaf4ee3a0da234, CI pós-merge [50264590747](https://github.com/renanmoraiss/NTC/actions/runs/50264590747) com seis jobs aprovados e sete artefatos. TS02B.34 tipa o componente de navegação usado pela prévia e pelo painel nativo. O React só renderiza os metadados de respostas que passam pela validação, incluindo os tipos de slug, as colunas e a unicidade. O endpoint mantém a responsabilidade pela autorização da sessão. A prova de navegador verifica os três papéis e a recusa de respostas HTTP 200 com slugs defeituosos. R04–R06 e TS04 seguem antes da fase 08.
