@@ -100,10 +100,11 @@ for (const name of [
 ]) {
   copyFileSync(join(admin, name), join(target, name));
 }
-// Raiz JavaScript própria: o tsconfig das migrations permanece na foundation.
+// A raiz do Next usa a configuração de contratos. As migrations mantêm seu tsconfig.
 const nativeNext = join(root, 'experiments', 'cms-native-next');
 const nativeNextTarget = join(target, 'native-next');
 mkdirSync(nativeNextTarget);
+copyFileSync(join(nativeNext, 'tsconfig.template.json'), join(nativeNextTarget, 'tsconfig.json'));
 // Manter o caminho relativo da fonte TypeScript na fixture.
 mkdirSync(join(target, 'cms-foundation'));
 copyFileSync(join(source, 'environment.mts'), join(target, 'cms-foundation', 'environment.mts'));

@@ -32,6 +32,8 @@
     "native-next/components/PrivateMediaUpload.tsx",
     "native-next/components/MediaRights.tsx",
     "native-next/components/DraftBlocks.tsx",
-    "native-next/branding/Brand.tsx"
+    "native-next/branding/Brand.tsx",
+    "native-next/app/ntc-admin-preview/layout.tsx",
+    "native-next/app/ntc-admin-preview/page.tsx"
   ]
 }

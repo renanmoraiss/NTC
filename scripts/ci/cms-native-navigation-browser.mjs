@@ -96,6 +96,8 @@ export async function verifyNativeNavigationBrowser({
     const initial = await page.goto(preview);
     assert.equal(initial?.status(), 200);
     assert.match(initial.headers()['cache-control'] ?? '', /no-store/i);
+    assert.equal(await page.title(), 'Gestão de conteúdo | NTC / UNIFEI');
+    assert.equal(await page.locator('html').getAttribute('lang'), 'pt-BR');
     await page.getByRole('heading', { name: 'Gestão de conteúdo' }).waitFor();
     const items = page.locator('[data-collection]');
     assert.equal(await items.count(), 0);
