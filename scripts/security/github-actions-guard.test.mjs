@@ -628,7 +628,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.allowJs, false);
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts']);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
   assert.match(proof, /Assert<Assignable<Identity, IdentityInput>>/);
@@ -681,8 +681,12 @@ test('apresentação tipada chega à composição administrativa e à navegaçã
 test('TOTP tipado chega à inscrição, às duas fixtures e à prova de framework', () => {
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   const identity = new URL('../../experiments/cms-identity/', import.meta.url);
-  const enrollment = readFileSync(new URL('native-totp-enrollment.mjs', identity), 'utf8');
+  const enrollment = readFileSync(new URL('native-totp-enrollment.mts', identity), 'utf8');
   const framework = readFileSync(new URL('payload-framework.test.mjs', identity), 'utf8');
+  assert.equal(prepare.split("'native-totp-enrollment.mts'").length - 1, 2);
+  for (const name of ['native-totp-ci.mjs', 'native-mfa-service.mjs', 'payload-framework.test.mjs']) {
+    assert.ok(readFileSync(new URL(name, identity), 'utf8').includes("from './native-totp-enrollment.mts'"));
+  }
   for (const name of ['native-totp', 'native-totp-envelope']) {
     assert.equal(prepare.split(`'${name}.mts'`).length - 1, 2);
     assert.ok(enrollment.includes(`from './${name}.mts'`));

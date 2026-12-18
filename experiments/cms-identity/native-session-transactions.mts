@@ -12,11 +12,11 @@ type PostgresTransaction = PostgresAdapter['sessions'][string]['db'];
 type QueryResult = { rows: unknown[]; rowCount: number | null };
 type Execute = (statement: ReturnType<typeof sql>) => Promise<QueryResult>;
 type SessionTransaction = { id: TransactionId; execute: Execute };
-type SessionClient = {
+export type SessionClient = {
   query(sql: string, values?: (string | number | boolean | null | Date)[]): Promise<QueryResult>;
   release(discard: boolean): void;
 };
-type Session = { id: number; sid: string; fresh: boolean | null };
+export type Session = { id: number; sid: string; fresh: boolean | null };
 type StrategyUser = Awaited<ReturnType<typeof executeAuthStrategies>>['user'];
 type NativeSessionUser = NonNullable<StrategyUser> & { id: number; role: NativeRole; _sid: string };
 

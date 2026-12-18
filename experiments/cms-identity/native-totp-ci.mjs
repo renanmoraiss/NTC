@@ -13,7 +13,7 @@ import {
   logoutNativeSession,
   SessionDenied,
 } from './native-session-transactions.mts';
-import { createNativeTotpService } from './native-totp-enrollment.mjs';
+import { createNativeTotpService } from './native-totp-enrollment.mts';
 import { describeNativeFailure } from './native-auth-diagnostics.mts';
 
 if (process.argv.length !== 2 || !isPersistenceFixtureAllowed()) {

@@ -340,3 +340,8 @@ TS02B.26 integrada em 979c4fcb15f778f9972bf7b6eb52b9cd144ade56, CI pós-merge [5
 ## TS02B.28 — transações de sessão em TypeScript
 
 TS02B.27 integrada em c1dfcace7d3a88acc7015a6878c2e403185958a8, CI pós-merge [50244830892](https://github.com/renanmoraiss/NTC/actions/runs/50244830892) com seis jobs aprovados e sete artefatos. TS02B.28 migra login, logout, inspeção e bloqueio de sessões para TypeScript estrito com os tipos oficiais do Payload. Valida o retorno da estratégia nativa e a identidade da sessão bloqueada antes do callback MFA. Preserva a fila por instância, os locks, a confirmação pós-commit, a auditoria e o tratamento de rollback. O teste sem banco cobre rollback no login após resultado incompatível do adaptador. A prova PostgreSQL mantém os cenários de serialização, suspensão, expiração e MFA. R04–R06 e TS04 seguem antes da fase 08.
+
+
+## TS02B.29 — inscrição e confirmação de fator TOTP em TypeScript
+
+TS02B.28 integrada em c06627e14f64c8bfc64db5ba96d407a00f339975, CI pós-merge [50249839318](https://github.com/renanmoraiss/NTC/actions/runs/50249839318) com seis jobs aprovados e sete artefatos. TS02B.29 migra a inscrição, ativação e confirmação de fatores TOTP para TypeScript estrito, reutilizando os contratos de sessão e do envelope criptográfico. Valida os resultados do adaptador PostgreSQL, incluindo contagem, campos nulos e inteiros bigint seguros, antes de consumir o passo. Preserva o vínculo à sessão, a expiração, as tentativas, o bloqueio e os callbacks de MFA. A prova sem banco verifica a leitura de fatores válidos e a recusa de resultados incompatíveis. R04–R06 e TS04 seguem antes da fase 08.

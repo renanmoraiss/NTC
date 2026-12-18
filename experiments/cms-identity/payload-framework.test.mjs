@@ -16,6 +16,7 @@ import {
   verifyEmailOperation,
 } from 'payload';
 import { createClosedPayloadBoundary } from './payload-closed-boundary.mjs';
+import { readFactor } from './native-totp-enrollment.mts';
 import './native-identity-boundary.test.mjs';
 import './native-session-cookie.test.mjs';
 import './native-mfa-binding-boundary.test.mjs';
@@ -34,6 +35,39 @@ const forbidden = (error) => error?.name === 'Forbidden' && error?.status === 40
 const noDatabase = () => {
   throw new Error('Conexão ou operação de banco não permitida neste teste.');
 };
+
+test('leitura de fator preserva bigint, campos nulos e recusa resultados incompatíveis', async () => {
+  const factor = {
+    factor_id: '9cdd18c5-1c10-4453-ac5e-7ed082ff8840',
+    envelope: 'fixture-envelope',
+    state: 'active',
+    enrollment_sid: null,
+    pending_valid: null,
+    locked: null,
+    locked_until: null,
+    epoch: '42',
+    last_step: '0',
+    attempts: 0,
+  };
+  const client = (rows, rowCount = rows.length) => ({
+    query: async (sql, values) => {
+      assert.match(sql, /FOR UPDATE/);
+      assert.deepEqual(values, [1]);
+      return { rows, rowCount };
+    },
+  });
+  assert.equal(await readFactor(client([]), 1), undefined);
+  assert.deepEqual(await readFactor(client([factor]), 1), factor);
+  for (const result of [
+    client([factor], 0),
+    client([factor, factor]),
+    client([{ ...factor, attempts: '0' }]),
+    client([{ ...factor, last_step: '9007199254740992' }]),
+    client([{ ...factor, locked: 'false' }]),
+  ]) {
+    await assert.rejects(readFactor(result, 1), { message: 'Fator TOTP persistido incompatível.' });
+  }
+});
 
 before(async () => {
   // Adaptador real, com inicialização de esquema somente em memória.

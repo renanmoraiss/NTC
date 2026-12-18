@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { getFieldsToSign, jwtSign } from 'payload';
 import { permitsNativeAction } from './native-identity-boundary.mts';
 import { withNativeSessionLock } from './native-session-transactions.mts';
-import { createNativeTotpService, readFactor, recordFailure } from './native-totp-enrollment.mjs';
+import { createNativeTotpService, readFactor, recordFailure } from './native-totp-enrollment.mts';
 import { generateRecoveryBatch, recoveryDigest } from './native-recovery.mts';
 import { auditSecurity } from './native-security-events.mts';
 
