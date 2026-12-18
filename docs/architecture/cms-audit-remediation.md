@@ -400,3 +400,8 @@ TS02B.38 integrada em dced0ae6285538f6d61aff1b9322aef8dbe0274f, CI pós-merge [5
 ## TS02B.40 — rota de prévia administrativa em TSX
 
 TS02B.39 integrada em 9ee1de5b457ceff932a6404578c58e4548d269d6, CI pós-merge [50307767153](https://github.com/renanmoraiss/NTC/actions/runs/50307767153) com seis jobs aprovados e sete artefatos. TS02B.40 migra o layout e a página da prévia, preservando a rota, os estilos, os metadados e a consulta de coleções. A preparação fornece ao App Router uma configuração que estende o contrato estrito do CMS. O teste de persistência exige as configurações da foundation e do Next antes da inicialização. R04–R06 e TS04 seguem antes da fase 08.
+
+
+## TS02B.41 — rota do painel administrativo nativo em TSX
+
+TS02B.40 integrada em 8b99c9360c1aaf9bd2a5e0356af7f6e40638e8d3, CI pós-merge [50311418834](https://github.com/renanmoraiss/NTC/actions/runs/50311418834) com seis jobs aprovados e sete artefatos. TS02B.41 tipa a página e o layout do painel autenticado e acrescenta a configuração do App Router à verificação obrigatória de contratos no CI. Mantém o encaminhamento da sessão para a autoridade nativa, o redirecionamento para a prévia e o bloqueio das ações genéricas do Payload. A prova integrada cobre também o redirecionamento de consulta com parâmetros sob MFA. R04–R06 e TS04 seguem antes da fase 08.

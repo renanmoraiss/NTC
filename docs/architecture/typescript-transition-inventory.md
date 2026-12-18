@@ -344,3 +344,10 @@ No recorte do inventário inicial, 37 de 48 módulos candidatos foram convertido
 TS02B.39 integrada em 9ee1de5b457ceff932a6404578c58e4548d269d6, CI pós-merge [50307767153](https://github.com/renanmoraiss/NTC/actions/runs/50307767153) com seis jobs aprovados e sete artefatos. TS02B.40 migra a página e o layout da prévia administrativa para TSX e usa os tipos do Next e do React. A fixture do App Router recebe um tsconfig próprio que estende o contrato estrito e inclui os tipos de rota gerados pelo Next. A configuração do App Router resolve também as rotas JavaScript ainda em migração. O typecheck obrigatório da foundation mantém `allowJs: false` e verifica os dois arquivos TSX. O tsconfig das migrations permanece separado. A prova no Chromium confere localização, metadados, ausência de registros no HTML inicial e o fluxo de consulta da prévia. R04–R06 e TS04 seguem antes da fase 08.
 
 No recorte do inventário inicial, 39 de 48 módulos candidatos foram convertidos integralmente (81,25%) e 9 continuam em JavaScript.
+
+
+## TS02B.41 — rota do painel administrativo nativo em TSX
+
+TS02B.40 integrada em 8b99c9360c1aaf9bd2a5e0356af7f6e40638e8d3, CI pós-merge [50311418834](https://github.com/renanmoraiss/NTC/actions/runs/50311418834) com seis jobs aprovados e sete artefatos. TS02B.41 migra a página e o layout do painel nativo para TSX, com os tipos do Next, do React e das entradas de apresentação do Payload. Preserva a verificação de sessão, o redirecionamento para a prévia e a recusa das ações genéricas do Payload. A prova no Chromium verifica o redirecionamento de uma consulta com parâmetros mesmo sob sessão MFA. Linux e Windows executam também o typecheck estrito da configuração do App Router. Essa configuração resolve os módulos JavaScript ainda em migração. O typecheck estrito da foundation mantém `allowJs: false`. R04–R06 e TS04 seguem antes da fase 08.
+
+No recorte do inventário inicial, 41 de 48 módulos candidatos foram convertidos integralmente (85,42%) e 7 continuam em JavaScript.

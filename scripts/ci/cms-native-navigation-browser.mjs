@@ -155,6 +155,13 @@ export async function verifyNativeNavigationBrowser({
     await page.waitForURL(preview);
     assert.equal(await page.locator('[data-ntc-native-dashboard]').count(), 0);
 
+    stage = 'painel nativo com parâmetros de consulta';
+    await useCookie(administrator);
+    await page.goto(nativeAdmin + '?view=preview');
+    await page.waitForURL(preview);
+    assert.equal(await page.locator('[data-ntc-native-dashboard]').count(), 0);
+    console.log('OK: painel nativo redirecionou a consulta com parâmetros, mesmo com MFA.');
+
     stage = 'painel nativo autenticado';
     for (const [cookie, count] of [
       [administrator, 11],
