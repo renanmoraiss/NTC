@@ -66,14 +66,16 @@ export async function verifyNativeNavigationBrowser({
       ]);
     }
 
-    async function refresh(expected) {
+    async function refresh(
+      expected,
+      message = expected === 200 ? 'Coleções disponíveis' : 'Acesso indisponível',
+    ) {
       const response = page.waitForResponse(
         (result) => result.url() === origin + '/api/ntc/admin/navigation',
       );
       await page.getByRole('button', { name: 'Atualizar coleções' }).click();
       assert.equal((await response).status(), expected);
       const status = page.getByRole('status');
-      const message = expected === 200 ? 'Coleções disponíveis' : 'Acesso indisponível';
       await status.filter({ hasText: message }).waitFor({ state: 'visible' });
     }
 
@@ -115,6 +117,21 @@ export async function verifyNativeNavigationBrowser({
       assert.equal(await page.locator('[data-collection="users"]').count(), count === 11 ? 1 : 0);
       assert.equal(await page.locator('a[href*="/admin/collections"]').count(), 0);
     }
+
+    stage = 'resposta inválida da navegação';
+    const item = { slug: 'entries', group: 'Conteúdo editorial', columns: ['title'] };
+    for (const collections of [[item, item], [{ ...item, slug: ['entries'] }]]) {
+      await page.route(
+        origin + '/api/ntc/admin/navigation',
+        (route) => route.fulfill({ json: { operationsEnabled: false, collections } }),
+        { times: 1 },
+      );
+      await refresh(200, 'Acesso indisponível');
+      assert.equal(await items.count(), 0);
+    }
+    await refresh(200);
+    assert.equal(await items.count(), 10);
+    console.log('OK: navegação rejeitou slugs duplicados ou inválidos e recuperou a lista válida.');
 
     stage = 'layout móvel';
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));

@@ -295,3 +295,10 @@ No recorte do inventário inicial, 29 de 48 módulos candidatos foram convertido
 TS02B.32 integrada em 4adf4416e9d446541f900d69bcbc166cc5663363, CI pós-merge [50261738817](https://github.com/renanmoraiss/NTC/actions/runs/50261738817) com seis jobs aprovados e sete artefatos. TS02B.33 tipa a resolução da sessão administrativa e a configuração do painel com os contratos do React e do Payload. O módulo valida o e-mail retornado pelo PostgreSQL sob o lock da sessão e compartilha o identificador da estratégia MFA com a configuração do painel. Preserva a admissão, a revalidação de MFA, o banco em modo somente leitura e a ausência de fallback para JWT de senha. Layout, página e prova de integração usam as mesmas fontes tipadas. R04–R06 e TS04 seguem antes da fase 08.
 
 No recorte do inventário inicial, 31 de 48 módulos candidatos foram convertidos integralmente (64,58%) e 17 continuam em JavaScript. Os dois módulos administrativos integram o typecheck estrito da foundation com as dependências oficiais.
+
+
+## TS02B.34 — navegação administrativa em TSX
+
+TS02B.33 integrada em a775846c5c5b1eda94c42e8e2dbaf4ee3a0da234, CI pós-merge [50264590747](https://github.com/renanmoraiss/NTC/actions/runs/50264590747) com seis jobs aprovados e sete artefatos. TS02B.34 migra o componente de navegação da prévia e do painel nativo para TSX estrito. A resposta HTTP é validada antes de aparecer na interface, com slugs textuais conhecidos, grupos, colunas e rejeição de duplicatas. O componente preserva a consulta manual, as mensagens de status, a limpeza da lista e o cancelamento de requisições obsoletas. A prova no Chromium cobre a recusa de metadados defeituosos e a recuperação da lista válida. R04–R06 e TS04 seguem antes da fase 08.
+
+No recorte do inventário inicial, 32 de 48 módulos candidatos foram convertidos integralmente (66,67%) e 16 continuam em JavaScript. O componente compartilhado integra o typecheck estrito da foundation com os tipos do React.

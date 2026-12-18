@@ -16,33 +16,48 @@ const labels = {
   users: 'Usuários',
 };
 
-function validNavigation(data) {
-  if (data?.operationsEnabled !== false || !Array.isArray(data.collections)) return false;
-  const items = data.collections;
+type CollectionSlug = keyof typeof labels;
+type CollectionItem = { slug: CollectionSlug; group: string; columns: string[] };
+type Navigation = { operationsEnabled: false; collections: CollectionItem[] };
+type NavigationStatus = 'initializing' | 'idle' | 'loading' | 'denied' | 'ready';
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function validCollection(item: unknown): item is CollectionItem {
+  return (
+    isRecord(item) &&
+    typeof item.slug === 'string' &&
+    Object.hasOwn(labels, item.slug) &&
+    typeof item.group === 'string' &&
+    item.group.length > 0 &&
+    item.group.length <= 80 &&
+    Array.isArray(item.columns) &&
+    item.columns.length > 0 &&
+    item.columns.length <= 16 &&
+    item.columns.every((column: unknown) => typeof column === 'string' && column.length <= 80)
+  );
+}
+
+function validNavigation(data: unknown): data is Navigation {
+  if (!isRecord(data) || data.operationsEnabled !== false || !Array.isArray(data.collections)) {
+    return false;
+  }
+  const items: unknown[] = data.collections;
   return (
     items.length >= 1 &&
     items.length <= Object.keys(labels).length &&
-    new Set(items.map((item) => item?.slug)).size === items.length &&
-    items.every(
-      (item) =>
-        item &&
-        Object.hasOwn(labels, item.slug) &&
-        typeof item.group === 'string' &&
-        item.group.length > 0 &&
-        item.group.length <= 80 &&
-        Array.isArray(item.columns) &&
-        item.columns.length > 0 &&
-        item.columns.length <= 16 &&
-        item.columns.every((column) => typeof column === 'string' && column.length <= 80),
-    )
+    items.every(validCollection) &&
+    new Set(items.map(({ slug }) => slug)).size === items.length
   );
 }
 
 // Somente metadados autorizados. O componente não recebe ou armazena credenciais.
-export function AdminNavigation({ readEnabled = false }) {
-  const [items, setItems] = useState([]);
-  const [status, setStatus] = useState('initializing');
-  const pending = useRef(null);
+export function AdminNavigation({ readEnabled = false }: { readEnabled?: boolean }) {
+  const [items, setItems] = useState<CollectionItem[]>([]);
+  const [status, setStatus] = useState<NavigationStatus>('initializing');
+  const pending = useRef<AbortController | null>(null);
 
   useEffect(() => {
     setStatus('idle');
@@ -82,7 +97,7 @@ export function AdminNavigation({ readEnabled = false }) {
         signal: controller.signal,
       });
       if (!response.ok) throw new Error('navigation_denied');
-      const data = await response.json();
+      const data: unknown = await response.json();
       if (!validNavigation(data)) throw new Error('navigation_invalid');
       if (pending.current !== controller) return;
       setItems(data.collections);

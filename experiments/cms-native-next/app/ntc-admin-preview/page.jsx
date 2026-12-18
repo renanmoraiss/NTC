@@ -1,5 +1,5 @@
 import { readNativeNextEnvironment } from '../../native-next-environment.mts';
-import { AdminNavigation } from './AdminNavigation.jsx';
+import { AdminNavigation } from '../../components/AdminNavigation.tsx';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
