@@ -9,7 +9,7 @@ const tagBytes = 16;
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const keyIdPattern = /^[a-zA-Z0-9_-]{1,32}$/;
 
-type NativeTotpEnvelopeContext = {
+export type NativeTotpEnvelopeContext = {
   key: KeyObject;
   keyId: string;
   scope: string;

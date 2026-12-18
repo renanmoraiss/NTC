@@ -23,6 +23,7 @@
     "native-totp.mts",
     "native-bootstrap.mts",
     "native-account-transactions.mts",
-    "native-session-transactions.mts"
+    "native-session-transactions.mts",
+    "native-totp-enrollment.mts"
   ]
 }
