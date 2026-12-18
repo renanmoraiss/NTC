@@ -15,7 +15,7 @@ import {
   loginNativeSession,
   logoutNativeSession,
   SessionDenied,
-} from './native-session-transactions.mjs';
+} from './native-session-transactions.mts';
 import { cookiePrefix, readSessionCookie } from './native-session-cookie.mts';
 import { admitNativeHttp } from './native-admission.mts';
 import { auditSecurity } from './native-security-events.mts';

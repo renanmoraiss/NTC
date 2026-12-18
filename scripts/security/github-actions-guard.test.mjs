@@ -628,7 +628,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(config.compilerOptions.allowJs, false);
   assert.equal(config.compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(Object.hasOwn(config.compilerOptions, 'paths'), false);
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts']);
+  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
   assert.match(proof, /Assert<Assignable<Identity, IdentityInput>>/);
@@ -705,6 +705,15 @@ test('transações de conta tipadas integram ambas as fixtures e a prova de conc
   const identity = new URL('../../experiments/cms-identity/', import.meta.url);
   for (const name of ['native-account-ci.mjs', 'native-http-session-ci.mjs', 'payload-framework.test.mjs']) {
     assert.ok(readFileSync(new URL(name, identity), 'utf8').includes("from './native-account-transactions.mts'"));
+  }
+});
+
+test('transações de sessão tipadas chegam às fixtures e aos consumidores de autenticação', () => {
+  const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
+  assert.equal(prepare.split("'native-session-transactions.mts'").length - 1, 2);
+  const root = new URL('../../experiments/', import.meta.url);
+  for (const name of ['cms-identity/native-session-ci.mjs', 'cms-identity/native-mfa-service.mjs', 'cms-native-next/native-media-upload.mjs']) {
+    assert.ok(readFileSync(new URL(name, root), 'utf8').includes("from './native-session-transactions.mts'"));
   }
 });
 

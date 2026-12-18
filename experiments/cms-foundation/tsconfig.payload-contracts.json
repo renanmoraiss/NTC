@@ -22,6 +22,7 @@
     "native-payload-types.mts",
     "native-totp.mts",
     "native-bootstrap.mts",
-    "native-account-transactions.mts"
+    "native-account-transactions.mts",
+    "native-session-transactions.mts"
   ]
 }

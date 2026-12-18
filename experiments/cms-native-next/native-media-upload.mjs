@@ -2,7 +2,7 @@ import { getPayload } from 'payload';
 import { admitNativeHttp } from './native-admission.mts';
 import { createNativeMfaService } from './native-mfa-service.mjs';
 import { readSessionCookie } from './native-session-cookie.mts';
-import { SessionDenied } from './native-session-transactions.mjs';
+import { SessionDenied } from './native-session-transactions.mts';
 import { auditSecurity } from './native-security-events.mts';
 import { ingestPrivateMedia } from './native-private-media.mts';
 

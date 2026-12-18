@@ -253,3 +253,10 @@ No recorte do inventário inicial, 23 de 48 módulos candidatos foram convertido
 TS02B.26 integrada em 979c4fcb15f778f9972bf7b6eb52b9cd144ade56, CI pós-merge [50242557161](https://github.com/renanmoraiss/NTC/actions/runs/50242557161) com seis jobs aprovados e sete artefatos. TS02B.27 tipa as alterações de papel e status de contas da fixture com os tipos oficiais do Payload e os tipos da política nativa. A rotina valida as linhas do PostgreSQL e a contagem de sessões revogadas antes do commit. Preserva os locks, a proteção do último administrador, a auditoria no mesmo cliente e o descarte do cliente quando o commit ou rollback é incerto. O teste sem banco cobre contas com verificação nula, revogação de zero sessões e rollback quando a contagem não é confirmada. R04–R06 e TS04 seguem antes da fase 08.
 
 No recorte do inventário inicial, 24 de 48 módulos candidatos foram convertidos integralmente (50%) e 24 continuam em JavaScript. As transações de conta integram o typecheck estrito da foundation com os tipos oficiais do Payload.
+
+
+## TS02B.28 — transações de sessão em TypeScript
+
+TS02B.27 integrada em c1dfcace7d3a88acc7015a6878c2e403185958a8, CI pós-merge [50244830892](https://github.com/renanmoraiss/NTC/actions/runs/50244830892) com seis jobs aprovados e sete artefatos. TS02B.28 migra login, logout, inspeção e bloqueio de sessões para TypeScript estrito com os tipos oficiais do Payload. Valida o retorno da estratégia nativa e a identidade da sessão bloqueada antes do callback MFA. Preserva a fila por instância, os locks, a confirmação pós-commit, a auditoria e o tratamento de rollback. O teste sem banco cobre rollback no login após resultado incompatível do adaptador. A prova PostgreSQL mantém os cenários de serialização, suspensão, expiração e MFA. R04–R06 e TS04 seguem antes da fase 08.
+
+No recorte do inventário inicial, 25 de 48 módulos candidatos foram convertidos integralmente (52,08%) e 23 continuam em JavaScript. As transações de sessão integram o typecheck estrito da foundation com os tipos oficiais do Payload.
