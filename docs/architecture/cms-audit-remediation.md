@@ -415,3 +415,8 @@ TS02B.41 integrada em 20c73df170987a10835c1879d61680287b523958, CI pós-merge [5
 ## TS02B.43 — projeção e procedência da importação histórica em TypeScript
 
 TS02B.42 integrada em 9f46796520bf3de2cc8d4f2da9ce2bab6f34ac99, CI pós-merge [50318549103](https://github.com/renanmoraiss/NTC/actions/runs/50318549103) com seis jobs aprovados e sete artefatos. TS02B.43 tipa a projeção da entrada histórica e a verificação das dependências de categoria e mídia. Mantém a leitura em snapshot somente leitura, a verificação nas duas direções do vínculo, a comparação com a evidência de migração e as classificações sem autorização de adoção. A prova integrada continua verificando os dados históricos em PostgreSQL, incluindo versões, campos nulos e ordem das relações. R04–R06 e TS04 seguem antes da fase 08.
+
+
+## TS02B.44 — composição do painel nativo em TSX
+
+TS02B.43 integrada em ffa48bb144fb620e7459a655ab3dae4e2a494a49, CI pós-merge [50321707065](https://github.com/renanmoraiss/NTC/actions/runs/50321707065) com seis jobs aprovados e sete artefatos. TS02B.44 tipa o componente de composição do painel e atualiza sua resolução pelo Payload. A prova integrada continua verificando a apresentação do painel com sessão MFA para os três papéis e o fluxo de consulta, edição e mídia. R04–R06 e TS04 seguem antes da fase 08.
