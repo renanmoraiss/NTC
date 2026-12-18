@@ -302,3 +302,10 @@ No recorte do inventário inicial, 31 de 48 módulos candidatos foram convertido
 TS02B.33 integrada em a775846c5c5b1eda94c42e8e2dbaf4ee3a0da234, CI pós-merge [50264590747](https://github.com/renanmoraiss/NTC/actions/runs/50264590747) com seis jobs aprovados e sete artefatos. TS02B.34 migra o componente de navegação da prévia e do painel nativo para TSX estrito. A resposta HTTP é validada antes de aparecer na interface, com slugs textuais conhecidos, grupos, colunas e rejeição de duplicatas. O componente preserva a consulta manual, as mensagens de status, a limpeza da lista e o cancelamento de requisições obsoletas. A prova no Chromium cobre a recusa de metadados defeituosos e a recuperação da lista válida. R04–R06 e TS04 seguem antes da fase 08.
 
 No recorte do inventário inicial, 32 de 48 módulos candidatos foram convertidos integralmente (66,67%) e 16 continuam em JavaScript. O componente compartilhado integra o typecheck estrito da foundation com os tipos do React.
+
+
+## TS02B.35 — consulta de registros administrativos em TSX
+
+TS02B.34 integrada em fa02f1a8a42ec5fb5e0de6415e4fa7cfae6ea76e, CI pós-merge [50267666954](https://github.com/renanmoraiss/NTC/actions/runs/50267666954) com seis jobs aprovados e sete artefatos. TS02B.35 migra para TSX estrito a consulta de registros no painel e reaproveita os tipos da resposta da API. A interface valida coleção, títulos, estados, IDs em ordem crescente e o cursor da próxima página antes de renderizar. Preserva a consulta manual, a paginação, o cancelamento e a limpeza da lista. A prova integrada no Chromium cobre a recusa de um cursor inconsistente e a recuperação da lista autorizada. R04–R06 e TS04 seguem antes da fase 08.
+
+No recorte do inventário inicial, 33 de 48 módulos candidatos foram convertidos integralmente (68,75%) e 15 continuam em JavaScript. O componente integra o typecheck estrito da foundation com os tipos do React.

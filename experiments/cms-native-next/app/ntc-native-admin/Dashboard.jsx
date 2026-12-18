@@ -1,5 +1,5 @@
 import { AdminNavigation } from '../../components/AdminNavigation.tsx';
-import { ContentRecords } from './ContentRecords.jsx';
+import { ContentRecords } from '../../components/ContentRecords.tsx';
 import { DraftEditor } from './DraftEditor.jsx';
 import { PrivateMediaUpload } from './PrivateMediaUpload.jsx';
 import { MediaRights } from './MediaRights.jsx';

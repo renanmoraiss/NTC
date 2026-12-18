@@ -370,3 +370,8 @@ TS02B.32 integrada em 4adf4416e9d446541f900d69bcbc166cc5663363, CI pós-merge [5
 ## TS02B.34 — navegação administrativa em TSX
 
 TS02B.33 integrada em a775846c5c5b1eda94c42e8e2dbaf4ee3a0da234, CI pós-merge [50264590747](https://github.com/renanmoraiss/NTC/actions/runs/50264590747) com seis jobs aprovados e sete artefatos. TS02B.34 tipa o componente de navegação usado pela prévia e pelo painel nativo. O React só renderiza os metadados de respostas que passam pela validação, incluindo os tipos de slug, as colunas e a unicidade. O endpoint mantém a responsabilidade pela autorização da sessão. A prova de navegador verifica os três papéis e a recusa de respostas HTTP 200 com slugs defeituosos. R04–R06 e TS04 seguem antes da fase 08.
+
+
+## TS02B.35 — consulta de registros administrativos em TSX
+
+TS02B.34 integrada em fa02f1a8a42ec5fb5e0de6415e4fa7cfae6ea76e, CI pós-merge [50267666954](https://github.com/renanmoraiss/NTC/actions/runs/50267666954) com seis jobs aprovados e sete artefatos. TS02B.35 tipa o componente de consulta do painel com o contrato da API de leitura. Preserva as validações de coleção, conteúdo, paginação e cancelamento da requisição. O servidor continua responsável pela autorização e pelo recorte por proprietário. A prova de navegador combina a leitura autorizada para os três papéis com a recusa de um cursor que diverge do último ID da página. R04–R06 e TS04 seguem antes da fase 08.
