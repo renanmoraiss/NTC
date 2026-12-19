@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildIdentityPlan, reviewIdentityGraph } from './identity-plan.mjs';
+import { buildIdentityPlan, reviewIdentityGraph } from './identity-plan.mts';
 import { reviewEffectivePosts } from './effective-posts.mjs';
 import { reviewSpecializedPages } from './specialized-pages.mjs';
 import { loadSpecializedPageSources } from './specialized-pages-sources.mjs';

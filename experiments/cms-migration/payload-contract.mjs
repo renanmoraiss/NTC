@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { reviewIdentityGraph } from './identity-plan.mjs';
+import { reviewIdentityGraph } from './identity-plan.mts';
 
 const plain = (value) =>
   value !== null &&

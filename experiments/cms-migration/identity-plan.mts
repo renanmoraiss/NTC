@@ -1,7 +1,108 @@
 import { buildImportReview } from './import-review.mts';
 
+type ReviewInputs = Parameters<typeof buildImportReview>;
+type ReviewRecord = ReturnType<typeof buildImportReview>['records'][number];
+type Relation = ReviewRecord['relations'][number];
+type IdentityStatus = 'stable-source' | 'review-required';
+type Identity = Pick<ReviewRecord, 'collection' | 'key'>;
+type GraphRecord = Pick<ReviewRecord, 'collection' | 'key' | 'relations' | 'blockers'> & {
+  identityStatus: unknown;
+};
+type IdentityPlanRecord = ReviewRecord & {
+  identityStatus: IdentityStatus;
+  relations: Relation[];
+  blockers: string[];
+};
+type GraphIssueCode =
+  | 'invalid-record-contract'
+  | 'duplicate-identity'
+  | 'invalid-relation-field'
+  | 'invalid-or-duplicate-relation'
+  | 'missing-target'
+  | 'dependency-cycle';
+type GraphIssue = { id: string; code: GraphIssueCode; field?: string };
+type RelationFields = Readonly<Record<string, readonly [collection: string, many: boolean]>>;
+
+type EquipmentWithPhoto = ReviewInputs[1]['common'][number] & { photo: number };
+type LaboratoryWithPhotos = Omit<ReviewInputs[1]['labs'][number], 'photos' | 'equipment'> & {
+  photos: readonly { id: number }[];
+  equipment: readonly EquipmentWithPhoto[];
+};
+type PostImages = { images: readonly { original: unknown }[] };
+type ReviewedPost = { slug: string } & (
+  | { status: 'unrecognized' }
+  | {
+      status: 'recognized';
+      cover?: { review: PostImages; sourceRoots: readonly string[] } | null;
+      body: { review: PostImages };
+    }
+);
+type SpecializedPage =
+  | {
+      slug: 'quem-somos';
+      directory: {
+        formerGroups: readonly {
+          id: string;
+          members: readonly { source: string; key?: string | null; name: unknown }[];
+        }[];
+      };
+    }
+  | {
+      slug: 'parceiros';
+      groups: readonly {
+        key: string;
+        records: readonly { source: string; label: unknown; logo: { src: unknown } }[];
+      }[];
+    }
+  | {
+      slug: 'publicacoes';
+      groups: readonly {
+        year: number;
+        records: readonly {
+          number: number;
+          source: string;
+          title: unknown;
+          authors: readonly Readonly<Record<string, unknown>>[];
+          citationSource: unknown;
+        }[];
+      }[];
+    }
+  | { slug: 'projetos'; cards: readonly { sourceRoot: string }[] }
+  | { slug: 'equipamentos' };
+type IdentityPlanInput = {
+  catalog: ReviewInputs[0];
+  categoryTitles: ReviewInputs[2];
+  infrastructure: {
+    labs: readonly LaboratoryWithPhotos[];
+    common: readonly EquipmentWithPhoto[];
+    software: readonly { name: unknown }[];
+  };
+  mediaAudit: {
+    integrityPassed: boolean;
+    readyForImport: boolean;
+    files: readonly {
+      integrityPassed: boolean;
+      filename: string;
+      sha256: string;
+      mime: string | null;
+      cmsCompatible: boolean;
+    }[];
+  };
+  posts: { posts: readonly ReviewedPost[] };
+  specialized: { pages: readonly SpecializedPage[] };
+  currentTeam: readonly { slug: string; name: unknown; photo: unknown }[];
+  reportPhotoPath: (id: number) => string;
+};
+type UnresolvedMedia = {
+  record: string;
+  field: string;
+  source: string | undefined;
+  src: unknown;
+  reason?: 'repeated-reference';
+};
+
 // Logical review keys are not Payload IDs or necessarily valid persistent slugs.
-const fields = {
+const fields: Readonly<Record<string, RelationFields>> = {
   categories: {},
   entries: { categories: ['categories', true], cover: ['media', false] },
   services: { page: ['entries', false] },
@@ -18,28 +119,29 @@ const fields = {
   media: {},
 };
 
-const idOf = (item) => item.collection + ':' + item.key;
-const keyValid = (value) =>
+const idOf = (item: Identity) => item.collection + ':' + item.key;
+const keyValid = (value: unknown) =>
   typeof value === 'string' && value.length > 0 && value.length <= 500 && !/[\s\\]/u.test(value);
-const stableSlug = (value) =>
+const stableSlug = (value: unknown): value is string =>
   typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) && value.length <= 160;
 
-export function reviewIdentityGraph(records) {
-  const byId = new Map();
-  const issues = [];
-  const blocked = new Set();
-  const fail = (id, code, field) => {
+export function reviewIdentityGraph(records: readonly GraphRecord[]) {
+  const byId = new Map<string, { record: GraphRecord; rules: RelationFields }>();
+  const issues: GraphIssue[] = [];
+  const blocked = new Set<string>();
+  const fail = (id: string, code: GraphIssueCode, field?: string) => {
     issues.push({ id, code, ...(field ? { field } : {}) });
     blocked.add(id);
   };
   for (const record of records) {
     const id = idOf(record);
+    const rules = Object.hasOwn(fields, record.collection) ? fields[record.collection] : undefined;
     if (
-      !Object.hasOwn(fields, record.collection) ||
+      !rules ||
       !keyValid(record.key) ||
       !Array.isArray(record.relations) ||
       !Array.isArray(record.blockers) ||
-      !['stable-source', 'review-required'].includes(record.identityStatus)
+      (record.identityStatus !== 'stable-source' && record.identityStatus !== 'review-required')
     ) {
       fail(id, 'invalid-record-contract');
       continue;
@@ -48,19 +150,21 @@ export function reviewIdentityGraph(records) {
       fail(id, 'duplicate-identity');
       continue;
     }
-    byId.set(id, record);
+    byId.set(id, { record, rules });
     if (record.blockers.length || record.identityStatus !== 'stable-source') blocked.add(id);
   }
-  const edges = new Map();
-  for (const [id, record] of byId) {
-    const targets = [];
-    const used = new Map();
+  const edges = new Map<string, string[]>();
+  for (const [id, { record, rules }] of byId) {
+    const targets: string[] = [];
+    const used = new Map<string, Set<string>>();
     for (const relation of record.relations) {
-      if (!relation || !Object.hasOwn(fields[record.collection], relation.field)) {
+      const rule =
+        relation && Object.hasOwn(rules, relation.field) ? rules[relation.field] : undefined;
+      if (!rule) {
         fail(id, 'invalid-relation-field');
         continue;
       }
-      const [collection, many] = fields[record.collection][relation.field];
+      const [collection, many] = rule;
       const target = idOf(relation);
       const previous = used.get(relation.field) ?? new Set();
       if (
@@ -79,17 +183,17 @@ export function reviewIdentityGraph(records) {
     }
     edges.set(id, targets);
   }
-  const visited = new Set();
-  const active = new Set();
-  const order = [];
-  const visit = (id) => {
+  const visited = new Set<string>();
+  const active = new Set<string>();
+  const order: string[] = [];
+  const visit = (id: string) => {
     if (visited.has(id)) return;
     if (active.has(id)) {
       fail(id, 'dependency-cycle');
       return;
     }
     active.add(id);
-    for (const target of edges.get(id)) {
+    for (const target of edges.get(id) ?? []) {
       visit(target);
       if (blocked.has(target)) blocked.add(id);
     }
@@ -106,20 +210,20 @@ export function reviewIdentityGraph(records) {
   };
 }
 
-export function buildIdentityPlan(input) {
+export function buildIdentityPlan(input: IdentityPlanInput) {
   const { catalog, infrastructure, categoryTitles, specialized, mediaAudit } = input;
   if (mediaAudit.integrityPassed !== true || mediaAudit.readyForImport !== false) {
     throw new Error('Media integrity evidence required');
   }
   const baseline = buildImportReview(catalog, infrastructure, categoryTitles);
-  const records = baseline.records.map((record) => ({
+  const records = baseline.records.map((record): IdentityPlanRecord => ({
     ...record,
     data: { ...record.data },
     relations: record.relations.map((relation) => ({ ...relation })),
     identityStatus: stableSlug(record.key) ? 'stable-source' : 'review-required',
     blockers: [...record.blockers, 'owner-not-resolved'],
   }));
-  const unresolved = [];
+  const unresolved: UnresolvedMedia[] = [];
   const deferred = baseline.deferred.filter(
     (item) => item.reason === 'archive-without-catalog-members',
   );
@@ -129,13 +233,20 @@ export function buildIdentityPlan(input) {
     { source: 'specialized-pages/projetos', reason: 'project-content-and-identity-review' },
     { source: 'media', reason: 'rights-alt-decoding-and-storage-review' },
   );
-  const find = (collection, key) => {
+  const find = (collection: string, key: string) => {
     const record = records.find((item) => item.collection === collection && item.key === key);
     if (!record) throw new Error('Missing baseline record: ' + collection + ':' + key);
     return record;
   };
-  const add = (collection, key, source, data, identityStatus, blockers) => {
-    const record = {
+  const add = (
+    collection: string,
+    key: string,
+    source: string,
+    data: ReviewRecord['data'],
+    identityStatus: IdentityStatus,
+    blockers: readonly string[],
+  ) => {
+    const record: IdentityPlanRecord = {
       collection,
       key,
       source,
@@ -147,7 +258,7 @@ export function buildIdentityPlan(input) {
     records.push(record);
     return record;
   };
-  const mediaPaths = new Set();
+  const mediaPaths = new Set<string>();
   for (const file of mediaAudit.files) {
     if (
       file.integrityPassed !== true ||
@@ -172,9 +283,14 @@ export function buildIdentityPlan(input) {
     );
   }
   // An exact source path identifies a candidate, not an authorized upload.
-  const photo = (record, field, src, source) => {
+  const photo = (
+    record: IdentityPlanRecord,
+    field: string,
+    src: unknown,
+    source: string | undefined,
+  ) => {
     const key = typeof src === 'string' ? 'web/public' + src : null;
-    if (!mediaPaths.has(key)) {
+    if (key === null || !mediaPaths.has(key)) {
       unresolved.push({ record: idOf(record), field, source, src: src ?? null });
       record.blockers.push('unresolved-media-reference');
       return;
@@ -194,9 +310,10 @@ export function buildIdentityPlan(input) {
       continue;
     }
     if (post.cover) {
-      const image = post.cover.review.images;
-      if (image.length !== 1) throw new Error('Unexpected cover structure');
-      photo(record, 'cover', image[0].original, post.cover.sourceRoots[0]);
+      const images = post.cover.review.images;
+      const [image] = images;
+      if (images.length !== 1 || !image) throw new Error('Unexpected cover structure');
+      photo(record, 'cover', image.original, post.cover.sourceRoots[0]);
     }
     // Nested block relationships require the final body and ordering contract.
     if (post.body.review.images.length) record.blockers.push('body-media-placement-review');
@@ -240,12 +357,16 @@ export function buildIdentityPlan(input) {
     ),
   );
 
-  const page = (slug) => {
-    const matches = specialized.pages.filter((item) => item.slug === slug);
-    if (matches.length !== 1) throw new Error('Missing or duplicate specialized page: ' + slug);
-    return matches[0];
+  const page = <Slug extends SpecializedPage['slug']>(slug: Slug) => {
+    const matches = specialized.pages.filter(
+      (item): item is Extract<SpecializedPage, { slug: Slug }> => item.slug === slug,
+    );
+    const [match] = matches;
+    if (matches.length !== 1 || !match)
+      throw new Error('Missing or duplicate specialized page: ' + slug);
+    return match;
   };
-  const seenPeople = new Set();
+  const seenPeople = new Set<string>();
   for (const [index, person] of input.currentTeam.entries()) {
     if (!stableSlug(person.slug) || seenPeople.has(person.slug)) {
       throw new Error('Invalid current identity');
@@ -333,7 +454,7 @@ export function buildIdentityPlan(input) {
     errors: graph.issues.length + baseline.issues.length,
   };
   return {
-    readyForImport: false,
+    readyForImport: false as const,
     summary,
     records,
     unresolved,

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { buildIdentityPlan } from './identity-plan.mjs';
+import { buildIdentityPlan } from './identity-plan.mts';
 import { auditMedia, readAsset } from './media-integrity.mjs';
 import { reviewEffectivePosts } from './effective-posts.mjs';
 import { reviewSpecializedPages } from './specialized-pages.mjs';

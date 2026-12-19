@@ -418,3 +418,9 @@ O recorte passa a 206 arquivos JavaScript, dos quais 136 têm uso identificado n
 TS04.B.4 integrada em `8d5e89f5e929e044a627bfb2c2815531af1fcbb4`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50420521585). A revisão do plano passa a `import-review.mts` e entra no typecheck estrito de Node e Next. O módulo tipifica os registros, as relações, os diagnósticos e os estados da classificação hipotética. Preserva a ordem das dependências, a propagação de bloqueios e o relatório da ferramenta local. Os executores históricos conservam as fontes referenciadas pelas provas originais.
 
 O recorte passa a 205 arquivos JavaScript, dos quais 135 têm uso identificado no CI. Foram convertidas três das seis dependências JavaScript de migração alcançadas pelo programa TypeScript da fixture Next.
+
+## TS04.B.6 — plano de identidades de migração em TypeScript
+
+TS04.B.5 integrada em `8c73e9417ccb93c4b4b726a6345827017b61da50`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50422494423). O plano passa a `identity-plan.mts` e entra no typecheck estrito de Node e Next. Reutiliza os contratos da revisão de importação e tipifica as fontes editoriais, os vínculos de mídia e o grafo de identidades lógicas. Preserva a ordem das relações, os bloqueios, os diagnósticos e os relatórios das ferramentas locais. As provas históricas conservam as fontes das revisões de referência.
+
+O recorte passa a 204 arquivos JavaScript, dos quais 134 têm uso identificado no CI. Foram convertidas quatro das seis dependências JavaScript de migração alcançadas pelo programa TypeScript da fixture Next.
