@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "typecheck:cms": "tsc --project ../experiments/cms-content/tsconfig.contracts.json",
-    "typecheck:cms:payload": "tsc --project ../.local/cms-foundation/tsconfig.payload-contracts.json && tsc --project ../.local/cms-foundation/native-next/tsconfig.json"
+    "typecheck:cms:payload": "tsc --project ../.local/cms-foundation/tsconfig.payload-contracts.json && tsc --project ../.local/cms-foundation/native-next/tsconfig.json",
+    "typecheck:cms:admin": "tsc --project ../.local/cms-admin/tsconfig.contracts.json"
   },
   "dependencies": {
     "next": "16.4.6",

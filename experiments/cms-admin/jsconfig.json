@@ -2,7 +2,7 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@payload-config": ["./payload.config.js"]
+      "@payload-config": ["./payload.config.ts"]
     }
   },
   "exclude": ["node_modules", ".next"]

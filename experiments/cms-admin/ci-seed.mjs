@@ -6,7 +6,7 @@ if (!isAdminFixtureEnvironmentAllowed() || !/^[a-f0-9]{64}$/.test(password ?? ''
   throw new Error('Fixture de autenticação exclusiva do CI hospedado.');
 }
 readAdminEnvironment();
-const { default: config } = await import('./payload.config.js');
+const { default: config } = await import('./payload.config.ts');
 const payload = await getPayload({ config });
 try {
   const existing = await payload.find({ collection: 'users', limit: 1, overrideAccess: true });
