@@ -46,6 +46,7 @@
     "../cms-identity/native-mfa-binding-boundary.mts",
     "../cms-migration/persisted-projection.mts",
     "../cms-migration/import-review.mts",
-    "../cms-migration/identity-plan.mts"
+    "../cms-migration/identity-plan.mts",
+    "../cms-migration/payload-contract.mts"
   ]
 }

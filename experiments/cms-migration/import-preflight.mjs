@@ -1,4 +1,4 @@
-import { fingerprint } from './payload-contract.mjs';
+import { fingerprint } from './payload-contract.mts';
 
 const hex = (value) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 const text = (value) => typeof value === 'string' && value.length > 0 && value.length <= 600;

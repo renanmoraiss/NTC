@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import { getPayload } from 'payload';
 import config from './payload.config.mjs';
 import { createContentCollections } from './content-model.mjs';
-import { fingerprint } from './payload-contract.mjs';
+import { fingerprint } from './payload-contract.mts';
 import { compileInstitutionalBatch } from './institutional-import.mjs';
 import { writeReviewedDrafts } from './native-import.mjs';
 import { reconcileProofMedia } from './media-storage-proof.mjs';

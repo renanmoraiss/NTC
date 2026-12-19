@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { buildIdentityPlan } from './identity-plan.mts';
-import { buildPayloadContract } from './payload-contract.mjs';
+import { buildPayloadContract } from './payload-contract.mts';
 import { resolveSourceFields } from './source-resolution.mjs';
 import { proposePersistentIdentities } from './persistent-identities.mjs';
 import { compileInstitutionalBatch } from './institutional-import.mjs';

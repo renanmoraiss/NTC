@@ -1,6 +1,6 @@
 import { createPayloadAuthorization } from '../cms-identity/payload-authorization.mjs';
 import { buildImportPreflight } from './import-preflight.mjs';
-import { fingerprint } from './payload-contract.mjs';
+import { fingerprint } from './payload-contract.mts';
 
 const sha = (v) => typeof v === 'string' && v.length === 64 && /^[a-f0-9]{64}$/.test(v);
 const uuid = (v) =>

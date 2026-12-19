@@ -1,6 +1,6 @@
 import { createPayloadAuthorization } from '../cms-identity/payload-authorization.mjs';
 import { compileInstitutionalBatch } from './institutional-import.mjs';
-import { fingerprint } from './payload-contract.mjs';
+import { fingerprint } from './payload-contract.mts';
 
 const hex = (value) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 const denied = () => ({ state: 'denied', readyForImport: false, authorized: 0 });

@@ -424,3 +424,9 @@ O recorte passa a 205 arquivos JavaScript, dos quais 135 têm uso identificado n
 TS04.B.5 integrada em `8c73e9417ccb93c4b4b726a6345827017b61da50`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50422494423). O plano passa a `identity-plan.mts` e entra no typecheck estrito de Node e Next. Reutiliza os contratos da revisão de importação e tipifica as fontes editoriais, os vínculos de mídia e o grafo de identidades lógicas. Preserva a ordem das relações, os bloqueios, os diagnósticos e os relatórios das ferramentas locais. As provas históricas conservam as fontes das revisões de referência.
 
 O recorte passa a 204 arquivos JavaScript, dos quais 134 têm uso identificado no CI. Foram convertidas quatro das seis dependências JavaScript de migração alcançadas pelo programa TypeScript da fixture Next.
+
+## TS04.B.7 — contrato de importação do Payload em TypeScript
+
+TS04.B.6 integrada em `4dd295916407cdee248f01593f07fbf21bcf4937`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50424667808). O contrato passa a `payload-contract.mts` e entra no typecheck estrito de Node e Next. Tipifica as definições de campos, as projeções editoriais, os vínculos e os diagnósticos dos candidatos. Preserva as validações, a ordem dos dados, os fingerprints e os bloqueios de escrita. Os consumidores ativos usam o módulo tipado e as provas históricas conservam as fontes das revisões de referência.
+
+O recorte passa a 203 arquivos JavaScript, dos quais 133 têm uso identificado no CI. Foram convertidas cinco das seis dependências JavaScript de migração alcançadas pelo programa TypeScript da fixture Next. Resta `institutional-import.mjs` nesse recorte.
