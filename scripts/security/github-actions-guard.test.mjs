@@ -119,6 +119,9 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-migration/identity-plan.mts',
     '../cms-migration/payload-contract.mts',
     '../cms-migration/institutional-import.mts',
+    '../cms-admin/environment.mts',
+    '../cms-admin/payload-cli.mts',
+    '../cms-admin/start-admin.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -407,7 +410,10 @@ test('painel HTTP preserva smoke original, loopback, autenticação e cleanup', 
   const script = readFileSync(new URL('../ci/cms-admin-http.sh', import.meta.url), 'utf8');
   assert.match(script, /--publish 127\.0\.0\.1:5432:5432/);
   assert.match(script, /ntc_cms_admin_poc/);
-  assert.match(script, /setsid node start-admin.mjs/);
+  assert.match(script, /setsid node start-admin\.mts/);
+  for (const command of ['migrate', 'migrate:status', 'generate:importmap', 'generate:types']) {
+    assert.ok(script.includes('timeout 90s node payload-cli.mts ' + command + '\n'));
+  }
   assert.match(script, /timeout 300s node --test http-smoke.mjs/);
   assert.match(script, /timeout 300s node ci-auth-smoke.mjs/);
   assert.match(script, /docker_cmd rm -fv "\$container"/);

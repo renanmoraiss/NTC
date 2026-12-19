@@ -48,6 +48,9 @@
     "../cms-migration/import-review.mts",
     "../cms-migration/identity-plan.mts",
     "../cms-migration/payload-contract.mts",
-    "../cms-migration/institutional-import.mts"
+    "../cms-migration/institutional-import.mts",
+    "../cms-admin/environment.mts",
+    "../cms-admin/payload-cli.mts",
+    "../cms-admin/start-admin.mts"
   ]
 }

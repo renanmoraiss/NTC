@@ -17,23 +17,23 @@ if (existsSync(target)) {
 const manifest = JSON.parse(readFileSync(join(foundation, 'package.template.json'), 'utf8'));
 manifest.scripts = {
   test: 'node --test environment.test.mjs',
-  migrate: 'node --env-file=.env payload-cli.mjs migrate',
-  'migrate:status': 'node --env-file=.env payload-cli.mjs migrate:status',
-  'generate:importmap': 'node --env-file=.env payload-cli.mjs generate:importmap',
-  'generate:types': 'node --env-file=.env payload-cli.mjs generate:types',
-  dev: 'node --env-file=.env start-admin.mjs',
+  migrate: 'node --env-file=.env payload-cli.mts migrate',
+  'migrate:status': 'node --env-file=.env payload-cli.mts migrate:status',
+  'generate:importmap': 'node --env-file=.env payload-cli.mts generate:importmap',
+  'generate:types': 'node --env-file=.env payload-cli.mts generate:types',
+  dev: 'node --env-file=.env start-admin.mts',
 };
 
 mkdirSync(target, { recursive: true });
 for (const name of [
-  'environment.mjs',
+  'environment.mts',
   'environment.test.mjs',
   'payload.config.js',
   'next.config.mjs',
   'jsconfig.json',
   'proxy.js',
-  'start-admin.mjs',
-  'payload-cli.mjs',
+  'start-admin.mts',
+  'payload-cli.mts',
   'http-smoke.mjs',
   'ci-seed.mjs',
   'ci-auth-smoke.mjs',

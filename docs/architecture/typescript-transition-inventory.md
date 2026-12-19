@@ -450,3 +450,9 @@ TS04.C.1 integrada em `ce81eebf7bc2dd32af429bfa42289831282d7a83`, com seis jobs,
 TS04.C.2 integrada em `c75b85a664130fb4a6a5697509b4d4be064c703a`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50449335502). A configuração passa a `payload.config.ts` e entra no typecheck estrito com os tipos oficiais do Payload em Linux e Windows. O CLI encontra a configuração pelo nome padrão. O preparador e os executores de persistência e smoke usam o novo caminho. A coleção sintética, as regras de acesso e a migration original são preservadas.
 
 O recorte passa a 201 fontes JavaScript, com 131 alcançadas pelos fluxos de CI examinados. Restam os dez caminhos do painel anterior para conversão ou substituição com cobertura equivalente, além da revisão das provas e das exceções.
+
+## TS04.C.4 — ambiente e inicialização do painel anterior em TypeScript
+
+TS04.C.3 integrada em `872d0221254d13449f94dade5d1f2da866cb9ab6`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50451354591). Os módulos `environment.mts`, `payload-cli.mts` e `start-admin.mts` entram no typecheck estrito de Node. O preparador, os comandos locais e o job HTTP usam os mesmos pontos de entrada TypeScript. São preservados a validação de ambiente e origem, os comandos permitidos do Payload e a inicialização em loopback.
+
+O recorte passa a 198 fontes JavaScript, com 128 alcançadas pelos fluxos de CI examinados. Restam sete caminhos de aplicação e configuração do painel anterior, além do mapa inicial em avaliação como exceção técnica.
