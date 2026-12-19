@@ -440,3 +440,7 @@ As seis dependências de migração identificadas no programa TypeScript da fixt
 ## TS04.C.1 — build da fixture integrada Next/Payload
 
 TS04.B.8 integrada em `bd586a90620db2d6705dbd447c081160c40cf2ce`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50429672158). O job CMS Foundation executa `next build` da fixture integrada com as dependências fixadas, após configurar o PostgreSQL descartável e o contexto da fixture. Exige o `BUILD_ID` e registra o resultado no artefato de persistência antes de iniciar a prova existente de navegação em `next dev`. A revisão residual dos caminhos ativos e das exceções continua pendente na TS04.
+
+## TS04.C.2 — revisão dos caminhos JavaScript remanescentes
+
+TS04.C.1 integrada em `ce81eebf7bc2dd32af429bfa42289831282d7a83`, com seis jobs, sete artefatos e build Next/Payload aprovado no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50447419926). A [revisão residual atualizada](typescript-residual-review.md#ts04c2--revisão-após-o-build-da-fixture-integrada) confirmou 202 fontes JavaScript, com 132 alcançadas pelos fluxos de CI examinados. Registra os pontos de entrada restantes da foundation e do painel anterior, os usos exclusivos de provas e as propostas de exceção por caminho. A conversão da configuração da foundation é o próximo lote identificado.

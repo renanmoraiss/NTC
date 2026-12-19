@@ -82,3 +82,71 @@ A revisão seguiu os comandos do workflow, os scripts de `package.json` e os pon
 Essa evidência descreve alcance estático e entradas documentadas. Imports construídos em execução, leitura de fontes por testes e provas locais com checagens de revisão exigem inspeção própria. Nas provas fixadas, a classificação identifica o insumo e seu preparador. A execução na `main` pode depender das revisões e hashes exigidos por esses scripts. Os números da coluna de CI incluem código executado apenas por testes, preparação e formatação informativa.
 
 A TS04 permanece aberta para conversões residuais, revisão das exceções por caminho, cobertura estrita do código ativo e homologação da revisão exata. A fase 08 depende da TS04, dos bloqueios da auditoria e do fechamento de R04–R06. [Roadmap](ntc-cms-roadmap.md) · [Matriz de remediação](cms-audit-remediation.md)
+
+## TS04.C.2 — revisão após o build da fixture integrada
+
+A base revisada é `ce81eebf7bc2dd32af429bfa42289831282d7a83`, árvore `491d6d1cc3866ebaabedfc8fcc5fe1f0b3d60b8f`. O CI pós-merge aprovou os seis jobs e disponibilizou os sete artefatos. O log da CMS Foundation confirmou o build Next/Payload, a execução da prova integrada e o descarte do banco. [CI da base](https://github.com/renanmoraiss/NTC/actions/runs/50447419926) · [CMS Foundation](https://github.com/renanmoraiss/NTC/actions/runs/50447419926/job/155657573276)
+
+As duas fixtures foram preparadas a partir dessa árvore. A revisão repetiu o rastreamento dos pontos de entrada do manifesto, incluindo a resolução de `@payload-config` no painel anterior. Os oito caminhos convertidos desde a TS04.A são as únicas diferenças na lista de arquivos JavaScript. Os 202 caminhos restantes mantêm os mesmos fluxos identificados no manifesto. A leitura é estática e inclui testes, preparação de fixtures e ferramentas. A execução de imports dinâmicos e de montagens históricas depende dos respectivos contratos e revisões.
+
+| Grupo do manifesto                                        | JavaScript | Com uso identificado no CI |
+| --------------------------------------------------------- | ---------: | -------------------------: |
+| Painel anterior                                           |         10 |                         10 |
+| Mapa inicial do painel anterior                           |          1 |                          1 |
+| Configuração da foundation original                       |          1 |                          1 |
+| Implementações históricas usadas em provas                |         12 |                         12 |
+| Testes, executores e auxiliares de CI                     |         85 |                         85 |
+| Módulos de migração com uso em CI                         |          7 |                          7 |
+| Automação de CI                                           |         15 |                         15 |
+| Configuração ESLint do site                               |          1 |                          1 |
+| Testes locais de migração                                 |         23 |                          0 |
+| Ferramentas e revisão local de migração                   |         34 |                          0 |
+| Provas locais com insumos fixados                         |         11 |                          0 |
+| Implementação e executor da prova histórica de importação |          2 |                          0 |
+| **Total**                                                 |    **202** |                    **132** |
+
+### Código de aplicação, configuração e provas
+
+| Caminhos                                                                                                                                                                   | Uso verificado                                                                                            | Trabalho restante                                                                                                                                                                                                     |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `experiments/cms-foundation/payload.config.js`                                                                                                                             | O CLI vinculado à foundation aplica e consulta a migration original. Os smokes usam a mesma configuração. | Converter para `payload.config.ts`, incluir no typecheck estrito e verificar migrations e persistência. Em cópia local, o CLI fixado encontrou as duas extensões automaticamente e gerou tipos idênticos byte a byte. |
+| `experiments/cms-admin/app/(payload)/layout.jsx`, `admin/[[...segments]]/page.jsx`, `admin/[[...segments]]/not-found.jsx` e `api/[...slug]/route.js` sob o mesmo diretório | Quatro entradas do App Router do painel anterior, exercitadas pela prova HTTP.                            | Tipar a apresentação e a rota HTTP ou substituir a prova com cobertura equivalente. O `jsconfig.json` vigente resolve o alias da configuração do Payload.                                                             |
+| `experiments/cms-admin/next.config.mjs`, `payload.config.js` e `proxy.js` no mesmo diretório                                                                               | Configuração do servidor, configuração do Payload e fronteira HTTP do painel anterior.                    | Tipar os pontos de entrada e comprovar compatibilidade do CLI e do Next.                                                                                                                                              |
+| `experiments/cms-admin/environment.mjs`, `payload-cli.mjs` e `start-admin.mjs` no mesmo diretório                                                                          | Validação do ambiente, execução dos comandos permitidos do Payload e inicialização do painel anterior.    | Reavaliar junto às configurações que esses módulos carregam, preservando os testes de ambiente e o fluxo HTTP.                                                                                                        |
+
+O site público e a aplicação Next nativa da fixture chegam aos seus pontos de entrada por fontes próprias em TypeScript. As listas do compilador para a fixture Next e os contratos oficiais do Payload têm zero fontes JavaScript próprias. A fixture integrada copia JavaScript também para provas executadas por Node. `native-content-setup-ci.mjs`, por exemplo, importa `provenance-proof.mjs` ao preparar a coleção de proveniência antes do build. Os seis outros módulos de migração com JavaScript identificado no CI entram pelo `check`, principalmente pela revisão de compatibilidade de rascunhos. [Preparador](../../scripts/prepare-cms-foundation.mjs) · [Setup integrado](../../experiments/cms-native-next/native-content-setup-ci.mjs) · [Prova HTTP do painel anterior](../../scripts/ci/cms-admin-http.sh)
+
+Os 12 módulos históricos de identidade e autoridade continuam ligados às provas obrigatórias de autorização e concorrência. O inventário conserva essas dependências até existir cobertura equivalente ou conversão homologada. Nos 70 caminhos fora das entradas de CI examinadas, o manifesto mantém as referências das ferramentas locais e das provas fixadas. Os executores de importação atômica, relações e importação nativa selecionam checkouts históricos para suas provas. [Prova atômica](../../scripts/ci/cms-atomic-import-proof-local.sh) · [Prova de relações](../../scripts/ci/cms-relation-proof-local.sh) · [Prova de importação nativa](../../scripts/ci/cms-native-import-local.sh)
+
+### Candidatos a exceção técnica
+
+| Caminho                                                  | Motivo e evidência                                                                                                                                                                                                    | Situação                                                                                                                                                       |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `experiments/cms-admin/app/(payload)/admin/importMap.js` | Mapa inicial que o preparador copia e o Payload reescreve com `generate:importmap`. Em cópia descartável, duas execuções produziram a mesma saída, com os quatro componentes institucionais que o CI também verifica. | Exceção proposta para esse arquivo. [Prova de autenticação](../../experiments/cms-admin/ci-auth-smoke.mjs)                                                     |
+| `web/eslint.config.mjs`                                  | Configuração do linter usada pelo workspace público. O lint a carrega em Linux e Windows, e as entradas do site são verificadas pelo programa estrito.                                                                | Exceção proposta para essa configuração de ferramenta. [Configuração ESLint](../../web/eslint.config.mjs) · [Configuração TypeScript](../../web/tsconfig.json) |
+
+As propostas ainda dependem de decisão do mantenedor. Os 15 scripts de automação seguem avaliados por caminho no manifesto, sem exceção coletiva. A TS04 segue aberta para a conversão dos pontos ativos restantes, a decisão sobre as exceções e a auditoria do commit final.
+
+### Recontagem da árvore revisada
+
+```bash
+node --input-type=module - <<'JS'
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+
+const revision = 'ce81eebf7bc2dd32af429bfa42289831282d7a83';
+const inventory = JSON.parse(readFileSync('docs/architecture/typescript-residual-inventory.json'));
+const tree = execFileSync('git', ['ls-tree', '-r', '-z', '--name-only', revision], {
+  encoding: 'utf8',
+}).split('\0');
+const entries = Object.values(inventory.grupos).flatMap(group => group.arquivos);
+const current = new Set(tree.filter(path => /\.(js|jsx|mjs|cjs)$/.test(path)));
+const residual = entries.filter(entry => current.has(entry.caminho));
+assert.deepEqual(residual.map(entry => entry.caminho).sort(), [...current].sort());
+assert.equal(entries.length - residual.length, 8);
+assert.equal(current.size, 202);
+assert.equal(residual.filter(entry => entry.ci).length, 132);
+assert.equal(tree.filter(path => /\.(ts|tsx|mts|cts)$/.test(path)).length, 176);
+JS
+```
