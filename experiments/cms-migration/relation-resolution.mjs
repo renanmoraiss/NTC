@@ -1,5 +1,5 @@
 import { compileInstitutionalBatch, classifyManagedDraft } from './institutional-import.mjs';
-import { fingerprint } from './payload-contract.mjs';
+import { fingerprint } from './payload-contract.mts';
 import { projectPersistedDocument } from './persisted-projection.mts';
 
 const fail = () => {

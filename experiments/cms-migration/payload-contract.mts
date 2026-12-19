@@ -1,11 +1,96 @@
 import { createHash } from 'node:crypto';
-import { reviewIdentityGraph } from './identity-plan.mts';
+import { type buildIdentityPlan, reviewIdentityGraph } from './identity-plan.mts';
 
-const plain = (value) =>
+type RecordData = Record<string, unknown>;
+type IdentityPlan = ReturnType<typeof buildIdentityPlan>;
+type PlanRecord = IdentityPlan['records'][number];
+type Relation = PlanRecord['relations'][number];
+type PlanInput = Pick<IdentityPlan, 'unresolved' | 'deferred' | 'globalBlockers'> & {
+  readyForImport: unknown;
+  summary: { errors: unknown };
+  records: readonly PlanRecord[];
+};
+
+type FieldProperties = {
+  min?: number;
+  max?: number;
+  minRows?: number;
+  maxRows?: number;
+  maxLength?: number;
+  relationTo?: string;
+  hasMany?: boolean;
+};
+type BlockDefinition = { slug: string; fields: readonly FieldDefinition[] };
+type FieldDefinition = FieldProperties & {
+  name: string;
+  required?: boolean;
+  validate?: (value: unknown) => unknown;
+} & (
+    | { type: 'text' | 'textarea' | 'number' | 'upload' | 'relationship' | 'date' | 'email' }
+    | { type: 'select'; options: readonly unknown[] }
+    | { type: 'array'; fields: readonly FieldDefinition[] }
+    | { type: 'blocks'; blocks: readonly BlockDefinition[] }
+  );
+type FieldDescription = FieldProperties & {
+  name: string;
+  type: FieldDefinition['type'];
+  required: boolean;
+  options?: unknown[];
+  fields?: FieldDescription[];
+  blocks?: { slug: string; fields: FieldDescription[] }[];
+};
+type CollectionDefinition = {
+  slug: string;
+  fields: readonly FieldDefinition[];
+  upload?: { mimeTypes?: readonly string[] };
+};
+
+type BodyBlock = { source: string; data?: RecordData | null; mediaRef?: unknown };
+type PageProjection = { slug: string; blocks?: readonly BodyBlock[] | null };
+type PostProjection = {
+  slug: string;
+  body?: { review: { blocks?: readonly BodyBlock[] | null } } | null;
+};
+type ManifestItem = { filename: string; sha256?: string; gitSha?: string };
+type FieldIssue = {
+  path: string;
+  code:
+    | 'invalid-object'
+    | 'unknown-field'
+    | 'invalid-array'
+    | 'invalid-value'
+    | 'required-field-missing'
+    | 'block-limit'
+    | 'unknown-block'
+    | 'unresolved-body-media'
+    | 'unexpected-media-id'
+    | 'unexpected-media-reference'
+    | 'invalid-field-value'
+    | 'unexpected-review-field'
+    | 'unproven-rights'
+    | 'schema-relation-mismatch'
+    | 'schema-cardinality-mismatch';
+};
+type BodyCandidate = { index: number; source: string; fields: unknown; relations: Relation[] };
+type BodyReview = { candidates: BodyCandidate[]; issues: FieldIssue[] };
+type CandidateRecord = {
+  id: string;
+  source: PlanRecord['source'];
+  identityStatus: PlanRecord['identityStatus'];
+  candidateFields: RecordData;
+  reviewMetadata: RecordData;
+  relations: Relation[];
+  body: BodyReview | null;
+  pending: string[];
+  blockers: string[];
+  fieldIssues: FieldIssue[];
+};
+
+const plain = (value: unknown): value is RecordData =>
   value !== null &&
   typeof value === 'object' &&
   (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
-const canonical = (value) =>
+const canonical = (value: unknown): unknown =>
   Array.isArray(value)
     ? value.map(canonical)
     : plain(value)
@@ -15,19 +100,31 @@ const canonical = (value) =>
             .map((key) => [key, canonical(value[key])]),
         )
       : value;
-export const fingerprint = (value) =>
+export const fingerprint = (value: unknown): string =>
   createHash('sha256')
     .update(JSON.stringify(canonical(value)))
     .digest('hex');
 
-function describeField(field) {
-  const result = { name: field.name, type: field.type, required: !!field.required };
-  for (const name of ['min', 'max', 'minRows', 'maxRows', 'maxLength', 'relationTo', 'hasMany']) {
-    if (field[name] !== undefined) result[name] = field[name];
+function describeField(field: FieldDefinition): FieldDescription {
+  const result: FieldDescription = {
+    name: field.name,
+    type: field.type,
+    required: !!field.required,
+  };
+  for (const name of [
+    'min',
+    'max',
+    'minRows',
+    'maxRows',
+    'maxLength',
+    'relationTo',
+    'hasMany',
+  ] as const) {
+    if (field[name] !== undefined) Object.assign(result, { [name]: field[name] });
   }
-  if (field.options) result.options = [...field.options];
-  if (field.fields) result.fields = field.fields.map(describeField);
-  if (field.blocks)
+  if ('options' in field && field.options) result.options = [...field.options];
+  if ('fields' in field && field.fields) result.fields = field.fields.map(describeField);
+  if ('blocks' in field && field.blocks)
     result.blocks = field.blocks.map((block) => ({
       slug: block.slug,
       fields: block.fields.map(describeField),
@@ -35,7 +132,7 @@ function describeField(field) {
   return result;
 }
 
-function validScalar(field, value) {
+function validScalar(field: FieldDefinition, value: unknown): boolean {
   if (field.type === 'text' || field.type === 'textarea') {
     if (
       typeof value !== 'string' ||
@@ -47,6 +144,7 @@ function validScalar(field, value) {
     if (!field.options.includes(value)) return false;
   } else if (field.type === 'number') {
     if (
+      typeof value !== 'number' ||
       !Number.isInteger(value) ||
       (field.min !== undefined && value < field.min) ||
       (field.max !== undefined && value > field.max)
@@ -56,7 +154,13 @@ function validScalar(field, value) {
   return !field.validate || field.validate(value) === true;
 }
 
-function validateNested(fields, value, path, issues, skip = []) {
+function validateNested(
+  fields: readonly FieldDefinition[],
+  value: unknown,
+  path: string,
+  issues: FieldIssue[],
+  skip: readonly string[] = [],
+) {
   if (!plain(value)) {
     issues.push({ path, code: 'invalid-object' });
     return;
@@ -85,14 +189,18 @@ function validateNested(fields, value, path, issues, skip = []) {
   }
 }
 
-export function reviewBody(field, blocks, mediaKeys) {
-  const issues = [];
-  const candidates = [];
+export function reviewBody(
+  field: FieldDefinition | undefined,
+  blocks: readonly BodyBlock[],
+  mediaKeys: ReadonlySet<string>,
+): BodyReview {
+  const issues: FieldIssue[] = [];
+  const candidates: BodyCandidate[] = [];
   if (!field || field.type !== 'blocks' || !Array.isArray(blocks))
     throw new Error('Invalid body contract');
   if (blocks.length > (field.maxRows ?? Infinity))
     issues.push({ path: 'body', code: 'block-limit' });
-  blocks.forEach((block, index) => {
+  blocks.forEach((block: BodyBlock, index) => {
     const path = 'body/' + index;
     const value = block.data;
     const definition = field.blocks.find((item) => item.slug === value?.blockType);
@@ -101,10 +209,11 @@ export function reviewBody(field, blocks, mediaKeys) {
       return;
     }
     const start = issues.length;
-    const relations = [];
+    const relations: Relation[] = [];
     if (value.blockType === 'image') {
       const target = typeof block.mediaRef === 'string' ? 'web/public' + block.mediaRef : null;
-      if (!mediaKeys.has(target)) issues.push({ path, code: 'unresolved-body-media' });
+      if (target === null || !mediaKeys.has(target))
+        issues.push({ path, code: 'unresolved-body-media' });
       else relations.push({ field: 'media', collection: 'media', key: target });
       if (Object.hasOwn(value, 'media')) issues.push({ path, code: 'unexpected-media-id' });
     } else if (block.mediaRef) issues.push({ path, code: 'unexpected-media-reference' });
@@ -121,7 +230,13 @@ export function reviewBody(field, blocks, mediaKeys) {
   return { candidates, issues };
 }
 
-export function buildPayloadContract(plan, collections, pages, posts, manifest) {
+export function buildPayloadContract(
+  plan: PlanInput,
+  collections: readonly CollectionDefinition[],
+  pages: { pages: readonly PageProjection[] },
+  posts: { posts: readonly PostProjection[] },
+  manifest: readonly ManifestItem[],
+) {
   if (plan.readyForImport !== false || plan.summary.errors !== 0)
     throw new Error('Invalid identity plan');
   const graph = reviewIdentityGraph(plan.records);
@@ -144,24 +259,25 @@ export function buildPayloadContract(plan, collections, pages, posts, manifest) 
   const postByKey = new Map(posts.posts.map((post) => [post.slug, post]));
   if (pageByKey.size !== pages.pages.length || postByKey.size !== posts.posts.length)
     throw new Error('Duplicate editorial projection');
-  const issues = [];
-  const records = [];
+  const issues: (FieldIssue & { id: string })[] = [];
+  const records: CandidateRecord[] = [];
   for (const record of plan.records) {
     const id = record.collection + ':' + record.key;
     const collection = schema.get(record.collection);
     if (!collection) throw new Error('Unknown collection: ' + record.collection);
     const fieldMap = new Map(collection.fields.map((field) => [field.name, field]));
-    const values = {};
-    const metadata = {};
-    const pending = [];
-    const localIssues = [];
-    const put = (name, value) => {
+    const values: RecordData = {};
+    const metadata: RecordData = {};
+    const pending: string[] = [];
+    const localIssues: FieldIssue[] = [];
+    const put = (name: string, value: unknown) => {
       const field = fieldMap.get(name);
       if (!field || !validScalar(field, value)) {
         localIssues.push({ path: name, code: 'invalid-field-value' });
       } else values[name] = value;
     };
     for (const [name, value] of Object.entries(record.data)) {
+      const field = fieldMap.get(name);
       // These properties are evidence, not writable Payload fields.
       if (
         (record.collection === 'media' && ['sha256', 'mime'].includes(name)) ||
@@ -172,8 +288,8 @@ export function buildPayloadContract(plan, collections, pages, posts, manifest) 
         metadata[name] = canonical(value);
       } else if (
         ['owner', 'slug', 'publicEmail', 'body'].includes(name) ||
-        !fieldMap.has(name) ||
-        ['upload', 'relationship', 'blocks'].includes(fieldMap.get(name).type)
+        !field ||
+        ['upload', 'relationship', 'blocks'].includes(field.type)
       ) {
         localIssues.push({ path: name, code: 'unexpected-review-field' });
       } else if (record.collection === 'media' && name === 'rights' && value !== 'unverified') {
@@ -202,12 +318,13 @@ export function buildPayloadContract(plan, collections, pages, posts, manifest) 
       else if (!field.hasMany && relations.filter((ref) => ref.field === relation.field).length > 1)
         localIssues.push({ path: relation.field, code: 'schema-cardinality-mismatch' });
     }
-    let body = null;
+    let body: BodyReview | null = null;
     if (record.collection === 'entries' || record.collection === 'services') {
       const isPage = record.collection === 'services' || record.data.kind === 'page';
-      const projection = isPage ? pageByKey.get(record.key) : postByKey.get(record.key);
-      if (!projection) throw new Error('Missing editorial projection: ' + id);
-      const blocks = isPage ? projection.blocks : projection.body?.review.blocks;
+      const page = isPage ? pageByKey.get(record.key) : undefined;
+      const post = isPage ? undefined : postByKey.get(record.key);
+      if (!page && !post) throw new Error('Missing editorial projection: ' + id);
+      const blocks = page ? page.blocks : post?.body?.review.blocks;
       if (Array.isArray(blocks)) {
         body = reviewBody(fieldMap.get('body'), blocks, mediaKeys);
         localIssues.push(...body.issues);
@@ -239,7 +356,7 @@ export function buildPayloadContract(plan, collections, pages, posts, manifest) 
     });
   }
   return {
-    readyForImport: false,
+    readyForImport: false as const,
     schemaFingerprint: fingerprint(schemaDescription),
     identityFingerprint: fingerprint(plan),
     contractFingerprint: fingerprint(records),

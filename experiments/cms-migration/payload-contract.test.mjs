@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildPayloadContract, fingerprint, reviewBody } from './payload-contract.mjs';
+import { buildPayloadContract, fingerprint, reviewBody } from './payload-contract.mts';
 import { loadContentCollections } from './payload-contract-schema.mjs';
 
 const schema = await loadContentCollections();

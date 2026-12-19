@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createImportReviewAuthorization } from './import-authorization.mjs';
-import { fingerprint } from './payload-contract.mjs';
+import { fingerprint } from './payload-contract.mts';
 import { compileInstitutionalBatch } from './institutional-import.mjs';
 import { loadContentCollections } from './payload-contract-schema.mjs';
 

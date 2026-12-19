@@ -1,4 +1,4 @@
-import { fingerprint } from './payload-contract.mjs';
+import { fingerprint } from './payload-contract.mts';
 import { classifyManagedDraft } from './institutional-import.mjs';
 import { projectPersistedDocument } from './persisted-projection.mts';
 

@@ -1,4 +1,4 @@
-import { fingerprint } from './payload-contract.mjs';
+import { fingerprint } from './payload-contract.mts';
 
 const copy = (value) => structuredClone(value);
 const idOf = (ref) => ref.collection + ':' + ref.key;

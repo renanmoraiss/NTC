@@ -1,4 +1,4 @@
-import { fingerprint } from './payload-contract.mjs';
+import { fingerprint } from './payload-contract.mts';
 
 // Source-backed field candidates, not identity approval or permission to write.
 export function resolveSourceFields(plan, input, posts, specialized) {
