@@ -681,6 +681,22 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   }
 });
 
+test('build Next/Payload roda na fixture integrada antes da prova de navegação', () => {
+  const script = readFileSync(new URL('../ci/cms-persistence.sh', import.meta.url), 'utf8');
+  const setup = script.indexOf('admin_sql < native-next/native-drafts-ci.sql');
+  const admission = script.indexOf('export NTC_CMS_NATIVE_ADMISSION_KEY=');
+  const build = script.indexOf(
+    'NODE_ENV=production timeout 180s node node_modules/next/dist/bin/next build native-next',
+  );
+  const evidence = script.indexOf(
+    "[[ -s native-next/.next/BUILD_ID ]]\nmark 'OK: build Next/Payload da fixture integrada aprovado.'",
+  );
+  const dev = script.indexOf('node node_modules/next/dist/bin/next dev native-next');
+  assert.ok(
+    setup >= 0 && setup < admission && admission < build && build < evidence && evidence < dev,
+  );
+});
+
 test('modelo de conteúdo tipado chega à foundation, à fixture Next e às provas de migração', () => {
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.equal(prepare.match(/'content-model\.mts'/g)?.length, 2);
