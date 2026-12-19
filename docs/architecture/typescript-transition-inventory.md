@@ -468,3 +468,9 @@ O recorte passa a 195 fontes JavaScript, com 125 alcançadas pelos fluxos de CI 
 TS04.C.5 integrada em `9dcb4884f574cba97ac2b75d2f0ad4d9772d2ff1`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50454670360). As páginas administrativas, o layout e a rota REST passam a TypeScript e entram no typecheck estrito da fixture. A apresentação usa os tipos oficiais do Payload e adapta os segmentos opcionais da rota. O gerador continua a escrever `importMap.js`, consumido por meio do contrato `importMap.d.ts`. O `tsconfig.json` da fixture concentra o alias do Payload e a checagem das rotas.
 
 Os dez pontos de aplicação e configuração do painel anterior identificados na revisão residual estão convertidos. O recorte passa a 191 fontes JavaScript, com 121 alcançadas pelos fluxos de CI examinados. A TS04 ainda inclui a revisão das provas e das exceções técnicas.
+
+## TS04.D.1 — executores de persistência da foundation em TypeScript
+
+TS04.C.6 integrada em `d267f098f667b79143399a08c3909885381deaca`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50489217897). Os executores `smoke.mts` e `ci-persistence.mts` entram no typecheck estrito do Payload em Linux e Windows. Os comandos da fixture preservam as duas repetições de CRUD, as recusas de acesso, as verificações em três processos e a limpeza dos dados sintéticos.
+
+O recorte passa a 189 fontes JavaScript, com 119 alcançadas pelos fluxos de CI examinados. A conversão das demais provas e a avaliação das exceções continuam abertas.

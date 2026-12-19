@@ -17,6 +17,8 @@
   },
   "files": [
     "payload.config.ts",
+    "smoke.mts",
+    "ci-persistence.mts",
     "native-payload-types.mts",
     "native-totp.mts",
     "native-bootstrap.mts",

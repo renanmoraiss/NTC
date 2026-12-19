@@ -370,9 +370,9 @@ test('persistência do CMS preserva guard, migrations e isolamento de loopback',
   assert.match(script, /--publish 127\.0\.0\.1:5432:5432/);
   assert.match(script, /docker_cmd rm -fv "\$container"/);
   assert.equal(script.match(/^timeout 90s npm run migrate$/gm)?.length, 2);
-  assert.equal(script.match(/^timeout 90s node smoke.mjs$/gm)?.length, 2);
+  assert.equal(script.match(/^timeout 90s node smoke\.mts$/gm)?.length, 2);
   for (const stage of ['create', 'update', 'delete']) {
-    assert.ok(script.includes('timeout 90s node ci-persistence.mjs ' + stage));
+    assert.ok(script.includes('timeout 90s node ci-persistence.mts ' + stage));
   }
   assert.doesNotMatch(script, /migrate:(?:fresh|reset|down)/);
 });
@@ -698,7 +698,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.ok(nextConfig.include.includes('next.config.mts'));
   assert.ok(nextConfig.include.includes('native-import-projection.mts'));
   assert.ok(nextConfig.include.includes('native-adoption-provenance.mts'));
-  assert.deepEqual(config.files, ['payload.config.ts', 'native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts', 'native-mfa-service.mts', 'native-http-boundary.mts', 'native-next/native-admin-session.mts', 'native-next/native-admin-config.mts', 'native-next/native-media-upload.mts', 'native-next/components/AdminNavigation.tsx', 'native-next/components/ContentRecords.tsx', 'native-next/components/PrivateMediaUpload.tsx', 'native-next/components/MediaRights.tsx', 'native-next/components/DraftBlocks.tsx', 'native-next/branding/Brand.tsx', 'native-next/app/ntc-admin-preview/layout.tsx', 'native-next/app/ntc-admin-preview/page.tsx']);
+  assert.deepEqual(config.files, ['payload.config.ts', 'smoke.mts', 'ci-persistence.mts', 'native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts', 'native-mfa-service.mts', 'native-http-boundary.mts', 'native-next/native-admin-session.mts', 'native-next/native-admin-config.mts', 'native-next/native-media-upload.mts', 'native-next/components/AdminNavigation.tsx', 'native-next/components/ContentRecords.tsx', 'native-next/components/PrivateMediaUpload.tsx', 'native-next/components/MediaRights.tsx', 'native-next/components/DraftBlocks.tsx', 'native-next/branding/Brand.tsx', 'native-next/app/ntc-admin-preview/layout.tsx', 'native-next/app/ntc-admin-preview/page.tsx']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
   assert.match(proof, /Assert<Assignable<Identity, IdentityInput>>/);
