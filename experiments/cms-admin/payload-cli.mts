@@ -21,7 +21,7 @@ const result = spawnSync(
     stdio: 'inherit',
     env: {
       ...process.env,
-      PAYLOAD_CONFIG_PATH: resolve(root, 'payload.config.js'),
+      PAYLOAD_CONFIG_PATH: resolve(root, 'payload.config.ts'),
     },
   },
 );

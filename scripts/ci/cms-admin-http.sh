@@ -27,7 +27,7 @@ for name in $(compgen -e); do
 done
 root="$(cd -- "$(dirname -- "$0")/../.." && pwd -P)"
 target="$root/.local/cms-admin"
-[[ -f "$target/payload.config.js" && -f "$target/ci-auth-smoke.mjs" && -d "$target/node_modules" ]]
+[[ -f "$target/payload.config.ts" && -f "$target/ci-auth-smoke.mjs" && -d "$target/node_modules" ]]
 [[ ! -e "$target/.env" ]]
 db_port=5432
 publish=(--publish 127.0.0.1:5432:5432)

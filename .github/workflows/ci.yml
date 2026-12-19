@@ -74,6 +74,11 @@ jobs:
         working-directory: .local/cms-foundation
       - name: Verificar contratos TypeScript com tipos oficiais do Payload
         run: npm run typecheck:cms:payload --workspace web
+      - run: node scripts/prepare-cms-admin.mjs
+      - run: npm ci --engine-strict --strict-peer-deps --strict-allow-scripts --workspaces=false
+        working-directory: .local/cms-admin
+      - name: Verificar contratos TypeScript do painel anterior
+        run: npm run typecheck:cms:admin --workspace web
       - run: npm run build
       - run: npm run audit:policy
       - run: npx playwright install chromium
@@ -250,6 +255,8 @@ jobs:
       - run: node scripts/prepare-cms-admin.mjs
       - run: npm ci --engine-strict --strict-peer-deps --strict-allow-scripts --workspaces=false
         working-directory: .local/cms-admin
+      - name: Verificar contratos TypeScript do painel anterior
+        run: npm run typecheck:cms:admin --workspace web
       - run: npm install-scripts ls
         working-directory: .local/cms-admin
       - run: npm audit --audit-level=info

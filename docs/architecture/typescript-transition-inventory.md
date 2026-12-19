@@ -456,3 +456,9 @@ O recorte passa a 201 fontes JavaScript, com 131 alcançadas pelos fluxos de CI 
 TS04.C.3 integrada em `872d0221254d13449f94dade5d1f2da866cb9ab6`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50451354591). Os módulos `environment.mts`, `payload-cli.mts` e `start-admin.mts` entram no typecheck estrito de Node. O preparador, os comandos locais e o job HTTP usam os mesmos pontos de entrada TypeScript. São preservados a validação de ambiente e origem, os comandos permitidos do Payload e a inicialização em loopback.
 
 O recorte passa a 198 fontes JavaScript, com 128 alcançadas pelos fluxos de CI examinados. Restam sete caminhos de aplicação e configuração do painel anterior, além do mapa inicial em avaliação como exceção técnica.
+
+## TS04.C.5 — configuração e proxy do painel anterior em TypeScript
+
+TS04.C.4 integrada em `22a47adf4b984f7ac358b4e3031338d5d5a0812b`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50452981212). A fixture anterior passa a usar `next.config.mts`, `payload.config.ts` e `proxy.ts`. Inclui um contrato estrito verificado no Linux e no Windows com as dependências fixadas. O CLI, o alias do App Router e a preparação da conta sintética apontam para a configuração TypeScript. A prova HTTP preserva os cenários de origem, cabeçalhos, migration e autenticação.
+
+O recorte passa a 195 fontes JavaScript, com 125 alcançadas pelos fluxos de CI examinados. Restam os quatro arquivos de rotas e layout do painel anterior, além do mapa inicial em avaliação como exceção técnica.

@@ -406,6 +406,43 @@ test('painel HTTP usa job hospedado, instalação estrita e evidência obrigató
   assert.match(job, /if-no-files-found: error/);
 });
 
+test('configuração e proxy do painel anterior passam pelo typecheck estrito em Linux e Windows', () => {
+  const config = JSON.parse(
+    readFileSync(
+      new URL('../../experiments/cms-admin/tsconfig.contracts.json', import.meta.url),
+      'utf8',
+    ),
+  );
+  assert.deepEqual(config.files, ['next.config.mts', 'payload.config.ts', 'proxy.ts']);
+  for (const key of ['strict', 'noUncheckedIndexedAccess', 'noEmit', 'erasableSyntaxOnly'])
+    assert.equal(config.compilerOptions[key], true);
+  assert.equal(config.compilerOptions.allowJs, false);
+
+  const prepare = readFileSync(new URL('../prepare-cms-admin.mjs', import.meta.url), 'utf8');
+  assert.ok(prepare.includes("'tsconfig.contracts.json'"));
+  const webPkg = JSON.parse(
+    readFileSync(new URL('../../web/package.json', import.meta.url), 'utf8'),
+  );
+  assert.equal(
+    webPkg.scripts['typecheck:cms:admin'],
+    'tsc --project ../.local/cms-admin/tsconfig.contracts.json',
+  );
+
+  for (const [first, last] of [
+    ['windows-e2e', 'cms-foundation'],
+    ['cms-admin-http', 'mandatory-quality-gate'],
+  ]) {
+    const job = workflow.slice(
+      workflow.indexOf('  ' + first + ':'),
+      workflow.indexOf('  ' + last + ':'),
+    );
+    const prepareStep = job.indexOf('node scripts/prepare-cms-admin.mjs');
+    const installStep = job.indexOf('working-directory: .local/cms-admin');
+    const checkStep = job.indexOf('npm run typecheck:cms:admin --workspace web');
+    assert.ok(prepareStep >= 0 && prepareStep < installStep && installStep < checkStep, first);
+  }
+});
+
 test('painel HTTP preserva smoke original, loopback, autenticação e cleanup', () => {
   const script = readFileSync(new URL('../ci/cms-admin-http.sh', import.meta.url), 'utf8');
   assert.match(script, /--publish 127\.0\.0\.1:5432:5432/);
