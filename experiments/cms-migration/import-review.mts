@@ -1,10 +1,89 @@
 // Contrato de revisão somente leitura. Nenhum acesso a PostgreSQL ou Payload.
 import { validContentSlug, validEditorialSlug } from '../cms-content/editorial-routes.mts';
-export function buildImportReview(catalog, infrastructure, categoryTitles) {
-  const records = [];
-  const issues = [];
-  const deferred = [];
-  const text = (value, max) => typeof value === 'string' && !!value.trim() && value.length <= max;
+
+type CatalogPage = {
+  slug: string;
+  title: unknown;
+  kind: unknown;
+  localPath: unknown;
+  date: unknown;
+  modified: unknown;
+  categorySlugs: readonly string[];
+  forms?: readonly unknown[] | null;
+};
+
+type Equipment = {
+  item: unknown;
+  name: unknown;
+  brand?: unknown;
+  model?: unknown;
+  year?: unknown;
+  notes?: unknown;
+  photo?: unknown;
+};
+
+type Laboratory = {
+  slug: string;
+  name: unknown;
+  code: unknown;
+  area: unknown;
+  description: unknown;
+  installations: unknown;
+  pnipe?: unknown;
+  photos: readonly unknown[];
+  techniques: readonly string[];
+  equipment: readonly Equipment[];
+};
+
+type Infrastructure = {
+  labs: readonly Laboratory[];
+  common: readonly Equipment[];
+  software: readonly unknown[];
+};
+
+type RecordData = Record<string, unknown>;
+type Identity = { collection: string; key: string };
+type Relation = Identity & { field: string };
+type DependencyRecord = Identity & {
+  relations: readonly Relation[];
+  blockers: readonly string[];
+};
+type ReviewRecord = DependencyRecord & { source: string; data: RecordData };
+type SnapshotRecord = Identity & {
+  source?: unknown;
+  data?: unknown;
+  relations?: unknown;
+  managed?: unknown;
+};
+type DeferredReview = { source: string; reason: string };
+type ReviewIssue =
+  | {
+      code:
+        | 'invalid-record-contract'
+        | 'duplicate-record-key'
+        | 'invalid-relation-field'
+        | 'dependency-cycle';
+      id: string;
+    }
+  | { code: 'invalid-or-duplicate-relation'; id: string; field: string }
+  | { code: 'missing-relation-target'; id: string; target: string };
+type RelationFields = Readonly<Record<string, readonly [collection: string, many: boolean]>>;
+type OperationState = 'blocked' | 'conflict' | 'create-candidate' | 'same-candidate';
+
+const idOf = (record: Identity) => `${record.collection}:${record.key}`;
+const isObject = (value: unknown): value is RecordData =>
+  value !== null && typeof value === 'object';
+
+export function buildImportReview(
+  catalog: { pages: readonly CatalogPage[] },
+  infrastructure: Infrastructure,
+  categoryTitles: Readonly<Record<string, unknown>>,
+) {
+  const records: ReviewRecord[] = [];
+  const deferred: DeferredReview[] = [];
+  const issues: ReviewIssue[] = [];
+  const text = (value: unknown, max: number) =>
+    typeof value === 'string' && !!value.trim() && value.length <= max;
   const slug = validContentSlug;
   const categories = new Set(catalog.pages.flatMap((page) => page.categorySlugs));
   const technical = [
@@ -13,13 +92,24 @@ export function buildImportReview(catalog, infrastructure, categoryTitles) {
     'ensaios-mecanicos',
     'ensaios-nao-destrutivos',
   ];
-  const add = (collection, key, source, data, relations = [], blockers = []) => {
+  const add = (
+    collection: string,
+    key: string,
+    source: string,
+    data: RecordData,
+    relations: Relation[] = [],
+    blockers: string[] = [],
+  ) => {
     const reasons = [...blockers];
     if (!slug(key)) reasons.push('invalid-slug');
     if (!text(data.title, 300)) reasons.push('invalid-title');
     records.push({ collection, key, source, data, relations, blockers: reasons });
   };
-  const relation = (field, collection, key) => ({ field, collection, key });
+  const relation = (field: string, collection: string, key: string): Relation => ({
+    field,
+    collection,
+    key,
+  });
   for (const key of [...categories].sort()) {
     const title = Object.hasOwn(categoryTitles, key) ? categoryTitles[key] : null;
     add(
@@ -41,7 +131,7 @@ export function buildImportReview(catalog, infrastructure, categoryTitles) {
   for (const [index, page] of catalog.pages.entries()) {
     const source = `catalog/pages/${index}`;
     const blockers = ['editorial-equivalence-review'];
-    if (!['page', 'post'].includes(page.kind)) blockers.push('invalid-kind');
+    if (page.kind !== 'page' && page.kind !== 'post') blockers.push('invalid-kind');
     if (page.localPath !== `/${page.slug}/` || !validEditorialSlug(page.slug))
       blockers.push('invalid-editorial-path');
     if (!text(page.date, 40) || !text(page.modified, 40)) blockers.push('source-date-review');
@@ -71,13 +161,19 @@ export function buildImportReview(catalog, infrastructure, categoryTitles) {
       ['technical-content-review'],
     );
   }
-  const equipment = (items, source, namespace, laboratory = null) => {
+  const equipment = (
+    items: readonly Equipment[],
+    source: string,
+    namespace: string,
+    laboratory: string | null = null,
+  ) => {
     for (const [index, item] of items.entries()) {
       const position = `${source}/${index}`;
       const blockers = [];
-      if (!Number.isSafeInteger(item.item) || item.item < 1) blockers.push('invalid-item-number');
-      const data = { title: item.name, kind: laboratory ? 'equipment' : 'resource' };
-      for (const field of ['brand', 'model']) {
+      if (typeof item.item !== 'number' || !Number.isSafeInteger(item.item) || item.item < 1)
+        blockers.push('invalid-item-number');
+      const data: RecordData = { title: item.name, kind: laboratory ? 'equipment' : 'resource' };
+      for (const field of ['brand', 'model'] as const) {
         if (item[field] !== undefined) {
           data[field] = item[field];
           if (!text(item[field], 300)) blockers.push('invalid-' + field);
@@ -85,7 +181,12 @@ export function buildImportReview(catalog, infrastructure, categoryTitles) {
       }
       if (item.year !== undefined) {
         data.year = item.year;
-        if (!Number.isInteger(item.year) || item.year < 1800 || item.year > 2100)
+        if (
+          typeof item.year !== 'number' ||
+          !Number.isInteger(item.year) ||
+          item.year < 1800 ||
+          item.year > 2100
+        )
           blockers.push('invalid-year');
       }
       if (item.notes !== undefined) {
@@ -138,28 +239,30 @@ export function buildImportReview(catalog, infrastructure, categoryTitles) {
   for (const collection of ['people', 'partners', 'publications', 'projects', 'media']) {
     deferred.push({ source: collection, reason: 'collection-mapping-not-finalized' });
   }
-  return { schemaVersion: 1, readyForImport: false, records, deferred, issues };
+  return { schemaVersion: 1 as const, readyForImport: false as const, records, deferred, issues };
 }
 
-export function reviewDependencies(records) {
-  const issues = [];
-  const byKey = new Map();
-  const ordered = [];
-  const blocked = new Set();
-  const validKey = (value) =>
+export function reviewDependencies(records: readonly DependencyRecord[]) {
+  const issues: ReviewIssue[] = [];
+  const byKey = new Map<string, { record: DependencyRecord; rules: RelationFields }>();
+  const ordered: string[] = [];
+  const blocked = new Set<string>();
+  const validKey = (value: unknown) =>
     typeof value === 'string' && value.length <= 160 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
-  const relationTypes = {
+  const relationTypes: Readonly<Record<string, RelationFields>> = {
     entries: { categories: ['categories', true] },
     services: { page: ['entries', false] },
     laboratories: { services: ['services', true] },
     equipment: { laboratory: ['laboratories', false] },
     categories: {},
   };
-  const idOf = (record) => `${record.collection}:${record.key}`;
   for (const record of records) {
     const id = idOf(record);
+    const rules = Object.hasOwn(relationTypes, record.collection)
+      ? relationTypes[record.collection]
+      : undefined;
     if (
-      !Object.hasOwn(relationTypes, record.collection) ||
+      !rules ||
       !validKey(record.key) ||
       !Array.isArray(record.relations) ||
       !Array.isArray(record.blockers)
@@ -173,20 +276,21 @@ export function reviewDependencies(records) {
       blocked.add(id);
       continue;
     }
-    byKey.set(id, record);
+    byKey.set(id, { record, rules });
     if (record.blockers.length) blocked.add(id);
   }
-  const edges = new Map();
-  for (const [id, record] of byKey) {
-    const dependencies = [];
-    const fields = new Map();
+  const edges = new Map<string, string[]>();
+  for (const [id, { record, rules }] of byKey) {
+    const dependencies: string[] = [];
+    const fields = new Map<string, Set<string>>();
     for (const ref of record.relations) {
-      if (!ref || !Object.hasOwn(relationTypes[record.collection], ref.field)) {
+      const rule = ref && Object.hasOwn(rules, ref.field) ? rules[ref.field] : undefined;
+      if (!rule) {
         issues.push({ code: 'invalid-relation-field', id });
         blocked.add(id);
         continue;
       }
-      const [collection, many] = relationTypes[record.collection][ref.field];
+      const [collection, many] = rule;
       const target = idOf(ref);
       const used = fields.get(ref.field) ?? new Set();
       if (
@@ -208,9 +312,9 @@ export function reviewDependencies(records) {
     }
     edges.set(id, dependencies);
   }
-  const active = new Set();
-  const visited = new Set();
-  const visit = (id) => {
+  const active = new Set<string>();
+  const visited = new Set<string>();
+  const visit = (id: string) => {
     if (visited.has(id)) return;
     if (active.has(id)) {
       issues.push({ code: 'dependency-cycle', id });
@@ -218,7 +322,7 @@ export function reviewDependencies(records) {
       return;
     }
     active.add(id);
-    for (const target of edges.get(id)) {
+    for (const target of edges.get(id) ?? []) {
       visit(target);
       if (blocked.has(target)) blocked.add(id);
     }
@@ -230,15 +334,17 @@ export function reviewDependencies(records) {
   return { order: ordered, blocked: ordered.filter((id) => blocked.has(id)), issues };
 }
 
-export function classifySnapshot(records, existing = []) {
+export function classifySnapshot(
+  records: readonly ReviewRecord[],
+  existing: readonly SnapshotRecord[] = [],
+) {
   // Classificação hipotética, não autorização nem operação no banco.
   const graph = reviewDependencies(records);
-  const existingById = new Map();
-  const duplicates = new Set();
-  const idOf = (record) => `${record.collection}:${record.key}`;
-  const canonical = (value) => {
+  const existingById = new Map<string, SnapshotRecord>();
+  const duplicates = new Set<string>();
+  const canonical = (value: unknown): unknown => {
     if (Array.isArray(value)) return value.map(canonical);
-    if (value && typeof value === 'object') {
+    if (isObject(value)) {
       return Object.fromEntries(
         Object.keys(value)
           .sort()
@@ -247,7 +353,7 @@ export function classifySnapshot(records, existing = []) {
     }
     return value;
   };
-  const equal = (left, right) =>
+  const equal = (left: unknown, right: unknown) =>
     JSON.stringify(canonical(left)) === JSON.stringify(canonical(right));
   for (const row of existing) {
     const id = idOf(row);
@@ -255,15 +361,19 @@ export function classifySnapshot(records, existing = []) {
     existingById.set(id, row);
   }
   const byId = new Map(records.map((record) => [idOf(record), record]));
-  const states = new Map();
+  const states = new Map<string, OperationState>();
   const operations = graph.order.map((id) => {
     const record = byId.get(id);
+    if (!record) throw new Error('Missing review record: ' + id);
     const old = existingById.get(id);
-    let state;
+    let state: OperationState;
     if (
       graph.blocked.includes(id) ||
       graph.issues.length ||
-      record.relations.some((ref) => ['blocked', 'conflict'].includes(states.get(idOf(ref))))
+      record.relations.some((ref) => {
+        const dependencyState = states.get(idOf(ref));
+        return dependencyState === 'blocked' || dependencyState === 'conflict';
+      })
     ) {
       state = 'blocked';
     } else if (duplicates.has(id)) state = 'conflict';
@@ -280,7 +390,7 @@ export function classifySnapshot(records, existing = []) {
     return { id, state };
   });
   return {
-    readyForImport: false,
+    readyForImport: false as const,
     operations,
     untouched: [...existingById.keys()].filter((id) => !byId.has(id)).sort(),
     issues: graph.issues,

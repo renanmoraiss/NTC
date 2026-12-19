@@ -1,4 +1,4 @@
-import { buildImportReview } from './import-review.mjs';
+import { buildImportReview } from './import-review.mts';
 
 // Logical review keys are not Payload IDs or necessarily valid persistent slugs.
 const fields = {

@@ -412,3 +412,9 @@ O recorte passa a 207 arquivos JavaScript, dos quais 137 têm uso identificado n
 TS04.B.3 integrada em `fba5f3b921d1f079a5a0776617d42a24a96c5e6d`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50418018808). A projeção compartilhada passa a `persisted-projection.mts` e entra nas verificações estritas de Node e Next. O módulo recebe documentos como `unknown` e tipifica a projeção após a validação. A conversão preserva a ordem, a nulidade, a validação dos campos e o formato consumido pelas provas de importação e adoção. As provas locais históricas continuam usando o JavaScript dos checkouts históricos verificados pelos respectivos executores.
 
 O recorte passa a 206 arquivos JavaScript, dos quais 136 têm uso identificado no CI. Foram convertidas duas das seis dependências JavaScript de migração alcançadas pelo programa TypeScript da fixture Next.
+
+## TS04.B.5 — revisão do plano de importação em TypeScript
+
+TS04.B.4 integrada em `8d5e89f5e929e044a627bfb2c2815531af1fcbb4`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50420521585). A revisão do plano passa a `import-review.mts` e entra no typecheck estrito de Node e Next. O módulo tipifica os registros, as relações, os diagnósticos e os estados da classificação hipotética. Preserva a ordem das dependências, a propagação de bloqueios e o relatório da ferramenta local. Os executores históricos conservam as fontes referenciadas pelas provas originais.
+
+O recorte passa a 205 arquivos JavaScript, dos quais 135 têm uso identificado no CI. Foram convertidas três das seis dependências JavaScript de migração alcançadas pelo programa TypeScript da fixture Next.
