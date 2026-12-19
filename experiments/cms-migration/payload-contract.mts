@@ -71,7 +71,7 @@ type FieldIssue = {
     | 'schema-relation-mismatch'
     | 'schema-cardinality-mismatch';
 };
-type BodyCandidate = { index: number; source: string; fields: unknown; relations: Relation[] };
+type BodyCandidate = { index: number; source: string; fields: RecordData; relations: Relation[] };
 type BodyReview = { candidates: BodyCandidate[]; issues: FieldIssue[] };
 type CandidateRecord = {
   id: string;
@@ -90,8 +90,10 @@ const plain = (value: unknown): value is RecordData =>
   value !== null &&
   typeof value === 'object' &&
   (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
-const canonical = (value: unknown): unknown =>
-  Array.isArray(value)
+function canonical(value: RecordData): RecordData;
+function canonical(value: unknown): unknown;
+function canonical(value: unknown): unknown {
+  return Array.isArray(value)
     ? value.map(canonical)
     : plain(value)
       ? Object.fromEntries(
@@ -100,6 +102,7 @@ const canonical = (value: unknown): unknown =>
             .map((key) => [key, canonical(value[key])]),
         )
       : value;
+}
 export const fingerprint = (value: unknown): string =>
   createHash('sha256')
     .update(JSON.stringify(canonical(value)))

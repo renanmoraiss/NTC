@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fingerprint } from './payload-contract.mts';
-import { compileInstitutionalBatch, classifyManagedDraft } from './institutional-import.mjs';
+import { compileInstitutionalBatch, classifyManagedDraft } from './institutional-import.mts';
 import { loadContentCollections } from './payload-contract-schema.mjs';
 
 const schema = await loadContentCollections();

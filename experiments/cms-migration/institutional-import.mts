@@ -1,12 +1,105 @@
-import { fingerprint } from './payload-contract.mts';
+import { type buildPayloadContract, fingerprint } from './payload-contract.mts';
 
-const copy = (value) => structuredClone(value);
-const idOf = (ref) => ref.collection + ':' + ref.key;
-const validId = (value) =>
-  (Number.isSafeInteger(value) && value > 0) ||
+type PayloadReview = ReturnType<typeof buildPayloadContract>;
+type ReviewedRecord = Omit<PayloadReview['records'][number], 'identityStatus' | 'reviewMetadata'>;
+type Contract = Pick<
+  PayloadReview,
+  | 'schemaFingerprint'
+  | 'identityFingerprint'
+  | 'contractFingerprint'
+  | 'unresolved'
+  | 'deferred'
+  | 'globalBlockers'
+> & {
+  readyForImport: unknown;
+  summary: Pick<PayloadReview['summary'], 'fieldIssues' | 'blocked'>;
+  records: readonly ReviewedRecord[];
+};
+type Collections = Parameters<typeof buildPayloadContract>[1];
+type Relation = ReviewedRecord['relations'][number];
+type ProposalStatus = 'pending-review' | 'conflict-review';
+type IdentityProposal = {
+  id: string;
+  source: ReviewedRecord['source'];
+  sourceFingerprint: string;
+  candidateFingerprint: string;
+  status: ProposalStatus;
+} & (
+  | {
+      kind: 'media';
+      proposedFilename: string | null;
+      byteDigest: string;
+      bytes: number;
+      mime: string | null;
+    }
+  | { kind: 'proposed-slug' | 'existing-source-slug'; proposedSlug: string | null }
+);
+type IdentityProposals = {
+  readyForImport: unknown;
+  summary: { authorized: number };
+  contractFingerprint: string;
+  identityFingerprint: string;
+  proposalFingerprint: string;
+  proposals: readonly IdentityProposal[];
+};
+type LookupField = 'slug' | 'filename';
+type Binding = { field: string; many: boolean; targets: string[] };
+type ReviewedBlock = NonNullable<ReviewedRecord['body']>['candidates'][number];
+type ImportBlock = Pick<ReviewedBlock, 'index' | 'source' | 'fields'> & {
+  mediaTarget: string | null;
+};
+type ImportOperation = {
+  id: string;
+  collection: string;
+  source: ReviewedRecord['source'];
+  sourceFingerprint: string;
+  candidateFingerprint: string;
+  lookup: { field: LookupField; value: string | null };
+  fields: ReviewedRecord['candidateFields'];
+  bindings: Binding[];
+  body: ImportBlock[] | null;
+  dependencies: string[];
+  media: { sha256: string; bytes: number; mime: string | null } | null;
+  pending: string[];
+  blockers: string[];
+  identityStatus: ProposalStatus;
+  state: 'blocked';
+};
+type ExpectedDraft = {
+  id?: unknown;
+  collection?: unknown;
+  lookup?: { field?: unknown; value?: unknown } | null;
+  operationFingerprint?: string | null;
+  dataFingerprint?: string | null;
+};
+type ProjectedDraft = {
+  id: unknown;
+  lookupValue: unknown;
+  status: unknown;
+  projectedData: unknown;
+};
+type ProvenanceRow = {
+  id: unknown;
+  collection: unknown;
+  documentId: unknown;
+  operationFingerprint: unknown;
+  dataFingerprint: unknown;
+};
+type ManagedDraftState =
+  | 'conflict-ambiguous'
+  | 'create-candidate'
+  | 'conflict-missing-document'
+  | 'conflict-unmanaged'
+  | 'conflict-divergent'
+  | 'same-candidate';
+
+const copy = <T,>(value: T): T => structuredClone(value);
+const idOf = (ref: Pick<Relation, 'collection' | 'key'>): string => ref.collection + ':' + ref.key;
+const validId = (value: unknown): boolean =>
+  (typeof value === 'number' && Number.isSafeInteger(value) && value > 0) ||
   (typeof value === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(value));
 
-function uniqueMap(items, key) {
+function uniqueMap<Item>(items: readonly Item[], key: (item: Item) => string): Map<string, Item> {
   const map = new Map(items.map((item) => [key(item), item]));
   if (map.size !== items.length) throw new Error('Duplicate import identity');
   return map;
@@ -14,7 +107,11 @@ function uniqueMap(items, key) {
 
 // Compile the actual review contract into a dependency-ordered, non-executable batch.
 // Proposed identity is not approval. No physical IDs or writable Payload request escape here.
-export function compileInstitutionalBatch(contract, identities, collections) {
+export function compileInstitutionalBatch(
+  contract: Contract,
+  identities: IdentityProposals,
+  collections: Collections,
+) {
   if (
     contract.readyForImport !== false ||
     contract.summary.fieldIssues !== 0 ||
@@ -32,9 +129,9 @@ export function compileInstitutionalBatch(contract, identities, collections) {
   const schema = uniqueMap(collections, (collection) => collection.slug);
   if (proposals.size !== records.size || schema.size !== 10)
     throw new Error('Incomplete import review');
-  const operations = new Map();
+  const operations = new Map<string, ImportOperation>();
   for (const record of records.values()) {
-    const collection = record.id.split(':')[0];
+    const collection = record.id.split(':')[0] ?? '';
     const definition = schema.get(collection);
     const proposal = proposals.get(record.id);
     if (
@@ -57,8 +154,8 @@ export function compileInstitutionalBatch(contract, identities, collections) {
       )
         throw new Error('Unexpected scalar import field');
     }
-    const bindings = [];
-    const used = new Map();
+    const bindings: Binding[] = [];
+    const used = new Map<string, Binding>();
     for (const relation of record.relations) {
       const field = definition.fields.find((item) => item.name === relation.field);
       const target = idOf(relation);
@@ -81,8 +178,9 @@ export function compileInstitutionalBatch(contract, identities, collections) {
         throw new Error('Invalid import relation cardinality');
       binding.targets.push(target);
     }
-    const body = record.body === null ? null : [];
-    if (body) {
+    let body: ImportBlock[] | null = null;
+    if (record.body !== null) {
+      body = [];
       const field = definition.fields.find((item) => item.name === 'body');
       if (!field || field.type !== 'blocks' || record.body.issues.length)
         throw new Error('Invalid import body');
@@ -98,6 +196,7 @@ export function compileInstitutionalBatch(contract, identities, collections) {
           const [ref] = block.relations;
           if (
             block.relations.length !== 1 ||
+            !ref ||
             ref.field !== 'media' ||
             ref.collection !== 'media' ||
             !records.has(idOf(ref))
@@ -114,17 +213,19 @@ export function compileInstitutionalBatch(contract, identities, collections) {
         ...(body ?? []).flatMap((block) => (block.mediaTarget ? [block.mediaTarget] : [])),
       ]),
     ].sort();
-    const lookup =
-      collection === 'media'
-        ? { field: 'filename', value: proposal.proposedFilename }
-        : { field: 'slug', value: proposal.proposedSlug };
-    if (
-      (collection === 'media' && proposal.kind !== 'media') ||
-      (collection !== 'media' && !['proposed-slug', 'existing-source-slug'].includes(proposal.kind))
-    )
-      throw new Error('Invalid lookup proposal');
-    if (collection !== 'media' && Object.hasOwn(fields, 'slug') && fields.slug !== lookup.value)
-      throw new Error('Stable identity mismatch');
+    let lookup: ImportOperation['lookup'];
+    let media: ImportOperation['media'] = null;
+    if (collection === 'media') {
+      if (proposal.kind !== 'media') throw new Error('Invalid lookup proposal');
+      lookup = { field: 'filename', value: proposal.proposedFilename };
+      media = { sha256: proposal.byteDigest, bytes: proposal.bytes, mime: proposal.mime };
+    } else {
+      if (proposal.kind !== 'proposed-slug' && proposal.kind !== 'existing-source-slug')
+        throw new Error('Invalid lookup proposal');
+      lookup = { field: 'slug', value: proposal.proposedSlug };
+      if (Object.hasOwn(fields, 'slug') && fields.slug !== lookup.value)
+        throw new Error('Stable identity mismatch');
+    }
     operations.set(record.id, {
       id: record.id,
       collection,
@@ -136,24 +237,22 @@ export function compileInstitutionalBatch(contract, identities, collections) {
       bindings,
       body,
       dependencies,
-      media:
-        collection === 'media'
-          ? { sha256: proposal.byteDigest, bytes: proposal.bytes, mime: proposal.mime }
-          : null,
+      media,
       pending: copy(record.pending),
       blockers: copy(record.blockers),
       identityStatus: proposal.status,
       state: 'blocked',
     });
   }
-  const active = new Set();
-  const visited = new Set();
-  const ordered = [];
-  function visit(id) {
+  const active = new Set<string>();
+  const visited = new Set<string>();
+  const ordered: ImportOperation[] = [];
+  function visit(id: string) {
     if (visited.has(id)) return;
     if (active.has(id)) throw new Error('Import dependency cycle');
     active.add(id);
     const operation = operations.get(id);
+    if (!operation) throw new Error('Missing import dependency');
     for (const target of operation.dependencies) visit(target);
     active.delete(id);
     visited.add(id);
@@ -161,8 +260,8 @@ export function compileInstitutionalBatch(contract, identities, collections) {
   }
   for (const id of [...operations.keys()].sort()) visit(id);
   const batch = {
-    schemaVersion: 1,
-    readyForImport: false,
+    schemaVersion: 1 as const,
+    readyForImport: false as const,
     schemaFingerprint: contract.schemaFingerprint,
     contractFingerprint: contract.contractFingerprint,
     proposalFingerprint: identities.proposalFingerprint,
@@ -186,7 +285,7 @@ export function compileInstitutionalBatch(contract, identities, collections) {
         0,
       ),
       blocked: ordered.length,
-      authorized: 0,
+      authorized: 0 as const,
     },
   };
 }
@@ -195,7 +294,11 @@ export function compileInstitutionalBatch(contract, identities, collections) {
 // trusted durable storage, not a matching slug, an editor field, or a claimed flag in input.
 // projectedData is a normalized snapshot of all managed fields, including relationships.
 // This classifier does not grant permission, write, or resolve missing provenance.
-export function classifyManagedDraft(expected, documents, provenance) {
+export function classifyManagedDraft(
+  expected: ExpectedDraft | null | undefined,
+  documents: readonly ProjectedDraft[],
+  provenance: readonly ProvenanceRow[],
+): ManagedDraftState {
   if (
     !expected ||
     typeof expected.id !== 'string' ||
@@ -203,7 +306,7 @@ export function classifyManagedDraft(expected, documents, provenance) {
     !/^[a-f0-9]{64}$/.test(expected.operationFingerprint ?? '') ||
     !/^[a-f0-9]{64}$/.test(expected.dataFingerprint ?? '') ||
     !expected.lookup ||
-    !['slug', 'filename'].includes(expected.lookup.field) ||
+    (expected.lookup.field !== 'slug' && expected.lookup.field !== 'filename') ||
     typeof expected.lookup.value !== 'string' ||
     !expected.lookup.value ||
     !Array.isArray(documents) ||

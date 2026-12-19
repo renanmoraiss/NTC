@@ -1,5 +1,5 @@
 import { fingerprint } from './payload-contract.mts';
-import { classifyManagedDraft } from './institutional-import.mjs';
+import { classifyManagedDraft } from './institutional-import.mts';
 
 export const provenanceCollection = 'import-provenance';
 const deny = () => false;

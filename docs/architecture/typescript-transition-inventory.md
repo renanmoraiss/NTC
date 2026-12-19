@@ -430,3 +430,9 @@ O recorte passa a 204 arquivos JavaScript, dos quais 134 têm uso identificado n
 TS04.B.6 integrada em `4dd295916407cdee248f01593f07fbf21bcf4937`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50424667808). O contrato passa a `payload-contract.mts` e entra no typecheck estrito de Node e Next. Tipifica as definições de campos, as projeções editoriais, os vínculos e os diagnósticos dos candidatos. Preserva as validações, a ordem dos dados, os fingerprints e os bloqueios de escrita. Os consumidores ativos usam o módulo tipado e as provas históricas conservam as fontes das revisões de referência.
 
 O recorte passa a 203 arquivos JavaScript, dos quais 133 têm uso identificado no CI. Foram convertidas cinco das seis dependências JavaScript de migração alcançadas pelo programa TypeScript da fixture Next. Resta `institutional-import.mjs` nesse recorte.
+
+## TS04.B.8 — lote institucional e classificação de rascunhos em TypeScript
+
+TS04.B.7 integrada em `ecb0438e1b58f929a06897da85478cc363705a47`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50426909664). O módulo `institutional-import.mts` tipifica propostas, vínculos, operações bloqueadas e os estados da comparação com evidências de rascunhos persistidos. Preserva a ordem das dependências, o formato do lote e os resultados da classificação. Os consumidores ativos usam a nova extensão e as provas históricas conservam as fontes das revisões de referência.
+
+As seis dependências de migração identificadas no programa TypeScript da fixture Next foram convertidas. A fixture volta a herdar `allowJs: false` do contrato Payload e o programa passa a verificar apenas fontes próprias em TypeScript. O inventário passa a 202 arquivos JavaScript, dos quais 132 têm uso identificado no CI. A homologação TS04 ainda inclui o build Next/Payload do CMS e a revisão dos demais caminhos ativos e exceções.

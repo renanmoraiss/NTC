@@ -118,6 +118,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-migration/import-review.mts',
     '../cms-migration/identity-plan.mts',
     '../cms-migration/payload-contract.mts',
+    '../cms-migration/institutional-import.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',
@@ -647,6 +648,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.equal(nextConfig.extends, '../tsconfig.payload-contracts.json');
   assert.equal(nextConfig.compilerOptions.moduleResolution, 'bundler');
   assert.equal(nextConfig.compilerOptions.strict ?? config.compilerOptions.strict, true);
+  assert.equal(nextConfig.compilerOptions.allowJs ?? config.compilerOptions.allowJs, false);
   assert.ok(nextConfig.include.includes('next.config.mts'));
   assert.ok(nextConfig.include.includes('native-import-projection.mts'));
   assert.ok(nextConfig.include.includes('native-adoption-provenance.mts'));

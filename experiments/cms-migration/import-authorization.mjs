@@ -1,5 +1,5 @@
 import { createPayloadAuthorization } from '../cms-identity/payload-authorization.mjs';
-import { compileInstitutionalBatch } from './institutional-import.mjs';
+import { compileInstitutionalBatch } from './institutional-import.mts';
 import { fingerprint } from './payload-contract.mts';
 
 const hex = (value) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
