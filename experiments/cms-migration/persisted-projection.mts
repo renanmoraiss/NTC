@@ -1,10 +1,23 @@
 // Read-only semantic projection for the isolated migration review. No authorization or writes.
-const positiveId = (value) => Number.isSafeInteger(value) && value > 0;
-const own = (value, key) => Object.hasOwn(value, key);
-const plain = (value) =>
+type Row = Record<string, unknown>;
+type NamedField = Row & { name: string };
+type PersistedProjection = {
+  id: number;
+  status: 'draft' | 'published';
+  lookupValue: string;
+  projectedData: Row;
+};
+
+const positiveId = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+const own = (value: object, key: PropertyKey) => Object.hasOwn(value, key);
+const array = (value: unknown): value is unknown[] => Array.isArray(value);
+const plain = (value: unknown): value is Row =>
   value !== null &&
   typeof value === 'object' &&
   [Object.prototype, null].includes(Object.getPrototypeOf(value));
+const namedField = (value: unknown): value is NamedField =>
+  plain(value) && typeof value.name === 'string';
 const collections = [
   'entries',
   'categories',
@@ -28,24 +41,34 @@ const mediaFields = [
   'url',
   'thumbnailURL',
 ];
-const fail = () => {
+function fail(): never {
   throw new Error('Invalid persisted content projection');
-};
+}
 
-function checkKeys(value, allowed) {
-  if (!plain(value) || Reflect.ownKeys(value).some((key) => !allowed.includes(key))) fail();
+function checkKeys(value: unknown, allowed: readonly string[]): asserts value is Row {
+  if (
+    !plain(value) ||
+    Reflect.ownKeys(value).some((key) => typeof key !== 'string' || !allowed.includes(key))
+  )
+    fail();
   for (const key of Reflect.ownKeys(value)) {
     const descriptor = Object.getOwnPropertyDescriptor(value, key);
     if (!descriptor || !own(descriptor, 'value')) fail();
   }
 }
 
-function checkedArray(value, field) {
+function limit(value: unknown, fallback: number): number {
+  if (value == null) return fallback;
+  if (typeof value !== 'number') fail();
+  return value;
+}
+
+function checkedArray(value: unknown, field: Row): unknown[] {
   if (value == null && !field.required) return [];
   if (
-    !Array.isArray(value) ||
-    value.length < (field.minRows ?? (field.required ? 1 : 0)) ||
-    value.length > (field.maxRows ?? Infinity)
+    !array(value) ||
+    value.length < limit(field.minRows, field.required ? 1 : 0) ||
+    value.length > limit(field.maxRows, Infinity)
   )
     fail();
   // Sparse arrays and non-index properties are not an admissible persisted snapshot.
@@ -57,25 +80,28 @@ function checkedArray(value, field) {
   return value;
 }
 
-function validateRowId(row) {
-  if (own(row, 'id') && (typeof row.id !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(row.id)))
-    fail();
+function rowId(row: Row): string | undefined {
+  if (!own(row, 'id')) return undefined;
+  const id = row.id;
+  if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(id)) fail();
+  return id;
 }
 
-function rows(value, field, project) {
-  const ids = new Set();
+function rows<T>(value: unknown, field: Row, project: (row: Row) => T): T[] {
+  const ids = new Set<string>();
   return checkedArray(value, field).map((row) => {
     if (!plain(row)) fail();
-    validateRowId(row);
-    if (own(row, 'id')) {
-      if (ids.has(row.id)) fail();
-      ids.add(row.id);
+    const id = rowId(row);
+    if (id !== undefined) {
+      if (ids.has(id)) fail();
+      ids.add(id);
     }
     return project(row);
   });
 }
 
-function projectFields(fields, value, extra = []) {
+function projectFields(fields: unknown, value: unknown, extra: readonly string[] = []): Row {
+  if (!array(fields) || !fields.every(namedField)) fail();
   const names = fields.map((field) => field.name);
   if (new Set(names).size !== names.length || names.some((name) => extra.includes(name))) fail();
   checkKeys(value, [...names, ...extra]);
@@ -87,7 +113,7 @@ function projectFields(fields, value, extra = []) {
   );
 }
 
-function projectField(field, value) {
+function projectField(field: NamedField, value: unknown): unknown {
   if (field.type === 'relationship' || field.type === 'upload') {
     if (field.hasMany) {
       const ids = checkedArray(value, field);
@@ -103,8 +129,9 @@ function projectField(field, value) {
   }
   if (field.type === 'blocks') {
     return rows(value, field, (row) => {
-      const block = field.blocks.find((item) => item.slug === row.blockType);
-      if (!block || (row.blockName != null && typeof row.blockName !== 'string')) fail();
+      if (!array(field.blocks)) fail();
+      const block = field.blocks.find((item) => plain(item) && item.slug === row.blockType);
+      if (!plain(block) || (row.blockName != null && typeof row.blockName !== 'string')) fail();
       return {
         blockType: block.slug,
         blockName: row.blockName ?? null,
@@ -112,7 +139,11 @@ function projectField(field, value) {
       };
     });
   }
-  if (!['text', 'textarea', 'email', 'select', 'number', 'date'].includes(field.type)) fail();
+  if (
+    typeof field.type !== 'string' ||
+    !['text', 'textarea', 'email', 'select', 'number', 'date'].includes(field.type)
+  )
+    fail();
   if (value == null) {
     if (field.required) fail();
     return null;
@@ -121,16 +152,17 @@ function projectField(field, value) {
     if (
       typeof value !== 'string' ||
       (field.required && !value.trim()) ||
-      value.length > (field.maxLength ?? Infinity)
+      value.length > limit(field.maxLength, Infinity)
     )
       fail();
   } else if (field.type === 'select') {
-    if (!field.options.includes(value)) fail();
+    if (!array(field.options) || !field.options.includes(value)) fail();
   } else if (field.type === 'number') {
     if (
+      typeof value !== 'number' ||
       !Number.isSafeInteger(value) ||
-      value < (field.min ?? -Infinity) ||
-      value > (field.max ?? Infinity)
+      value < limit(field.min, -Infinity) ||
+      value > limit(field.max, Infinity)
     )
       fail();
   } else if (
@@ -139,21 +171,29 @@ function projectField(field, value) {
     new Date(value).toISOString() !== value
   )
     fail();
-  if (field.validate && field.validate(value) !== true) fail();
+  if (field.validate && (typeof field.validate !== 'function' || field.validate(value) !== true))
+    fail();
   return value;
 }
 
-function projectMedia(doc, definition) {
+function projectMedia(doc: Row, definition: Row): Row {
+  const { upload } = definition;
   if (
     typeof doc.filename !== 'string' ||
     !/^[^/\\\x00-\x1f\x7f]+$/u.test(doc.filename) ||
     ['.', '..'].includes(doc.filename) ||
-    !definition.upload.mimeTypes.includes(doc.mimeType) ||
+    !plain(upload) ||
+    !array(upload.mimeTypes) ||
+    !upload.mimeTypes.includes(doc.mimeType) ||
     ![doc.filesize, doc.width, doc.height].every(positiveId)
   )
     fail();
   for (const name of ['focalX', 'focalY']) {
-    if (doc[name] != null && (!Number.isFinite(doc[name]) || doc[name] < 0 || doc[name] > 100))
+    const value = doc[name];
+    if (
+      value != null &&
+      (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 100)
+    )
       fail();
   }
   for (const name of ['url', 'thumbnailURL']) {
@@ -165,12 +205,17 @@ function projectMedia(doc, definition) {
 // Definitions must be supplied by trusted local code, never by an external request.
 // System timestamps and generated nested IDs are not semantic content. Top-level identity,
 // status, owner, optional values, block labels, order and upload metadata are retained.
-export function projectPersistedDocument(collection, doc, definitions) {
+export function projectPersistedDocument(
+  collection: string,
+  doc: unknown,
+  definitions: unknown,
+): PersistedProjection {
   if (
-    !Array.isArray(definitions) ||
+    !array(definitions) ||
     definitions.length !== collections.length ||
+    !definitions.every(plain) ||
     new Set(definitions.map((item) => item.slug)).size !== collections.length ||
-    !definitions.every((item) => collections.includes(item.slug))
+    !definitions.every((item) => typeof item.slug === 'string' && collections.includes(item.slug))
   )
     fail();
   const definition = definitions.find((item) => item.slug === collection);
@@ -181,13 +226,14 @@ export function projectPersistedDocument(collection, doc, definitions) {
     ...metadata,
     ...(isMedia ? mediaFields : []),
   ]);
-  if (!positiveId(doc.id) || !['draft', 'published'].includes(doc._status)) fail();
+  if (!positiveId(doc.id) || (doc._status !== 'draft' && doc._status !== 'published')) fail();
   for (const name of ['createdAt', 'updatedAt']) {
+    const timestamp = doc[name];
     if (
-      doc[name] != null &&
-      (typeof doc[name] !== 'string' ||
-        !Number.isFinite(Date.parse(doc[name])) ||
-        new Date(doc[name]).toISOString() !== doc[name])
+      timestamp != null &&
+      (typeof timestamp !== 'string' ||
+        !Number.isFinite(Date.parse(timestamp)) ||
+        new Date(timestamp).toISOString() !== timestamp)
     )
       fail();
   }

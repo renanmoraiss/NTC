@@ -1,6 +1,6 @@
 import { compileInstitutionalBatch, classifyManagedDraft } from './institutional-import.mjs';
 import { fingerprint } from './payload-contract.mjs';
-import { projectPersistedDocument } from './persisted-projection.mjs';
+import { projectPersistedDocument } from './persisted-projection.mts';
 
 const fail = () => {
   throw new Error('Invalid relation resolution evidence');

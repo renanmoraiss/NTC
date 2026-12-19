@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { fingerprint } from './payload-contract.mjs';
 import { classifyManagedDraft } from './institutional-import.mjs';
-import { projectPersistedDocument } from './persisted-projection.mjs';
+import { projectPersistedDocument } from './persisted-projection.mts';
 import { storeProofMedia } from './media-storage-proof.mjs';
 
 const provenance = 'import-provenance';

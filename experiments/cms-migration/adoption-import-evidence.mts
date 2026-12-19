@@ -1,6 +1,6 @@
 import { fingerprint } from './payload-contract.mjs';
 import { classifyManagedDraft } from './institutional-import.mjs';
-import { projectPersistedDocument } from './persisted-projection.mjs';
+import { projectPersistedDocument } from './persisted-projection.mts';
 
 type EvidenceInput = {
   reviewedRecord?: unknown;

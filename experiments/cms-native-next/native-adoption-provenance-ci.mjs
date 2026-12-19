@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createContentCollections } from './content-model.mts';
 import { fingerprint } from './cms-migration/payload-contract.mjs';
-import { projectPersistedDocument } from './cms-migration/persisted-projection.mjs';
+import { projectPersistedDocument } from './cms-migration/persisted-projection.mts';
 import { verifyAdoptionImportEvidence } from './cms-migration/adoption-import-evidence.mts';
 import { readAdoptionProvenanceRows, inspectImportedDependencies } from './native-adoption-provenance.mts';
 import { readImportedEntry, inspectImportedRevisionPair } from './native-import-projection.mts';
