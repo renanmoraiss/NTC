@@ -1,4 +1,5 @@
 import { resolve } from 'node:path';
+import type { NextConfig } from 'next';
 import { withPayload } from '@payloadcms/next/withPayload';
 import { readNativeNextEnvironment } from './native-next-environment.mts';
 
@@ -24,6 +25,6 @@ export default withPayload(
         },
       ];
     },
-  },
+  } satisfies NextConfig,
   { devBundleServerPackages: false },
 );
