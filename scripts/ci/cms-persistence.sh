@@ -41,7 +41,7 @@ for name in $(compgen -e); do
 done
 root="$(cd -- "$(dirname -- "$0")/../.." && pwd -P)"
 target="$root/.local/cms-foundation"
-[[ -f "$target/payload.config.ts" && -f "$target/ci-persistence.mjs" && -d "$target/node_modules" ]]
+[[ -f "$target/payload.config.ts" && -f "$target/ci-persistence.mts" && -d "$target/node_modules" ]]
 [[ ! -e "$target/.env" ]]
 db_port=5432
 publish=(--publish 127.0.0.1:5432:5432)
@@ -242,18 +242,18 @@ verify_schema
 mark 'OK: migration Payload aplicada uma vez; reaplicação não duplicou histórico; nove tabelas.'
 
 # Smoke original, sem ler .env local; dois processos distintos.
-timeout 90s node smoke.mjs
-timeout 90s node smoke.mjs
+timeout 90s node smoke.mts
+timeout 90s node smoke.mts
 [[ "$(owner_sql -c 'SELECT count(*) FROM foundation_probes')" == 0 ]]
 mark 'OK: dois smoke tests originais aprovados e sem registros residuais.'
 
-timeout 90s node ci-persistence.mjs create
+timeout 90s node ci-persistence.mts create
 [[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(label = '$NTC_CMS_PERSISTENCE_LABEL') FROM foundation_probes")" == t ]]
 mark 'OK: criação autorizada persistida e criação não autorizada recusada.'
-timeout 90s node ci-persistence.mjs update
+timeout 90s node ci-persistence.mts update
 [[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(label = '$NTC_CMS_PERSISTENCE_LABEL-updated') FROM foundation_probes")" == t ]]
 mark 'OK: segunda conexão leu e atualizou; leitura, atualização e exclusão não autorizadas recusadas.'
-timeout 90s node ci-persistence.mjs delete
+timeout 90s node ci-persistence.mts delete
 [[ "$(owner_sql -c 'SELECT (SELECT count(*) FROM foundation_probes) = 0 AND (SELECT count(*) FROM users) = 0 AND (SELECT count(*) FROM users_sessions) = 0')" == t ]]
 verify_schema
 mark 'OK: terceira conexão leu atualização, excluiu registro e preservou histórico; zero contas e sessões.'

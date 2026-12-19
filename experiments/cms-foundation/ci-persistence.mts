@@ -6,7 +6,8 @@ const [stage] = process.argv.slice(2);
 const label = process.env.NTC_CMS_PERSISTENCE_LABEL;
 if (
   process.argv.length !== 3 ||
-  !['create', 'update', 'delete'].includes(stage) ||
+  (stage !== 'create' && stage !== 'update' && stage !== 'delete') ||
+  !label ||
   !isPersistenceFixtureAllowed()
 ) {
   throw new Error('Teste de persistência exclusivo do CI hospedado.');
@@ -15,9 +16,13 @@ readProbeEnvironment();
 const { default: config } = await import('./payload.config.ts');
 const payload = await getPayload({ config });
 const collection = 'foundation-probes';
-const denied = (error) => error?.status === 403 || error?.status === 404;
+const denied = (error: unknown): boolean =>
+  error !== null &&
+  typeof error === 'object' &&
+  'status' in error &&
+  (error.status === 403 || error.status === 404);
 
-async function find(expected) {
+async function find(expected: string) {
   const result = await payload.find({
     collection,
     where: { label: { equals: expected } },
@@ -25,8 +30,10 @@ async function find(expected) {
     overrideAccess: true,
   });
   assert.equal(result.totalDocs, 1);
-  assert.equal(result.docs[0].label, expected);
-  return result.docs[0];
+  const [document] = result.docs;
+  assert.ok(document);
+  assert.equal(document.label, expected);
+  return document;
 }
 
 try {

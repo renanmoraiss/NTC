@@ -6,7 +6,7 @@ import config from './payload.config.ts';
 const payload = await getPayload({ config });
 const collection = 'foundation-probes';
 const label = randomUUID();
-let id;
+let id: number | string | undefined;
 
 try {
   const created = await payload.create({ collection, data: { label }, overrideAccess: true });

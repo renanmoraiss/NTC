@@ -12,7 +12,7 @@
     "migrate:create": "payload migrate:create foundation",
     "migrate": "payload migrate",
     "migrate:status": "payload migrate:status",
-    "smoke": "node --env-file=.env smoke.mjs"
+    "smoke": "node --env-file=.env smoke.mts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",
