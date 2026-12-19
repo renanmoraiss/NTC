@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { getPayload } from 'payload';
-import config from './payload.config.js';
+import config from './payload.config.ts';
 
 const payload = await getPayload({ config });
 const collection = 'foundation-probes';

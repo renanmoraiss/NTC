@@ -652,7 +652,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.ok(nextConfig.include.includes('next.config.mts'));
   assert.ok(nextConfig.include.includes('native-import-projection.mts'));
   assert.ok(nextConfig.include.includes('native-adoption-provenance.mts'));
-  assert.deepEqual(config.files, ['native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts', 'native-mfa-service.mts', 'native-http-boundary.mts', 'native-next/native-admin-session.mts', 'native-next/native-admin-config.mts', 'native-next/native-media-upload.mts', 'native-next/components/AdminNavigation.tsx', 'native-next/components/ContentRecords.tsx', 'native-next/components/PrivateMediaUpload.tsx', 'native-next/components/MediaRights.tsx', 'native-next/components/DraftBlocks.tsx', 'native-next/branding/Brand.tsx', 'native-next/app/ntc-admin-preview/layout.tsx', 'native-next/app/ntc-admin-preview/page.tsx']);
+  assert.deepEqual(config.files, ['payload.config.ts', 'native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts', 'native-mfa-service.mts', 'native-http-boundary.mts', 'native-next/native-admin-session.mts', 'native-next/native-admin-config.mts', 'native-next/native-media-upload.mts', 'native-next/components/AdminNavigation.tsx', 'native-next/components/ContentRecords.tsx', 'native-next/components/PrivateMediaUpload.tsx', 'native-next/components/MediaRights.tsx', 'native-next/components/DraftBlocks.tsx', 'native-next/branding/Brand.tsx', 'native-next/app/ntc-admin-preview/layout.tsx', 'native-next/app/ntc-admin-preview/page.tsx']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
   assert.match(proof, /Assert<Assignable<Identity, IdentityInput>>/);
@@ -666,8 +666,10 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.match(proof, /Assert<Not<Assignable<InvalidField, CollectionConfig\['fields'\]\[number\]>>>/);
   const prepare = readFileSync(new URL('../prepare-cms-foundation.mjs', import.meta.url), 'utf8');
   assert.ok(prepare.includes("'tsconfig.payload-contracts.json'"));
+  assert.ok(prepare.includes("'payload.config.ts'"));
   assert.ok(prepare.includes("'next.config.mts'"));
   const persistence = readFileSync(new URL('../ci/cms-persistence.sh', import.meta.url), 'utf8');
+  assert.ok(persistence.includes('-f "$target/payload.config.ts"'));
   assert.ok(persistence.includes('-f native-next/next.config.mts'));
   assert.match(prepare, /copyFileSync\(join\(nativeNext, 'tsconfig\.template\.json'\), join\(nativeNextTarget, 'tsconfig\.json'\)\)/);
   assert.ok(prepare.includes("'native-payload-types.mts'"));
