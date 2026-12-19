@@ -1,7 +1,7 @@
 // Only synthetic data. No credentials, database access or institutional source loading.
 import assert from 'node:assert/strict';
 import { createImportReviewAuthorization } from './import-authorization.mjs';
-import { compileInstitutionalBatch } from './institutional-import.mjs';
+import { compileInstitutionalBatch } from './institutional-import.mts';
 import { fingerprint } from './payload-contract.mts';
 import { loadContentCollections } from './payload-contract-schema.mjs';
 

@@ -1,4 +1,4 @@
-import { compileInstitutionalBatch, classifyManagedDraft } from './institutional-import.mjs';
+import { compileInstitutionalBatch, classifyManagedDraft } from './institutional-import.mts';
 import { fingerprint } from './payload-contract.mts';
 import { projectPersistedDocument } from './persisted-projection.mts';
 

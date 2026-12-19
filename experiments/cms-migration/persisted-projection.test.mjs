@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadContentCollections } from './payload-contract-schema.mjs';
 import { projectPersistedDocument } from './persisted-projection.mts';
 import { fingerprint } from './payload-contract.mts';
-import { classifyManagedDraft } from './institutional-import.mjs';
+import { classifyManagedDraft } from './institutional-import.mts';
 
 const definitions = await loadContentCollections();
 const project = (collection, doc) => projectPersistedDocument(collection, doc, definitions);

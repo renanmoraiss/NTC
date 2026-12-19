@@ -4,7 +4,7 @@ import { buildIdentityPlan } from './identity-plan.mts';
 import { buildPayloadContract } from './payload-contract.mts';
 import { resolveSourceFields } from './source-resolution.mjs';
 import { proposePersistentIdentities } from './persistent-identities.mjs';
-import { compileInstitutionalBatch } from './institutional-import.mjs';
+import { compileInstitutionalBatch } from './institutional-import.mts';
 import { buildImportPreflight } from './import-preflight.mjs';
 import { loadContentCollections } from './payload-contract-schema.mjs';
 import { auditMedia, readAsset } from './media-integrity.mjs';
