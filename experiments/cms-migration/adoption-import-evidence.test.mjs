@@ -3,7 +3,7 @@ import test from 'node:test';
 import { loadContentCollections } from './payload-contract-schema.mjs';
 import { fingerprint } from './payload-contract.mjs';
 import { projectPersistedDocument } from './persisted-projection.mjs';
-import { verifyAdoptionImportEvidence } from './adoption-import-evidence.mjs';
+import { verifyAdoptionImportEvidence } from './adoption-import-evidence.mts';
 
 const definitions = await loadContentCollections();
 function fixture() {
