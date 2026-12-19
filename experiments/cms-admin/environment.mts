@@ -1,7 +1,9 @@
+type AdminEnvironment = Readonly<Record<string, string | undefined>>;
+
 export const adminOrigin = 'http://127.0.0.1:3200';
 const databaseName = 'ntc_cms_admin_poc';
 
-export function isLocalAdminFixtureAllowed(env = process.env) {
+export function isLocalAdminFixtureAllowed(env: AdminEnvironment = process.env): boolean {
   return (
     env.NTC_CMS_ADMIN_HTTP_LOCAL === '1' &&
     env.NTC_CMS_ADMIN_POC === '1' &&
@@ -18,7 +20,7 @@ export function isLocalAdminFixtureAllowed(env = process.env) {
   );
 }
 
-export function isAdminFixtureEnvironmentAllowed(env = process.env) {
+export function isAdminFixtureEnvironmentAllowed(env: AdminEnvironment = process.env): boolean {
   return (
     isLocalAdminFixtureAllowed(env) ||
     (env.NTC_CMS_ADMIN_POC === '1' &&
@@ -32,7 +34,7 @@ export function isAdminFixtureEnvironmentAllowed(env = process.env) {
   );
 }
 
-export function isAdminEnvironmentAllowed(env = process.env) {
+export function isAdminEnvironmentAllowed(env: AdminEnvironment = process.env): boolean {
   if (env.NTC_CMS_ADMIN_POC !== '1' || env.VERCEL) return false;
   if (env.NTC_CMS_ADMIN_HTTP_LOCAL) return isLocalAdminFixtureAllowed(env);
   if (!env.CI && !env.GITHUB_ACTIONS && !env.NTC_CMS_ADMIN_HTTP_CI) return true;
@@ -45,14 +47,14 @@ export function isAdminEnvironmentAllowed(env = process.env) {
   );
 }
 
-export function readAdminEnvironment(env = process.env) {
+export function readAdminEnvironment(env: AdminEnvironment = process.env) {
   if (!isAdminEnvironmentAllowed(env)) {
     throw new Error('Painel experimental exige ambiente local ou CI descartável autorizado.');
   }
 
-  let url;
+  let url: URL;
   try {
-    url = new URL(env.NTC_CMS_ADMIN_DATABASE_URL);
+    url = new URL(env.NTC_CMS_ADMIN_DATABASE_URL ?? '');
   } catch {
     throw new Error('URL PostgreSQL administrativa ausente ou inválida.');
   }
@@ -81,7 +83,11 @@ export function readAdminEnvironment(env = process.env) {
 
 // Defesa adicional contra DNS rebinding e requisições de outras origens.
 // Não substitui autenticação nem autoriza a publicação deste experimento.
-export function isLocalAdminRequest(method, headers, env = process.env) {
+export function isLocalAdminRequest(
+  method: string,
+  headers: Pick<Headers, 'get'>,
+  env: AdminEnvironment = process.env,
+): boolean {
   if (!isAdminEnvironmentAllowed(env)) return false;
   if (headers.get('host') !== '127.0.0.1:3200') return false;
   const forwardedHost = headers.get('x-forwarded-host');

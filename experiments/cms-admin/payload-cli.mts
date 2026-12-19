@@ -1,13 +1,13 @@
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { readAdminEnvironment } from './environment.mjs';
+import { readAdminEnvironment } from './environment.mts';
 
 readAdminEnvironment();
 
 const command = process.argv[2];
 const allowed = new Set(['migrate', 'migrate:status', 'generate:importmap', 'generate:types']);
 
-if (!allowed.has(command) || process.argv.length !== 3) {
+if (command === undefined || !allowed.has(command) || process.argv.length !== 3) {
   throw new Error('Comando Payload nao autorizado.');
 }
 

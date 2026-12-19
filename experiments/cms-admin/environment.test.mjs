@@ -6,7 +6,7 @@ import {
   isAdminFixtureEnvironmentAllowed,
   isLocalAdminRequest,
   readAdminEnvironment,
-} from './environment.mjs';
+} from './environment.mts';
 
 const valid = {
   NTC_CMS_ADMIN_POC: '1',

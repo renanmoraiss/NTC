@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { readAdminEnvironment } from './environment.mjs';
+import { readAdminEnvironment } from './environment.mts';
 
 readAdminEnvironment();
 const require = createRequire(import.meta.url);

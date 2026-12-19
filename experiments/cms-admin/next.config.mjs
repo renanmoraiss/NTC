@@ -1,5 +1,5 @@
 import { withPayload } from '@payloadcms/next/withPayload';
-import { readAdminEnvironment } from './environment.mjs';
+import { readAdminEnvironment } from './environment.mts';
 
 readAdminEnvironment();
 

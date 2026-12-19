@@ -1,5 +1,5 @@
 import { getPayload } from 'payload';
-import { isAdminFixtureEnvironmentAllowed, readAdminEnvironment } from './environment.mjs';
+import { isAdminFixtureEnvironmentAllowed, readAdminEnvironment } from './environment.mts';
 
 const password = process.env.NTC_CMS_ADMIN_TEST_PASSWORD;
 if (!isAdminFixtureEnvironmentAllowed() || !/^[a-f0-9]{64}$/.test(password ?? '')) {

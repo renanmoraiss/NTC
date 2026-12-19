@@ -208,20 +208,20 @@ export PAYLOAD_DISABLE_DEPENDENCY_CHECKER=true
 export NEXT_TELEMETRY_DISABLED=1
 cd "$target"
 
-NODE_ENV=production timeout 90s node payload-cli.mjs migrate
-NODE_ENV=production timeout 90s node payload-cli.mjs migrate:status
+NODE_ENV=production timeout 90s node payload-cli.mts migrate
+NODE_ENV=production timeout 90s node payload-cli.mts migrate:status
 [[ "$(owner_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 9 ]]
 [[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(name = '20261203_215050_foundation' AND batch = 1) FROM payload_migrations")" == t ]]
 mark 'OK: migration administrativa original e histórico confirmados.'
-NODE_ENV=production timeout 90s node payload-cli.mjs generate:importmap
-NODE_ENV=production timeout 90s node payload-cli.mjs generate:types
+NODE_ENV=production timeout 90s node payload-cli.mts generate:importmap
+NODE_ENV=production timeout 90s node payload-cli.mts generate:types
 NODE_ENV=production timeout 90s node ci-seed.mjs
 [[ "$(owner_sql -c "SELECT count(*) = 1 AND bool_and(email = 'cms-ci@example.invalid') FROM users")" == t ]]
 mark 'OK: conta sintética exclusiva confirmada por SQL.'
 
 # O processo de grupo próprio permite encerrar o wrapper e os descendentes.
 unset NODE_ENV
-setsid node start-admin.mjs &
+setsid node start-admin.mts &
 server_pid=$!
 ready=0
 for _ in $(seq 1 60); do
