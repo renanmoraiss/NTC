@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import pg from 'pg';
-import { buildConfig, getPayload } from 'payload';
+import { buildConfig, getPayload, type Payload } from 'payload';
 import { createContentBoundary, editorialPath } from './content-model.mts';
 import {
   isLocalPersistenceAllowed,
@@ -30,10 +30,15 @@ const url = new URL(readProbeEnvironment().connectionString);
 url.pathname = '/' + database;
 const connectionString = url.href;
 const secret = randomBytes(32).toString('hex');
-let payload;
+type ModelCollection = Exclude<
+  ReturnType<typeof createContentBoundary>['collections'][number]['slug'],
+  'users'
+>;
+
+let payload: Payload | undefined;
 let stage = 'banco vazio';
 
-async function open(push, key) {
+async function open(push: boolean, key: string) {
   const boundary = createContentBoundary();
   const expected = boundary.collections.map((collection) => collection.slug);
   const config = await buildConfig({
@@ -57,19 +62,21 @@ async function open(push, key) {
   );
   for (const slug of expected) {
     const collection = config.collections.find((item) => item.slug === slug);
+    assert.ok(collection);
     assert.equal(collection.endpoints, false);
   }
   return getPayload({ config, key });
 }
 
-const forbidden = (error) => error?.name === 'Forbidden' && error?.status === 403;
+const forbidden = (error: unknown) =>
+  error instanceof Error && error.name === 'Forbidden' && 'status' in error && error.status === 403;
 
 try {
   // Antes de push nativo, exigir banco novo e role não privilegiada.
   const client = new pg.Client({ connectionString, connectionTimeoutMillis: 5000 });
   await client.connect();
   try {
-    const check = await client.query(`
+    const check = await client.query<{ allowed: boolean }>(`
       SELECT current_database() = 'ntc_cms_model_poc'
         AND current_user = 'ntc_cms_poc'
         AND NOT EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public')
@@ -84,7 +91,8 @@ try {
   } finally {
     await client.end();
   }
-  payload = await open(true, 'content-model-write');
+  const writer = await open(true, 'content-model-write');
+  payload = writer;
 
   stage = 'coleções, relacionamentos e rascunhos';
   const user = await payload.create({
@@ -100,8 +108,11 @@ try {
   });
   const owner = user.id;
   // overrideAccess apenas fixture isolada: não constitui autorização de produção.
-  const create = (collection, data) =>
-    payload.create({
+  const create = (
+    collection: ModelCollection,
+    data: { slug: string; title: string } & Record<string, unknown>,
+  ) =>
+    writer.create({
       collection,
       data: { owner, _status: 'published', ...data },
       overrideAccess: true,
@@ -130,7 +141,9 @@ try {
     categories: [category.id],
     publicationDate: '2026-01-01T00:00:00.000Z',
   });
-  assert.equal(editorialPath(page.slug), '/fixture-page/');
+  const pageSlug: unknown = page.slug;
+  assert.ok(typeof pageSlug === 'string');
+  assert.equal(editorialPath(pageSlug), '/fixture-page/');
   const service = await create('services', {
     slug: 'fixture-service',
     title: 'Técnica',
@@ -177,7 +190,7 @@ try {
   assert.deepEqual(news.categories, [category.id]);
 
   stage = 'validação e acesso negado';
-  await assert.rejects(create('entries', { slug: page.slug, title: 'Duplicada', kind: 'post' }));
+  await assert.rejects(create('entries', { slug: pageSlug, title: 'Duplicada', kind: 'post' }));
   await assert.rejects(create('entries', { slug: 'api', title: 'Reservada', kind: 'page' }));
   await assert.rejects(
     create('partners', {
@@ -245,7 +258,14 @@ try {
   assert.equal(published.title, 'Página sintética');
   assert.equal(draft.title, 'Rascunho não publicado');
   assert.equal(published.owner, owner);
-  assert.equal(published.body[1].runs[0].text, 'Texto & contexto');
+  const publishedBody: unknown = published.body;
+  assert.ok(Array.isArray(publishedBody));
+  const paragraph: unknown = publishedBody[1];
+  assert.ok(paragraph && typeof paragraph === 'object' && 'runs' in paragraph);
+  assert.ok(Array.isArray(paragraph.runs));
+  const firstRun: unknown = paragraph.runs[0];
+  assert.ok(firstRun && typeof firstRun === 'object' && 'text' in firstRun);
+  assert.equal(firstRun.text, 'Texto & contexto');
   const restoredLab = await payload.findByID({
     collection: 'laboratories',
     id: lab.id,

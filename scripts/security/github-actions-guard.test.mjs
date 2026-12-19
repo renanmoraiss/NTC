@@ -483,13 +483,13 @@ test('política consolidada registra todos os jobs e artefatos atuais', () => {
 
 test('composição administrativa sucede a prova de conteúdo e precede o descarte', () => {
   const script = readFileSync(new URL('../ci/cms-persistence.sh', import.meta.url), 'utf8');
-  const model = script.lastIndexOf('timeout 90s node content-model-ci.mjs');
-  const presentation = script.indexOf('timeout 90s node admin-content-ci.mjs');
+  const model = script.lastIndexOf('timeout 90s node content-model-ci.mts');
+  const presentation = script.indexOf('timeout 90s node admin-content-ci.mts');
   const discard = script.indexOf('DROP DATABASE ntc_cms_model_poc');
   assert.ok(model >= 0 && presentation > model && discard > presentation);
-  assert.equal(script.match(/timeout 90s node admin-content-ci\.mjs/g)?.length, 2);
+  assert.equal(script.match(/timeout 90s node admin-content-ci\.mts/g)?.length, 2);
   const proof = readFileSync(
-    new URL('../../experiments/cms-admin/admin-content-ci.mjs', import.meta.url),
+    new URL('../../experiments/cms-admin/admin-content-ci.mts', import.meta.url),
     'utf8',
   );
   assert.match(proof, /url\.pathname = '\/ntc_cms_model_poc'/);
@@ -698,7 +698,7 @@ test('contratos oficiais do Payload exigem instalação fixada e typecheck em Li
   assert.ok(nextConfig.include.includes('next.config.mts'));
   assert.ok(nextConfig.include.includes('native-import-projection.mts'));
   assert.ok(nextConfig.include.includes('native-adoption-provenance.mts'));
-  assert.deepEqual(config.files, ['payload.config.ts', 'smoke.mts', 'ci-persistence.mts', 'native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts', 'native-mfa-service.mts', 'native-http-boundary.mts', 'native-next/native-admin-session.mts', 'native-next/native-admin-config.mts', 'native-next/native-media-upload.mts', 'native-next/components/AdminNavigation.tsx', 'native-next/components/ContentRecords.tsx', 'native-next/components/PrivateMediaUpload.tsx', 'native-next/components/MediaRights.tsx', 'native-next/components/DraftBlocks.tsx', 'native-next/branding/Brand.tsx', 'native-next/app/ntc-admin-preview/layout.tsx', 'native-next/app/ntc-admin-preview/page.tsx']);
+  assert.deepEqual(config.files, ['payload.config.ts', 'smoke.mts', 'ci-persistence.mts', 'content-model-ci.mts', 'admin-content-ci.mts', 'native-payload-types.mts', 'native-totp.mts', 'native-bootstrap.mts', 'native-account-transactions.mts', 'native-session-transactions.mts', 'native-totp-enrollment.mts', 'native-mfa-service.mts', 'native-http-boundary.mts', 'native-next/native-admin-session.mts', 'native-next/native-admin-config.mts', 'native-next/native-media-upload.mts', 'native-next/components/AdminNavigation.tsx', 'native-next/components/ContentRecords.tsx', 'native-next/components/PrivateMediaUpload.tsx', 'native-next/components/MediaRights.tsx', 'native-next/components/DraftBlocks.tsx', 'native-next/branding/Brand.tsx', 'native-next/app/ntc-admin-preview/layout.tsx', 'native-next/app/ntc-admin-preview/page.tsx']);
   const proof = readFileSync(new URL('../../experiments/cms-identity/native-payload-types.mts', import.meta.url), 'utf8');
   assert.match(proof, /import type \{ buildConfig, CollectionConfig \} from 'payload'/);
   assert.match(proof, /Assert<Assignable<Identity, IdentityInput>>/);
@@ -765,7 +765,7 @@ test('apresentação tipada chega à composição administrativa e à navegaçã
   for (const name of ['cms-admin/admin-content-boundary.mts', 'cms-identity/native-http-boundary.mts']) {
     assert.ok(readFileSync(new URL(name, root), 'utf8').includes("from './collection-presentation.mts'"));
   }
-  for (const name of ['cms-admin/admin-content-ci.mjs', 'cms-native-next/native-admin-config.mts', 'cms-native-next/native-content-read-ci.mjs']) {
+  for (const name of ['cms-admin/admin-content-ci.mts', 'cms-native-next/native-admin-config.mts', 'cms-native-next/native-content-read-ci.mjs']) {
     assert.ok(readFileSync(new URL(name, root), 'utf8').includes("from './admin-content-boundary.mts'"));
   }
 });
