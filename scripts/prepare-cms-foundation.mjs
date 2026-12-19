@@ -114,7 +114,7 @@ mkdirSync(join(target, 'cms-identity'));
 copyFileSync(join(identity, 'native-access-policy.mts'), join(target, 'cms-identity', 'native-access-policy.mts'));
 copyFileSync(join(identity, 'native-security-events.mts'), join(target, 'cms-identity', 'native-security-events.mts'));
 for (const name of [
-  'next.config.mjs',
+  'next.config.mts',
   'native-next-environment.mts',
   'native-next-environment.test.mjs',
   'native-next-handler.mts',

@@ -7,6 +7,7 @@
     "plugins": [{ "name": "next" }]
   },
   "include": [
+    "next.config.mts",
     "native-import-projection.mts",
     "native-adoption-provenance.mts",
     "next-env.d.ts",
