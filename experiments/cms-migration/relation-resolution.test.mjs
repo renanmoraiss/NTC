@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { loadContentCollections } from './payload-contract-schema.mjs';
 import { fingerprint } from './payload-contract.mjs';
 import { compileInstitutionalBatch } from './institutional-import.mjs';
-import { projectPersistedDocument } from './persisted-projection.mjs';
+import { projectPersistedDocument } from './persisted-projection.mts';
 import {
   relationOperationFingerprint,
   resolveInstitutionalRelations,

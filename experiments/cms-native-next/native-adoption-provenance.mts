@@ -9,7 +9,7 @@ import { prepareDependencyExpectation } from './native-dependency-expectation.mt
 import { readAdoptionProvenanceRows } from './native-provenance-reader.mts';
 export { readAdoptionProvenanceRows } from './native-provenance-reader.mts';
 import { createContentCollections } from './content-model.mts';
-import { projectPersistedDocument } from './cms-migration/persisted-projection.mjs';
+import { projectPersistedDocument } from './cms-migration/persisted-projection.mts';
 import { fingerprint } from './cms-migration/payload-contract.mjs';
 import { readImportedEntry, inspectImportedRevisionPair } from './native-import-projection.mts';
 import { verifyAdoptionImportEvidence } from './cms-migration/adoption-import-evidence.mts';

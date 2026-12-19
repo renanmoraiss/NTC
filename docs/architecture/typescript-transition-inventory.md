@@ -406,3 +406,9 @@ Os dois caminhos JavaScript identificados no carregamento do painel nativo pela 
 TS04.B.2 integrada em `81e8ff88d87327e8152ab8184025a0438a815ae7`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50415743791). O verificador de evidência de adoção passa a `adoption-import-evidence.mts`, com valores de evidência tratados como `unknown` e resultado discriminado. O typecheck estrito do Next verifica a fonte usada pela prova integrada. São preservados os motivos de recusa para evidências válidas ou malformadas, a comparação das projeções e dos fingerprints e o caráter diagnóstico do resultado.
 
 O recorte passa a 207 arquivos JavaScript, dos quais 137 têm uso identificado no CI. Restam cinco dependências JavaScript de migração alcançadas pelo programa TypeScript da fixture Next.
+
+## TS04.B.4 — projeção de documentos persistidos em TypeScript
+
+TS04.B.3 integrada em `fba5f3b921d1f079a5a0776617d42a24a96c5e6d`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50418018808). A projeção compartilhada passa a `persisted-projection.mts` e entra nas verificações estritas de Node e Next. O módulo recebe documentos como `unknown` e tipifica a projeção após a validação. A conversão preserva a ordem, a nulidade, a validação dos campos e o formato consumido pelas provas de importação e adoção. As provas locais históricas continuam usando o JavaScript dos checkouts históricos verificados pelos respectivos executores.
+
+O recorte passa a 206 arquivos JavaScript, dos quais 136 têm uso identificado no CI. Foram convertidas duas das seis dependências JavaScript de migração alcançadas pelo programa TypeScript da fixture Next.

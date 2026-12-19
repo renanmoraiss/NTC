@@ -43,6 +43,7 @@
     "../cms-admin/collection-presentation.mts",
     "../cms-identity/native-totp-envelope.mts",
     "../cms-identity/native-recovery.mts",
-    "../cms-identity/native-mfa-binding-boundary.mts"
+    "../cms-identity/native-mfa-binding-boundary.mts",
+    "../cms-migration/persisted-projection.mts"
   ]
 }
