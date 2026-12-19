@@ -406,10 +406,10 @@ test('painel HTTP usa job hospedado, instalação estrita e evidência obrigató
   assert.match(job, /if-no-files-found: error/);
 });
 
-test('configuração e proxy do painel anterior passam pelo typecheck estrito em Linux e Windows', () => {
+test('configuração, proxy e rotas do painel anterior passam pelo typecheck estrito em Linux e Windows', () => {
   const config = JSON.parse(
     readFileSync(
-      new URL('../../experiments/cms-admin/tsconfig.contracts.json', import.meta.url),
+      new URL('../../experiments/cms-admin/tsconfig.json', import.meta.url),
       'utf8',
     ),
   );
@@ -417,15 +417,18 @@ test('configuração e proxy do painel anterior passam pelo typecheck estrito em
   for (const key of ['strict', 'noUncheckedIndexedAccess', 'noEmit', 'erasableSyntaxOnly'])
     assert.equal(config.compilerOptions[key], true);
   assert.equal(config.compilerOptions.allowJs, false);
+  assert.deepEqual(config.compilerOptions.paths['@payload-config'], ['./payload.config.ts']);
+  assert.ok(config.include.includes('app/**/*.ts'));
+  assert.ok(config.include.includes('app/**/*.tsx'));
 
   const prepare = readFileSync(new URL('../prepare-cms-admin.mjs', import.meta.url), 'utf8');
-  assert.ok(prepare.includes("'tsconfig.contracts.json'"));
+  assert.ok(prepare.includes("'tsconfig.json'"));
   const webPkg = JSON.parse(
     readFileSync(new URL('../../web/package.json', import.meta.url), 'utf8'),
   );
   assert.equal(
     webPkg.scripts['typecheck:cms:admin'],
-    'tsc --project ../.local/cms-admin/tsconfig.contracts.json',
+    'tsc --project ../.local/cms-admin/tsconfig.json',
   );
 
   for (const [first, last] of [
