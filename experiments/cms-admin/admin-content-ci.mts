@@ -2,7 +2,15 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import pg from 'pg';
-import { buildConfig, executeAccess, getPayload } from 'payload';
+import {
+  buildConfig,
+  createLocalReq,
+  executeAccess,
+  getPayload,
+  type Access,
+  type CollectionConfig,
+  type Payload,
+} from 'payload';
 import { createAdminContentBoundary } from './admin-content-boundary.mts';
 import { createContentBoundary } from './content-model.mts';
 import {
@@ -34,14 +42,14 @@ const poolOptions = {
   connectionTimeoutMillis: 5000,
   options: '-c default_transaction_read_only=on',
 };
-let payload;
+let payload: Payload | undefined;
 let stage = 'precondições do banco sintético';
 
 try {
   const client = new pg.Client(poolOptions);
   await client.connect();
   try {
-    const guard = await client.query(`
+    const guard = await client.query<{ allowed: boolean }>(`
       SELECT current_database() = 'ntc_cms_model_poc'
         AND current_user = 'ntc_cms_poc'
         AND session_user = current_user
@@ -59,7 +67,7 @@ try {
       FROM pg_roles r WHERE r.rolname = current_user
     `);
     assert.equal(guard.rows[0]?.allowed, true);
-    const fixture = await client.query(`
+    const fixture = await client.query<{ allowed: boolean }>(`
       SELECT (SELECT count(*) FROM users) = 1
         AND EXISTS (SELECT 1 FROM users WHERE email = 'model-author@example.invalid')
         AND (SELECT count(*) FROM entries) = 2
@@ -102,8 +110,11 @@ try {
     ['users'],
   );
 
-  payload = await getPayload({ config, key: 'admin-content-read-only' });
-  const readOnly = await payload.db.pool.query('SHOW default_transaction_read_only');
+  const reader = await getPayload({ config, key: 'admin-content-read-only' });
+  payload = reader;
+  const readOnly = await reader.db.pool.query<{ default_transaction_read_only: 'on' | 'off' }>(
+    'SHOW default_transaction_read_only',
+  );
   assert.equal(readOnly.rows[0]?.default_transaction_read_only, 'on');
 
   stage = 'coleções nativas e negativas de acesso';
@@ -114,19 +125,21 @@ try {
     status: 'active',
     assurance: 'mfa',
   };
+  const req = await createLocalReq({ user: forged }, reader);
   for (const source of original.collections) {
-    const collection = payload.collections[source.slug]?.config;
-    const expected = boundary.collections.find(({ slug }) => slug === source.slug);
-    assert.ok(collection && expected);
+    const collection = reader.collections[source.slug]?.config;
+    const expected: CollectionConfig | undefined = boundary.collections.find(
+      ({ slug }) => slug === source.slug,
+    );
+    assert.ok(collection && expected?.admin && source.access);
     assert.equal(collection.endpoints, false);
     assert.equal(collection.admin.group, expected.admin.group);
     assert.deepEqual(collection.admin.defaultColumns, expected.admin.defaultColumns);
-    for (const action of Object.keys(source.access)) {
+    for (const action of Object.keys(source.access) as (keyof typeof collection.access)[]) {
+      const access: Access | undefined = collection.access[action];
+      assert.ok(access);
       assert.equal(
-        await executeAccess(
-          { req: { payload, user: forged }, collectionConfig: collection, disableErrors: true },
-          collection.access[action],
-        ),
+        await executeAccess({ req, collectionConfig: collection, disableErrors: true }, access),
         false,
       );
     }
@@ -134,15 +147,19 @@ try {
     for (const user of [null, forged]) {
       await assert.rejects(
         payload.find({ collection: source.slug, user, overrideAccess: false, depth: 0 }),
-        (error) => error?.name === 'Forbidden' && error?.status === 403,
+        (error: unknown) =>
+          error instanceof Error &&
+          error.name === 'Forbidden' &&
+          'status' in error &&
+          error.status === 403,
       );
     }
   }
 
   stage = 'releitura de versões da fixture';
   // Leitura privilegiada exclusiva da fixture sintética, sem endpoint e sem escrita.
-  const find = (draft) =>
-    payload.find({
+  const find = (draft: boolean) =>
+    reader.find({
       collection: 'entries',
       where: { slug: { equals: 'fixture-page' } },
       overrideAccess: true,

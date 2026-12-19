@@ -385,9 +385,9 @@ model_sql() {
 }
 [[ "$(model_sql -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" == 0 ]]
 if [[ "$local_mode" == 1 ]]; then
-  NTC_CMS_MODEL_LOCAL=1 NODE_ENV=development timeout 90s node content-model-ci.mjs
+  NTC_CMS_MODEL_LOCAL=1 NODE_ENV=development timeout 90s node content-model-ci.mts
 else
-  NTC_CMS_MODEL_CI=1 NODE_ENV=development timeout 90s node content-model-ci.mjs
+  NTC_CMS_MODEL_CI=1 NODE_ENV=development timeout 90s node content-model-ci.mts
 fi
 # pushDevSchema pode sair com código zero se não aplicar o schema: exigir evidência física.
 [[ "$(model_sql -c "SELECT (SELECT count(*) FROM entries) = 2 AND (SELECT count(*) FROM laboratories) = 1 AND (SELECT count(*) FROM equipment) = 1 AND (SELECT count(*) FROM users) = 1 AND (SELECT count(*) FROM media) = 0")" == t ]]
@@ -395,9 +395,9 @@ fi
 [[ "$(model_sql -c "SELECT title FROM entries WHERE slug = 'fixture-page'")" == 'Página sintética' ]]
 # 06: reabrir o modelo já persistido somente para leitura, sem habilitar o painel.
 if [[ "$local_mode" == 1 ]]; then
-  NTC_CMS_MODEL_LOCAL=1 NODE_ENV=development timeout 90s node admin-content-ci.mjs
+  NTC_CMS_MODEL_LOCAL=1 NODE_ENV=development timeout 90s node admin-content-ci.mts
 else
-  NTC_CMS_MODEL_CI=1 NODE_ENV=development timeout 90s node admin-content-ci.mjs
+  NTC_CMS_MODEL_CI=1 NODE_ENV=development timeout 90s node admin-content-ci.mts
 fi
 [[ "$(model_sql -c "SELECT (SELECT count(*) FROM entries) = 2 AND (SELECT count(*) FROM users) = 1 AND (SELECT count(*) FROM payload_migrations) = 1")" == t ]]
 [[ "$(model_sql -c "SELECT title FROM entries WHERE slug = 'fixture-page'")" == 'Página sintética' ]]

@@ -474,3 +474,9 @@ Os dez pontos de aplicação e configuração do painel anterior identificados n
 TS04.C.6 integrada em `d267f098f667b79143399a08c3909885381deaca`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50489217897). Os executores `smoke.mts` e `ci-persistence.mts` entram no typecheck estrito do Payload em Linux e Windows. Os comandos da fixture preservam as duas repetições de CRUD, as recusas de acesso, as verificações em três processos e a limpeza dos dados sintéticos.
 
 O recorte passa a 189 fontes JavaScript, com 119 alcançadas pelos fluxos de CI examinados. A conversão das demais provas e a avaliação das exceções continuam abertas.
+
+## TS04.D.2 — provas de modelagem editorial e composição administrativa em TypeScript
+
+TS04.D.1 integrada em `ad3f1fd0226da4512e0b83a317b6beb85441d323`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50490974123). Os executores `content-model-ci.mts` e `admin-content-ci.mts` entram no typecheck estrito com os tipos oficiais do Payload e do PostgreSQL. A prova mantém a gravação das relações e versões em banco descartável, as recusas de acesso e a releitura da mesma fixture com transações somente leitura. A composição usa a requisição local do Payload para verificar cada função de acesso.
+
+O recorte passa a 187 fontes JavaScript, com 117 alcançadas pelos fluxos de CI examinados. A TS04 continua com a revisão das demais provas e exceções.

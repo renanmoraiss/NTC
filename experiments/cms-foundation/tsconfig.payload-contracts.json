@@ -19,6 +19,8 @@
     "payload.config.ts",
     "smoke.mts",
     "ci-persistence.mts",
+    "content-model-ci.mts",
+    "admin-content-ci.mts",
     "native-payload-types.mts",
     "native-totp.mts",
     "native-bootstrap.mts",
