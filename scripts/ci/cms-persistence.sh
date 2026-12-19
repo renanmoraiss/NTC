@@ -452,6 +452,10 @@ export NTC_CMS_NATIVE_ADMISSION_KEY="$(openssl rand -hex 32)"
 [[ "$NTC_CMS_NATIVE_ADMISSION_KEY" =~ ^[a-f0-9]{64}$ && "$NTC_CMS_NATIVE_ADMISSION_KEY" != "$NTC_CMS_NATIVE_MFA_KEY" && "$NTC_CMS_NATIVE_ADMISSION_KEY" != "$NTC_CMS_NATIVE_NEXT_SECRET" ]]
 if [[ "$local_mode" == 0 ]]; then echo "::add-mask::$NTC_CMS_NATIVE_ADMISSION_KEY"; fi
 [[ -f tsconfig.json && -f native-next/next.config.mts && -f native-next/tsconfig.json ]]
+NODE_ENV=production timeout 180s node node_modules/next/dist/bin/next build native-next
+[[ -s native-next/.next/BUILD_ID ]]
+mark 'OK: build Next/Payload da fixture integrada aprovado.'
+
 setsid env NODE_ENV=development node node_modules/next/dist/bin/next dev native-next --hostname 127.0.0.1 --port 3201 &
 native_next_pid=$!
 ready=0
