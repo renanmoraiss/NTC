@@ -194,7 +194,7 @@ copyFileSync(join(content, 'editorial-routes.mts'), join(nativeNextTarget, 'cms-
 for (const name of [
   'provenance-proof.mjs', 'payload-contract.mjs', 'institutional-import.mjs',
   'identity-plan.mjs', 'import-review.mjs', 'persisted-projection.mjs',
-  'adoption-import-evidence.mjs',
+  'adoption-import-evidence.mts',
 ]) {
   copyFileSync(join(root, 'experiments', 'cms-migration', name), join(migrationTarget, name));
 }

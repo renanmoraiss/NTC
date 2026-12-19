@@ -12,7 +12,7 @@ import { createContentCollections } from './content-model.mts';
 import { projectPersistedDocument } from './cms-migration/persisted-projection.mjs';
 import { fingerprint } from './cms-migration/payload-contract.mjs';
 import { readImportedEntry, inspectImportedRevisionPair } from './native-import-projection.mts';
-import { verifyAdoptionImportEvidence } from './cms-migration/adoption-import-evidence.mjs';
+import { verifyAdoptionImportEvidence } from './cms-migration/adoption-import-evidence.mts';
 
 type ImportProjectionClient = Parameters<typeof readImportedEntry>[0];
 type DependencyClient = ImportProjectionClient & {
@@ -68,10 +68,7 @@ export async function inspectImportedDependencies(
     physicalRows: rows.physicalRows,
     definitions,
   });
-  if (verified.classification !== 'import-evidence-matched') {
-    const reason: unknown = verified.reason;
-    return denied(typeof reason === 'string' ? reason : 'invalid-reviewed-evidence');
-  }
+  if (verified.classification === 'blocked') return denied(verified.reason);
   const pair = await inspectImportedRevisionPair(client, expectedDocument.id);
   if (pair.classification !== 'revision-pair-matched') return denied(pair.reason);
   const owner = await client.query(

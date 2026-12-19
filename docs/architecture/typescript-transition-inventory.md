@@ -400,3 +400,9 @@ Na comparação com o manifesto TS04.A, esta entrega retira um caminho JavaScrip
 TS04.B.1 integrada em `eeee51d229926b3a485a2677e1c6a210be90a566`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50390662084). A fixture usa `next.config.mts`, reconhecido pelo Next fixado quando o Node 24 oferece carregamento nativo de TypeScript. A configuração ESM conserva a raiz Turbopack relativa ao arquivo, `withPayload`, o guard do ambiente e os cabeçalhos do painel. O preparador, a verificação de inicialização da persistência e o typecheck estrito apontam para o novo arquivo.
 
 Os dois caminhos JavaScript identificados no carregamento do painel nativo pela TS04.A foram convertidos. O recorte passa a 208 arquivos JavaScript, dos quais 138 têm uso identificado nos fluxos de CI inventariados. A revisão das provas, das demais configurações e das exceções segue na TS04.
+
+## TS04.B.3 — verificação da evidência de adoção em TypeScript
+
+TS04.B.2 integrada em `81e8ff88d87327e8152ab8184025a0438a815ae7`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50415743791). O verificador de evidência de adoção passa a `adoption-import-evidence.mts`, com valores de evidência tratados como `unknown` e resultado discriminado. O typecheck estrito do Next verifica a fonte usada pela prova integrada. São preservados os motivos de recusa para evidências válidas ou malformadas, a comparação das projeções e dos fingerprints e o caráter diagnóstico do resultado.
+
+O recorte passa a 207 arquivos JavaScript, dos quais 137 têm uso identificado no CI. Restam cinco dependências JavaScript de migração alcançadas pelo programa TypeScript da fixture Next.
