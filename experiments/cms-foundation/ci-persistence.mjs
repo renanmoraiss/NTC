@@ -12,7 +12,7 @@ if (
   throw new Error('Teste de persistência exclusivo do CI hospedado.');
 }
 readProbeEnvironment();
-const { default: config } = await import('./payload.config.js');
+const { default: config } = await import('./payload.config.ts');
 const payload = await getPayload({ config });
 const collection = 'foundation-probes';
 const denied = (error) => error?.status === 403 || error?.status === 404;

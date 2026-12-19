@@ -444,3 +444,9 @@ TS04.B.8 integrada em `bd586a90620db2d6705dbd447c081160c40cf2ce`, com seis jobs 
 ## TS04.C.2 — revisão dos caminhos JavaScript remanescentes
 
 TS04.C.1 integrada em `ce81eebf7bc2dd32af429bfa42289831282d7a83`, com seis jobs, sete artefatos e build Next/Payload aprovado no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50447419926). A [revisão residual atualizada](typescript-residual-review.md#ts04c2--revisão-após-o-build-da-fixture-integrada) confirmou 202 fontes JavaScript, com 132 alcançadas pelos fluxos de CI examinados. Registra os pontos de entrada restantes da foundation e do painel anterior, os usos exclusivos de provas e as propostas de exceção por caminho. A conversão da configuração da foundation é o próximo lote identificado.
+
+## TS04.C.3 — configuração original da foundation em TypeScript
+
+TS04.C.2 integrada em `c75b85a664130fb4a6a5697509b4d4be064c703a`, com seis jobs e sete artefatos no [CI pós-merge](https://github.com/renanmoraiss/NTC/actions/runs/50449335502). A configuração passa a `payload.config.ts` e entra no typecheck estrito com os tipos oficiais do Payload em Linux e Windows. O CLI encontra a configuração pelo nome padrão. O preparador e os executores de persistência e smoke usam o novo caminho. A coleção sintética, as regras de acesso e a migration original são preservadas.
+
+O recorte passa a 201 fontes JavaScript, com 131 alcançadas pelos fluxos de CI examinados. Restam os dez caminhos do painel anterior para conversão ou substituição com cobertura equivalente, além da revisão das provas e das exceções.

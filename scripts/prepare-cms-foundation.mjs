@@ -23,7 +23,7 @@ mkdirSync(target, { recursive: true });
 for (const name of [
   'environment.mts',
   'environment.test.mjs',
-  'payload.config.js',
+  'payload.config.ts',
   'smoke.mjs',
   'ci-persistence.mjs',
   'tsconfig.json',
