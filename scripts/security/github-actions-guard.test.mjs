@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { validateWorkflowSecurity } from './github-actions-guard.mjs';
 import { loadContentCollections } from '../../experiments/cms-migration/payload-contract-schema.mjs';
-import { buildImportReview } from '../../experiments/cms-migration/import-review.mjs';
+import { buildImportReview } from '../../experiments/cms-migration/import-review.mts';
 import { editorialAliases, fixedApplicationPaths, validEditorialSlug } from '../../experiments/cms-content/editorial-routes.mts';
 
 const workflow = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
@@ -115,6 +115,7 @@ test('Prettier é informativo e não integra o check obrigatório', () => {
     '../cms-identity/native-recovery.mts',
     '../cms-identity/native-mfa-binding-boundary.mts',
     '../cms-migration/persisted-projection.mts',
+    '../cms-migration/import-review.mts',
   ]);
   const advisory = [
     '      - name: Prettier (informativo)',

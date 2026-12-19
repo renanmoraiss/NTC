@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { buildImportReview, reviewDependencies, classifySnapshot } from './import-review.mjs';
+import { buildImportReview, reviewDependencies, classifySnapshot } from './import-review.mts';
 
 const root = new URL('../../', import.meta.url);
 const sources = {};

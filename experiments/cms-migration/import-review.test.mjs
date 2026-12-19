@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildImportReview, reviewDependencies, classifySnapshot } from './import-review.mjs';
+import { buildImportReview, reviewDependencies, classifySnapshot } from './import-review.mts';
 
 function fixture() {
   return {
